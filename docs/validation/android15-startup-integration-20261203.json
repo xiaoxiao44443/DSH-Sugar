@@ -1,0 +1,1003 @@
+{
+  "schema": 1,
+  "date": "2026-12-03",
+  "timezone": "Asia/Shanghai",
+  "scope": "Production Sugar APK integration comparison on Android 15 PKR110; not a Shell/instrumented APK benchmark",
+  "plan": {
+    "schema": 1,
+    "package": "app.dsh.sugar",
+    "serial": "97af8db1",
+    "order": "ABBAAB",
+    "timedPerBlock": 2,
+    "warmupsPerBlock": 1,
+    "variants": {
+      "A": {
+        "label": "before-integration",
+        "apk": "E:/project/some-idea/.tmp/runtime-integrate-20261202/before/app.dsh.sugar.apk",
+        "sha256": "8ae74c1c1c6a5e42174f8546d93f00946566f278349dea10e212cee0935af3f1"
+      },
+      "B": {
+        "label": "integrated",
+        "apk": "E:/project/DSH-Sugar/app/build/outputs/apk/debug/app-debug.apk",
+        "sha256": "d159da181aaa46f942f8f3e7e4c51ddbf5ce492d84599da5e85685ba4d830f70"
+      }
+    },
+    "initialHash": "d159da181aaa46f942f8f3e7e4c51ddbf5ce492d84599da5e85685ba4d830f70",
+    "driverSha256": "d6065f96f21b4440942e24e60e3f89421e8b2e0b35dce27f1e7b0cf30fd60fb1",
+    "cdpSha256": "9ae83d35e4953a83046f09d4db1761a4f8e5b027f5641c2507434c5475c2cc42",
+    "launch": "device epoch immediately before am start -W MAIN/LAUNCHER; verified fresh process",
+    "cache": "existing app data and filesystem caches retained; no pm clear, reboot or cache drop",
+    "backendMetric": "authorized real homepage navigation upper bound; NOT an exact server listen timestamp",
+    "usableMetric": "visible enabled hit-tested composer, native cover removed, no visible boot spinner",
+    "samplingMs": 35,
+    "device": {
+      "model": "PKR110",
+      "android": "15"
+    }
+  },
+  "statistics": {
+    "valid": true,
+    "segments": [
+      {
+        "directory": "device",
+        "resultsSha256": "339b145d1c117e7b10c97683d62a1d8a89c0d003a8311a4b38a6c382266007f0",
+        "driverSha256": "d6065f96f21b4440942e24e60e3f89421e8b2e0b35dce27f1e7b0cf30fd60fb1",
+        "cdpSha256": "9ae83d35e4953a83046f09d4db1761a4f8e5b027f5641c2507434c5475c2cc42",
+        "errors": [
+          {
+            "type": "failure",
+            "error": "cdp_document_changed"
+          }
+        ],
+        "complete": false,
+        "optimizedApkRestored": true
+      },
+      {
+        "directory": "device-continuation",
+        "resultsSha256": "ab083d4179267824c19108259a5879a69fe2c6e66e1d5587553d1b4e28d3a609",
+        "driverSha256": "3f3a382080bc71ac4f591c10e04811a37902d2f094739d8dcb0e27789527777c",
+        "cdpSha256": "c6f97bd5c0087b9efd5d158f29dc29721be09d4666ac0ad854eca3f88226edd3",
+        "errors": [],
+        "complete": true,
+        "optimizedApkRestored": true
+      }
+    ],
+    "plan": {
+      "order": "ABBAAB",
+      "timedPerBlock": 2
+    },
+    "timed": 12,
+    "excludedWarmupsAndRestoration": 9,
+    "lateSamples": 0,
+    "excludedObserverFailures": [
+      {
+        "type": "failure",
+        "error": "cdp_document_changed",
+        "segment": "device"
+      }
+    ],
+    "observerRetries": [],
+    "metrics": {
+      "intentToAuthorizedNavigationMs": {
+        "A": {
+          "n": 6,
+          "median": 5901.60009765625,
+          "min": 5840.39990234375,
+          "max": 6030.300048828125
+        },
+        "B": {
+          "n": 6,
+          "median": 6713.449951171875,
+          "min": 6644.699951171875,
+          "max": 6950.60009765625
+        },
+        "medianReductionMs": -811.849853515625,
+        "medianReductionPercent": -13.756436222068679
+      },
+      "intentToUsableMs": {
+        "A": {
+          "n": 6,
+          "median": 7016.150146484375,
+          "min": 6958.599853515625,
+          "max": 7120.5
+        },
+        "B": {
+          "n": 6,
+          "median": 7856.9000244140625,
+          "min": 7749.39990234375,
+          "max": 8116.2001953125
+        },
+        "medianReductionMs": -840.7498779296875,
+        "medianReductionPercent": -11.983065646777344
+      },
+      "navigationToUsableMs": {
+        "A": {
+          "n": 6,
+          "median": 1113.699951171875,
+          "min": 1086,
+          "max": 1143.10009765625
+        },
+        "B": {
+          "n": 6,
+          "median": 1137.10009765625,
+          "min": 1092,
+          "max": 1165.60009765625
+        },
+        "medianReductionMs": -23.400146484375,
+        "medianReductionPercent": -2.1011176717528386
+      }
+    },
+    "temperature": {
+      "A": {
+        "preLaunchBatteryC": {
+          "n": 6,
+          "median": 34.45,
+          "min": 33.3,
+          "max": 34.6
+        },
+        "missingBatteryTemperature": 0,
+        "preLaunchThermalStatus": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "B": {
+        "preLaunchBatteryC": {
+          "n": 6,
+          "median": 33.75,
+          "min": 33.4,
+          "max": 34.8
+        },
+        "missingBatteryTemperature": 0,
+        "preLaunchThermalStatus": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "optimizedApkRestored": true,
+    "limits": [
+      "Fresh process launches retain application data and filesystem caches; not cache-cold or first-install measurements.",
+      "The first segment stopped on a CDP observation failure; its six valid timed samples are retained. The continuation resumes the unfinished AAB suffix with same-PID bounded observer retries. Extra warmup/restoration launches and the observer failure are excluded, not relabeled as an App failure or zero-duration launch.",
+      "Authorized document navigation is an upper bound on backend availability, not an exact server-listen timestamp.",
+      "Usable is first observed enabled/hit-tested editor with native cover removed; requested 35 ms polling can be delayed by the WebView main thread.",
+      "Temperature and thermal status are sampled before each launch, not continuous thermal telemetry.",
+      "Six timed observations per APK are descriptive; this does not establish all-device or all-workload performance."
+    ]
+  },
+  "samples": [
+    {
+      "type": "sample",
+      "code": "A",
+      "block": 1,
+      "index": 1,
+      "warmup": false,
+      "pid": 19984,
+      "launchEpochMs": 1796231516962,
+      "amTotalMs": 214,
+      "env": {
+        "batteryC": 33.3,
+        "batteryPercent": 98,
+        "thermalStatus": 0
+      },
+      "valid": true,
+      "observed": {
+        "firstSample": 1796231522918,
+        "firstEditor": 1796231524017.9,
+        "firstUncovered": 1796231523878,
+        "timeOrigin": 1796231522891.5,
+        "sampleCount": 14,
+        "alreadyPresent": false,
+        "firstSampleState": {
+          "realPage": true,
+          "hidden": false,
+          "editor": false,
+          "uncovered": false,
+          "spinner": false,
+          "moduleLoader": true,
+          "workspaceHook": false,
+          "usable": false
+        },
+        "navigation": {
+          "startTime": 0,
+          "responseStart": 12.700000047683716,
+          "responseEnd": 16.399999976158142
+        },
+        "usableWallMs": 1796231524017.9
+      },
+      "metrics": {
+        "hostLaunchToObservedMs": 7248.5028999999995,
+        "intentToAuthorizedNavigationMs": 5929.5,
+        "intentToHomeResponseMs": 5945.89990234375,
+        "intentToUsableMs": 7055.89990234375,
+        "navigationToUsableMs": 1126.39990234375
+      },
+      "segment": "device",
+      "combinedBlock": 1
+    },
+    {
+      "type": "sample",
+      "code": "A",
+      "block": 1,
+      "index": 2,
+      "warmup": false,
+      "pid": 20446,
+      "launchEpochMs": 1796231527299,
+      "amTotalMs": 211,
+      "env": {
+        "batteryC": 33.3,
+        "batteryPercent": 98,
+        "thermalStatus": 0
+      },
+      "valid": true,
+      "observed": {
+        "firstSample": 1796231533179.1,
+        "firstEditor": 1796231534266.8,
+        "firstUncovered": 1796231534120.9001,
+        "timeOrigin": 1796231533157.6,
+        "sampleCount": 14,
+        "alreadyPresent": false,
+        "firstSampleState": {
+          "realPage": true,
+          "hidden": false,
+          "editor": false,
+          "uncovered": false,
+          "spinner": false,
+          "moduleLoader": true,
+          "workspaceHook": false,
+          "usable": false
+        },
+        "navigation": {
+          "startTime": 0,
+          "responseStart": 11.799999952316284,
+          "responseEnd": 13.299999952316284
+        },
+        "usableWallMs": 1796231534266.8
+      },
+      "metrics": {
+        "hostLaunchToObservedMs": 7145.337899999999,
+        "intentToAuthorizedNavigationMs": 5858.60009765625,
+        "intentToHomeResponseMs": 5871.900146484375,
+        "intentToUsableMs": 6967.800048828125,
+        "navigationToUsableMs": 1109.199951171875
+      },
+      "segment": "device",
+      "combinedBlock": 1
+    },
+    {
+      "type": "sample",
+      "code": "B",
+      "block": 2,
+      "index": 1,
+      "warmup": false,
+      "pid": 21774,
+      "launchEpochMs": 1796231559263,
+      "amTotalMs": 209,
+      "env": {
+        "batteryC": 33.4,
+        "batteryPercent": 98,
+        "thermalStatus": 0
+      },
+      "valid": true,
+      "observed": {
+        "firstSample": 1796231566013.3,
+        "firstEditor": 1796231567097.3,
+        "firstUncovered": 1796231566961.4,
+        "timeOrigin": 1796231565968.2,
+        "sampleCount": 14,
+        "alreadyPresent": false,
+        "firstSampleState": {
+          "realPage": true,
+          "hidden": false,
+          "editor": false,
+          "uncovered": false,
+          "spinner": false,
+          "moduleLoader": true,
+          "workspaceHook": false,
+          "usable": false
+        },
+        "navigation": {
+          "startTime": 0,
+          "responseStart": 10.800000071525574,
+          "responseEnd": 12.700000047683716
+        },
+        "usableWallMs": 1796231567097.3
+      },
+      "metrics": {
+        "hostLaunchToObservedMs": 8001.835700000011,
+        "intentToAuthorizedNavigationMs": 6705.199951171875,
+        "intentToHomeResponseMs": 6717.89990234375,
+        "intentToUsableMs": 7834.300048828125,
+        "navigationToUsableMs": 1129.10009765625
+      },
+      "segment": "device",
+      "combinedBlock": 2
+    },
+    {
+      "type": "sample",
+      "code": "B",
+      "block": 2,
+      "index": 2,
+      "warmup": false,
+      "pid": 22437,
+      "launchEpochMs": 1796231570338,
+      "amTotalMs": 215,
+      "env": {
+        "batteryC": 33.5,
+        "batteryPercent": 98,
+        "thermalStatus": 0
+      },
+      "valid": true,
+      "observed": {
+        "firstSample": 1796231577056.7,
+        "firstEditor": 1796231578106.5999,
+        "firstUncovered": 1796231577953.2,
+        "timeOrigin": 1796231576982.7,
+        "sampleCount": 13,
+        "alreadyPresent": false,
+        "firstSampleState": {
+          "realPage": true,
+          "hidden": false,
+          "editor": false,
+          "uncovered": false,
+          "spinner": false,
+          "moduleLoader": true,
+          "workspaceHook": false,
+          "usable": false
+        },
+        "navigation": {
+          "startTime": 0,
+          "responseStart": 9.099999904632568,
+          "responseEnd": 10.199999928474426
+        },
+        "usableWallMs": 1796231578106.5999
+      },
+      "metrics": {
+        "hostLaunchToObservedMs": 7944.024399999995,
+        "intentToAuthorizedNavigationMs": 6644.699951171875,
+        "intentToHomeResponseMs": 6654.89990234375,
+        "intentToUsableMs": 7768.599853515625,
+        "navigationToUsableMs": 1123.89990234375
+      },
+      "segment": "device",
+      "combinedBlock": 2
+    },
+    {
+      "type": "sample",
+      "code": "B",
+      "block": 3,
+      "index": 1,
+      "warmup": false,
+      "pid": 24394,
+      "launchEpochMs": 1796231603151,
+      "amTotalMs": 220,
+      "env": {
+        "batteryC": 33.7,
+        "batteryPercent": 98,
+        "thermalStatus": 0
+      },
+      "valid": true,
+      "observed": {
+        "firstSample": 1796231610035.7002,
+        "firstEditor": 1796231611060.7002,
+        "firstUncovered": 1796231610917.7002,
+        "timeOrigin": 1796231609915.6,
+        "sampleCount": 13,
+        "alreadyPresent": false,
+        "firstSampleState": {
+          "realPage": true,
+          "hidden": false,
+          "editor": false,
+          "uncovered": false,
+          "spinner": true,
+          "moduleLoader": true,
+          "workspaceHook": false,
+          "usable": false
+        },
+        "navigation": {
+          "startTime": 0,
+          "responseStart": 10,
+          "responseEnd": 11.399999976158142
+        },
+        "usableWallMs": 1796231611060.7002
+      },
+      "metrics": {
+        "hostLaunchToObservedMs": 8086.546500000011,
+        "intentToAuthorizedNavigationMs": 6764.60009765625,
+        "intentToHomeResponseMs": 6776,
+        "intentToUsableMs": 7909.7001953125,
+        "navigationToUsableMs": 1145.10009765625
+      },
+      "segment": "device",
+      "combinedBlock": 3
+    },
+    {
+      "type": "sample",
+      "code": "B",
+      "block": 3,
+      "index": 2,
+      "warmup": false,
+      "pid": 25091,
+      "launchEpochMs": 1796231614321,
+      "amTotalMs": 216,
+      "env": {
+        "batteryC": 33.8,
+        "batteryPercent": 98,
+        "thermalStatus": 0
+      },
+      "valid": true,
+      "observed": {
+        "firstSample": 1796231621221.7998,
+        "firstEditor": 1796231622070.4,
+        "firstUncovered": 1796231621935.0999,
+        "timeOrigin": 1796231620978.4,
+        "sampleCount": 12,
+        "alreadyPresent": false,
+        "firstSampleState": {
+          "realPage": true,
+          "hidden": false,
+          "editor": false,
+          "uncovered": false,
+          "spinner": true,
+          "moduleLoader": true,
+          "workspaceHook": false,
+          "usable": false
+        },
+        "navigation": {
+          "startTime": 0,
+          "responseStart": 10,
+          "responseEnd": 10.899999976158142
+        },
+        "usableWallMs": 1796231622070.4
+      },
+      "metrics": {
+        "hostLaunchToObservedMs": 7932.682700000005,
+        "intentToAuthorizedNavigationMs": 6657.39990234375,
+        "intentToHomeResponseMs": 6668.2998046875,
+        "intentToUsableMs": 7749.39990234375,
+        "navigationToUsableMs": 1092
+      },
+      "segment": "device",
+      "combinedBlock": 3
+    },
+    {
+      "type": "sample",
+      "code": "A",
+      "block": 1,
+      "index": 1,
+      "warmup": false,
+      "pid": 31757,
+      "launchEpochMs": 1796231867376,
+      "amTotalMs": 217,
+      "env": {
+        "batteryC": 34.4,
+        "batteryPercent": 98,
+        "thermalStatus": 0
+      },
+      "valid": true,
+      "observed": {
+        "firstSample": 1796231873333.9001,
+        "firstEditor": 1796231874380.1,
+        "firstUncovered": 1796231874380.1,
+        "timeOrigin": 1796231873294.1,
+        "sampleCount": 13,
+        "alreadyPresent": false,
+        "firstSampleState": {
+          "realPage": true,
+          "hidden": false,
+          "editor": false,
+          "uncovered": false,
+          "spinner": false,
+          "moduleLoader": true,
+          "workspaceHook": false,
+          "usable": false
+        },
+        "navigation": {
+          "startTime": 0,
+          "responseStart": 10.199999928474426,
+          "responseEnd": 11.899999976158142
+        },
+        "usableWallMs": 1796231874380.1
+      },
+      "metrics": {
+        "hostLaunchToObservedMs": 7183.692799999997,
+        "intentToAuthorizedNavigationMs": 5918.10009765625,
+        "intentToHomeResponseMs": 5930,
+        "intentToUsableMs": 7004.10009765625,
+        "navigationToUsableMs": 1086
+      },
+      "segment": "device-continuation",
+      "combinedBlock": 4
+    },
+    {
+      "type": "sample",
+      "code": "A",
+      "block": 1,
+      "index": 2,
+      "warmup": false,
+      "pid": 32233,
+      "launchEpochMs": 1796231877625,
+      "amTotalMs": 211,
+      "env": {
+        "batteryC": 34.5,
+        "batteryPercent": 98,
+        "thermalStatus": 0
+      },
+      "valid": true,
+      "observed": {
+        "firstSample": 1796231883671.2,
+        "firstEditor": 1796231884710.3,
+        "firstUncovered": 1796231884745.5,
+        "timeOrigin": 1796231883655.3,
+        "sampleCount": 15,
+        "alreadyPresent": false,
+        "firstSampleState": {
+          "realPage": true,
+          "hidden": false,
+          "editor": false,
+          "uncovered": false,
+          "spinner": false,
+          "moduleLoader": true,
+          "workspaceHook": false,
+          "usable": false
+        },
+        "navigation": {
+          "startTime": 0,
+          "responseStart": 8.600000023841858,
+          "responseEnd": 10.900000095367432
+        },
+        "usableWallMs": 1796231884745.5
+      },
+      "metrics": {
+        "hostLaunchToObservedMs": 7324.6567,
+        "intentToAuthorizedNavigationMs": 6030.300048828125,
+        "intentToHomeResponseMs": 6041.199951171875,
+        "intentToUsableMs": 7120.5,
+        "navigationToUsableMs": 1090.199951171875
+      },
+      "segment": "device-continuation",
+      "combinedBlock": 4
+    },
+    {
+      "type": "sample",
+      "code": "A",
+      "block": 2,
+      "index": 1,
+      "warmup": false,
+      "pid": 1696,
+      "launchEpochMs": 1796231908777,
+      "amTotalMs": 210,
+      "env": {
+        "batteryC": 34.5,
+        "batteryPercent": 98,
+        "thermalStatus": 0
+      },
+      "valid": true,
+      "observed": {
+        "firstSample": 1796231914699.5,
+        "firstEditor": 1796231915735.5999,
+        "firstUncovered": 1796231915735.5999,
+        "timeOrigin": 1796231914617.4,
+        "sampleCount": 12,
+        "alreadyPresent": false,
+        "firstSampleState": {
+          "realPage": true,
+          "hidden": false,
+          "editor": false,
+          "uncovered": false,
+          "spinner": false,
+          "moduleLoader": true,
+          "workspaceHook": false,
+          "usable": false
+        },
+        "navigation": {
+          "startTime": 0,
+          "responseStart": 10.5,
+          "responseEnd": 12
+        },
+        "usableWallMs": 1796231915735.5999
+      },
+      "metrics": {
+        "hostLaunchToObservedMs": 7137.178400000004,
+        "intentToAuthorizedNavigationMs": 5840.39990234375,
+        "intentToHomeResponseMs": 5852.39990234375,
+        "intentToUsableMs": 6958.599853515625,
+        "navigationToUsableMs": 1118.199951171875
+      },
+      "segment": "device-continuation",
+      "combinedBlock": 5
+    },
+    {
+      "type": "sample",
+      "code": "A",
+      "block": 2,
+      "index": 2,
+      "warmup": false,
+      "pid": 2598,
+      "launchEpochMs": 1796231918968,
+      "amTotalMs": 205,
+      "env": {
+        "batteryC": 34.6,
+        "batteryPercent": 98,
+        "thermalStatus": 0
+      },
+      "valid": true,
+      "observed": {
+        "firstSample": 1796231924899.4001,
+        "firstEditor": 1796231925996.2002,
+        "firstUncovered": 1796231925862.6,
+        "timeOrigin": 1796231924853.1,
+        "sampleCount": 14,
+        "alreadyPresent": false,
+        "firstSampleState": {
+          "realPage": true,
+          "hidden": false,
+          "editor": false,
+          "uncovered": false,
+          "spinner": false,
+          "moduleLoader": true,
+          "workspaceHook": false,
+          "usable": false
+        },
+        "navigation": {
+          "startTime": 0,
+          "responseStart": 10,
+          "responseEnd": 11.199999928474426
+        },
+        "usableWallMs": 1796231925996.2002
+      },
+      "metrics": {
+        "hostLaunchToObservedMs": 7206.368499999997,
+        "intentToAuthorizedNavigationMs": 5885.10009765625,
+        "intentToHomeResponseMs": 5896.300048828125,
+        "intentToUsableMs": 7028.2001953125,
+        "navigationToUsableMs": 1143.10009765625
+      },
+      "segment": "device-continuation",
+      "combinedBlock": 5
+    },
+    {
+      "type": "sample",
+      "code": "B",
+      "block": 3,
+      "index": 1,
+      "warmup": false,
+      "pid": 5763,
+      "launchEpochMs": 1796231951017,
+      "amTotalMs": 213,
+      "env": {
+        "batteryC": 34.7,
+        "batteryPercent": 98,
+        "thermalStatus": 0
+      },
+      "valid": true,
+      "observed": {
+        "firstSample": 1796231958024.5,
+        "firstEditor": 1796231958896.5,
+        "firstUncovered": 1796231958769.5,
+        "timeOrigin": 1796231957738.7,
+        "sampleCount": 12,
+        "alreadyPresent": false,
+        "firstSampleState": {
+          "realPage": true,
+          "hidden": false,
+          "editor": false,
+          "uncovered": false,
+          "spinner": true,
+          "moduleLoader": true,
+          "workspaceHook": false,
+          "usable": false
+        },
+        "navigation": {
+          "startTime": 0,
+          "responseStart": 11.199999928474426,
+          "responseEnd": 12
+        },
+        "usableWallMs": 1796231958896.5
+      },
+      "metrics": {
+        "hostLaunchToObservedMs": 8061.661199999988,
+        "intentToAuthorizedNavigationMs": 6721.699951171875,
+        "intentToHomeResponseMs": 6733.699951171875,
+        "intentToUsableMs": 7879.5,
+        "navigationToUsableMs": 1157.800048828125
+      },
+      "segment": "device-continuation",
+      "combinedBlock": 6
+    },
+    {
+      "type": "sample",
+      "code": "B",
+      "block": 3,
+      "index": 2,
+      "warmup": false,
+      "pid": 6762,
+      "launchEpochMs": 1796231962165,
+      "amTotalMs": 208,
+      "env": {
+        "batteryC": 34.8,
+        "batteryPercent": 98,
+        "thermalStatus": 0
+      },
+      "valid": true,
+      "observed": {
+        "firstSample": 1796231969150.3,
+        "firstEditor": 1796231970281.2002,
+        "firstUncovered": 1796231970281.2002,
+        "timeOrigin": 1796231969115.6,
+        "sampleCount": 14,
+        "alreadyPresent": false,
+        "firstSampleState": {
+          "realPage": true,
+          "hidden": false,
+          "editor": false,
+          "uncovered": false,
+          "spinner": false,
+          "moduleLoader": true,
+          "workspaceHook": false,
+          "usable": false
+        },
+        "navigation": {
+          "startTime": 0,
+          "responseStart": 27.600000023841858,
+          "responseEnd": 28.899999976158142
+        },
+        "usableWallMs": 1796231970281.2002
+      },
+      "metrics": {
+        "hostLaunchToObservedMs": 8294.646600000007,
+        "intentToAuthorizedNavigationMs": 6950.60009765625,
+        "intentToHomeResponseMs": 6979.5,
+        "intentToUsableMs": 8116.2001953125,
+        "navigationToUsableMs": 1165.60009765625
+      },
+      "segment": "device-continuation",
+      "combinedBlock": 6
+    }
+  ],
+  "excludedWarmupsAndRestoration": [
+    {
+      "code": "A",
+      "block": 1,
+      "index": 0,
+      "warmup": true,
+      "valid": true,
+      "metrics": {
+        "hostLaunchToObservedMs": 7448.788700000001,
+        "intentToAuthorizedNavigationMs": 5998.800048828125,
+        "intentToHomeResponseMs": 6012,
+        "intentToUsableMs": 7132.300048828125,
+        "navigationToUsableMs": 1133.5
+      }
+    },
+    {
+      "code": "B",
+      "block": 2,
+      "index": 0,
+      "warmup": true,
+      "valid": true,
+      "metrics": {
+        "hostLaunchToObservedMs": 8083.529799999997,
+        "intentToAuthorizedNavigationMs": 6747.699951171875,
+        "intentToHomeResponseMs": 6759.300048828125,
+        "intentToUsableMs": 7886.800048828125,
+        "navigationToUsableMs": 1139.10009765625
+      }
+    },
+    {
+      "code": "B",
+      "block": 3,
+      "index": 0,
+      "warmup": true,
+      "valid": true,
+      "metrics": {
+        "hostLaunchToObservedMs": 8055.6636,
+        "intentToAuthorizedNavigationMs": 6734.699951171875,
+        "intentToHomeResponseMs": 6747.599853515625,
+        "intentToUsableMs": 7881.099853515625,
+        "navigationToUsableMs": 1146.39990234375
+      }
+    },
+    {
+      "code": "A",
+      "block": 4,
+      "index": 0,
+      "warmup": true,
+      "valid": true,
+      "metrics": {
+        "hostLaunchToObservedMs": 7230.115699999995,
+        "intentToAuthorizedNavigationMs": 5901.89990234375,
+        "intentToHomeResponseMs": 5916.39990234375,
+        "intentToUsableMs": 7050.5,
+        "navigationToUsableMs": 1148.60009765625
+      }
+    },
+    {
+      "code": "B",
+      "block": 0,
+      "index": 0,
+      "warmup": true,
+      "valid": true,
+      "metrics": {
+        "hostLaunchToObservedMs": 8220.653500000015,
+        "intentToAuthorizedNavigationMs": 6774.800048828125,
+        "intentToHomeResponseMs": 6788.699951171875,
+        "intentToUsableMs": 7902.699951171875,
+        "navigationToUsableMs": 1127.89990234375
+      }
+    },
+    {
+      "code": "A",
+      "block": 1,
+      "index": 0,
+      "warmup": true,
+      "valid": true,
+      "metrics": {
+        "hostLaunchToObservedMs": 7522.395800000002,
+        "intentToAuthorizedNavigationMs": 6185.89990234375,
+        "intentToHomeResponseMs": 6200.699951171875,
+        "intentToUsableMs": 7345.89990234375,
+        "navigationToUsableMs": 1160
+      }
+    },
+    {
+      "code": "A",
+      "block": 2,
+      "index": 0,
+      "warmup": true,
+      "valid": true,
+      "metrics": {
+        "hostLaunchToObservedMs": 7127.9591,
+        "intentToAuthorizedNavigationMs": 5829.699951171875,
+        "intentToHomeResponseMs": 5842.199951171875,
+        "intentToUsableMs": 6950.300048828125,
+        "navigationToUsableMs": 1120.60009765625
+      }
+    },
+    {
+      "code": "B",
+      "block": 3,
+      "index": 0,
+      "warmup": true,
+      "valid": true,
+      "metrics": {
+        "hostLaunchToObservedMs": 8059.189199999993,
+        "intentToAuthorizedNavigationMs": 6744,
+        "intentToHomeResponseMs": 6757.699951171875,
+        "intentToUsableMs": 7853.60009765625,
+        "navigationToUsableMs": 1109.60009765625
+      }
+    },
+    {
+      "code": "B",
+      "block": 0,
+      "index": 0,
+      "warmup": true,
+      "valid": true,
+      "metrics": {
+        "hostLaunchToObservedMs": 8243.344299999997,
+        "intentToAuthorizedNavigationMs": 6954,
+        "intentToHomeResponseMs": 6968.5,
+        "intentToUsableMs": 8074.800048828125,
+        "navigationToUsableMs": 1120.800048828125
+      }
+    }
+  ],
+  "apkComparison": {
+    "counts": {
+      "beforeFiles": 401,
+      "afterFiles": 401,
+      "unionFiles": 401,
+      "equalFiles": 396,
+      "changedFiles": 5,
+      "addedFiles": 0,
+      "removedFiles": 0
+    },
+    "rootfs": {
+      "path": "assets/guest/rootfs.zip",
+      "equalUncompressedBytes": true,
+      "bytes": 306201772,
+      "sha256": "ee966c784a4cc640a7d035b7afa5d794382b9df09a91e8b3747c13824b487685",
+      "implication": "The entire packaged rootfs archive is byte-identical, including its packaged Node/DSH/userland tree."
+    },
+    "changed": [
+      {
+        "path": "assets/guest/plugin-file-transport.cjs",
+        "equalUncompressedBytes": false,
+        "before": {
+          "bytes": 4169,
+          "compressedBytes": 1786,
+          "sha256": "33c75d959e7688b47489d777f409a2174b6f15750faa0bd3bcd99e2e6072c050"
+        },
+        "after": {
+          "bytes": 4530,
+          "compressedBytes": 1870,
+          "sha256": "f224e5838ec845ec8acdc95aa62ec7215ae178ca4847078700bab0c08d6ffd79"
+        }
+      },
+      {
+        "path": "classes4.dex",
+        "equalUncompressedBytes": false,
+        "before": {
+          "bytes": 486344,
+          "compressedBytes": 486344,
+          "sha256": "3933384e5697ece719a40ca1c269fe0c5bf651c1c642a2d17dec4e3b0a077acd"
+        },
+        "after": {
+          "bytes": 488060,
+          "compressedBytes": 488060,
+          "sha256": "caa75f782a06dbbcf7321987297c4050d60a1cdbe4ced06c7e7e48fcc19d95b5"
+        }
+      },
+      {
+        "path": "lib/arm64-v8a/libsucrune_core.so",
+        "equalUncompressedBytes": false,
+        "before": {
+          "bytes": 2980000,
+          "compressedBytes": 1279564,
+          "sha256": "059c711640a85bf71296af455aef21264d305deeb9a21de38d58f0a682ed83fe"
+        },
+        "after": {
+          "bytes": 2980000,
+          "compressedBytes": 1279562,
+          "sha256": "5aec8dc752bb4f7410694650c63f6264fb1d610d907157c2aec735b9748f23fd"
+        }
+      },
+      {
+        "path": "lib/arm64-v8a/libsucrune_probe.so",
+        "equalUncompressedBytes": false,
+        "before": {
+          "bytes": 890880,
+          "compressedBytes": 465584,
+          "sha256": "2725681739a868fb22ebbdea1451ec1fa6f746ccc07401e848bcdc0f69cab400"
+        },
+        "after": {
+          "bytes": 907488,
+          "compressedBytes": 474702,
+          "sha256": "1bd742b8ef5130c335d66b433708984f1662852bf0091f809f79d9beb48a4811"
+        }
+      },
+      {
+        "path": "lib/arm64-v8a/libsucrune_runner.so",
+        "equalUncompressedBytes": false,
+        "before": {
+          "bytes": 709992,
+          "compressedBytes": 379366,
+          "sha256": "1da72f0f7de8650e767d78f6f64f31e1d6f7df8097b67e23a1731a74710fb2dc"
+        },
+        "after": {
+          "bytes": 725616,
+          "compressedBytes": 387943,
+          "sha256": "20d770e15c5574c7c3ef055be93dc53be9beac26431ab5c6fe2ea0102d3de10f"
+        }
+      }
+    ]
+  },
+  "restore": {
+    "ok": true,
+    "sha256": "d159da181aaa46f942f8f3e7e4c51ddbf5ce492d84599da5e85685ba4d830f70",
+    "pid": 7590,
+    "interactive": true,
+    "metrics": {
+      "hostLaunchToObservedMs": 8243.344299999997,
+      "intentToAuthorizedNavigationMs": 6954,
+      "intentToHomeResponseMs": 6968.5,
+      "intentToUsableMs": 8074.800048828125,
+      "navigationToUsableMs": 1120.800048828125
+    }
+  },
+  "observerFailure": {
+    "code": "cdp_document_changed",
+    "cause": "Unknown: the first driver collapsed protocol/JS/missing-value failures into one code; not sufficient evidence of navigation or an App crash.",
+    "handling": "Retained all six successful timed observations from the first segment, continued remaining AAB blocks; failed observation, extra warmup and restoration launches excluded."
+  },
+  "interpretation": "Integrated APK is slower to interactive chat in this setup. APK differences include native runtime, Kotlin handoff wait and plugin file transport; no single-component attribution is established."
+}

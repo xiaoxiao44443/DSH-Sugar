@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "observed": "baseline-v3",
+  "evidence": "device/sugar-baseline-v3/stdout.log",
+  "successfulBeforeFailure": [
+    "two real registered workspaces",
+    "sync and async FS",
+    "1MiB+17 binary roundtrip",
+    "stat/fstat and FD close",
+    "opendir",
+    "glob",
+    "read-only rejection",
+    "real project child spawn/exit/close",
+    "cross-workspace FD rejection"
+  ],
+  "failure": {
+    "phase": "cancel-child-error",
+    "elapsedMs": 4245,
+    "code": "ENOTSUP",
+    "requestedSignal": "SIGTERM",
+    "defaultTimeoutMs": 700,
+    "interpretation": "Consistent with guest_processes.c direct-child path without scope bus rejecting signals except 0/SIGKILL/SIGCONT; scope bus path separately supports SIGTERM."
+  },
+  "nonExit": {
+    "phase": "fixture-failed",
+    "elapsedMs": 4514,
+    "reason": "The timeout signal failed; fixture rejected on ChildProcess error before close, leaving its owned live child/stdio. Both workspace cleanup and file transport close did finish.",
+    "sourceReferences": [
+      "native/guest_processes.c:482-498",
+      "native/project_scope.c:169",
+      "app/src/main/assets/guest/plugin-process.cjs:38-40"
+    ]
+  },
+  "revisedFixture": {
+    "timeoutMs": 5000,
+    "killSignal": "SIGKILL",
+    "requiresRemoteReadyMarker": true,
+    "requiresCloseSignal": "SIGKILL",
+    "waitCloseEvenAfterSignalError": true,
+    "requiresNoActiveProcessWrap": true,
+    "forceProcessExit": false,
+    "productionChanged": false
+  },
+  "apkSha256": "3bcccff863515f4d36ee9732657ad513287bd34b5391438d2d8f4fabc86aba93"
+}

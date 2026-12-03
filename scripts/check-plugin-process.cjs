@@ -1,6 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),{Worker}=require('node:worker_threads'),{once}=require('node:events');
 const {promisify}=require('node:util'),path=require('node:path');
+require('./check-plugin-file-transport.cjs');
 async function main(){
  const assets=path.resolve(__dirname,'../app/src/main/assets/guest');
  const server=new Worker(path.join(__dirname,'plugin-process-fixture.cjs'),{workerData:{assets}});

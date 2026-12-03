@@ -7,6 +7,7 @@ window.__ModuleLoader__.load({
       if (window !== window.top || location.protocol !== 'http:' || location.hostname !== '127.0.0.1') return;
       const {sessions, workspaces, uiWorkspace, layout, sidebarRight} = ctx;
       const past = [], future = [];
+      let restorationTarget, restorationHome, restorationEligible=false;
       let current, waitingHome, busy = false, disposed = false, frame = 0, lastState = '';
 
       // DSH's start page is a workspace's reusable blank session, including its unsent draft.
@@ -147,6 +148,7 @@ window.__ModuleLoader__.load({
         if (disposed || busy) return;
         openNotification();
         const page = read();
+        if (restorationEligible && page && !same(page,restorationTarget)) restorationEligible=false;
         if (page && !same(page, current)) {
           // Closing DSH's own file panel or global page should leave a forward entry as well.
           if (current && same(parent(current), page) &&
@@ -511,7 +513,9 @@ window.__ModuleLoader__.load({
         // The shell's page history excludes the temporary workspace menu. An exact bookmark
         // still retains the open drawer when a caller explicitly needs to restore that UI.
         const page = current, drawer = includeDrawer && drawerOpen();
-        if (!page) return null;
+        return page ? pageBookmark(page,drawer) : null;
+      }
+      function pageBookmark(page,drawer=false) {
         const canReach = () => !disposed && reachable(page);
         const mark = {
           key: routeKey(page, drawer),
@@ -567,9 +571,76 @@ window.__ModuleLoader__.load({
         }
         void sessions.refresh().catch(error => console.warn('DSH session list refresh failed:', error));
       }
-      const navigation = {action, state, dispose, canStage, previewTarget, checkpoint, bookmark, beginPanelDrag, sessionRemoved,
+      // Restore only route identities backed by current services, never resource content.
+      // The initial DSH selection store restores the main session before this plugin runs;
+      // the same API also handles the ordinary (non-preloaded) document fallback.
+      function exportPage() {
+        if (disposed || busy) return null;
+        const page = read();
+        if (!page) return null;
+        return {id:page.id ?? null,workspace:page.workspace ?? null,home:page.home,
+          panel:page.panel,right:page.right,tab:page.tab ?? null};
+      }
+      function restored() {
+        const page=read();
+        if (!restorationTarget && page) {
+          restorationTarget={...page};
+          restorationEligible=true;
+          const workspace=page.workspace ?? entries()[0]?.workspaceId;
+          restorationHome=home(workspace);
+          const item=entries().find(entry=>entry.workspaceId===workspace);
+          const blank=item?.sessionIds.find(id=>canReopenBlank({...restorationHome,id}));
+          if (blank) restorationHome.id=blank;
+          // Seed identities without visiting home or creating a blank session.
+          past.length=0;future.length=0;
+          if (!page.home || page.panel || page.right) push(past,restorationHome);
+        }
+        current=page;publish();return 'applied';
+      }
+      function restorationBackBookmarks() {
+        if (disposed || busy || !restorationEligible || !restorationTarget || !same(read(),restorationTarget) ||
+            !restorationHome || !reachable(restorationHome)) return [];
+        const page=restorationTarget;
+        if (page.home && !page.panel && !page.right) return [];
+        const marks=[pageBookmark(restorationHome)];
+        if ((page.panel || page.right) && !same(base(page),restorationHome)) marks.push(pageBookmark(base(page)));
+        return marks;
+      }
+      function restorePage(page) {
+        if (disposed || window.__sugarNotificationSession) return 'cancelled';
+        if (!readyToReveal()) return 'waiting';
+        if (!page || typeof page !== 'object') return 'unavailable';
+        const identifier = value => typeof value === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(value);
+        const panel = page.panel;
+        if (panel !== null && panel !== undefined &&
+            !(typeof panel === 'string' && /^[A-Za-z0-9_@./:-]{1,192}$/.test(panel) && !panel.includes('://'))) return 'unavailable';
+        if (page.id != null && !identifier(page.id) || page.tab != null && !identifier(page.tab) ||
+            page.workspace != null && !identifier(page.workspace)) return 'unavailable';
+        const here = read();
+        if (!here) return 'waiting';
+        const id = page.id || here.id;
+        if (!id || workspaces.list.getSnapshot().archivedSessionIds.includes(id)) return 'unavailable';
+        const row = sessions.list.getSnapshot().byId[id], address = sessions.subagentAddress(id);
+        if (!row && !address) return 'unavailable';
+        if (page.workspace && !entries().some(item => item.workspaceId === page.workspace && item.sessionIds.includes(id))) return 'unavailable';
+        // Opening an existing session uses the original validated DSH navigation service.
+        if (here.id !== id) uiWorkspace.openSession(address ?? id);
+        if (read()?.id !== id) return 'waiting';
+        try {
+          if (layout.panelInfo.getSnapshot().activePanelId !== (panel ?? null)) layout.selectPanel(panel ?? null);
+          if (panel) return restored();
+          if (sidebarRight.mounted.getSnapshot() !== id) return 'waiting';
+          if (page.right === true && page.tab && !sidebarRight.openTabs.getSnapshot().some(tab => tab.sessionId === id && tab.tabId === page.tab)) return 'unavailable';
+          if (sidebarRight.isExpanded() !== (page.right === true)) sidebarRight.toggleExpanded();
+          if (page.right === true && page.tab && sidebarRight.active()?.id !== page.tab) sidebarRight.focus(page.tab);
+          return restored();
+        } catch { return 'unavailable'; }
+      }
+
+      const navigation = {exportPage, restorePage, restorationBackBookmarks, action, state, dispose, canStage, previewTarget, checkpoint, bookmark, beginPanelDrag, sessionRemoved,
         openNotification, openConversation, openPetVoiceSettings};
       window.SugarNavigation = navigation;
+      window.__SugarPageRestore?.connect(navigation);
       observe();
 
       function dispose() {

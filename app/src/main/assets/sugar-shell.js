@@ -138,6 +138,23 @@
   }
   function record(entry, nativeReturn = false) {
     if (!entry || visit?.key === entry.key) return;
+    // A restored page is the first visible visit. Seed its normal return path
+    // without opening the home page or creating a blank session during startup.
+    if (!visit && !tab && !past.length && !future.length && entry.mark) {
+      const marks = window.SugarNavigation?.restorationBackBookmarks?.();
+      if (Array.isArray(marks)) {
+        const seeds = [], keys = new Set([entry.key]);
+        for (const mark of marks) {
+          if (!mark?.key || !mark.reachable?.()) continue;
+          const key = 'dsh/' + mark.key;
+          if (keys.has(key)) continue;
+          keys.add(key);
+          seeds.push({key, mark});
+        }
+        for (const seed of seeds.slice(0, -1)) push(past, seed);
+        if (seeds.length) visit = seeds.at(-1);
+      }
+    }
     const returning = nativeReturn && visit?.mark && past.at(-1)?.key === entry.key;
     if (returning) {
       past.pop(); push(future, visit);

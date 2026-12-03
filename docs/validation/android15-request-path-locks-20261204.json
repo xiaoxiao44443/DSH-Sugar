@@ -1,0 +1,1911 @@
+{
+  "schema": 1,
+  "status": "complete_candidates_not_integrated",
+  "decision": {
+    "negativeStat": "not_integrated_no_reliable_gain",
+    "connectionReference": "not_integrated_no_reliable_gain",
+    "basis": "Neither candidate shows consistent gain across complete ABC-CBA startup order halves and App microbenchmark evidence; finite-sample decision, not proof of universal regression.",
+    "integrateOnCorrectnessAlone": false,
+    "interpretGrossSpansAsPureLockWait": false,
+    "assumeStablePerformanceFromSingleBatch": false
+  },
+  "separation": {
+    "negativeStatAndConnectionCandidates": "built_and_measured_separately",
+    "diagnosticAndFormalTiming": "never_pooled",
+    "lockAndPathSamplerPopulations": "separate_denominators",
+    "nestedSpans": "registry_mutex_acquire within acquire_total; pathwalk/final_metadata within dispatch; stat_pathwalk within pathwalk; never sum overlaps",
+    "uiReadiness": "CDP_DOM_observation_only_not_physical_or_native_overlay"
+  },
+  "knownEvidence": {
+    "baselineSugarApkSha256": "47f863770e7d6ad6f963424629eb5db8d4d12c34a6ff87172fca7d5901552fa1",
+    "baselineProbeApkSha256": "aedebae3e7eb955a46e69bfa5bed3411be9c95cfaa1e3ec8f4b2bd494464f0ac",
+    "sameNativeLibrariesConfirmed": true,
+    "nodeRootfsFilesVerified": 29,
+    "nodeRootfsManifestSha256": "4f2d09cc6f0195d91474be88fc51f3681492dbdfea01647753af1dc6e9529cd1",
+    "diagnosticApk": {
+      "path": "E:/project/some-idea/.tmp/sugar-request-next-20261204/request-diag.apk",
+      "sha256": "65e33c8dbf243f31f7c2109b3285129576e7c180b40a58ffccf6c7efc5c4cb12",
+      "sourceManifest": "diagnostic/source-manifest.json",
+      "buildManifest": "matched-build/diagnostic/manifest.json",
+      "buildPackageAudit": "review/diagnostic-build-package-audit.json",
+      "hookReview": "inprocess_chain reported no marker, errno, or request/response behavior blocker",
+      "status": "frozen_diagnostic_only"
+    }
+  },
+  "pendingData": {},
+  "limitations": [
+    "Four timed startup launches per variant on one device; ABC-CBA only partially controls order, thermal and scheduling variation. All samples retained.",
+    "Warmups remain separate. First fixture installation timeout produced no benchmark samples; full retry group is the analyzed microbenchmark.",
+    "UI readiness is a CDP DOM observation, including webpage boot indicator disappearance; not physical screen/native overlay readiness or all asynchronous work.",
+    "Last-false/first-true interval is an observation bracket, not a strict physical display uncertainty bound; medians of stages are not additive.",
+    "Diagnostic build wall times are not formal candidate performance evidence; counters, TLS/PID checks and clocks perturb sampled and unsampled execution.",
+    "Manager lock gross spans are not pure blocked wait and do not cover guest locks, VMA/pointer checks or isolated IPC/scheduling cost.",
+    "Registry acquisition is within acquire_total; pathwalk/final_metadata within dispatch; stat_pathwalk within pathwalk. Never add nested estimates.",
+    "Separate path and stage-salted lock samplers use actual completed sample denominators. Sample mean times calls is extrapolation, not exact total or strict upper bound.",
+    "Pathwalk includes host syscalls, permissions and symlinks. Final metadata includes snapshots/link handling/reply formatting, not isolated eligible fstatat cost.",
+    "1291 eligible stat requests permit at most 1291 fewer host queries in this workload, no fewer broker requests; no cross-request metadata cache.",
+    "Microbenchmark scores are medians of six batch means per process, then medians of four independent process scores; direct pread may bypass broker.",
+    "No reliable gain supports not integrating these candidates, not a claim that either algorithm always regresses or all future optimization is exhausted."
+  ],
+  "sourceReferences": [
+    "review/micro-readiness.json",
+    "review/candidate-semantics.json",
+    "diagnostic/frozen-manifest.json",
+    "device-request-diag/diagnostic-summary.json",
+    "device-micro-retry1/independent-summary.json",
+    "device-micro-retry1/order-comparisons.json",
+    "review/diag-micro-audit.json",
+    "negative-stat/tests/device-results.json",
+    "connection/review/device-verification.json",
+    "device-three-startup/independent-summary.json",
+    "device-three-startup/results.jsonl",
+    "device-three-startup/plan.json",
+    "summarize-three-startup.py",
+    "run-three-startup.cjs",
+    "review/three-summary-selfcheck.json",
+    "final-phone.json",
+    "source-baseline-verification.json",
+    "verify-source.py",
+    "device-micro/failure.json",
+    "device-micro/plan.json",
+    "device-micro-retry1/restored.json",
+    "review/final-outcome-audit.json"
+  ],
+  "measuredEvidence": {
+    "diagnostic": {
+      "source": "device-request-diag/diagnostic-summary.json",
+      "sha256": "1edaffb9bb86520e00c6e39fc526c46fe147cc71a3cdade86b68355616a4e529",
+      "warmups": 1,
+      "measured": 2,
+      "policy": "baseline_no_reuse",
+      "formalPerformanceEvidence": false,
+      "nativeWindowMs": [
+        4613.91104,
+        4617.68354
+      ],
+      "requestCounts": [
+        {
+          "requests": 65813,
+          "selected_requests": 1043,
+          "stat_requests": 33496,
+          "selected_stats": 525,
+          "flags_zero": 21703,
+          "flags_nofollow": 11793,
+          "flags_other": 0,
+          "result_ok": 27472,
+          "result_enoent": 6024,
+          "result_eacces": 0,
+          "result_enotdir": 0,
+          "result_einval": 0,
+          "result_ebadf": 0,
+          "result_eloop": 0,
+          "result_other": 0,
+          "eligible": 1291,
+          "eligible_bound": 0,
+          "eligible_trailing": 0,
+          "eligible_after_symlink": 0,
+          "eligible_then_enoent": 1291,
+          "eligible_then_ok": 0,
+          "eligible_then_other": 0,
+          "positive_snapshot": 15653,
+          "stat_walk_enoent": 4517,
+          "stat_walk_eacces": 0,
+          "stat_walk_enotdir": 0,
+          "stat_walk_other": 0,
+          "stat_walk_provider": 0,
+          "clock_errors": 0
+        },
+        {
+          "requests": 65813,
+          "selected_requests": 1043,
+          "stat_requests": 33496,
+          "selected_stats": 521,
+          "flags_zero": 21703,
+          "flags_nofollow": 11793,
+          "flags_other": 0,
+          "result_ok": 27472,
+          "result_enoent": 6024,
+          "result_eacces": 0,
+          "result_enotdir": 0,
+          "result_einval": 0,
+          "result_ebadf": 0,
+          "result_eloop": 0,
+          "result_other": 0,
+          "eligible": 1291,
+          "eligible_bound": 0,
+          "eligible_trailing": 0,
+          "eligible_after_symlink": 0,
+          "eligible_then_enoent": 1291,
+          "eligible_then_ok": 0,
+          "eligible_then_other": 0,
+          "positive_snapshot": 15653,
+          "stat_walk_enoent": 4517,
+          "stat_walk_eacces": 0,
+          "stat_walk_enotdir": 0,
+          "stat_walk_other": 0,
+          "stat_walk_provider": 0,
+          "clock_errors": 0
+        }
+      ],
+      "maximumRemovableHostQueries": 1291,
+      "eligiblePercentOfStat": 3.8541915452591353,
+      "removableBrokerRequests": 0,
+      "pathStages": [
+        {
+          "namespace_acquire": {
+            "calls": 56321,
+            "selected": 901,
+            "valid": 901,
+            "sampledSumNs": 374467,
+            "grossMeanUs": 0.4156126526082131,
+            "grossMinUs": 0.208,
+            "grossMaxUs": 4.375,
+            "estimatedAllCallsMs": 23.40772020754717
+          },
+          "namespace_release": {
+            "calls": 56321,
+            "selected": 901,
+            "valid": 901,
+            "sampledSumNs": 318477,
+            "grossMeanUs": 0.35347058823529415,
+            "grossMinUs": 0.156,
+            "grossMaxUs": 1.25,
+            "estimatedAllCallsMs": 19.907817
+          },
+          "workspace_dispatch": {
+            "calls": 65771,
+            "selected": 1042,
+            "valid": 1042,
+            "sampledSumNs": 9024539,
+            "grossMeanUs": 8.660785988483685,
+            "grossMinUs": 0.312,
+            "grossMaxUs": 67.5,
+            "estimatedAllCallsMs": 569.6285552485605
+          },
+          "pathwalk": {
+            "calls": 43441,
+            "selected": 671,
+            "valid": 671,
+            "sampledSumNs": 6746406,
+            "grossMeanUs": 10.054256333830104,
+            "grossMinUs": 0.208,
+            "grossMaxUs": 63.437,
+            "estimatedAllCallsMs": 436.76694939791355
+          },
+          "stat_pathwalk": {
+            "calls": 33496,
+            "selected": 525,
+            "valid": 525,
+            "sampledSumNs": 5115150,
+            "grossMeanUs": 9.743142857142857,
+            "grossMinUs": 0.208,
+            "grossMaxUs": 63.437,
+            "estimatedAllCallsMs": 326.3563131428571
+          },
+          "final_metadata": {
+            "calls": 28979,
+            "selected": 459,
+            "valid": 459,
+            "sampledSumNs": 623130,
+            "grossMeanUs": 1.3575816993464052,
+            "grossMinUs": 0.0,
+            "grossMaxUs": 16.615,
+            "estimatedAllCallsMs": 39.34136006535948
+          }
+        },
+        {
+          "namespace_acquire": {
+            "calls": 56321,
+            "selected": 900,
+            "valid": 900,
+            "sampledSumNs": 383832,
+            "grossMeanUs": 0.42648,
+            "grossMinUs": 0.208,
+            "grossMaxUs": 15.0,
+            "estimatedAllCallsMs": 24.01978008
+          },
+          "namespace_release": {
+            "calls": 56321,
+            "selected": 900,
+            "valid": 900,
+            "sampledSumNs": 326932,
+            "grossMeanUs": 0.3632577777777778,
+            "grossMinUs": 0.156,
+            "grossMaxUs": 8.906,
+            "estimatedAllCallsMs": 20.45904130222222
+          },
+          "workspace_dispatch": {
+            "calls": 65771,
+            "selected": 1042,
+            "valid": 1042,
+            "sampledSumNs": 8943173,
+            "grossMeanUs": 8.58269961612284,
+            "grossMinUs": 0.312,
+            "grossMaxUs": 96.093,
+            "estimatedAllCallsMs": 564.4927364520153
+          },
+          "pathwalk": {
+            "calls": 43441,
+            "selected": 666,
+            "valid": 666,
+            "sampledSumNs": 6565892,
+            "grossMeanUs": 9.858696696696697,
+            "grossMinUs": 0.208,
+            "grossMaxUs": 50.469,
+            "estimatedAllCallsMs": 428.27164320120124
+          },
+          "stat_pathwalk": {
+            "calls": 33496,
+            "selected": 521,
+            "valid": 521,
+            "sampledSumNs": 5049800,
+            "grossMeanUs": 9.692514395393475,
+            "grossMinUs": 0.208,
+            "grossMaxUs": 50.469,
+            "estimatedAllCallsMs": 324.66046218809987
+          },
+          "final_metadata": {
+            "calls": 28979,
+            "selected": 455,
+            "valid": 455,
+            "sampledSumNs": 601252,
+            "grossMeanUs": 1.3214329670329672,
+            "grossMinUs": 0.0,
+            "grossMaxUs": 17.5,
+            "estimatedAllCallsMs": 38.29380595164835
+          }
+        }
+      ],
+      "lockStages": [
+        {
+          "acquire_total": {
+            "name": "acquire_total",
+            "calls": 131627,
+            "selected": 2113,
+            "valid": 2113,
+            "sum": 127839,
+            "min": 0,
+            "max": 312,
+            "clock_errors": 0,
+            "overflows": 0,
+            "grossMeanUs": 0.06050118315191671,
+            "estimatedAllCallsMs": 7.9635892347373405
+          },
+          "registry_mutex_acquire": {
+            "name": "registry_mutex_acquire",
+            "calls": 131627,
+            "selected": 2035,
+            "valid": 2035,
+            "sum": 88344,
+            "min": 0,
+            "max": 260,
+            "clock_errors": 0,
+            "overflows": 0,
+            "grossMeanUs": 0.04341228501228501,
+            "estimatedAllCallsMs": 5.71422883931204
+          },
+          "transaction_mutex_acquire": {
+            "name": "transaction_mutex_acquire",
+            "calls": 131627,
+            "selected": 2067,
+            "valid": 2067,
+            "sum": 88336,
+            "min": 0,
+            "max": 157,
+            "clock_errors": 0,
+            "overflows": 0,
+            "grossMeanUs": 0.0427363328495404,
+            "estimatedAllCallsMs": 5.625255283986454
+          },
+          "release": {
+            "name": "release",
+            "calls": 131627,
+            "selected": 2053,
+            "valid": 2053,
+            "sum": 85049,
+            "min": 0,
+            "max": 157,
+            "clock_errors": 0,
+            "overflows": 0,
+            "grossMeanUs": 0.041426692644909884,
+            "estimatedAllCallsMs": 5.452871272771553
+          }
+        },
+        {
+          "acquire_total": {
+            "name": "acquire_total",
+            "calls": 131627,
+            "selected": 2113,
+            "valid": 2113,
+            "sum": 121829,
+            "min": 0,
+            "max": 573,
+            "clock_errors": 0,
+            "overflows": 0,
+            "grossMeanUs": 0.05765688594415523,
+            "estimatedAllCallsMs": 7.58920292617132
+          },
+          "registry_mutex_acquire": {
+            "name": "registry_mutex_acquire",
+            "calls": 131627,
+            "selected": 2035,
+            "valid": 2035,
+            "sum": 84042,
+            "min": 0,
+            "max": 157,
+            "clock_errors": 0,
+            "overflows": 0,
+            "grossMeanUs": 0.04129828009828009,
+            "estimatedAllCallsMs": 5.4359687144963145
+          },
+          "transaction_mutex_acquire": {
+            "name": "transaction_mutex_acquire",
+            "calls": 131627,
+            "selected": 2067,
+            "valid": 2067,
+            "sum": 87700,
+            "min": 0,
+            "max": 157,
+            "clock_errors": 0,
+            "overflows": 0,
+            "grossMeanUs": 0.04242864054184809,
+            "estimatedAllCallsMs": 5.584754668601839
+          },
+          "release": {
+            "name": "release",
+            "calls": 131627,
+            "selected": 2053,
+            "valid": 2053,
+            "sum": 84886,
+            "min": 0,
+            "max": 208,
+            "clock_errors": 0,
+            "overflows": 0,
+            "grossMeanUs": 0.04134729663906478,
+            "estimatedAllCallsMs": 5.44242061471018
+          }
+        }
+      ],
+      "environment": {
+        "policyReportedRanges": {
+          "0.scaling_cur_freq": [
+            1363200,
+            2745600
+          ],
+          "0.scaling_min_freq": [
+            556800,
+            556800
+          ],
+          "0.scaling_max_freq": [
+            2400000,
+            3072000
+          ],
+          "6.scaling_cur_freq": [
+            1017600,
+            2438400
+          ],
+          "6.scaling_min_freq": [
+            1017600,
+            1017600
+          ],
+          "6.scaling_max_freq": [
+            2438400,
+            3513600
+          ]
+        },
+        "thermalServiceStatuses": [
+          0
+        ],
+        "wakefulness": [
+          "Awake"
+        ],
+        "allReportedCpuSensorC": [
+          37.4,
+          62.7
+        ],
+        "allReportedBatterySensorC": [
+          29.6,
+          32.8
+        ],
+        "limitation": "Before/after snapshots, not continuous in-window observations; duplicate named thermal sensors retained. Dynamic frequency and order effects remain possible."
+      },
+      "unmeasuredLayers": [
+        {
+          "layer": "guest_state_lock",
+          "source": "shell_runtime.c:2823",
+          "detail": "SIGSYS handler takes shared guest FD/VMA/signal state_lock before executable-PC validation. Neither acquisition nor total hold duration is timed."
+        },
+        {
+          "layer": "guest_VMA_and_pointer_validation",
+          "sources": [
+            "shell_runtime.c:602",
+            "shell_runtime.c:210",
+            "guest_space.c:167",
+            "guest_space.c:180"
+          ],
+          "detail": "Executable resume, path copy page checks and covered/access are outside manager dispatch. VMA access is protected by guest state_lock, not a separately measured VMA lock."
+        },
+        {
+          "layer": "guest_channel_lookup_and_transaction_lock",
+          "sources": [
+            "broker_transport.c:398",
+            "broker_channel.c:69"
+          ],
+          "detail": "Original client lock_channel calls acquire with no diagnostic context; only manager wrappers collect request_locks."
+        },
+        {
+          "layer": "scheduling_and_transport_wait",
+          "sources": [
+            "broker_transport.c:38",
+            "broker_transport.c:84",
+            "broker_transport.c:181"
+          ],
+          "detail": "No scheduler trace, thread CPU subtraction, per-recv/poll span or client-to-manager paired timestamps in this diagnostic."
+        }
+      ]
+    },
+    "micro": {
+      "source": "device-micro-retry1/independent-summary.json",
+      "sha256": "2f66d6cbcd511307342d8d3514d60249cbd62624dd92e7fb0e43717241d1a623",
+      "orderComparisonsSource": "device-micro-retry1/order-comparisons.json",
+      "orderComparisonsSha256": "51412ad41ecff65c2e2e48e603a21bcd954e8e97da20e362cac323db4fc37dd9",
+      "counts": {
+        "blocks": 6,
+        "independentGuestProcesses": 12,
+        "casesPerProcess": 10,
+        "measuredBatchesPerCasePerProcess": 6,
+        "warmupBatchesPerCasePerProcess": 2
+      },
+      "sequence": [
+        "baseline",
+        "negative-stat",
+        "connection",
+        "connection",
+        "negative-stat",
+        "baseline"
+      ],
+      "scope": "Ordinary App manager and isolated Linux worker; warmed, repeated complete Node file operations. Each process case median is one independent run score.",
+      "orderComparisons": [
+        {
+          "case": "stat_same_deep",
+          "baseline": {
+            "medianUs": 51.56750866666667,
+            "rangeUs": [
+              50.590781,
+              53.69484333333334
+            ],
+            "deltaPercent": 0
+          },
+          "negative-stat": {
+            "medianUs": 53.86492166666667,
+            "rangeUs": [
+              51.70251733333334,
+              55.51319433333333
+            ],
+            "deltaPercent": 4.4551560845231375
+          },
+          "connection": {
+            "medianUs": 52.00972216666666,
+            "rangeUs": [
+              50.843888666666665,
+              53.94263866666667
+            ],
+            "deltaPercent": 0.8575428820082553
+          },
+          "forward": {
+            "negativePercent": 4.4551560845231375,
+            "connectionPercent": 3.616432869363728
+          },
+          "reverse": {
+            "negativePercent": 2.8096752088933474,
+            "connectionPercent": -2.248132167452821
+          }
+        },
+        {
+          "case": "stat_many_deep",
+          "baseline": {
+            "medianUs": 50.023602499999996,
+            "rangeUs": [
+              48.54161433333333,
+              52.637586999999996
+            ],
+            "deltaPercent": 0
+          },
+          "negative-stat": {
+            "medianUs": 50.700356,
+            "rangeUs": [
+              47.10078133333333,
+              53.47395833333333
+            ],
+            "deltaPercent": 1.3528683784819417
+          },
+          "connection": {
+            "medianUs": 50.799097,
+            "rangeUs": [
+              49.48539933333333,
+              52.71767366666667
+            ],
+            "deltaPercent": 1.5502572010882343
+          },
+          "forward": {
+            "negativePercent": -1.5308758346150864,
+            "connectionPercent": 0.6660181933033194
+          },
+          "reverse": {
+            "negativePercent": 2.333940916376709,
+            "connectionPercent": 1.9120373896663878
+          }
+        },
+        {
+          "case": "fstat_open_readonly",
+          "baseline": {
+            "medianUs": 34.71970483333334,
+            "rangeUs": [
+              31.872292,
+              36.71333366666667
+            ],
+            "deltaPercent": 0
+          },
+          "negative-stat": {
+            "medianUs": 35.32138883333333,
+            "rangeUs": [
+              30.913159333333333,
+              35.991284666666665
+            ],
+            "deltaPercent": 1.7329755621146026
+          },
+          "connection": {
+            "medianUs": 36.48544266666667,
+            "rangeUs": [
+              35.33,
+              37.03947933333334
+            ],
+            "deltaPercent": 5.085693676860115
+          },
+          "forward": {
+            "negativePercent": -2.4512157617944563,
+            "connectionPercent": 7.184069478270705
+          },
+          "reverse": {
+            "negativePercent": 1.7329755621146026,
+            "connectionPercent": 3.439099417459035
+          }
+        },
+        {
+          "case": "pread_4k_direct",
+          "baseline": {
+            "medianUs": 3.4603818333333334,
+            "rangeUs": [
+              3.403472333333333,
+              3.6407636666666665
+            ],
+            "deltaPercent": 0
+          },
+          "negative-stat": {
+            "medianUs": 3.396762,
+            "rangeUs": [
+              3.2944790000000004,
+              3.5110936666666666
+            ],
+            "deltaPercent": -1.8385206141268373
+          },
+          "connection": {
+            "medianUs": 3.5022741666666666,
+            "rangeUs": [
+              3.449739333333333,
+              3.5667709999999997
+            ],
+            "deltaPercent": 1.2106274784415616
+          },
+          "forward": {
+            "negativePercent": -1.0284064296708362,
+            "connectionPercent": 2.0459058936706853
+          },
+          "reverse": {
+            "negativePercent": -4.158805752560224,
+            "connectionPercent": -1.1882228383374271
+          }
+        },
+        {
+          "case": "open_close_many",
+          "baseline": {
+            "medianUs": 89.069913,
+            "rangeUs": [
+              86.75013899999999,
+              90.32045133333332
+            ],
+            "deltaPercent": 0
+          },
+          "negative-stat": {
+            "medianUs": 90.06909716666668,
+            "rangeUs": [
+              89.80033,
+              92.85303833333333
+            ],
+            "deltaPercent": 1.121797622802978
+          },
+          "connection": {
+            "medianUs": 91.25833349999999,
+            "rangeUs": [
+              85.15166666666667,
+              92.33815966666667
+            ],
+            "deltaPercent": 2.4569693921223434
+          },
+          "forward": {
+            "negativePercent": 0.9115800463472157,
+            "connectionPercent": 2.3747471146966292
+          },
+          "reverse": {
+            "negativePercent": 3.3663248599023587,
+            "connectionPercent": 0.31781884947870154
+          }
+        },
+        {
+          "case": "readfile_4k_many",
+          "baseline": {
+            "medianUs": 131.63743066666666,
+            "rangeUs": [
+              117.24965333333334,
+              144.02097333333333
+            ],
+            "deltaPercent": 0
+          },
+          "negative-stat": {
+            "medianUs": 136.33034733333335,
+            "rangeUs": [
+              126.17895866666667,
+              136.86534666666668
+            ],
+            "deltaPercent": 3.5650321059138124
+          },
+          "connection": {
+            "medianUs": 130.63496533333335,
+            "rangeUs": [
+              126.19833333333332,
+              137.06430533333332
+            ],
+            "deltaPercent": -0.7615351714602814
+          },
+          "forward": {
+            "negativePercent": 0.17449735972423497,
+            "connectionPercent": -1.8537688918640605
+          },
+          "reverse": {
+            "negativePercent": 4.238082595716852,
+            "connectionPercent": 1.99829036469934
+          }
+        },
+        {
+          "case": "realpath_native_deep",
+          "baseline": {
+            "medianUs": 374.9126733333333,
+            "rangeUs": [
+              368.6285426666667,
+              381.15361199999995
+            ],
+            "deltaPercent": 0
+          },
+          "negative-stat": {
+            "medianUs": 365.10312466666664,
+            "rangeUs": [
+              344.38118,
+              379.5825693333333
+            ],
+            "deltaPercent": -2.6164889491332444
+          },
+          "connection": {
+            "medianUs": 377.7547913333333,
+            "rangeUs": [
+              372.9766666666667,
+              382.46333333333337
+            ],
+            "deltaPercent": 0.758074667023334
+          },
+          "forward": {
+            "negativePercent": -3.378038587582388,
+            "connectionPercent": -0.03907170605922383
+          },
+          "reverse": {
+            "negativePercent": -2.676329714526049,
+            "connectionPercent": 1.5644299713574172
+          }
+        },
+        {
+          "case": "missing_stat_deep",
+          "baseline": {
+            "medianUs": 49.6884375,
+            "rangeUs": [
+              45.711979,
+              51.41534733333333
+            ],
+            "deltaPercent": 0
+          },
+          "negative-stat": {
+            "medianUs": 48.51157966666666,
+            "rangeUs": [
+              47.725416666666675,
+              50.147066
+            ],
+            "deltaPercent": -2.3684742216603993
+          },
+          "connection": {
+            "medianUs": 49.511632,
+            "rangeUs": [
+              48.496771,
+              50.502378333333326
+            ],
+            "deltaPercent": -0.35582825481280667
+          },
+          "forward": {
+            "negativePercent": -5.313694054993912,
+            "connectionPercent": -0.7384470101280072
+          },
+          "reverse": {
+            "negativePercent": 4.000336819352235,
+            "connectionPercent": 2.392521409713644
+          }
+        },
+        {
+          "case": "readdir_names_64",
+          "baseline": {
+            "medianUs": 218.51015833333335,
+            "rangeUs": [
+              217.67673666666667,
+              235.40017666666665
+            ],
+            "deltaPercent": 0
+          },
+          "negative-stat": {
+            "medianUs": 216.39158,
+            "rangeUs": [
+              205.16562666666664,
+              223.98663
+            ],
+            "deltaPercent": -0.9695559920383623
+          },
+          "connection": {
+            "medianUs": 234.18151166666667,
+            "rangeUs": [
+              205.88159666666667,
+              245.12569333333334
+            ],
+            "deltaPercent": 7.171910657547986
+          },
+          "forward": {
+            "negativePercent": -3.1515433727660302,
+            "connectionPercent": 3.2802878727961504
+          },
+          "reverse": {
+            "negativePercent": -3.176740481428564,
+            "connectionPercent": 3.2975416826900528
+          }
+        },
+        {
+          "case": "readdir_types_64",
+          "baseline": {
+            "medianUs": 224.98533166666667,
+            "rangeUs": [
+              208.11371333333332,
+              236.2145833333333
+            ],
+            "deltaPercent": 0
+          },
+          "negative-stat": {
+            "medianUs": 240.7425333333333,
+            "rangeUs": [
+              239.50225666666665,
+              245.42344
+            ],
+            "deltaPercent": 7.003657327319535
+          },
+          "connection": {
+            "medianUs": 232.61944333333332,
+            "rangeUs": [
+              224.90103999999997,
+              242.52656
+            ],
+            "deltaPercent": 3.3931597273982206
+          },
+          "forward": {
+            "negativePercent": 8.969437568719684,
+            "connectionPercent": 6.034104140831897
+          },
+          "reverse": {
+            "negativePercent": 7.18282338847025,
+            "connectionPercent": 2.594988597846548
+          }
+        }
+      ],
+      "environment": {
+        "policyReportedRanges": {
+          "0.scaling_cur_freq": [
+            1555200,
+            2400000
+          ],
+          "0.scaling_min_freq": [
+            556800,
+            1785600
+          ],
+          "0.scaling_max_freq": [
+            2400000,
+            3072000
+          ],
+          "6.scaling_cur_freq": [
+            1017600,
+            1958400
+          ],
+          "6.scaling_min_freq": [
+            1017600,
+            1958400
+          ],
+          "6.scaling_max_freq": [
+            3513600,
+            3801600
+          ]
+        },
+        "thermalServiceStatuses": [
+          0
+        ],
+        "wakefulness": [
+          "Awake"
+        ],
+        "allReportedCpuSensorC": [
+          35,
+          59.2
+        ],
+        "allReportedBatterySensorC": [
+          29.6,
+          32.6
+        ],
+        "limitation": "Before/after snapshots, not continuous in-window observations; duplicate named thermal sensors retained. Dynamic frequency and order effects remain possible."
+      },
+      "sampleExclusions": 0,
+      "conclusion": "No consistent gain across cases and order halves; missing-stat -2.368% combined reverses from -5.314% forward to +4.000% reverse.",
+      "formalStartupInference": false
+    },
+    "correctness": {
+      "negativeStat": {
+        "schema": 1,
+        "scope": "Real ARM64 broker regression under Shell UID, not App startup acceptance",
+        "runnerSha256": "63c859ae98073f1bf817ab33da39de0ac6c46afc119c4c8242861804f64079ba",
+        "created": true,
+        "tests": [
+          {
+            "policy": "baseline",
+            "sha256": "7ffe845ff6475036014540bef4ca22557e0cc2bbe4e03eb13fd9bfdf38a77ea4",
+            "passed": true,
+            "exitCode": 0,
+            "receipts": {
+              "retained": {
+                "mode": "reuse",
+                "checks": 157,
+                "ordinaryLeafFstatat": 1,
+                "providerStats": 4,
+                "fdRestored": true,
+                "removedOwnedFixture": true,
+                "uid": 2000
+              },
+              "negative": {
+                "policy": "baseline",
+                "retainedChecks": 157,
+                "addedChecks": 168,
+                "cases": 23,
+                "missingLeafFstatat": 2,
+                "raceFstatat": 2,
+                "raceResult": 0,
+                "providerMissingStats": 2,
+                "fdRestored": true,
+                "removedOwnedFixture": true,
+                "uid": 2000
+              }
+            },
+            "stdoutSha256": "e257a69ad6ac46e4602aa4465d8a99e74364b2e9dc1018951ad6686d8b617c43",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "policy": "candidate",
+            "sha256": "aa1377028b7e162c3bd74e635dd447106aca6a85764a38b0ae36579350133aaa",
+            "passed": true,
+            "exitCode": 0,
+            "receipts": {
+              "retained": {
+                "mode": "reuse",
+                "checks": 157,
+                "ordinaryLeafFstatat": 1,
+                "providerStats": 4,
+                "fdRestored": true,
+                "removedOwnedFixture": true,
+                "uid": 2000
+              },
+              "negative": {
+                "policy": "negative",
+                "retainedChecks": 157,
+                "addedChecks": 168,
+                "cases": 23,
+                "missingLeafFstatat": 1,
+                "raceFstatat": 1,
+                "raceResult": -2,
+                "providerMissingStats": 2,
+                "fdRestored": true,
+                "removedOwnedFixture": true,
+                "uid": 2000
+              }
+            },
+            "stdoutSha256": "e41df662896a0f6547e9cd6093d3cf61e13c75ba83d5a0a18a598d62399f28dd",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        ],
+        "cleanup": true,
+        "passed": true,
+        "buildSha256": "32981ae9da1c128f50e9be690e819fb7208a8d976612c2f7d21229000c7113d8",
+        "ownedRoot": "/data/local/tmp/sugar-negative-stat-20261204-0b78da4c550ce803f4bcfb73f8faa457"
+      },
+      "connection": {
+        "passed": true,
+        "sourceVerificationSha256": "f51ee52ef9107c9d98443de20f5beeb0f307cfd88fb8d8f847dd4738cbe4c6fa",
+        "receiptSha256": "d06194f9b506536bf4f4afe2411594477d9c39893d2013546bb6489239f4eb5b",
+        "blocking": {
+          "checks": 4895,
+          "originalCases": 4,
+          "additionalCases": 2
+        },
+        "auto": {
+          "checks": 4895,
+          "originalCases": 4,
+          "additionalCases": 2
+        },
+        "publicTransportGroups": 6,
+        "exitCodes": [
+          0,
+          0,
+          0
+        ],
+        "stderrEmpty": true,
+        "ownedDirectoryRemoved": true,
+        "scope": "Actual ARM64 Shell UID protocol/correctness checks; not ordinary App performance or end-to-end guest isolation acceptance.",
+        "limitations": [
+          "No performance assertion before matched App benchmarks.",
+          "Held API is private to the manager serve owner; external detach/close during a bound lifetime remains unsupported."
+        ]
+      }
+    },
+    "intermediateRestoration": {
+      "probe": {
+        "probeHash": "aedebae3e7eb955a46e69bfa5bed3411be9c95cfaa1e3ec8f4b2bd494464f0ac",
+        "instrumentation": "new owned test APK retained if installed; no app uninstall",
+        "fixtureHash": "7731cdd224297de4cb252046c104053c6673e9290b8f73297c5af03a1c0c17a8"
+      },
+      "sugarAfterDiagnostic": {
+        "type": "restored",
+        "sha256": "47f863770e7d6ad6f963424629eb5db8d4d12c34a6ff87172fca7d5901552fa1"
+      },
+      "finalFormalRestorationPending": false
+    },
+    "formalStartup": {
+      "primaryMetric": "intentToUsableMs",
+      "sequence": [
+        "baseline",
+        "negative-stat",
+        "connection",
+        "connection",
+        "negative-stat",
+        "baseline"
+      ],
+      "timedLaunches": 12,
+      "warmupLaunches": 6,
+      "groups": {
+        "baseline": {
+          "apkSha256": "47f863770e7d6ad6f963424629eb5db8d4d12c34a6ff87172fca7d5901552fa1",
+          "independentTimedLaunches": 4,
+          "warmupLaunches": 2,
+          "formal": {
+            "intentToUsableMs": {
+              "n": 4,
+              "medianMs": 7150.8499755859375,
+              "minMs": 7051.699951171875,
+              "maxMs": 7209.099853515625,
+              "valuesMs": [
+                7162.5,
+                7051.699951171875,
+                7209.099853515625,
+                7139.199951171875
+              ]
+            },
+            "intentToNavigationMs": {
+              "n": 4,
+              "medianMs": 6014.8499755859375,
+              "minMs": 5991.10009765625,
+              "maxMs": 6076.300048828125,
+              "valuesMs": [
+                5991.10009765625,
+                6076.300048828125,
+                6031.699951171875,
+                5998
+              ]
+            },
+            "navigationToUsableMs": {
+              "n": 4,
+              "medianMs": 1156.2999267578125,
+              "minMs": 975.39990234375,
+              "maxMs": 1177.39990234375,
+              "valuesMs": [
+                1171.39990234375,
+                975.39990234375,
+                1177.39990234375,
+                1141.199951171875
+              ]
+            }
+          },
+          "warm": {
+            "intentToUsableMs": {
+              "n": 2,
+              "medianMs": 7634.199951171875,
+              "minMs": 7115.300048828125,
+              "maxMs": 8153.099853515625,
+              "valuesMs": [
+                8153.099853515625,
+                7115.300048828125
+              ]
+            },
+            "intentToNavigationMs": {
+              "n": 2,
+              "medianMs": 6500.8499755859375,
+              "minMs": 6009.300048828125,
+              "maxMs": 6992.39990234375,
+              "valuesMs": [
+                6992.39990234375,
+                6009.300048828125
+              ]
+            },
+            "navigationToUsableMs": {
+              "n": 2,
+              "medianMs": 1133.3499755859375,
+              "minMs": 1106,
+              "maxMs": 1160.699951171875,
+              "valuesMs": [
+                1160.699951171875,
+                1106
+              ]
+            }
+          },
+          "observedReadinessWindowMs": {
+            "n": 4,
+            "medianMs": 35.7498779296875,
+            "minMs": 35.599853515625,
+            "maxMs": 35.800048828125,
+            "valuesMs": [
+              35.7998046875,
+              35.599853515625,
+              35.699951171875,
+              35.800048828125
+            ]
+          },
+          "batteryC": {
+            "values": [
+              33.1,
+              33.3,
+              33.4,
+              35,
+              35.1,
+              35.2
+            ]
+          },
+          "blocks": [
+            {
+              "index": 0,
+              "name": "baseline",
+              "warmUsableMs": 8153.099853515625,
+              "formal": {
+                "intentToUsableMs": {
+                  "n": 2,
+                  "medianMs": 7107.0999755859375,
+                  "minMs": 7051.699951171875,
+                  "maxMs": 7162.5,
+                  "valuesMs": [
+                    7162.5,
+                    7051.699951171875
+                  ]
+                },
+                "intentToNavigationMs": {
+                  "n": 2,
+                  "medianMs": 6033.7000732421875,
+                  "minMs": 5991.10009765625,
+                  "maxMs": 6076.300048828125,
+                  "valuesMs": [
+                    5991.10009765625,
+                    6076.300048828125
+                  ]
+                },
+                "navigationToUsableMs": {
+                  "n": 2,
+                  "medianMs": 1073.39990234375,
+                  "minMs": 975.39990234375,
+                  "maxMs": 1171.39990234375,
+                  "valuesMs": [
+                    1171.39990234375,
+                    975.39990234375
+                  ]
+                }
+              }
+            },
+            {
+              "index": 5,
+              "name": "baseline",
+              "warmUsableMs": 7115.300048828125,
+              "formal": {
+                "intentToUsableMs": {
+                  "n": 2,
+                  "medianMs": 7174.14990234375,
+                  "minMs": 7139.199951171875,
+                  "maxMs": 7209.099853515625,
+                  "valuesMs": [
+                    7209.099853515625,
+                    7139.199951171875
+                  ]
+                },
+                "intentToNavigationMs": {
+                  "n": 2,
+                  "medianMs": 6014.8499755859375,
+                  "minMs": 5998,
+                  "maxMs": 6031.699951171875,
+                  "valuesMs": [
+                    6031.699951171875,
+                    5998
+                  ]
+                },
+                "navigationToUsableMs": {
+                  "n": 2,
+                  "medianMs": 1159.2999267578125,
+                  "minMs": 1141.199951171875,
+                  "maxMs": 1177.39990234375,
+                  "valuesMs": [
+                    1177.39990234375,
+                    1141.199951171875
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "negative-stat": {
+          "apkSha256": "744967d9938c4354153095ea63d97986abc4a4827fdef591ba1cea0834b5d30a",
+          "independentTimedLaunches": 4,
+          "warmupLaunches": 2,
+          "formal": {
+            "intentToUsableMs": {
+              "n": 4,
+              "medianMs": 7112.199951171875,
+              "minMs": 6794.699951171875,
+              "maxMs": 7500.599853515625,
+              "valuesMs": [
+                6794.699951171875,
+                7192.300048828125,
+                7500.599853515625,
+                7032.099853515625
+              ]
+            },
+            "intentToNavigationMs": {
+              "n": 4,
+              "medianMs": 6040.5999755859375,
+              "minMs": 5842.39990234375,
+              "maxMs": 6339.699951171875,
+              "valuesMs": [
+                5842.39990234375,
+                6195,
+                6339.699951171875,
+                5886.199951171875
+              ]
+            },
+            "navigationToUsableMs": {
+              "n": 4,
+              "medianMs": 1071.5999755859375,
+              "minMs": 952.300048828125,
+              "maxMs": 1160.89990234375,
+              "valuesMs": [
+                952.300048828125,
+                997.300048828125,
+                1160.89990234375,
+                1145.89990234375
+              ]
+            }
+          },
+          "warm": {
+            "intentToUsableMs": {
+              "n": 2,
+              "medianMs": 7348.3499755859375,
+              "minMs": 7296.300048828125,
+              "maxMs": 7400.39990234375,
+              "valuesMs": [
+                7296.300048828125,
+                7400.39990234375
+              ]
+            },
+            "intentToNavigationMs": {
+              "n": 2,
+              "medianMs": 6251.4000244140625,
+              "minMs": 6091.800048828125,
+              "maxMs": 6411,
+              "valuesMs": [
+                6091.800048828125,
+                6411
+              ]
+            },
+            "navigationToUsableMs": {
+              "n": 2,
+              "medianMs": 1096.949951171875,
+              "minMs": 989.39990234375,
+              "maxMs": 1204.5,
+              "valuesMs": [
+                1204.5,
+                989.39990234375
+              ]
+            }
+          },
+          "observedReadinessWindowMs": {
+            "n": 4,
+            "medianMs": 38.699951171875,
+            "minMs": 35.7998046875,
+            "maxMs": 43.900146484375,
+            "valuesMs": [
+              41,
+              43.900146484375,
+              36.39990234375,
+              35.7998046875
+            ]
+          },
+          "batteryC": {
+            "values": [
+              33.6,
+              33.7,
+              33.8,
+              34.8,
+              34.9,
+              34.9
+            ]
+          },
+          "blocks": [
+            {
+              "index": 1,
+              "name": "negative-stat",
+              "warmUsableMs": 7296.300048828125,
+              "formal": {
+                "intentToUsableMs": {
+                  "n": 2,
+                  "medianMs": 6993.5,
+                  "minMs": 6794.699951171875,
+                  "maxMs": 7192.300048828125,
+                  "valuesMs": [
+                    6794.699951171875,
+                    7192.300048828125
+                  ]
+                },
+                "intentToNavigationMs": {
+                  "n": 2,
+                  "medianMs": 6018.699951171875,
+                  "minMs": 5842.39990234375,
+                  "maxMs": 6195,
+                  "valuesMs": [
+                    5842.39990234375,
+                    6195
+                  ]
+                },
+                "navigationToUsableMs": {
+                  "n": 2,
+                  "medianMs": 974.800048828125,
+                  "minMs": 952.300048828125,
+                  "maxMs": 997.300048828125,
+                  "valuesMs": [
+                    952.300048828125,
+                    997.300048828125
+                  ]
+                }
+              }
+            },
+            {
+              "index": 4,
+              "name": "negative-stat",
+              "warmUsableMs": 7400.39990234375,
+              "formal": {
+                "intentToUsableMs": {
+                  "n": 2,
+                  "medianMs": 7266.349853515625,
+                  "minMs": 7032.099853515625,
+                  "maxMs": 7500.599853515625,
+                  "valuesMs": [
+                    7500.599853515625,
+                    7032.099853515625
+                  ]
+                },
+                "intentToNavigationMs": {
+                  "n": 2,
+                  "medianMs": 6112.949951171875,
+                  "minMs": 5886.199951171875,
+                  "maxMs": 6339.699951171875,
+                  "valuesMs": [
+                    6339.699951171875,
+                    5886.199951171875
+                  ]
+                },
+                "navigationToUsableMs": {
+                  "n": 2,
+                  "medianMs": 1153.39990234375,
+                  "minMs": 1145.89990234375,
+                  "maxMs": 1160.89990234375,
+                  "valuesMs": [
+                    1160.89990234375,
+                    1145.89990234375
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "connection": {
+          "apkSha256": "56269f42b6787c4b4ff506e2f733aa053d5b9e32524ca0e10ac90e947cc5453b",
+          "independentTimedLaunches": 4,
+          "warmupLaunches": 2,
+          "formal": {
+            "intentToUsableMs": {
+              "n": 4,
+              "medianMs": 7202.1500244140625,
+              "minMs": 6986.5,
+              "maxMs": 7315.39990234375,
+              "valuesMs": [
+                7095.300048828125,
+                7309,
+                7315.39990234375,
+                6986.5
+              ]
+            },
+            "intentToNavigationMs": {
+              "n": 4,
+              "medianMs": 6060.7999267578125,
+              "minMs": 5940.699951171875,
+              "maxMs": 6174.699951171875,
+              "valuesMs": [
+                5940.699951171875,
+                6133.39990234375,
+                6174.699951171875,
+                5988.199951171875
+              ]
+            },
+            "navigationToUsableMs": {
+              "n": 4,
+              "medianMs": 1147.6500244140625,
+              "minMs": 998.300048828125,
+              "maxMs": 1175.60009765625,
+              "valuesMs": [
+                1154.60009765625,
+                1175.60009765625,
+                1140.699951171875,
+                998.300048828125
+              ]
+            }
+          },
+          "warm": {
+            "intentToUsableMs": {
+              "n": 2,
+              "medianMs": 7589.449951171875,
+              "minMs": 7215,
+              "maxMs": 7963.89990234375,
+              "valuesMs": [
+                7215,
+                7963.89990234375
+              ]
+            },
+            "intentToNavigationMs": {
+              "n": 2,
+              "medianMs": 6433.6500244140625,
+              "minMs": 6056.300048828125,
+              "maxMs": 6811,
+              "valuesMs": [
+                6056.300048828125,
+                6811
+              ]
+            },
+            "navigationToUsableMs": {
+              "n": 2,
+              "medianMs": 1155.7999267578125,
+              "minMs": 1152.89990234375,
+              "maxMs": 1158.699951171875,
+              "valuesMs": [
+                1158.699951171875,
+                1152.89990234375
+              ]
+            }
+          },
+          "observedReadinessWindowMs": {
+            "n": 4,
+            "medianMs": 35.7501220703125,
+            "minMs": 35.5,
+            "maxMs": 35.800048828125,
+            "valuesMs": [
+              35.800048828125,
+              35.7001953125,
+              35.800048828125,
+              35.5
+            ]
+          },
+          "batteryC": {
+            "values": [
+              33.9,
+              34.1,
+              34.2,
+              34.4,
+              34.5,
+              34.7
+            ]
+          },
+          "blocks": [
+            {
+              "index": 2,
+              "name": "connection",
+              "warmUsableMs": 7215,
+              "formal": {
+                "intentToUsableMs": {
+                  "n": 2,
+                  "medianMs": 7202.1500244140625,
+                  "minMs": 7095.300048828125,
+                  "maxMs": 7309,
+                  "valuesMs": [
+                    7095.300048828125,
+                    7309
+                  ]
+                },
+                "intentToNavigationMs": {
+                  "n": 2,
+                  "medianMs": 6037.0499267578125,
+                  "minMs": 5940.699951171875,
+                  "maxMs": 6133.39990234375,
+                  "valuesMs": [
+                    5940.699951171875,
+                    6133.39990234375
+                  ]
+                },
+                "navigationToUsableMs": {
+                  "n": 2,
+                  "medianMs": 1165.10009765625,
+                  "minMs": 1154.60009765625,
+                  "maxMs": 1175.60009765625,
+                  "valuesMs": [
+                    1154.60009765625,
+                    1175.60009765625
+                  ]
+                }
+              }
+            },
+            {
+              "index": 3,
+              "name": "connection",
+              "warmUsableMs": 7963.89990234375,
+              "formal": {
+                "intentToUsableMs": {
+                  "n": 2,
+                  "medianMs": 7150.949951171875,
+                  "minMs": 6986.5,
+                  "maxMs": 7315.39990234375,
+                  "valuesMs": [
+                    7315.39990234375,
+                    6986.5
+                  ]
+                },
+                "intentToNavigationMs": {
+                  "n": 2,
+                  "medianMs": 6081.449951171875,
+                  "minMs": 5988.199951171875,
+                  "maxMs": 6174.699951171875,
+                  "valuesMs": [
+                    6174.699951171875,
+                    5988.199951171875
+                  ]
+                },
+                "navigationToUsableMs": {
+                  "n": 2,
+                  "medianMs": 1069.5,
+                  "minMs": 998.300048828125,
+                  "maxMs": 1140.699951171875,
+                  "valuesMs": [
+                    1140.699951171875,
+                    998.300048828125
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      },
+      "comparisons": {
+        "negative-stat": {
+          "intentToUsableMs": {
+            "candidateMinusBaselineMs": -38.6500244140625,
+            "percent": -0.5404955291471558
+          },
+          "intentToNavigationMs": {
+            "candidateMinusBaselineMs": 25.75,
+            "percent": 0.4281071033279016
+          },
+          "navigationToUsableMs": {
+            "candidateMinusBaselineMs": -84.699951171875,
+            "percent": -7.325084886009458
+          }
+        },
+        "connection": {
+          "intentToUsableMs": {
+            "candidateMinusBaselineMs": 51.300048828125,
+            "percent": 0.7173979177758083
+          },
+          "intentToNavigationMs": {
+            "candidateMinusBaselineMs": 45.949951171875,
+            "percent": 0.7639417667669957
+          },
+          "navigationToUsableMs": {
+            "candidateMinusBaselineMs": -8.64990234375,
+            "percent": -0.7480673606893418
+          }
+        }
+      },
+      "orderComparisons": [
+        {
+          "label": "forward-ABC",
+          "scope": "Two-launch block medians; order contrast, not matched identical process pairs.",
+          "comparisons": {
+            "negative-stat": {
+              "candidateMinusBaselineMs": -113.5999755859375,
+              "percent": -1.598401260375848
+            },
+            "connection": {
+              "candidateMinusBaselineMs": 95.050048828125,
+              "percent": 1.3373956909940476
+            }
+          }
+        },
+        {
+          "label": "reverse-CBA",
+          "scope": "Two-launch block medians; order contrast, not matched identical process pairs.",
+          "comparisons": {
+            "negative-stat": {
+              "candidateMinusBaselineMs": 92.199951171875,
+              "percent": 1.2851690085504686
+            },
+            "connection": {
+              "candidateMinusBaselineMs": -23.199951171875,
+              "percent": -0.3233825817369085
+            }
+          }
+        }
+      ],
+      "blocks": [
+        {
+          "index": 0,
+          "name": "baseline",
+          "warmUsableMs": 8153.099853515625,
+          "formal": {
+            "intentToUsableMs": {
+              "n": 2,
+              "medianMs": 7107.0999755859375,
+              "minMs": 7051.699951171875,
+              "maxMs": 7162.5,
+              "valuesMs": [
+                7162.5,
+                7051.699951171875
+              ]
+            },
+            "intentToNavigationMs": {
+              "n": 2,
+              "medianMs": 6033.7000732421875,
+              "minMs": 5991.10009765625,
+              "maxMs": 6076.300048828125,
+              "valuesMs": [
+                5991.10009765625,
+                6076.300048828125
+              ]
+            },
+            "navigationToUsableMs": {
+              "n": 2,
+              "medianMs": 1073.39990234375,
+              "minMs": 975.39990234375,
+              "maxMs": 1171.39990234375,
+              "valuesMs": [
+                1171.39990234375,
+                975.39990234375
+              ]
+            }
+          }
+        },
+        {
+          "index": 1,
+          "name": "negative-stat",
+          "warmUsableMs": 7296.300048828125,
+          "formal": {
+            "intentToUsableMs": {
+              "n": 2,
+              "medianMs": 6993.5,
+              "minMs": 6794.699951171875,
+              "maxMs": 7192.300048828125,
+              "valuesMs": [
+                6794.699951171875,
+                7192.300048828125
+              ]
+            },
+            "intentToNavigationMs": {
+              "n": 2,
+              "medianMs": 6018.699951171875,
+              "minMs": 5842.39990234375,
+              "maxMs": 6195,
+              "valuesMs": [
+                5842.39990234375,
+                6195
+              ]
+            },
+            "navigationToUsableMs": {
+              "n": 2,
+              "medianMs": 974.800048828125,
+              "minMs": 952.300048828125,
+              "maxMs": 997.300048828125,
+              "valuesMs": [
+                952.300048828125,
+                997.300048828125
+              ]
+            }
+          }
+        },
+        {
+          "index": 2,
+          "name": "connection",
+          "warmUsableMs": 7215,
+          "formal": {
+            "intentToUsableMs": {
+              "n": 2,
+              "medianMs": 7202.1500244140625,
+              "minMs": 7095.300048828125,
+              "maxMs": 7309,
+              "valuesMs": [
+                7095.300048828125,
+                7309
+              ]
+            },
+            "intentToNavigationMs": {
+              "n": 2,
+              "medianMs": 6037.0499267578125,
+              "minMs": 5940.699951171875,
+              "maxMs": 6133.39990234375,
+              "valuesMs": [
+                5940.699951171875,
+                6133.39990234375
+              ]
+            },
+            "navigationToUsableMs": {
+              "n": 2,
+              "medianMs": 1165.10009765625,
+              "minMs": 1154.60009765625,
+              "maxMs": 1175.60009765625,
+              "valuesMs": [
+                1154.60009765625,
+                1175.60009765625
+              ]
+            }
+          }
+        },
+        {
+          "index": 3,
+          "name": "connection",
+          "warmUsableMs": 7963.89990234375,
+          "formal": {
+            "intentToUsableMs": {
+              "n": 2,
+              "medianMs": 7150.949951171875,
+              "minMs": 6986.5,
+              "maxMs": 7315.39990234375,
+              "valuesMs": [
+                7315.39990234375,
+                6986.5
+              ]
+            },
+            "intentToNavigationMs": {
+              "n": 2,
+              "medianMs": 6081.449951171875,
+              "minMs": 5988.199951171875,
+              "maxMs": 6174.699951171875,
+              "valuesMs": [
+                6174.699951171875,
+                5988.199951171875
+              ]
+            },
+            "navigationToUsableMs": {
+              "n": 2,
+              "medianMs": 1069.5,
+              "minMs": 998.300048828125,
+              "maxMs": 1140.699951171875,
+              "valuesMs": [
+                1140.699951171875,
+                998.300048828125
+              ]
+            }
+          }
+        },
+        {
+          "index": 4,
+          "name": "negative-stat",
+          "warmUsableMs": 7400.39990234375,
+          "formal": {
+            "intentToUsableMs": {
+              "n": 2,
+              "medianMs": 7266.349853515625,
+              "minMs": 7032.099853515625,
+              "maxMs": 7500.599853515625,
+              "valuesMs": [
+                7500.599853515625,
+                7032.099853515625
+              ]
+            },
+            "intentToNavigationMs": {
+              "n": 2,
+              "medianMs": 6112.949951171875,
+              "minMs": 5886.199951171875,
+              "maxMs": 6339.699951171875,
+              "valuesMs": [
+                6339.699951171875,
+                5886.199951171875
+              ]
+            },
+            "navigationToUsableMs": {
+              "n": 2,
+              "medianMs": 1153.39990234375,
+              "minMs": 1145.89990234375,
+              "maxMs": 1160.89990234375,
+              "valuesMs": [
+                1160.89990234375,
+                1145.89990234375
+              ]
+            }
+          }
+        },
+        {
+          "index": 5,
+          "name": "baseline",
+          "warmUsableMs": 7115.300048828125,
+          "formal": {
+            "intentToUsableMs": {
+              "n": 2,
+              "medianMs": 7174.14990234375,
+              "minMs": 7139.199951171875,
+              "maxMs": 7209.099853515625,
+              "valuesMs": [
+                7209.099853515625,
+                7139.199951171875
+              ]
+            },
+            "intentToNavigationMs": {
+              "n": 2,
+              "medianMs": 6014.8499755859375,
+              "minMs": 5998,
+              "maxMs": 6031.699951171875,
+              "valuesMs": [
+                6031.699951171875,
+                5998
+              ]
+            },
+            "navigationToUsableMs": {
+              "n": 2,
+              "medianMs": 1159.2999267578125,
+              "minMs": 1141.199951171875,
+              "maxMs": 1177.39990234375,
+              "valuesMs": [
+                1177.39990234375,
+                1141.199951171875
+              ]
+            }
+          }
+        }
+      ],
+      "restored": {
+        "type": "restored",
+        "sha256": "47f863770e7d6ad6f963424629eb5db8d4d12c34a6ff87172fca7d5901552fa1"
+      },
+      "source": "device-three-startup/independent-summary.json",
+      "sha256": "ef904b842baa0b39f0edbe3a3abc5e4fd37ab964b8c6e2c29ec65ca0eaefe04f"
+    },
+    "setupFailure": {
+      "folder": "device-micro",
+      "stage": "first fixture APK install",
+      "reasonReportedByRunOwner": "installation confirmation timeout",
+      "fileEvidence": "failure.json only records failed install command; no sample data file exists",
+      "performanceSamples": 0,
+      "excludedPerformanceSamples": 0,
+      "completeRetryFolder": "device-micro-retry1"
+    },
+    "finalRestoration": {
+      "sugar": {
+        "apkHash": "47f863770e7d6ad6f963424629eb5db8d4d12c34a6ff87172fca7d5901552fa1",
+        "pid": 15130,
+        "ui": {
+          "composer": true,
+          "draftLength": 0,
+          "stopButton": false,
+          "hidden": false,
+          "workspaceHook": true
+        },
+        "scope": "Current document only; labels, draft text, URLs and credentials are never retained"
+      },
+      "probe": {
+        "probeHash": "aedebae3e7eb955a46e69bfa5bed3411be9c95cfaa1e3ec8f4b2bd494464f0ac",
+        "expected": "aedebae3e7eb955a46e69bfa5bed3411be9c95cfaa1e3ec8f4b2bd494464f0ac",
+        "instrumentation": "new owned test APK retained if installed; no app uninstall",
+        "fixtureHash": "7731cdd224297de4cb252046c104053c6673e9290b8f73297c5af03a1c0c17a8"
+      }
+    },
+    "productionSourceVerification": {
+      "receipt": "source-baseline-verification.json",
+      "sha256": "994371449f86df7e0c859451479a0befc63b47faa9b8f6dd3729202c206ab610",
+      "sourceCount": 217,
+      "differences": [],
+      "timeSemantics": "Deterministic verification receipt has no embedded timestamp; its content/hash is not represented as a new timestamped initial/current snapshot."
+    }
+  },
+  "sourceSha256": {
+    "device-request-diag/results.jsonl": "31fbbaef918267c8e2163e8958dd84c1c1a268776eb3b4ac02b60772b8c8d7ae",
+    "device-request-diag/plan.json": "0eb4fd0f3797ccea3401e0a2bfc350ee20beb49b9e592419a4308f51c2dc5978",
+    "device-request-diag/native-0.log": "936d2baac7b224f1191ecf5af527082bf3ea2111446e16f9d9968a8e8bd8df46",
+    "device-request-diag/native-1.log": "a4dcd0467b4fa55946c15cc620b74fe18a629d8e9f9f516f94fd96c3dae258a5",
+    "device-request-diag/native-2.log": "3ce72c4f6850d6aedaf55535491cceca550af1856b4ea2069c810828a4d49c61",
+    "device-micro-retry1/plan.json": "f4ac0fcee30ed18833e9eb094e2482ae0eb886afc035c9c30f9874e5d5700b5e",
+    "device-micro-retry1/results.json": "036cccfe4e6002a731453c314ea9b50d5734af30ca0a56a9cce0f46fd7bbc941",
+    "micro/bench.cjs": "d40e830c9251c771ec85507fd1f58c393f2250d3ce679a51069f744ce032eb04",
+    "micro/probe-perf.apk": "7731cdd224297de4cb252046c104053c6673e9290b8f73297c5af03a1c0c17a8",
+    "run-micro.cjs": "a0b62906ae399edc31352c2107c45745d0ed5b57c6cc44ae62eb2cd656b498d9",
+    "device-micro-retry1/0-baseline.log": "7f24405d502120ca3cdd9c085933b40527c874639d17728750a04eb710bfcbce",
+    "device-micro-retry1/1-negative-stat.log": "7d593655f9238312e43746990b1bdd13a00916c53db2d7a17c4bc336c714d0bd",
+    "device-micro-retry1/2-connection.log": "255185bb1fe71817394667210fae280b3fa412c15d51b71ede69d37168da1006",
+    "device-micro-retry1/3-connection.log": "9434e8c46b5052183622d9508241ecdd4890d7f85efb5dae3f4cf30ee4b69842",
+    "device-micro-retry1/4-negative-stat.log": "bd6fd3c1a43a1d06a9ea57f62bde8cde6a2cc6d92653f14188a87603d3d6a9d6",
+    "device-micro-retry1/5-baseline.log": "f7a309139c794ee1786df27fd24cff20069da4240dabf9177623d24982efba25",
+    "device-micro-retry1/restored.json": "f1671b07b9274f07cd1b263426e688a802c4f6377d33aba8b2b8e3b2ba23e675",
+    "device-request-diag/diagnostic-summary.json": "1edaffb9bb86520e00c6e39fc526c46fe147cc71a3cdade86b68355616a4e529",
+    "device-micro-retry1/independent-summary.json": "2f66d6cbcd511307342d8d3514d60249cbd62624dd92e7fb0e43717241d1a623",
+    "device-micro-retry1/order-comparisons.json": "51412ad41ecff65c2e2e48e603a21bcd954e8e97da20e362cac323db4fc37dd9",
+    "negative-stat/tests/device-results.json": "b2498273768aa1c0d8ac36b6e2f3b4d07280f5080d5e2f7c785a823964553498",
+    "connection/review/device-verification.json": "02c1190ce9894958baf1b71414fbdbd4a01ef9022b1fd35a0eb1ff1d31e2bdfc",
+    "review/candidate-semantics.json": "3821a9c858ac079820104d9ccfde3a9ce2961453e993aef162e4adc1cae79658",
+    "diagnostic/frozen-manifest.json": "7e51ae2ba74cbf9aaca0074d159a3dee8234461a2b8077fc9cb149d3d5071686",
+    "review/diag-micro-audit.json": "f4a36eb8d62a4eeaf8cec8a079ee6700c679e7f9167307e3e869d3c80c7855e0",
+    "device-three-startup/independent-summary.json": "ef904b842baa0b39f0edbe3a3abc5e4fd37ab964b8c6e2c29ec65ca0eaefe04f",
+    "device-three-startup/results.jsonl": "f61c9bda660928f221492989827b2892d485613ff93ab299bd87729a5471d42d",
+    "device-three-startup/plan.json": "bac853725891fcdf7695abe82f4d25257d2b6cf3960680e6a88bde043827f365",
+    "summarize-three-startup.py": "6f39ac7eeaa83c8a2b0cbd2fa67b3b5297a53deab17969a73b82cd8dcb6a91be",
+    "run-three-startup.cjs": "c9fb6b35b9f1952c7373a53e542fe6a419130f7f21e72264b075d2bd3ef49098",
+    "review/three-summary-selfcheck.json": "437d93abf32283b3b9d7c19b430083e0b44fda182815c1422bd70460c3cd5eff",
+    "final-phone.json": "87d7f0c971f9d511620ddeeb24c0534f1d61e0163e6693b344042000eed7e986",
+    "source-baseline-verification.json": "994371449f86df7e0c859451479a0befc63b47faa9b8f6dd3729202c206ab610",
+    "verify-source.py": "d4c0443c6367887d532b33625ba640f1f7d75a0b8f4a2fca4af19940781acccd",
+    "device-micro/failure.json": "daa3f543c8e2031a8df36f0f2bef731adf98035c3090b91d8c5f6c77f70e5c91",
+    "device-micro/plan.json": "51d8a0e3fedbf3675d8d5018355415ced31771f08e6da51d2a73cbaafcef47cb",
+    "review/final-outcome-audit.json": "494661a02f15339eb179aa0ea1e61534ac5a077dd856c9d985abfc1cba07b15a"
+  },
+  "reportDraftSha256": "6bf75ba219ae0f6df8a7af0486a977993a09ce0ad0ae0ae85ceaf4cd819556c5",
+  "productionChangeScope": {
+    "runtimeChanges": false,
+    "candidateIntegration": false,
+    "intendedPublication": "documentation and validation artifact only; root publishes separately"
+  }
+}

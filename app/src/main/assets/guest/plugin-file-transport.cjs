@@ -66,7 +66,16 @@ if (!isMainThread && require('node:worker_threads').workerData?.sugarPluginFiles
             return result.result;
           }
           Atomics.wait(state,0,0,Math.min(100,Math.max(1,deadline-Date.now())));
-          if (Atomics.load(state,0)===1) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,1);
+          if (Atomics.load(state,0)===1) {
+            // Only back off if the completion notification precedes the packet.
+            const immediate=receiveMessageOnPort(port1);
+            if (immediate) {
+              const result=deserialize(immediate.message);
+              if (result.error) throw raise(result.error);
+              return result.result;
+            }
+            Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,1);
+          }
         }
         // Never retry a write after losing its response: it may have completed.
         throw Object.assign(Error('Project file operation timed out; its result is unknown'),{code:'ETIMEDOUT'});

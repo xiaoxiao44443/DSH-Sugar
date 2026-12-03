@@ -1,0 +1,706 @@
+{
+  "schema": 1,
+  "decision": "not_integrated_no_end_to_end_gain",
+  "groups": {
+    "baseline": {
+      "formalCount": 4,
+      "warmCount": 2,
+      "metrics": {
+        "intentToNavigationMs": {
+          "values": [
+            5769.300048828125,
+            5916.699951171875,
+            6062.699951171875,
+            5905.800048828125
+          ],
+          "median": 5911.25,
+          "min": 5769.300048828125,
+          "max": 6062.699951171875
+        },
+        "intentToUsableMs": {
+          "values": [
+            6727.800048828125,
+            7105.800048828125,
+            7257,
+            7080.800048828125
+          ],
+          "median": 7093.300048828125,
+          "min": 6727.800048828125,
+          "max": 7257
+        },
+        "navigationToUsableMs": {
+          "values": [
+            958.5,
+            1189.10009765625,
+            1194.300048828125,
+            1175
+          ],
+          "median": 1182.050048828125,
+          "min": 958.5,
+          "max": 1194.300048828125
+        }
+      },
+      "diagnosticCounts": {
+        "schema": 1,
+        "enabled": false,
+        "limit": 0,
+        "modulePathCalls": 22479,
+        "parseCalls": 22479,
+        "memoHits": 0,
+        "memoEvictions": 0,
+        "memoPeak": 0,
+        "uncachedCalls": 22479,
+        "parseErrors": 0,
+        "finished": true
+      },
+      "diagnosticNodeToHandoffMs": [
+        4550.121561,
+        4654.422186
+      ],
+      "batteryTemperatureC": [
+        33.7,
+        33.8,
+        34.7,
+        34.8
+      ]
+    },
+    "candidate": {
+      "formalCount": 4,
+      "warmCount": 2,
+      "metrics": {
+        "intentToNavigationMs": {
+          "values": [
+            6175,
+            6085.800048828125,
+            5916.300048828125,
+            6166
+          ],
+          "median": 6125.9000244140625,
+          "min": 5916.300048828125,
+          "max": 6175
+        },
+        "intentToUsableMs": {
+          "values": [
+            7396,
+            7297.300048828125,
+            7079.400146484375,
+            7315.89990234375
+          ],
+          "median": 7306.5999755859375,
+          "min": 7079.400146484375,
+          "max": 7396
+        },
+        "navigationToUsableMs": {
+          "values": [
+            1221,
+            1211.5,
+            1163.10009765625,
+            1149.89990234375
+          ],
+          "median": 1187.300048828125,
+          "min": 1149.89990234375,
+          "max": 1221
+        }
+      },
+      "diagnosticCounts": {
+        "schema": 1,
+        "enabled": true,
+        "limit": 256,
+        "modulePathCalls": 22479,
+        "parseCalls": 6380,
+        "memoHits": 16099,
+        "memoEvictions": 6124,
+        "memoPeak": 256,
+        "uncachedCalls": 0,
+        "parseErrors": 0,
+        "finished": true
+      },
+      "diagnosticNodeToHandoffMs": [
+        4626.452498,
+        4507.850831
+      ],
+      "batteryTemperatureC": [
+        34,
+        34.1,
+        34.4,
+        34.6
+      ]
+    }
+  },
+  "medianDeltaMs": 213.2999267578125,
+  "medianDeltaPercent": 3.0070619498614226,
+  "parseReductionPercent": 71.6179545353441,
+  "conditions": "One phone, existing app data/plugins, process cold starts, filesystem cache warm; ABBA, 20-second fixed idle, two excluded warmups and four timed launches per APK",
+  "productionChanged": false,
+  "runtimeChanged": false,
+  "DSHChanged": false,
+  "restoredApkSha256": "47f863770e7d6ad6f963424629eb5db8d4d12c34a6ff87172fca7d5901552fa1",
+  "limitations": [
+    "Four timed samples per variant on one device; no statistical significance or general slowdown claim.",
+    "Path counts measure Sugar URL decoding, not broker stat/open requests. No filesystem metadata was cached.",
+    "Diagnostic Node-to-handoff samples are separate from uninstrumented headline timings. Loader duration was not measured.",
+    "Environment snapshots are outside the timing window and do not establish locked frequencies or equal scheduling.",
+    "DSH-specific read-only fast paths were rejected by the user and not implemented."
+  ],
+  "evidence": {
+    "device-path-formal/plan.json": {
+      "path": "E:\\project\\some-idea\\.tmp\\sugar-startup-next-20261203\\device-path-formal\\plan.json",
+      "sha256": "87b58cf5474876289dbaf04a2d35e6dc503e015aba9db92cf731924b8108a871"
+    },
+    "device-path-formal/results.jsonl": {
+      "path": "E:\\project\\some-idea\\.tmp\\sugar-startup-next-20261203\\device-path-formal\\results.jsonl",
+      "sha256": "96f5792ac888c2a726f890f8422589b36cbad5f87b834a5747d9c745e8150e80"
+    },
+    "device-path-diag/plan.json": {
+      "path": "E:\\project\\some-idea\\.tmp\\sugar-startup-next-20261203\\device-path-diag\\plan.json",
+      "sha256": "44fe36939a489394b81144de8d5e4a90f839a967e6a335a6c48fdf0e81bc1363"
+    },
+    "device-path-diag/results.jsonl": {
+      "path": "E:\\project\\some-idea\\.tmp\\sugar-startup-next-20261203\\device-path-diag\\results.jsonl",
+      "sha256": "de56f2e7208b690fe238646ae240bfddee7810713684c4d5eebfe105942cc823"
+    },
+    "url-memo/manifest.json": {
+      "path": "E:\\project\\some-idea\\.tmp\\sugar-startup-next-20261203\\url-memo\\manifest.json",
+      "sha256": "3f4c3503162b0a84b2c42d02aa988823be79803b705450b82b5112e65959307b"
+    },
+    "path-memo-manifest.json": {
+      "path": "E:\\project\\some-idea\\.tmp\\sugar-startup-next-20261203\\path-memo-manifest.json",
+      "sha256": "e24fc50371412a6faa55837a4ebb50944c104abaaf045a7078d6d44fbc8b5078"
+    },
+    "run.cjs": {
+      "path": "E:\\project\\some-idea\\.tmp\\sugar-startup-next-20261203\\run.cjs",
+      "sha256": "524b3db2c4545748b06c1363889f3618874c9f301a24dbef0c31fe39e3afe25c"
+    },
+    "independent-review.json": {
+      "path": "E:\\project\\some-idea\\.tmp\\sugar-startup-next-20261203\\independent-review.json",
+      "sha256": "ca25dc7dcf9577c796ca659a7807a3358ef4d6d2b19fdde32f00a4787eb969bb"
+    },
+    "final-phone.json": {
+      "path": "E:\\project\\some-idea\\.tmp\\sugar-startup-next-20261203\\final-phone.json",
+      "sha256": "4af0fc18151e48cfd4f88302102483b8b1628f674c84fe51b9103428d223458d"
+    }
+  },
+  "independentReview": {
+    "schema": 1,
+    "reviewedAtUtc": "2026-12-03T14:45:58.964168+00:00",
+    "valid": true,
+    "decision": "not_promoted_no_startup_benefit_demonstrated",
+    "scope": "Independent offline record/source/package review only; no test rerun or device action.",
+    "summary": {
+      "baseline": {
+        "timedSamplesMs": [
+          6727.800048828125,
+          7105.800048828125,
+          7257,
+          7080.800048828125
+        ],
+        "medianMs": 7093.300048828125,
+        "rangeMs": [
+          6727.800048828125,
+          7257
+        ],
+        "meanMs": 7042.850036621094,
+        "warmSamplesMs": [
+          7152.400146484375,
+          7413
+        ],
+        "batteryC": [
+          33.7,
+          33.8,
+          34.7,
+          34.8
+        ],
+        "batteryMedianC": 34.25,
+        "beforeMaxKHzCounts": {
+          "0": {
+            "3072000": 4
+          },
+          "6": {
+            "3513600": 4
+          }
+        },
+        "afterMaxKHzCounts": {
+          "0": {
+            "2745600": 2,
+            "2400000": 2
+          },
+          "6": {
+            "2438400": 4
+          }
+        }
+      },
+      "candidate": {
+        "timedSamplesMs": [
+          7396,
+          7297.300048828125,
+          7079.400146484375,
+          7315.89990234375
+        ],
+        "medianMs": 7306.5999755859375,
+        "rangeMs": [
+          7079.400146484375,
+          7396
+        ],
+        "meanMs": 7272.1500244140625,
+        "warmSamplesMs": [
+          6969,
+          6977.5
+        ],
+        "batteryC": [
+          34,
+          34.1,
+          34.4,
+          34.6
+        ],
+        "batteryMedianC": 34.25,
+        "beforeMaxKHzCounts": {
+          "0": {
+            "3072000": 4
+          },
+          "6": {
+            "3513600": 4
+          }
+        },
+        "afterMaxKHzCounts": {
+          "0": {
+            "2745600": 4
+          },
+          "6": {
+            "2438400": 4
+          }
+        }
+      }
+    },
+    "candidateMinusBaselineMedianMs": 213.2999267578125,
+    "candidateMinusBaselinePercent": 3.007061949861426,
+    "blocks": [
+      {
+        "index": 1,
+        "variant": "baseline",
+        "warmMs": 7152.400146484375,
+        "timedMs": [
+          6727.800048828125,
+          7105.800048828125
+        ],
+        "timedMedianMs": 6916.800048828125
+      },
+      {
+        "index": 2,
+        "variant": "candidate",
+        "warmMs": 6969,
+        "timedMs": [
+          7396,
+          7297.300048828125
+        ],
+        "timedMedianMs": 7346.6500244140625
+      },
+      {
+        "index": 3,
+        "variant": "candidate",
+        "warmMs": 6977.5,
+        "timedMs": [
+          7079.400146484375,
+          7315.89990234375
+        ],
+        "timedMedianMs": 7197.6500244140625
+      },
+      {
+        "index": 4,
+        "variant": "baseline",
+        "warmMs": 7413,
+        "timedMs": [
+          7257,
+          7080.800048828125
+        ],
+        "timedMedianMs": 7168.9000244140625
+      }
+    ],
+    "descriptiveOrderMatchedDifferencesMs": [
+      668.199951171875,
+      191.5,
+      -177.599853515625,
+      235.099853515625
+    ],
+    "candidateFasterOrderPairs": 1,
+    "pairCount": 4,
+    "allPlannedSamplesRetained": true,
+    "integrity": {
+      "samples": 12,
+      "timedPerVariant": 4,
+      "warmPerVariant": 2,
+      "sequence": "ABBA",
+      "failures": 0,
+      "restoredSha256": "47f863770e7d6ad6f963424629eb5db8d4d12c34a6ff87172fca7d5901552fa1",
+      "uniquePids": 12,
+      "guestDiagnosticsAbsentFromFormal": true,
+      "freshDocumentChecks": true,
+      "metricDecompositionChecks": true,
+      "environmentSamplesOutsideTiming": true,
+      "driverHashMatchesPlan": true,
+      "apkHashesMatchPlan": true
+    },
+    "environmentInterpretation": {
+      "timedBatteryMedianBothC": 34.25,
+      "allThermalStatusValues": [
+        0
+      ],
+      "observedBeforeCaps": "Every sample policy0 3072000 / policy6 3513600 kHz.",
+      "observedAfterCaps": "All timed candidate policy0 2745600; timed baseline two at2400000 and two at2745600. Policy6 2438400 for both.",
+      "conclusion": "No observed candidate-specific harsher cap; battery medians match, with gradual time drift. Endpoint snapshots do not reveal in-window frequency, locking or causality. Thermal status0 is not evidence of no thermal/power limitation. Four samples per variant support not promoting; not an exact universal3% regression claim."
+    },
+    "diagnosticMechanism": {
+      "logicalCalls": 22479,
+      "baselineParses": 22479,
+      "candidateParses": 6380,
+      "candidateHits": 16099,
+      "candidateEvictions": 6124,
+      "peak": 256,
+      "bothWarmAndTimedRepeat": true,
+      "interpretation": "URL decoder reuse confirmed, not fewer filesystem/stat/broker requests."
+    },
+    "productionUnchanged": {
+      "pluginModuleViewSha256": "488bfe7ee2580c5250030e2edc9a6e40e65005e0cc95559aa0e5ac7edf7530b0",
+      "candidateApkChangedNonSignatureEntries": [
+        "assets/guest/plugin-module-view.cjs"
+      ],
+      "nonSignatureEntryCount": 399,
+      "comparisonMethod": "Full APK SHA256 plus identical non-signature ZIP name/CRC/size table except the candidate hook; candidate hook content SHA256 verified.",
+      "nativeAndDshPayloadChanged": false
+    },
+    "evidence": {
+      "device-path-formal/plan.json": "87b58cf5474876289dbaf04a2d35e6dc503e015aba9db92cf731924b8108a871",
+      "device-path-formal/results.jsonl": "96f5792ac888c2a726f890f8422589b36cbad5f87b834a5747d9c745e8150e80",
+      "device-path-diag/plan.json": "44fe36939a489394b81144de8d5e4a90f839a967e6a335a6c48fdf0e81bc1363",
+      "device-path-diag/results.jsonl": "de56f2e7208b690fe238646ae240bfddee7810713684c4d5eebfe105942cc823",
+      "path-memo-manifest.json": "e24fc50371412a6faa55837a4ebb50944c104abaaf045a7078d6d44fbc8b5078",
+      "url-memo/manifest.json": "3f4c3503162b0a84b2c42d02aa988823be79803b705450b82b5112e65959307b",
+      "research-notes.json": "36439203b481a8f0dba73a432f7fd8504e4ccff94602cc6e6bdb7d0e1f561d5c"
+    }
+  },
+  "finalPhone": {
+    "apkHash": "47f863770e7d6ad6f963424629eb5db8d4d12c34a6ff87172fca7d5901552fa1",
+    "pid": 14470,
+    "ui": {
+      "composer": true,
+      "draftLength": 0,
+      "stopButton": false,
+      "hidden": false,
+      "workspaceHook": true
+    },
+    "scope": "Current document only; labels, draft text, URLs and credentials are never retained"
+  },
+  "formalRunSamplesIncludingWarmups": [
+    {
+      "variant": "baseline",
+      "warm": true,
+      "pid": 23768,
+      "epoch": 1796308551500,
+      "metrics": {
+        "intentToNavigationMs": 5983.10009765625,
+        "intentToUsableMs": 7152.400146484375,
+        "navigationToUsableMs": 1169.300048828125,
+        "intentToNodeMs": null,
+        "nodeToHandoffMs": null,
+        "loaderMs": null,
+        "handoffToNavigationMs": null
+      },
+      "batteryC": 33.7,
+      "thermalStatusBefore": 0,
+      "thermalStatusAfter": 0,
+      "frequencyCapsBefore": [
+        3072000,
+        3513600
+      ],
+      "frequencyCapsAfter": [
+        2400000,
+        2438400
+      ]
+    },
+    {
+      "variant": "baseline",
+      "warm": false,
+      "pid": 25313,
+      "epoch": 1796308585689,
+      "metrics": {
+        "intentToNavigationMs": 5769.300048828125,
+        "intentToUsableMs": 6727.800048828125,
+        "navigationToUsableMs": 958.5,
+        "intentToNodeMs": null,
+        "nodeToHandoffMs": null,
+        "loaderMs": null,
+        "handoffToNavigationMs": null
+      },
+      "batteryC": 33.7,
+      "thermalStatusBefore": 0,
+      "thermalStatusAfter": 0,
+      "frequencyCapsBefore": [
+        3072000,
+        3513600
+      ],
+      "frequencyCapsAfter": [
+        2745600,
+        2438400
+      ]
+    },
+    {
+      "variant": "baseline",
+      "warm": false,
+      "pid": 26823,
+      "epoch": 1796308619562,
+      "metrics": {
+        "intentToNavigationMs": 5916.699951171875,
+        "intentToUsableMs": 7105.800048828125,
+        "navigationToUsableMs": 1189.10009765625,
+        "intentToNodeMs": null,
+        "nodeToHandoffMs": null,
+        "loaderMs": null,
+        "handoffToNavigationMs": null
+      },
+      "batteryC": 33.8,
+      "thermalStatusBefore": 0,
+      "thermalStatusAfter": 0,
+      "frequencyCapsBefore": [
+        3072000,
+        3513600
+      ],
+      "frequencyCapsAfter": [
+        2400000,
+        2438400
+      ]
+    },
+    {
+      "variant": "candidate",
+      "warm": true,
+      "pid": 28732,
+      "epoch": 1796308665073,
+      "metrics": {
+        "intentToNavigationMs": 5980.800048828125,
+        "intentToUsableMs": 6969,
+        "navigationToUsableMs": 988.199951171875,
+        "intentToNodeMs": null,
+        "nodeToHandoffMs": null,
+        "loaderMs": null,
+        "handoffToNavigationMs": null
+      },
+      "batteryC": 33.9,
+      "thermalStatusBefore": 0,
+      "thermalStatusAfter": 0,
+      "frequencyCapsBefore": [
+        3072000,
+        3513600
+      ],
+      "frequencyCapsAfter": [
+        2745600,
+        2438400
+      ]
+    },
+    {
+      "variant": "candidate",
+      "warm": false,
+      "pid": 30256,
+      "epoch": 1796308699183,
+      "metrics": {
+        "intentToNavigationMs": 6175,
+        "intentToUsableMs": 7396,
+        "navigationToUsableMs": 1221,
+        "intentToNodeMs": null,
+        "nodeToHandoffMs": null,
+        "loaderMs": null,
+        "handoffToNavigationMs": null
+      },
+      "batteryC": 34,
+      "thermalStatusBefore": 0,
+      "thermalStatusAfter": 0,
+      "frequencyCapsBefore": [
+        3072000,
+        3513600
+      ],
+      "frequencyCapsAfter": [
+        2745600,
+        2438400
+      ]
+    },
+    {
+      "variant": "candidate",
+      "warm": false,
+      "pid": 31720,
+      "epoch": 1796308733806,
+      "metrics": {
+        "intentToNavigationMs": 6085.800048828125,
+        "intentToUsableMs": 7297.300048828125,
+        "navigationToUsableMs": 1211.5,
+        "intentToNodeMs": null,
+        "nodeToHandoffMs": null,
+        "loaderMs": null,
+        "handoffToNavigationMs": null
+      },
+      "batteryC": 34.1,
+      "thermalStatusBefore": 0,
+      "thermalStatusAfter": 0,
+      "frequencyCapsBefore": [
+        3072000,
+        3513600
+      ],
+      "frequencyCapsAfter": [
+        2745600,
+        2438400
+      ]
+    },
+    {
+      "variant": "candidate",
+      "warm": true,
+      "pid": 1669,
+      "epoch": 1796308779194,
+      "metrics": {
+        "intentToNavigationMs": 5809.60009765625,
+        "intentToUsableMs": 6977.5,
+        "navigationToUsableMs": 1167.89990234375,
+        "intentToNodeMs": null,
+        "nodeToHandoffMs": null,
+        "loaderMs": null,
+        "handoffToNavigationMs": null
+      },
+      "batteryC": 34.3,
+      "thermalStatusBefore": 0,
+      "thermalStatusAfter": 0,
+      "frequencyCapsBefore": [
+        3072000,
+        3513600
+      ],
+      "frequencyCapsAfter": [
+        2400000,
+        2438400
+      ]
+    },
+    {
+      "variant": "candidate",
+      "warm": false,
+      "pid": 4318,
+      "epoch": 1796308813223,
+      "metrics": {
+        "intentToNavigationMs": 5916.300048828125,
+        "intentToUsableMs": 7079.400146484375,
+        "navigationToUsableMs": 1163.10009765625,
+        "intentToNodeMs": null,
+        "nodeToHandoffMs": null,
+        "loaderMs": null,
+        "handoffToNavigationMs": null
+      },
+      "batteryC": 34.4,
+      "thermalStatusBefore": 0,
+      "thermalStatusAfter": 0,
+      "frequencyCapsBefore": [
+        3072000,
+        3513600
+      ],
+      "frequencyCapsAfter": [
+        2745600,
+        2438400
+      ]
+    },
+    {
+      "variant": "candidate",
+      "warm": false,
+      "pid": 7220,
+      "epoch": 1796308847343,
+      "metrics": {
+        "intentToNavigationMs": 6166,
+        "intentToUsableMs": 7315.89990234375,
+        "navigationToUsableMs": 1149.89990234375,
+        "intentToNodeMs": null,
+        "nodeToHandoffMs": null,
+        "loaderMs": null,
+        "handoffToNavigationMs": null
+      },
+      "batteryC": 34.6,
+      "thermalStatusBefore": 0,
+      "thermalStatusAfter": 0,
+      "frequencyCapsBefore": [
+        3072000,
+        3513600
+      ],
+      "frequencyCapsAfter": [
+        2745600,
+        2438400
+      ]
+    },
+    {
+      "variant": "baseline",
+      "warm": true,
+      "pid": 9449,
+      "epoch": 1796308892874,
+      "metrics": {
+        "intentToNavigationMs": 6277.699951171875,
+        "intentToUsableMs": 7413,
+        "navigationToUsableMs": 1135.300048828125,
+        "intentToNodeMs": null,
+        "nodeToHandoffMs": null,
+        "loaderMs": null,
+        "handoffToNavigationMs": null
+      },
+      "batteryC": 34.7,
+      "thermalStatusBefore": 0,
+      "thermalStatusAfter": 0,
+      "frequencyCapsBefore": [
+        3072000,
+        3513600
+      ],
+      "frequencyCapsAfter": [
+        2400000,
+        2438400
+      ]
+    },
+    {
+      "variant": "baseline",
+      "warm": false,
+      "pid": 11072,
+      "epoch": 1796308927449,
+      "metrics": {
+        "intentToNavigationMs": 6062.699951171875,
+        "intentToUsableMs": 7257,
+        "navigationToUsableMs": 1194.300048828125,
+        "intentToNodeMs": null,
+        "nodeToHandoffMs": null,
+        "loaderMs": null,
+        "handoffToNavigationMs": null
+      },
+      "batteryC": 34.7,
+      "thermalStatusBefore": 0,
+      "thermalStatusAfter": 0,
+      "frequencyCapsBefore": [
+        3072000,
+        3513600
+      ],
+      "frequencyCapsAfter": [
+        2400000,
+        2438400
+      ]
+    },
+    {
+      "variant": "baseline",
+      "warm": false,
+      "pid": 13012,
+      "epoch": 1796308961751,
+      "metrics": {
+        "intentToNavigationMs": 5905.800048828125,
+        "intentToUsableMs": 7080.800048828125,
+        "navigationToUsableMs": 1175,
+        "intentToNodeMs": null,
+        "nodeToHandoffMs": null,
+        "loaderMs": null,
+        "handoffToNavigationMs": null
+      },
+      "batteryC": 34.8,
+      "thermalStatusBefore": 0,
+      "thermalStatusAfter": 0,
+      "frequencyCapsBefore": [
+        3072000,
+        3513600
+      ],
+      "frequencyCapsAfter": [
+        2745600,
+        2438400
+      ]
+    }
+  ]
+}

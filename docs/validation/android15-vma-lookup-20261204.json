@@ -1,0 +1,1434 @@
+{
+  "date": "2026-12-04",
+  "decision": "not integrated; no demonstrated startup benefit in the prespecified ABBA trial",
+  "scope": "Generic logical VMA lookup candidate only; no DSH, Node, plugin or filesystem-cache change.",
+  "candidate": {
+    "changed": [
+      "guest_space.c",
+      "guest_space.h",
+      "shell_runtime.c"
+    ],
+    "description": "Binary locate the containing VMA, then retain original span/permission checks; exec remains within one VMA."
+  },
+  "formal": {
+    "plan": {
+      "sequence": [
+        "baseline",
+        "candidate",
+        "candidate",
+        "baseline"
+      ],
+      "variants": [
+        {
+          "name": "baseline",
+          "apkHash": "47f863770e7d6ad6f963424629eb5db8d4d12c34a6ff87172fca7d5901552fa1"
+        },
+        {
+          "name": "candidate",
+          "apkHash": "1e56fe9b30cf1f293d5c2c49589e8056d96d77758761565e27f762b03142400c"
+        },
+        {
+          "name": "candidate",
+          "apkHash": "1e56fe9b30cf1f293d5c2c49589e8056d96d77758761565e27f762b03142400c"
+        },
+        {
+          "name": "baseline",
+          "apkHash": "47f863770e7d6ad6f963424629eb5db8d4d12c34a6ff87172fca7d5901552fa1"
+        }
+      ],
+      "baselineHash": "47f863770e7d6ad6f963424629eb5db8d4d12c34a6ff87172fca7d5901552fa1",
+      "restoreHash": "47f863770e7d6ad6f963424629eb5db8d4d12c34a6ff87172fca7d5901552fa1",
+      "initialHash": "47f863770e7d6ad6f963424629eb5db8d4d12c34a6ff87172fca7d5901552fa1",
+      "n": 2,
+      "diagnostic": false,
+      "measurementScope": "UI only; no guest trace or Node timing dependency",
+      "driverHash": "f67082d8e20abd14b2dcf396b3c73bc75b9abac891fc80898cb0708b52d1c193",
+      "cooldownMs": 20000,
+      "environmentSnapshotHash": "ae1880a456497f5e6a80597e4b3e901d1bfebe4a2f569b6bce836ab9ef5d9b86",
+      "environmentCollection": "before device launch epoch and after usable UI; no polling during startup; no sample exclusions",
+      "conditions": "Actual installed baseline/candidate APKs and existing app data/config/plugins. Force-stop each process; warmed filesystem caches; fixed 20-second idle. Default measurement is UI only without inserted Node/DSH markers."
+    },
+    "groups": {
+      "baseline": {
+        "formalN": 4,
+        "warmN": 2,
+        "warmUsableMs": [
+          11141,
+          7225.2998046875
+        ],
+        "formal": {
+          "intentToUsableMs": {
+            "n": 4,
+            "median": 7138.0,
+            "range": [
+              7044.699951171875,
+              7395
+            ],
+            "values": [
+              7395,
+              7080.60009765625,
+              7044.699951171875,
+              7195.39990234375
+            ]
+          },
+          "intentToNavigationMs": {
+            "n": 4,
+            "median": 6056.8499755859375,
+            "range": [
+              5901.800048828125,
+              6252.89990234375
+            ],
+            "values": [
+              6252.89990234375,
+              5901.800048828125,
+              6072.5,
+              6041.199951171875
+            ]
+          },
+          "navigationToUsableMs": {
+            "n": 4,
+            "median": 1148.1500244140625,
+            "range": [
+              972.199951171875,
+              1178.800048828125
+            ],
+            "values": [
+              1142.10009765625,
+              1178.800048828125,
+              972.199951171875,
+              1154.199951171875
+            ]
+          }
+        },
+        "observedReadinessWindowMs": {
+          "n": 4,
+          "median": 37.1500244140625,
+          "range": [
+            35.599853515625,
+            38.800048828125
+          ],
+          "values": [
+            38.800048828125,
+            38.60009765625,
+            35.599853515625,
+            35.699951171875
+          ]
+        },
+        "batteryC": {
+          "n": 6,
+          "median": 34.1,
+          "range": [
+            33.4,
+            34.7
+          ],
+          "values": [
+            33.4,
+            33.5,
+            33.6,
+            34.6,
+            34.6,
+            34.7
+          ]
+        }
+      },
+      "candidate": {
+        "formalN": 4,
+        "warmN": 2,
+        "warmUsableMs": [
+          7357.599853515625,
+          7259.5
+        ],
+        "formal": {
+          "intentToUsableMs": {
+            "n": 4,
+            "median": 7226.85009765625,
+            "range": [
+              7156.39990234375,
+              8235.400146484375
+            ],
+            "values": [
+              7156.39990234375,
+              7253.900146484375,
+              8235.400146484375,
+              7199.800048828125
+            ]
+          },
+          "intentToNavigationMs": {
+            "n": 4,
+            "median": 6146.25,
+            "range": [
+              6029.60009765625,
+              7039.10009765625
+            ],
+            "values": [
+              6077.39990234375,
+              6029.60009765625,
+              7039.10009765625,
+              6215.10009765625
+            ]
+          },
+          "navigationToUsableMs": {
+            "n": 4,
+            "median": 1137.6500244140625,
+            "range": [
+              984.699951171875,
+              1224.300048828125
+            ],
+            "values": [
+              1079,
+              1224.300048828125,
+              1196.300048828125,
+              984.699951171875
+            ]
+          }
+        },
+        "observedReadinessWindowMs": {
+          "n": 4,
+          "median": 37.300048828125,
+          "range": [
+            35.300048828125,
+            41.10009765625
+          ],
+          "values": [
+            35.699951171875,
+            38.900146484375,
+            41.10009765625,
+            35.300048828125
+          ]
+        },
+        "batteryC": {
+          "n": 6,
+          "median": 34.1,
+          "range": [
+            33.7,
+            34.4
+          ],
+          "values": [
+            33.7,
+            33.9,
+            34,
+            34.2,
+            34.3,
+            34.4
+          ]
+        }
+      }
+    },
+    "blocks": [
+      {
+        "name": "baseline",
+        "formalUsableMs": [
+          7395,
+          7080.60009765625
+        ]
+      },
+      {
+        "name": "candidate",
+        "formalUsableMs": [
+          7156.39990234375,
+          7253.900146484375
+        ]
+      },
+      {
+        "name": "candidate",
+        "formalUsableMs": [
+          8235.400146484375,
+          7199.800048828125
+        ]
+      },
+      {
+        "name": "baseline",
+        "formalUsableMs": [
+          7044.699951171875,
+          7195.39990234375
+        ]
+      }
+    ],
+    "candidateMinusBaselineMs": 88.85009765625,
+    "candidateChangePercent": 1.2447477956885682,
+    "restored": {
+      "type": "restored",
+      "sha256": "47f863770e7d6ad6f963424629eb5db8d4d12c34a6ff87172fca7d5901552fa1"
+    },
+    "limitations": [
+      "Single device, 4 timed runs per variant; ranges and every sample retained.",
+      "Force-stop process launches with warm filesystem caches, existing plugins/config/data; no cache clearing.",
+      "Readiness windows are intervals between observation sample starts, not exact physical readiness bounds.",
+      "UI readiness observation does not prove message send, completion of all asynchronous plugins, or absence of later background work."
+    ]
+  },
+  "test": {
+    "scope": "ARM64 shell UID differential and original memory tests; not App startup acceptance",
+    "runnerSha256": "e1ff66d6b608508fdab25c7ebb791ad2f8cc1868d0a1e4e8210a3ee111a7ad21",
+    "buildSha256": "7fa168865f61b482e67ec16bd1d06316a3fd4e1adab14f3d4f6e5587585ceea3",
+    "created": true,
+    "tests": [
+      {
+        "name": "vma-lookup-arm64",
+        "sha256": "aaa08179a4499944b7b6700f69d256461261fffd27f2c32d328812edb3d71cf3",
+        "passed": true,
+        "exitCode": 0,
+        "footer": {
+          "cases": 2,
+          "checks": 24696
+        },
+        "stdoutSha256": "aad9a2d7c8a5aec4a84182106c98c10ae44a5ae2114a3c6c8c23067147d94490",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "guest-space-arm64",
+        "sha256": "1bb451d2aea586f14ab44f794c77cea7c2db1dea5f6a38eceb069deaf69e482d",
+        "passed": true,
+        "exitCode": 0,
+        "footer": {
+          "groups": 22
+        },
+        "stdoutSha256": "a62d8095fcbe7265975d0e7038e4f730b3b8e475ead03d672b428168d45fb184",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "cleanup": true,
+    "passed": true
+  },
+  "source": {
+    "sourceCount": 217,
+    "differences": [],
+    "libraries": [
+      {
+        "name": "libsucrune_probe.so",
+        "sha256": "6981e4efc2ce1418a843d474a628ad0df79e8242c6ea00351b174a3803a887a2",
+        "matchesBuild": true
+      },
+      {
+        "name": "libsucrune_runner.so",
+        "sha256": "48b2cde937fb94d511da827655b559dbfc5c3988a496612fa98ce68bdcf618ed",
+        "matchesBuild": true
+      },
+      {
+        "name": "libsucrune_core.so",
+        "sha256": "5aec8dc752bb4f7410694650c63f6264fb1d610d907157c2aec735b9748f23fd",
+        "matchesBuild": true
+      }
+    ],
+    "buildConfiguration": {
+      "brokerAcceleration": true,
+      "brokerSchedulerAuto": false,
+      "brokerAffinity": false,
+      "diagnosticGradleInit": false,
+      "usesScriptDefaults": true
+    },
+    "valid": true
+  },
+  "buildAndPackageAudit": {
+    "status": "no blockers to measured A/B; runtime tests reviewed separately",
+    "sourceFiles": 154,
+    "changedSources": [
+      "guest_space.c",
+      "guest_space.h",
+      "shell_runtime.c"
+    ],
+    "candidateAndBuiltCopyEqual": true,
+    "productionStillMatchesSourceManifest": true,
+    "compileCommandsIdentical": 86,
+    "linkCommandsIdentical": [
+      "libsucrune_runner.so",
+      "libsucrune_probe.so"
+    ],
+    "ELF": {
+      "lib/arm64-v8a/libsucrune_probe.so": {
+        "baselineBytes": 908656,
+        "candidateBytes": 908416,
+        "type": 3,
+        "machine": 183,
+        "dynamicSymbolsUnchanged": 219,
+        "neededAndSonameUnchanged": [
+          [
+            1,
+            "libdl.so"
+          ],
+          [
+            1,
+            "libandroid.so"
+          ],
+          [
+            1,
+            "libm.so"
+          ],
+          [
+            1,
+            "libc.so"
+          ],
+          [
+            14,
+            "libsucrune_probe.so"
+          ]
+        ],
+        "textBytes": [
+          336560,
+          336256
+        ],
+        "helperNotExported": true
+      },
+      "lib/arm64-v8a/libsucrune_runner.so": {
+        "baselineBytes": 726320,
+        "candidateBytes": 726064,
+        "type": 3,
+        "machine": 183,
+        "dynamicSymbolsUnchanged": 120,
+        "neededAndSonameUnchanged": [
+          [
+            1,
+            "libm.so"
+          ],
+          [
+            1,
+            "libdl.so"
+          ],
+          [
+            1,
+            "libc.so"
+          ]
+        ],
+        "textBytes": [
+          214160,
+          213872
+        ],
+        "helperNotExported": true
+      }
+    },
+    "apk": {
+      "baselineSha256": "47f863770e7d6ad6f963424629eb5db8d4d12c34a6ff87172fca7d5901552fa1",
+      "candidateSha256": "1e56fe9b30cf1f293d5c2c49589e8056d96d77758761565e27f762b03142400c",
+      "entries": 402,
+      "unchangedCompressedPayloads": 400,
+      "centralOrderEqual": true,
+      "physicalOrderEqual": true,
+      "unchangedMetadataEqual": true,
+      "preservedMetaInf": [
+        "META-INF/com/android/build/gradle/app-metadata.properties",
+        "META-INF/androidx/annotation/annotation/LICENSE.txt",
+        "META-INF/services/java.security.Provider"
+      ],
+      "zipalign16KPassed": true,
+      "v2SignatureVerifiedSameCertificate": true
+    },
+    "inputs": {
+      "package-raw.py": "bab3e2c221eab9d8fc6ccc3efdafd08f34d52a4a71abd8693cc7570a0480195d",
+      "candidate/candidate.patch": "34273e9c2681b749afbadfd05acbd77ad642330a32c91890fbc0e9aaa73476e8",
+      "matched-build/vma-candidate/manifest.json": "7ad87c477a67b04da7638b5b4bb8809bc5bb960dcd4b4ff9c8dfeafe6440f27d",
+      "vma-raw-manifest.json": "26dd8444c86926f9e5cd05fd4ef5674c49341eaa8cec8d9eb9640266a74c4e48"
+    },
+    "semantics": {
+      "orderedNonoverlappingInvariant": "prepare/append/commit are unchanged; commit is the only areas writer found",
+      "lookup": "upper_bound(start<=address), then subtraction containment; no end-address overflow",
+      "zeroLength": "contains then zero-length return retained before lookup, including reservation endpoint",
+      "readWrite": "start located by binary search; original adjacency and permissions walk retained",
+      "execute": "original single-VMA 4-byte in_range remains; no cross-VMA execution admission",
+      "serialization": "no changed lock/lifetime or pointer retained between calls"
+    },
+    "limitations": [
+      "This is static/build/package audit, not a claim of device performance or complete runtime correctness.",
+      "Map object must obey existing sorted/nonoverlapping invariant."
+    ]
+  },
+  "outcomeAudit": {
+    "schema": 1,
+    "status": "independent recomputation passed; no demonstrated startup benefit in this batch",
+    "decision": "Do not integrate. No BAAB confirmation because the predeclared promising-result gate was not met.",
+    "causalLimit": "One single-device ABBA batch with four timed launches per variant does not prove an inherent or repeatable regression.",
+    "sampleAccounting": {
+      "allRows": 13,
+      "sampleRows": 12,
+      "formalPerVariant": 4,
+      "warmPerVariant": 2,
+      "excludedFormalSamples": 0,
+      "slowCandidateRetainedMs": 8235.400146484375,
+      "all12PidsDistinct": true,
+      "blockShapeValidated": true
+    },
+    "recomputedGroups": {
+      "baseline": {
+        "formalN": 4,
+        "warmN": 2,
+        "warmUsableMs": [
+          11141,
+          7225.2998046875
+        ],
+        "formal": {
+          "intentToUsableMs": {
+            "n": 4,
+            "median": 7138.0,
+            "range": [
+              7044.699951171875,
+              7395
+            ],
+            "values": [
+              7395,
+              7080.60009765625,
+              7044.699951171875,
+              7195.39990234375
+            ]
+          },
+          "intentToNavigationMs": {
+            "n": 4,
+            "median": 6056.8499755859375,
+            "range": [
+              5901.800048828125,
+              6252.89990234375
+            ],
+            "values": [
+              6252.89990234375,
+              5901.800048828125,
+              6072.5,
+              6041.199951171875
+            ]
+          },
+          "navigationToUsableMs": {
+            "n": 4,
+            "median": 1148.1500244140625,
+            "range": [
+              972.199951171875,
+              1178.800048828125
+            ],
+            "values": [
+              1142.10009765625,
+              1178.800048828125,
+              972.199951171875,
+              1154.199951171875
+            ]
+          }
+        },
+        "observedReadinessWindowMs": {
+          "n": 4,
+          "median": 37.1500244140625,
+          "range": [
+            35.599853515625,
+            38.800048828125
+          ],
+          "values": [
+            38.800048828125,
+            38.60009765625,
+            35.599853515625,
+            35.699951171875
+          ]
+        },
+        "batteryC": {
+          "n": 6,
+          "median": 34.1,
+          "range": [
+            33.4,
+            34.7
+          ],
+          "values": [
+            33.4,
+            33.5,
+            33.6,
+            34.6,
+            34.6,
+            34.7
+          ]
+        }
+      },
+      "candidate": {
+        "formalN": 4,
+        "warmN": 2,
+        "warmUsableMs": [
+          7357.599853515625,
+          7259.5
+        ],
+        "formal": {
+          "intentToUsableMs": {
+            "n": 4,
+            "median": 7226.85009765625,
+            "range": [
+              7156.39990234375,
+              8235.400146484375
+            ],
+            "values": [
+              7156.39990234375,
+              7253.900146484375,
+              8235.400146484375,
+              7199.800048828125
+            ]
+          },
+          "intentToNavigationMs": {
+            "n": 4,
+            "median": 6146.25,
+            "range": [
+              6029.60009765625,
+              7039.10009765625
+            ],
+            "values": [
+              6077.39990234375,
+              6029.60009765625,
+              7039.10009765625,
+              6215.10009765625
+            ]
+          },
+          "navigationToUsableMs": {
+            "n": 4,
+            "median": 1137.6500244140625,
+            "range": [
+              984.699951171875,
+              1224.300048828125
+            ],
+            "values": [
+              1079,
+              1224.300048828125,
+              1196.300048828125,
+              984.699951171875
+            ]
+          }
+        },
+        "observedReadinessWindowMs": {
+          "n": 4,
+          "median": 37.300048828125,
+          "range": [
+            35.300048828125,
+            41.10009765625
+          ],
+          "values": [
+            35.699951171875,
+            38.900146484375,
+            41.10009765625,
+            35.300048828125
+          ]
+        },
+        "batteryC": {
+          "n": 6,
+          "median": 34.1,
+          "range": [
+            33.7,
+            34.4
+          ],
+          "values": [
+            33.7,
+            33.9,
+            34,
+            34.2,
+            34.3,
+            34.4
+          ]
+        }
+      }
+    },
+    "candidateMinusBaselineMs": 88.85009765625,
+    "candidateChangePercent": 1.2447477956885682,
+    "stageMedianDifferencesMs": {
+      "intentToNavigationMs": 89.4000244140625,
+      "navigationToUsableMs": -10.5
+    },
+    "environment": {
+      "snapshots": 24,
+      "allAvailable": true,
+      "allAwakeAndStayOn": true,
+      "allGlobalThermalStatuses": 0,
+      "allCpuGpuBatterySkinSensorStatuses": 0,
+      "batteryCWholeRunRange": [
+        33.4,
+        34.7
+      ],
+      "formalPreLaunchMaxKHzIdentical": [
+        3072000,
+        3513600
+      ],
+      "postLaunchPolicy0MaxKHz": [
+        2400000,
+        2745600
+      ],
+      "postLaunchPolicy6MaxKHz": [
+        2438400
+      ],
+      "collectionPlacement": "Driver awaits prelaunch collection before epoch; after collection starts after usable. All recorded device timestamps agree.",
+      "assessment": "No missing snapshot, sleep transition, global thermal warning, formal-launch cap mismatch or slow-candidate-only recorded anomaly. Dynamic frequency/caps and temperature drift remain; snapshots do not characterize frequency throughout launch or exclude background activity.",
+      "parserCaveat": "Sensor parser aggregates repeated names from full thermalservice text. All snapshots include type6 vbat status6; these must not be presented as a thermal overheat warning. Raw kernel thermal-zone units remain unconverted.",
+      "samples": [
+        {
+          "sampleIndex": 0,
+          "variant": "baseline",
+          "warm": true,
+          "phase": "environmentBefore",
+          "offsetToLaunchMs": -2666,
+          "collectionMs": 2599.943999999996,
+          "awake": true,
+          "thermalServiceStatus": 0,
+          "temperatureSensorStatusesAllZero": true,
+          "unavailable": [],
+          "governors": [
+            "walt",
+            "walt"
+          ],
+          "policies": [
+            {
+              "policy": 0,
+              "currentKHz": 1996800,
+              "maxKHz": 3072000
+            },
+            {
+              "policy": 6,
+              "currentKHz": 1017600,
+              "maxKHz": 3513600
+            }
+          ]
+        },
+        {
+          "sampleIndex": 0,
+          "variant": "baseline",
+          "warm": true,
+          "phase": "environmentAfter",
+          "offsetToLaunchMs": 11270,
+          "collectionMs": 2327.8906999999963,
+          "awake": true,
+          "thermalServiceStatus": 0,
+          "temperatureSensorStatusesAllZero": true,
+          "unavailable": [],
+          "governors": [
+            "walt",
+            "walt"
+          ],
+          "policies": [
+            {
+              "policy": 0,
+              "currentKHz": 2745600,
+              "maxKHz": 2745600
+            },
+            {
+              "policy": 6,
+              "currentKHz": 2438400,
+              "maxKHz": 2438400
+            }
+          ]
+        },
+        {
+          "sampleIndex": 1,
+          "variant": "baseline",
+          "warm": false,
+          "phase": "environmentBefore",
+          "offsetToLaunchMs": -2738,
+          "collectionMs": 2660.9928999999975,
+          "awake": true,
+          "thermalServiceStatus": 0,
+          "temperatureSensorStatusesAllZero": true,
+          "unavailable": [],
+          "governors": [
+            "walt",
+            "walt"
+          ],
+          "policies": [
+            {
+              "policy": 0,
+              "currentKHz": 1785600,
+              "maxKHz": 3072000
+            },
+            {
+              "policy": 6,
+              "currentKHz": 1017600,
+              "maxKHz": 3513600
+            }
+          ]
+        },
+        {
+          "sampleIndex": 1,
+          "variant": "baseline",
+          "warm": false,
+          "phase": "environmentAfter",
+          "offsetToLaunchMs": 7526,
+          "collectionMs": 2025.649000000005,
+          "awake": true,
+          "thermalServiceStatus": 0,
+          "temperatureSensorStatusesAllZero": true,
+          "unavailable": [],
+          "governors": [
+            "walt",
+            "walt"
+          ],
+          "policies": [
+            {
+              "policy": 0,
+              "currentKHz": 2400000,
+              "maxKHz": 2400000
+            },
+            {
+              "policy": 6,
+              "currentKHz": 2438400,
+              "maxKHz": 2438400
+            }
+          ]
+        },
+        {
+          "sampleIndex": 2,
+          "variant": "baseline",
+          "warm": false,
+          "phase": "environmentBefore",
+          "offsetToLaunchMs": -2668,
+          "collectionMs": 2600.14929999999,
+          "awake": true,
+          "thermalServiceStatus": 0,
+          "temperatureSensorStatusesAllZero": true,
+          "unavailable": [],
+          "governors": [
+            "walt",
+            "walt"
+          ],
+          "policies": [
+            {
+              "policy": 0,
+              "currentKHz": 1555200,
+              "maxKHz": 3072000
+            },
+            {
+              "policy": 6,
+              "currentKHz": 1017600,
+              "maxKHz": 3513600
+            }
+          ]
+        },
+        {
+          "sampleIndex": 2,
+          "variant": "baseline",
+          "warm": false,
+          "phase": "environmentAfter",
+          "offsetToLaunchMs": 7209,
+          "collectionMs": 1988.7515999999887,
+          "awake": true,
+          "thermalServiceStatus": 0,
+          "temperatureSensorStatusesAllZero": true,
+          "unavailable": [],
+          "governors": [
+            "walt",
+            "walt"
+          ],
+          "policies": [
+            {
+              "policy": 0,
+              "currentKHz": 2400000,
+              "maxKHz": 2745600
+            },
+            {
+              "policy": 6,
+              "currentKHz": 2649600,
+              "maxKHz": 2438400
+            }
+          ]
+        },
+        {
+          "sampleIndex": 3,
+          "variant": "candidate",
+          "warm": true,
+          "phase": "environmentBefore",
+          "offsetToLaunchMs": -1877,
+          "collectionMs": 1814.3387999999977,
+          "awake": true,
+          "thermalServiceStatus": 0,
+          "temperatureSensorStatusesAllZero": true,
+          "unavailable": [],
+          "governors": [
+            "walt",
+            "walt"
+          ],
+          "policies": [
+            {
+              "policy": 0,
+              "currentKHz": 2400000,
+              "maxKHz": 2400000
+            },
+            {
+              "policy": 6,
+              "currentKHz": 1209600,
+              "maxKHz": 3513600
+            }
+          ]
+        },
+        {
+          "sampleIndex": 3,
+          "variant": "candidate",
+          "warm": true,
+          "phase": "environmentAfter",
+          "offsetToLaunchMs": 7512,
+          "collectionMs": 1958.5451999999932,
+          "awake": true,
+          "thermalServiceStatus": 0,
+          "temperatureSensorStatusesAllZero": true,
+          "unavailable": [],
+          "governors": [
+            "walt",
+            "walt"
+          ],
+          "policies": [
+            {
+              "policy": 0,
+              "currentKHz": 2745600,
+              "maxKHz": 2745600
+            },
+            {
+              "policy": 6,
+              "currentKHz": 2438400,
+              "maxKHz": 2438400
+            }
+          ]
+        },
+        {
+          "sampleIndex": 4,
+          "variant": "candidate",
+          "warm": false,
+          "phase": "environmentBefore",
+          "offsetToLaunchMs": -2503,
+          "collectionMs": 2419.7746000000043,
+          "awake": true,
+          "thermalServiceStatus": 0,
+          "temperatureSensorStatusesAllZero": true,
+          "unavailable": [],
+          "governors": [
+            "walt",
+            "walt"
+          ],
+          "policies": [
+            {
+              "policy": 0,
+              "currentKHz": 2400000,
+              "maxKHz": 3072000
+            },
+            {
+              "policy": 6,
+              "currentKHz": 1017600,
+              "maxKHz": 3513600
+            }
+          ]
+        },
+        {
+          "sampleIndex": 4,
+          "variant": "candidate",
+          "warm": false,
+          "phase": "environmentAfter",
+          "offsetToLaunchMs": 7306,
+          "collectionMs": 1973.8164999999863,
+          "awake": true,
+          "thermalServiceStatus": 0,
+          "temperatureSensorStatusesAllZero": true,
+          "unavailable": [],
+          "governors": [
+            "walt",
+            "walt"
+          ],
+          "policies": [
+            {
+              "policy": 0,
+              "currentKHz": 2745600,
+              "maxKHz": 2745600
+            },
+            {
+              "policy": 6,
+              "currentKHz": 2438400,
+              "maxKHz": 2438400
+            }
+          ]
+        },
+        {
+          "sampleIndex": 5,
+          "variant": "candidate",
+          "warm": false,
+          "phase": "environmentBefore",
+          "offsetToLaunchMs": -2730,
+          "collectionMs": 2660.093199999974,
+          "awake": true,
+          "thermalServiceStatus": 0,
+          "temperatureSensorStatusesAllZero": true,
+          "unavailable": [],
+          "governors": [
+            "walt",
+            "walt"
+          ],
+          "policies": [
+            {
+              "policy": 0,
+              "currentKHz": 1363200,
+              "maxKHz": 3072000
+            },
+            {
+              "policy": 6,
+              "currentKHz": 1017600,
+              "maxKHz": 3513600
+            }
+          ]
+        },
+        {
+          "sampleIndex": 5,
+          "variant": "candidate",
+          "warm": false,
+          "phase": "environmentAfter",
+          "offsetToLaunchMs": 7381,
+          "collectionMs": 1911.3948999999848,
+          "awake": true,
+          "thermalServiceStatus": 0,
+          "temperatureSensorStatusesAllZero": true,
+          "unavailable": [],
+          "governors": [
+            "walt",
+            "walt"
+          ],
+          "policies": [
+            {
+              "policy": 0,
+              "currentKHz": 2400000,
+              "maxKHz": 2400000
+            },
+            {
+              "policy": 6,
+              "currentKHz": 2438400,
+              "maxKHz": 2438400
+            }
+          ]
+        },
+        {
+          "sampleIndex": 6,
+          "variant": "candidate",
+          "warm": true,
+          "phase": "environmentBefore",
+          "offsetToLaunchMs": -2661,
+          "collectionMs": 2599.733100000012,
+          "awake": true,
+          "thermalServiceStatus": 0,
+          "temperatureSensorStatusesAllZero": true,
+          "unavailable": [],
+          "governors": [
+            "walt",
+            "walt"
+          ],
+          "policies": [
+            {
+              "policy": 0,
+              "currentKHz": 3072000,
+              "maxKHz": 3072000
+            },
+            {
+              "policy": 6,
+              "currentKHz": 1017600,
+              "maxKHz": 3513600
+            }
+          ]
+        },
+        {
+          "sampleIndex": 6,
+          "variant": "candidate",
+          "warm": true,
+          "phase": "environmentAfter",
+          "offsetToLaunchMs": 7410,
+          "collectionMs": 2007.8454999999958,
+          "awake": true,
+          "thermalServiceStatus": 0,
+          "temperatureSensorStatusesAllZero": true,
+          "unavailable": [],
+          "governors": [
+            "walt",
+            "walt"
+          ],
+          "policies": [
+            {
+              "policy": 0,
+              "currentKHz": 2745600,
+              "maxKHz": 2745600
+            },
+            {
+              "policy": 6,
+              "currentKHz": 2438400,
+              "maxKHz": 2438400
+            }
+          ]
+        },
+        {
+          "sampleIndex": 7,
+          "variant": "candidate",
+          "warm": false,
+          "phase": "environmentBefore",
+          "offsetToLaunchMs": -2494,
+          "collectionMs": 2410.0899999999674,
+          "awake": true,
+          "thermalServiceStatus": 0,
+          "temperatureSensorStatusesAllZero": true,
+          "unavailable": [],
+          "governors": [
+            "walt",
+            "walt"
+          ],
+          "policies": [
+            {
+              "policy": 0,
+              "currentKHz": 3072000,
+              "maxKHz": 3072000
+            },
+            {
+              "policy": 6,
+              "currentKHz": 1017600,
+              "maxKHz": 3513600
+            }
+          ]
+        },
+        {
+          "sampleIndex": 7,
+          "variant": "candidate",
+          "warm": false,
+          "phase": "environmentAfter",
+          "offsetToLaunchMs": 8367,
+          "collectionMs": 1992.5912000000244,
+          "awake": true,
+          "thermalServiceStatus": 0,
+          "temperatureSensorStatusesAllZero": true,
+          "unavailable": [],
+          "governors": [
+            "walt",
+            "walt"
+          ],
+          "policies": [
+            {
+              "policy": 0,
+              "currentKHz": 2400000,
+              "maxKHz": 2745600
+            },
+            {
+              "policy": 6,
+              "currentKHz": 2438400,
+              "maxKHz": 2438400
+            }
+          ]
+        },
+        {
+          "sampleIndex": 8,
+          "variant": "candidate",
+          "warm": false,
+          "phase": "environmentBefore",
+          "offsetToLaunchMs": -2835,
+          "collectionMs": 2768.0442999999505,
+          "awake": true,
+          "thermalServiceStatus": 0,
+          "temperatureSensorStatusesAllZero": true,
+          "unavailable": [],
+          "governors": [
+            "walt",
+            "walt"
+          ],
+          "policies": [
+            {
+              "policy": 0,
+              "currentKHz": 1996800,
+              "maxKHz": 3072000
+            },
+            {
+              "policy": 6,
+              "currentKHz": 1017600,
+              "maxKHz": 3513600
+            }
+          ]
+        },
+        {
+          "sampleIndex": 8,
+          "variant": "candidate",
+          "warm": false,
+          "phase": "environmentAfter",
+          "offsetToLaunchMs": 7331,
+          "collectionMs": 1934.1390999999712,
+          "awake": true,
+          "thermalServiceStatus": 0,
+          "temperatureSensorStatusesAllZero": true,
+          "unavailable": [],
+          "governors": [
+            "walt",
+            "walt"
+          ],
+          "policies": [
+            {
+              "policy": 0,
+              "currentKHz": 1996800,
+              "maxKHz": 2400000
+            },
+            {
+              "policy": 6,
+              "currentKHz": 2438400,
+              "maxKHz": 2438400
+            }
+          ]
+        },
+        {
+          "sampleIndex": 9,
+          "variant": "baseline",
+          "warm": true,
+          "phase": "environmentBefore",
+          "offsetToLaunchMs": -2566,
+          "collectionMs": 2486.5787999999593,
+          "awake": true,
+          "thermalServiceStatus": 0,
+          "temperatureSensorStatusesAllZero": true,
+          "unavailable": [],
+          "governors": [
+            "walt",
+            "walt"
+          ],
+          "policies": [
+            {
+              "policy": 0,
+              "currentKHz": 1363200,
+              "maxKHz": 3072000
+            },
+            {
+              "policy": 6,
+              "currentKHz": 1017600,
+              "maxKHz": 3513600
+            }
+          ]
+        },
+        {
+          "sampleIndex": 9,
+          "variant": "baseline",
+          "warm": true,
+          "phase": "environmentAfter",
+          "offsetToLaunchMs": 7357,
+          "collectionMs": 2007.3817000000272,
+          "awake": true,
+          "thermalServiceStatus": 0,
+          "temperatureSensorStatusesAllZero": true,
+          "unavailable": [],
+          "governors": [
+            "walt",
+            "walt"
+          ],
+          "policies": [
+            {
+              "policy": 0,
+              "currentKHz": 2400000,
+              "maxKHz": 2400000
+            },
+            {
+              "policy": 6,
+              "currentKHz": 2438400,
+              "maxKHz": 2438400
+            }
+          ]
+        },
+        {
+          "sampleIndex": 10,
+          "variant": "baseline",
+          "warm": false,
+          "phase": "environmentBefore",
+          "offsetToLaunchMs": -2687,
+          "collectionMs": 2614.69789999997,
+          "awake": true,
+          "thermalServiceStatus": 0,
+          "temperatureSensorStatusesAllZero": true,
+          "unavailable": [],
+          "governors": [
+            "walt",
+            "walt"
+          ],
+          "policies": [
+            {
+              "policy": 0,
+              "currentKHz": 1785600,
+              "maxKHz": 3072000
+            },
+            {
+              "policy": 6,
+              "currentKHz": 1017600,
+              "maxKHz": 3513600
+            }
+          ]
+        },
+        {
+          "sampleIndex": 10,
+          "variant": "baseline",
+          "warm": false,
+          "phase": "environmentAfter",
+          "offsetToLaunchMs": 7196,
+          "collectionMs": 1928.568900000013,
+          "awake": true,
+          "thermalServiceStatus": 0,
+          "temperatureSensorStatusesAllZero": true,
+          "unavailable": [],
+          "governors": [
+            "walt",
+            "walt"
+          ],
+          "policies": [
+            {
+              "policy": 0,
+              "currentKHz": 2745600,
+              "maxKHz": 2745600
+            },
+            {
+              "policy": 6,
+              "currentKHz": 2438400,
+              "maxKHz": 2438400
+            }
+          ]
+        },
+        {
+          "sampleIndex": 11,
+          "variant": "baseline",
+          "warm": false,
+          "phase": "environmentBefore",
+          "offsetToLaunchMs": -2716,
+          "collectionMs": 2636.339100000041,
+          "awake": true,
+          "thermalServiceStatus": 0,
+          "temperatureSensorStatusesAllZero": true,
+          "unavailable": [],
+          "governors": [
+            "walt",
+            "walt"
+          ],
+          "policies": [
+            {
+              "policy": 0,
+              "currentKHz": 2400000,
+              "maxKHz": 3072000
+            },
+            {
+              "policy": 6,
+              "currentKHz": 1017600,
+              "maxKHz": 3513600
+            }
+          ]
+        },
+        {
+          "sampleIndex": 11,
+          "variant": "baseline",
+          "warm": false,
+          "phase": "environmentAfter",
+          "offsetToLaunchMs": 7347,
+          "collectionMs": 1979.5997000000207,
+          "awake": true,
+          "thermalServiceStatus": 0,
+          "temperatureSensorStatusesAllZero": true,
+          "unavailable": [],
+          "governors": [
+            "walt",
+            "walt"
+          ],
+          "policies": [
+            {
+              "policy": 0,
+              "currentKHz": 2400000,
+              "maxKHz": 2400000
+            },
+            {
+              "policy": 6,
+              "currentKHz": 2438400,
+              "maxKHz": 2438400
+            }
+          ]
+        }
+      ]
+    },
+    "restore": {
+      "jsonlRestoredHash": "47f863770e7d6ad6f963424629eb5db8d4d12c34a6ff87172fca7d5901552fa1",
+      "finalPhoneHash": "47f863770e7d6ad6f963424629eb5db8d4d12c34a6ff87172fca7d5901552fa1",
+      "ui": {
+        "composer": true,
+        "draftLength": 0,
+        "stopButton": false,
+        "hidden": false,
+        "workspaceHook": true
+      },
+      "verifiedBy": "existing driver and final-phone receipts; this audit made no ADB calls"
+    },
+    "artifacts": {
+      "device-vma-formal/results.jsonl": "9eb47c9c34558cabf9102340244955cd40c5f6a03a3f25edc9b5d461e473c689",
+      "device-vma-formal/plan.json": "1bf278620c4aa9315a84f5339536363fb03b92997ada9896de9c8f61ba6a7359",
+      "formal-summary.json": "e6bd92c00cc69d6ef5a903d4338f99659560a57897b0b035bb66263b279879bf",
+      "final-phone.json": "daad74cf4918616e4bf86d26a50d4ad2bbda01fca11952b53103fb7a2af138f8",
+      "run-formal.cjs": "f67082d8e20abd14b2dcf396b3c73bc75b9abac891fc80898cb0708b52d1c193"
+    },
+    "summaryMatchesEveryRawSample": true,
+    "noDeviceOperationsByAuditor": true
+  },
+  "finalPhone": {
+    "apkHash": "47f863770e7d6ad6f963424629eb5db8d4d12c34a6ff87172fca7d5901552fa1",
+    "pid": 16317,
+    "ui": {
+      "composer": true,
+      "draftLength": 0,
+      "stopButton": false,
+      "hidden": false,
+      "workspaceHook": true
+    },
+    "scope": "Current document only; labels, draft text, URLs and credentials are never retained"
+  },
+  "notPerformed": [
+    "Reverse confirmation: no positive signal to confirm.",
+    "Production integration or ordinary-App workspace acceptance of this candidate.",
+    "Per-request latency or VMA occupancy profiling; UI times cannot supply those measurements."
+  ],
+  "artifactRoot": "E:\\project\\some-idea\\.tmp\\sugar-vma-lookup-20261204",
+  "artifacts": {
+    "candidate/candidate.patch": {
+      "sha256": "34273e9c2681b749afbadfd05acbd77ad642330a32c91890fbc0e9aaa73476e8"
+    },
+    "candidate/source-manifest.json": {
+      "sha256": "6ca8ea0babcc1cc623785fed02f47424665c828d4b0cfb3d52378e70b129d615"
+    },
+    "candidate/prepare-candidate.py": {
+      "sha256": "9d029ee2628b85ca93a4ebb3aaa8398a250abe917d57daa331a9ff7eea8bd176"
+    },
+    "matched-build/build.cjs": {
+      "sha256": "05bb1ae60700ca210af8c30805569bd25f74c43d300067c99519e7d0106b179a"
+    },
+    "matched-build/vma-candidate/manifest.json": {
+      "sha256": "7ad87c477a67b04da7638b5b4bb8809bc5bb960dcd4b4ff9c8dfeafe6440f27d"
+    },
+    "matched-build/vma-candidate/compile-comparison.json": {
+      "sha256": "ef4ccf4065db0b0649d50030d27ddf518e285613777681391c236f829fe38d83"
+    },
+    "package-raw.py": {
+      "sha256": "bab3e2c221eab9d8fc6ccc3efdafd08f34d52a4a71abd8693cc7570a0480195d"
+    },
+    "vma-raw-manifest.json": {
+      "sha256": "26dd8444c86926f9e5cd05fd4ef5674c49341eaa8cec8d9eb9640266a74c4e48"
+    },
+    "source-baseline-verification.json": {
+      "sha256": "994371449f86df7e0c859451479a0befc63b47faa9b8f6dd3729202c206ab610"
+    },
+    "harness.json": {
+      "sha256": "444fa6416da280a08df5747ab84619267f67e2a6bc7252368e84aa920db3b567"
+    },
+    "review/build.json": {
+      "sha256": "7fa168865f61b482e67ec16bd1d06316a3fd4e1adab14f3d4f6e5587585ceea3"
+    },
+    "review/run-device.cjs": {
+      "sha256": "e1ff66d6b608508fdab25c7ebb791ad2f8cc1868d0a1e4e8210a3ee111a7ad21"
+    },
+    "review/device-results.json": {
+      "sha256": "d2d4882a919f98360d1b070a616a98eed93b6ca5e21a1852910d2a87606bd206"
+    },
+    "review/review.json": {
+      "sha256": "20bad87cfc8237dd44dd03b2795acc4f51f5fb8cf8e369ea368294433705e30f"
+    },
+    "review/frozen-audit.json": {
+      "sha256": "06ae09b0e74f46202ce5f15e0317e9f16c33204b5ec2e2f6bb87a92d6b35712e"
+    },
+    "review/driver-audit.json": {
+      "sha256": "0605c50fbd4739faa4bbfb863854172d2d01b350557be611e7d64fbd86a4890b"
+    },
+    "review/outcome-audit.json": {
+      "sha256": "45474744c05985d9321c8b425ad663bf6230058742eafafb83f89b3918ec621e"
+    },
+    "review/full-request-options.json": {
+      "sha256": "89bd4f0a060c4afe71da04e85896dded4d49c73609e962dbabe067c9f3701f1e"
+    },
+    "run-formal.cjs": {
+      "sha256": "f67082d8e20abd14b2dcf396b3c73bc75b9abac891fc80898cb0708b52d1c193"
+    },
+    "device-vma-formal/plan.json": {
+      "sha256": "1bf278620c4aa9315a84f5339536363fb03b92997ada9896de9c8f61ba6a7359"
+    },
+    "device-vma-formal/results.jsonl": {
+      "sha256": "9eb47c9c34558cabf9102340244955cd40c5f6a03a3f25edc9b5d461e473c689"
+    },
+    "formal-summary.json": {
+      "sha256": "e6bd92c00cc69d6ef5a903d4338f99659560a57897b0b035bb66263b279879bf"
+    },
+    "initial-phone.json": {
+      "sha256": "226447ba8f4fc7fe807c1d38394d08243e904d8ff11747580eb03cfd008c2c80"
+    },
+    "final-phone.json": {
+      "sha256": "daad74cf4918616e4bf86d26a50d4ad2bbda01fca11952b53103fb7a2af138f8"
+    }
+  }
+}

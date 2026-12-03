@@ -15,7 +15,11 @@ import java.util.zip.ZipInputStream
 
 /** Adds the APK's networking tools to both existing and new Linux environments. */
 internal object NetworkTools {
-    private data class Bundle(val files: JSONArray, val version: String)
+    private class Bundle(private val data: ByteArray, val version: String) {
+        // An unchanged installed toolset only needs its manifest digest. Decode
+        // the file list when an environment actually needs an install/update.
+        val files: JSONArray by lazy { JSONArray(String(data, Charsets.UTF_8)) }
+    }
     private var cached: Bundle? = null
     private fun sha256(bytes: ByteArray) = MessageDigest.getInstance("SHA-256").digest(bytes)
         .joinToString("") { "%02x".format(it) }
@@ -23,7 +27,7 @@ internal object NetworkTools {
     @Synchronized fun install(app: Context, client: RuntimeClient, env: String, metadata: Path, baseImage: String = "") {
         val bundle = cached ?: app.assets.open("network-tools/manifest.json").use {
             val data = it.readBytes()
-            Bundle(JSONArray(String(data, Charsets.UTF_8)), sha256(data)).also { result -> cached = result }
+            Bundle(data, sha256(data)).also { result -> cached = result }
         }
         val version = bundle.version + baseImage
         val receipt = metadata.resolve("sugar-network-tools.json")

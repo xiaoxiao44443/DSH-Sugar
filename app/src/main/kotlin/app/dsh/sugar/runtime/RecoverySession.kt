@@ -100,7 +100,7 @@ internal object RecoverySession {
                 resident = true, trustedExecutable = ProjectUserland.sandboxLauncher(context), workspaceDirectory = mount,
                 directoryBind = GuestDirectoryBind(originalId, "/home/sugar/.dsh", RecoveryDirectory.profileMountPath))
             activeExecution = execution
-            val login = SugarRuntime.awaitLogin(client, id, execution, handoff)
+            val login = SugarRuntime.awaitLogin(context, client, id, execution, handoff)
             client.writeFile(id, handoff, byteArrayOf())
             profileProject = id
             return login.toExternalForm()

@@ -1,0 +1,591 @@
+{
+  "schema": 1,
+  "date": "2026-12-03",
+  "status": "complete_with_unchanged_known_probe_failure",
+  "privacy": "No device serial, workspace IDs, machine-absolute paths, tokens or raw argv. Sources are relative filenames and SHA-256 only.",
+  "formal": {
+    "scope": "Uninstrumented normal APK, real existing App data/plugins; process restart, warm filesystem cache; no model calls.",
+    "sequence": [
+      "baseline",
+      "candidate",
+      "candidate",
+      "baseline"
+    ],
+    "fixedIdleMs": 20000,
+    "rows": [
+      {
+        "variant": "baseline",
+        "warmup": true,
+        "navigationMs": 6809.300049,
+        "usableMs": 7951
+      },
+      {
+        "variant": "baseline",
+        "warmup": false,
+        "navigationMs": 6628,
+        "usableMs": 7766.899902
+      },
+      {
+        "variant": "baseline",
+        "warmup": false,
+        "navigationMs": 6769.699951,
+        "usableMs": 7919.099854
+      },
+      {
+        "variant": "candidate",
+        "warmup": true,
+        "navigationMs": 5876.199951,
+        "usableMs": 7012.699951
+      },
+      {
+        "variant": "candidate",
+        "warmup": false,
+        "navigationMs": 5835.600098,
+        "usableMs": 6996.5
+      },
+      {
+        "variant": "candidate",
+        "warmup": false,
+        "navigationMs": 5984.5,
+        "usableMs": 7096.100098
+      },
+      {
+        "variant": "candidate",
+        "warmup": true,
+        "navigationMs": 5841.699951,
+        "usableMs": 6962.800049
+      },
+      {
+        "variant": "candidate",
+        "warmup": false,
+        "navigationMs": 5903.5,
+        "usableMs": 7042.199951
+      },
+      {
+        "variant": "candidate",
+        "warmup": false,
+        "navigationMs": 5995.399902,
+        "usableMs": 7121.399902
+      },
+      {
+        "variant": "baseline",
+        "warmup": true,
+        "navigationMs": 6613.600098,
+        "usableMs": 7735.400146
+      },
+      {
+        "variant": "baseline",
+        "warmup": false,
+        "navigationMs": 6641.5,
+        "usableMs": 7799.600098
+      },
+      {
+        "variant": "baseline",
+        "warmup": false,
+        "navigationMs": 6681.399902,
+        "usableMs": 7837.299805
+      }
+    ],
+    "groups": {
+      "baseline": {
+        "warmups": 2,
+        "timed": 4,
+        "metrics": {
+          "navigation": {
+            "n": 4,
+            "medianMs": 6661.449951,
+            "minMs": 6628,
+            "maxMs": 6769.699951
+          },
+          "usable": {
+            "n": 4,
+            "medianMs": 7818.449951,
+            "minMs": 7766.899902,
+            "maxMs": 7919.099854
+          },
+          "render": {
+            "n": 4,
+            "medianMs": 1152.649902,
+            "minMs": 1138.899902,
+            "maxMs": 1158.100098
+          }
+        }
+      },
+      "candidate": {
+        "warmups": 2,
+        "timed": 4,
+        "metrics": {
+          "navigation": {
+            "n": 4,
+            "medianMs": 5944.0,
+            "minMs": 5835.600098,
+            "maxMs": 5995.399902
+          },
+          "usable": {
+            "n": 4,
+            "medianMs": 7069.150024,
+            "minMs": 6996.5,
+            "maxMs": 7121.399902
+          },
+          "render": {
+            "n": 4,
+            "medianMs": 1132.349976,
+            "minMs": 1111.600098,
+            "maxMs": 1160.899902
+          }
+        }
+      }
+    },
+    "failures": 0,
+    "lateOrAlreadyUsableSamples": 0,
+    "allSamplesRetained": true,
+    "usableImprovement": {
+      "milliseconds": 749.299927,
+      "percent": 9.58374
+    },
+    "restoredBaseline": true,
+    "environmentReview": {
+      "allTimedPreLaunchMaxCapsEqual": true,
+      "preLaunchMaxCapsGHz": [
+        3.072,
+        3.5136
+      ],
+      "batteryTemperatureRangeC": [
+        35.2,
+        35.5
+      ],
+      "obviousMeasuredImbalance": false,
+      "allCandidateTimedBelowAllBaselineTimed": true,
+      "limit": "Outside-window snapshots do not prove identical frequency trajectories, unlocked hardware maxima or full-run frequency locking."
+    },
+    "limits": [
+      "Four timed samples per APK do not establish cross-device or statistical significance.",
+      "No Node phase timing was inserted in this formal comparison.",
+      "Nested/phase medians do not necessarily add to overall median."
+    ]
+  },
+  "apk": {
+    "baselineSha256": "d159da181aaa46f942f8f3e7e4c51ddbf5ce492d84599da5e85685ba4d830f70",
+    "candidateSha256": "15790c83dbb56d779b84a33f7788cb51f8ca0302858deb65da8006e111b6982c",
+    "entries": 401,
+    "unchanged": 397,
+    "added": 0,
+    "removed": 0,
+    "changes": [
+      {
+        "entry": "assets/guest/plugin-module-view.cjs",
+        "beforeSha256": "99d6c3048d30a427c136ef00bc14e0f86e8ab1c33d72e2e60f2a5d3ec80c7274",
+        "afterSha256": "488bfe7ee2580c5250030e2edc9a6e40e65005e0cc95559aa0e5ac7edf7530b0"
+      },
+      {
+        "entry": "classes4.dex",
+        "beforeSha256": "caa75f782a06dbbcf7321987297c4050d60a1cdbe4ced06c7e7e48fcc19d95b5",
+        "afterSha256": "23ef01f2dff04709ba650dd3fb8bb8450dc32d17df37f6abb3b36f85b5e6169c"
+      },
+      {
+        "entry": "lib/arm64-v8a/libsucrune_probe.so",
+        "beforeSha256": "1bd742b8ef5130c335d66b433708984f1662852bf0091f809f79d9beb48a4811",
+        "afterSha256": "6981e4efc2ce1418a843d474a628ad0df79e8242c6ea00351b174a3803a887a2"
+      },
+      {
+        "entry": "lib/arm64-v8a/libsucrune_runner.so",
+        "beforeSha256": "20d770e15c5574c7c3ef055be93dc53be9beac26431ab5c6fe2ea0102d3de10f",
+        "afterSha256": "48b2cde937fb94d511da827655b559dbfc5c3988a496612fa98ce68bdcf618ed"
+      }
+    ],
+    "requiredUnchanged": [
+      {
+        "entry": "lib/arm64-v8a/libsucrune_core.so",
+        "sha256": "5aec8dc752bb4f7410694650c63f6264fb1d610d907157c2aec735b9748f23fd"
+      },
+      {
+        "entry": "assets/guest/rootfs.zip",
+        "sha256": "ee966c784a4cc640a7d035b7afa5d794382b9df09a91e8b3747c13824b487685"
+      },
+      {
+        "entry": "assets/guest/web-host.cjs",
+        "sha256": "e4ae570cc337b08f9997257a140489788bd41a3e74d0a012522090af0bfdf95b"
+      }
+    ],
+    "dshRootfsChanged": false,
+    "goCoreChanged": false,
+    "officialSourceGuards": {
+      "sucrune": 217,
+      "sugar": 485,
+      "mismatches": 0
+    }
+  },
+  "diagnosticTopology": {
+    "groups": {
+      "topology-isolated-auto": {
+        "warmups": 2,
+        "timed": 2,
+        "metrics": {
+          "intentToNodeMs": {
+            "n": 2,
+            "medianMs": 1052.315552,
+            "minMs": 1042.937012,
+            "maxMs": 1061.694092
+          },
+          "nodeToHandoffMs": {
+            "n": 2,
+            "medianMs": 5221.760077,
+            "minMs": 5197.588176,
+            "maxMs": 5245.931977
+          },
+          "loaderMs": {
+            "n": 2,
+            "medianMs": 4821.746899,
+            "minMs": 4801.009789,
+            "maxMs": 4842.484009
+          },
+          "intentToUsableMs": {
+            "n": 2,
+            "medianMs": 7851.349854,
+            "minMs": 7834.899902,
+            "maxMs": 7867.799805
+          }
+        }
+      },
+      "topology-isolated-blocking": {
+        "warmups": 2,
+        "timed": 2,
+        "metrics": {
+          "intentToNodeMs": {
+            "n": 2,
+            "medianMs": 983.370972,
+            "minMs": 970.341064,
+            "maxMs": 996.400879
+          },
+          "nodeToHandoffMs": {
+            "n": 2,
+            "medianMs": 4451.110806,
+            "minMs": 4339.332759,
+            "maxMs": 4562.888852
+          },
+          "loaderMs": {
+            "n": 2,
+            "medianMs": 4112.015337,
+            "minMs": 3998.774686,
+            "maxMs": 4225.255988
+          },
+          "intentToUsableMs": {
+            "n": 2,
+            "medianMs": 6984.449951,
+            "minMs": 6879.899902,
+            "maxMs": 7089
+          }
+        }
+      },
+      "topology-direct": {
+        "warmups": 2,
+        "timed": 2,
+        "metrics": {
+          "intentToNodeMs": {
+            "n": 2,
+            "medianMs": 990.62207,
+            "minMs": 985.624023,
+            "maxMs": 995.620117
+          },
+          "nodeToHandoffMs": {
+            "n": 2,
+            "medianMs": 3031.621718,
+            "minMs": 3028.471092,
+            "maxMs": 3034.772343
+          },
+          "loaderMs": {
+            "n": 2,
+            "medianMs": 2851.869453,
+            "minMs": 2846.084426,
+            "maxMs": 2857.654479
+          },
+          "intentToUsableMs": {
+            "n": 2,
+            "medianMs": 5297.050049,
+            "minMs": 5222.5,
+            "maxMs": 5371.600098
+          }
+        }
+      },
+      "topology-fork": {
+        "warmups": 2,
+        "timed": 2,
+        "metrics": {
+          "intentToNodeMs": {
+            "n": 2,
+            "medianMs": 990.01355,
+            "minMs": 987.114014,
+            "maxMs": 992.913086
+          },
+          "nodeToHandoffMs": {
+            "n": 2,
+            "medianMs": 7372.369815,
+            "minMs": 7350.711195,
+            "maxMs": 7394.028435
+          },
+          "loaderMs": {
+            "n": 2,
+            "medianMs": 6717.62656,
+            "minMs": 6715.762966,
+            "maxMs": 6719.490153
+          },
+          "intentToUsableMs": {
+            "n": 2,
+            "medianMs": 10098.550049,
+            "minMs": 10033.699951,
+            "maxMs": 10163.400146
+          }
+        }
+      }
+    },
+    "limits": [
+      "Two timed samples per mode; not final production timing.",
+      "Direct retains filesystem chain and syscall compatibility; production isolated UID differs from research ordinary App UID.",
+      "Research fork anomaly is unlocated; difference is not pure IPC.",
+      "socket_fs counts non-direct logical requests and may include shared transport; per-run shared activation was not proven.",
+      "Topology startup receipts do not prove termination cleanup; independent launcher App acceptance covers cancel/reuse.",
+      "Same-byte glibc native App baseline is blocked by seccomp set_robust_list syscall 99; Shell UID or Bionic Node is not the same control."
+    ]
+  },
+  "chainSampling": {
+    "scope": "One real isolated-worker diagnostic; not a formal performance sample.",
+    "fullRequests": 65566,
+    "fullSamples": 1094,
+    "loaderRequests": 55615,
+    "loaderSamples": 909,
+    "loaderWallMs": 4801.534842,
+    "sampleMeanUs": {
+      "exchange": 41.565180418041805,
+      "before": 15.873939493949393,
+      "service": 11.016929592959295,
+      "after": 14.674311331133113,
+      "guestCpu": 16.47531903190319,
+      "managerCpu": 11.311137513751374
+    },
+    "estimatedExchangeMs": 2265.610002,
+    "includedEstimatedServiceMs": 589.279042,
+    "limits": [
+      "Service is included in exchange; do not add them.",
+      "Outside-service includes copies, checks, transport, spin, scheduling and instrumentation, not pure IPC.",
+      "Sampling excludes outer state/channel lock waits and cannot produce a 100-percent CPU/wall partition.",
+      "Unsampled operations are not estimated; no per-request latency percentile claim."
+    ]
+  },
+  "preNodeNetwork": {
+    "before": {
+      "valuesMs": [
+        145,
+        142
+      ],
+      "n": 2,
+      "medianMs": 143.5,
+      "minMs": 142,
+      "maxMs": 145
+    },
+    "after": {
+      "valuesMs": [
+        80,
+        84
+      ],
+      "n": 2,
+      "medianMs": 82.0,
+      "minMs": 80,
+      "maxMs": 84
+    },
+    "medianReductionMs": 61.5,
+    "scope": "Separate phase diagnostics, not a complete ABBA single-factor estimate; not the 749 ms total UI improvement."
+  },
+  "functionalChecks": {
+    "networkInstaller": {
+      "actualApp": true,
+      "checks": 19,
+      "freshUpdateReuse": true,
+      "userEditPreserved": true,
+      "ownedEnvironmentCleanup": true
+    },
+    "moduleRouting": {
+      "differentialChecks": 7630,
+      "realRoutingPassed": true,
+      "loopbackPermissionRequired": true
+    },
+    "probe": {
+      "completed": true,
+      "passed": 49,
+      "failed": 1,
+      "knownFailure": "linux_node_owned_proc_stat",
+      "expectedErrno": "ENOENT",
+      "actualErrno": "EACCES",
+      "sameAsBaseline": true,
+      "assertionRelaxed": false,
+      "sharedActivationObserved": true
+    },
+    "persistentLeaf": {
+      "checks": 157,
+      "ordinaryLeafFstatat": 1,
+      "fdRestored": true,
+      "ownedFixtureRemoved": true,
+      "scope": "Actual ARM64 Shell-UID broker check; not an App-UID replacement."
+    },
+    "sugarWorkspaces": {
+      "status": "passed",
+      "checks": 37,
+      "workspaces": 2,
+      "checksExecuted": true,
+      "applicationUid": 10427,
+      "fixtureExitCode": 0,
+      "fixtureStderrChars": 0,
+      "fixtureRemoved": true,
+      "routes": [
+        "plugin-fs-sync",
+        "plugin-fs-async",
+        "project-process",
+        "glob",
+        "opendir",
+        "read-only",
+        "workspace-bound-fd",
+        "process-cancel-reuse"
+      ],
+      "cancelSignal": "SIGKILL",
+      "runtimeCleanupBarriersValidatedByInstrumentation": true,
+      "residentBackendSurvived": true,
+      "backendEntry": "foreground-service-without-webview",
+      "activeBeforeFixture": 3,
+      "ownedWorkspacesRemoved": 2,
+      "unrelatedRegistryPreserved": true,
+      "finalUiReady": true,
+      "priorAttempts": {
+        "count": 2,
+        "retained": true,
+        "classification": "QA entry/worker-slot setup failures before the functional fixture; not counted as functional failures."
+      },
+      "qaOnlyChange": "Entry uses actual FGS with its own listener; no WebView restore, production APK and original assertions unchanged."
+    }
+  },
+  "finalDeviceState": {
+    "installedCandidateSha256": "15790c83dbb56d779b84a33f7788cb51f8ca0302858deb65da8006e111b6982c",
+    "uiReady": true,
+    "noUninstallOrClear": true,
+    "onlyReceiptOwnedCleanup": true,
+    "ownedRemoteDirectoryRemoved": true,
+    "remoteParentVerified": true,
+    "retainedOwnedOldFixtureRemoved": true
+  },
+  "sources": [
+    {
+      "file": "device-production-final/plan.json",
+      "sha256": "7e5a377a583b0001c90e56ed60814d1ff2b085accf30496197cf9685c12f878c"
+    },
+    {
+      "file": "device-production-final/results.jsonl",
+      "sha256": "dc928be45265adcae37a17ef5e9c3d76d7fdc16066362fce26620cabb8b7f69f"
+    },
+    {
+      "file": "device-production-final/summary.json",
+      "sha256": "dc68761e424cf2814e81bf3783c38e2446c435b74d4e9c7d7e9a1124adea1520"
+    },
+    {
+      "file": "device-production-final/independent-review.json",
+      "sha256": "00243776952d2ad7379f566af18fc40e31aa6fdb38d16de394fedda1b9a91606"
+    },
+    {
+      "file": "production-native-build/apk-comparison.json",
+      "sha256": "919ecc42f9543a129f7b7e1456e2b671f03adad8f979026a00d28b43bf109e8e"
+    },
+    {
+      "file": "production-native-build/validation-summary.json",
+      "sha256": "fa5dfccc3224c9ec4323e9b1843637c60aac607bdf6f1127cf018a665ae6d3c6"
+    },
+    {
+      "file": "device-topology/plan.json",
+      "sha256": "1b4eb10da517003695b462826760e7a8f629bd2e7947ae8949fcf41968867855"
+    },
+    {
+      "file": "device-topology/results.jsonl",
+      "sha256": "b9cfed655d1cd598d95558c77856c51dc6b0d7601ab0bc27a9a3a85d45c6dba6"
+    },
+    {
+      "file": "inprocess/cancel-pipe/app-acceptance.json",
+      "sha256": "0b39ad12f1d1f6e580f77b8f3b46c6ceceff7d5fcdfe9a2a83de31c4020ce554"
+    },
+    {
+      "file": "chain-v3-verified.json",
+      "sha256": "2813f4c16782b6c7ecec18d6669546190417700163272a8b6f796f619ede4232"
+    },
+    {
+      "file": "integration-review/chain-summary.json",
+      "sha256": "827fc8550144aa6173313639448f75fe2170a71b7a3265819a55ec8792cf4b9a"
+    },
+    {
+      "file": "device-prenode/results.jsonl",
+      "sha256": "d6fa861b1505dd76c165d4742f009aad54fb44d576775b2881aed666141cf399"
+    },
+    {
+      "file": "device-network/results.jsonl",
+      "sha256": "bd0114c0780b0712618bae8d3487fc99dd79ab61f67e964d4e608fdaa41cc1e7"
+    },
+    {
+      "file": "device-network-smokes/results.jsonl",
+      "sha256": "96c78f1eb007e614d13ddafd3bff31c09d5d3afc69ba6968eb1a5dcbd9a5e5ac"
+    },
+    {
+      "file": "integration-review/module-view/equivalence.json",
+      "sha256": "0a7cb035b269719aa76d5554f2107013e4543eb35beac9147c76e9be677abc2f"
+    },
+    {
+      "file": "integration-review/production-apply/verification.json",
+      "sha256": "799ac73daee0be43dc36c28c788bbc324afdcdf167930fa7c61997823f0f6a99"
+    },
+    {
+      "file": "device/final-linux/receipt.json",
+      "sha256": "8618d63a2190967a397cdadc378734ac105dd241d286a1536ad31443b5d17575"
+    },
+    {
+      "file": "persistent-leaf-device.txt",
+      "sha256": "4999a8a9860c1174199820d9100e6cb9fff432d1aff9334d6f6da3ae5d420790"
+    },
+    {
+      "file": "android15-startup-followup.md",
+      "sha256": "342259d5e783f195369f968b2d54161c0d70dfdb1629da71495abc6a6d7299ae"
+    },
+    {
+      "file": "device/final-workspace-1/receipt.json",
+      "sha256": "5758e1f303945e41559f6a6f11c9288bfbfc61004accd4a733d8fb242410a03d"
+    },
+    {
+      "file": "device/final-workspace-2/receipt.json",
+      "sha256": "a639cd71b1e6938da2cddddd319bd0dbb2e39194e31fbda2bf526370393ac001"
+    },
+    {
+      "file": "device/final-workspace-3/receipt.json",
+      "sha256": "676da547e2b50adb5911e4c12f564f387c4ab4c4192b8ecae7fb30c6663cbefd"
+    },
+    {
+      "file": "device/final-workspace-3/instrumentation-receipt.json",
+      "sha256": "2cd0d7d472455411a358641c809bb82d80cee71bdc81168d6d7c586a506f188a"
+    },
+    {
+      "file": "device/final-workspace-3/instrumentation.stdout.log",
+      "sha256": "d4f05b61682237f28d3b043296456c75a7f38c3f0574a9204ca4a1942e8dd72f"
+    },
+    {
+      "file": "device/final-workspace-3/readiness-after.json",
+      "sha256": "71e29cbf446b678bd8ad5004edb4f8d8f8e2e22bc3262295eea466c9392d6cbb"
+    },
+    {
+      "file": "device/final-workspace-3/owned-workspaces.json.cleanup.json",
+      "sha256": "f79fc308ba36c7741497126d5cf8f4a86525e6fa3d29188d7904253a9022dd48"
+    },
+    {
+      "file": "device/final-workspace-3/installed-after-hash.stdout.log",
+      "sha256": "ca28ea4c41f833d78a0a29da1fc4d5d590c6c82a5a844baf7414399675f2367e"
+    },
+    {
+      "file": "acceptance-headless/stage/WorkspaceRuntimeAcceptance.java",
+      "sha256": "67aece10a1aee33c4a55a9e6d8ac4335fefddf9d15d5a02807f31235f391c790"
+    },
+    {
+      "file": "remote-scratch-cleanup.json",
+      "sha256": "2b8764f6885e4c75ce39cb4d8a251f788c9da4f74e56699db6aa3898c61346d8"
+    }
+  ]
+}

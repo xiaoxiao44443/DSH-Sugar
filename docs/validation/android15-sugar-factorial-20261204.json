@@ -1,0 +1,3335 @@
+{
+  "schema": 1,
+  "valid": true,
+  "complete": true,
+  "primaryMetric": "intentToUsableMs",
+  "sourceSha256": {
+    "plan.json": "4ad56cc37f1667af1c2d66fe552a114f968fe7cb78cb8cef03afe6649f6c4aef",
+    "results.jsonl": "2d8509277a7bf3cfcefdb5ca34cd5e2cd2ac4b3edf18d329e8e75a11b27ba74c",
+    "variants.json": "74d8a07ea10c2bf69fca70b2a84f7a4a66adc7bd771a3c2add620dd30decaed6",
+    "run-factorial.cjs": "aa859f170f25e78d4b8669fd42405ef8d06f4a914b5ddc94794e6189db202509",
+    "cdp-window.cjs": "644f39ffa220214836678b48b056c21ea1934d77558e8384345f65b566042416",
+    "device-environment.cjs": "ae1880a456497f5e6a80597e4b3e901d1bfebe4a2f569b6bce836ab9ef5d9b86",
+    "none-manifest.json": "8de5ad624bb713755c37222f29040dd424d5a3b767aa784f49bb98da5bf94ab3",
+    "network-manifest.json": "0cbb48dc756eeb838e4822ec9858f403f9d836a1be2253c6bd2d12d888b0f7a5",
+    "module-manifest.json": "624422c7fe4a6d4a325854ca0c14ddfdf0f49e7e8c7dbd72615bc183d269f1b4",
+    "both-manifest.json": "ee1a7950814c6b80c0414fcdd6085a245cbba1d15f18e7d7ebdbebd5dae748bb"
+  },
+  "sequence": [
+    "none",
+    "network",
+    "module",
+    "both",
+    "both",
+    "module",
+    "network",
+    "none"
+  ],
+  "timedProcesses": 16,
+  "warmupProcesses": 8,
+  "groups": {
+    "none": {
+      "networkLazy": false,
+      "modulePathReuse": false,
+      "apkSha256": "54cb816b9aca059f2470755dbf4f9f6653ee5bfc7dab65b8d5330e83b96c136a",
+      "timedProcesses": 4,
+      "warmupProcesses": 2,
+      "formal": {
+        "intentToUsableMs": {
+          "n": 4,
+          "medianMs": 7304.550048828125,
+          "minMs": 7030.800048828125,
+          "maxMs": 7425.5,
+          "valuesMs": [
+            7030.800048828125,
+            7425.5,
+            7258.60009765625,
+            7350.5
+          ]
+        },
+        "intentToNavigationMs": {
+          "n": 4,
+          "medianMs": 6160.8499755859375,
+          "minMs": 6053.5,
+          "maxMs": 6225,
+          "valuesMs": [
+            6053.5,
+            6225,
+            6123.300048828125,
+            6198.39990234375
+          ]
+        },
+        "navigationToUsableMs": {
+          "n": 4,
+          "medianMs": 1143.7000732421875,
+          "minMs": 977.300048828125,
+          "maxMs": 1200.5,
+          "valuesMs": [
+            977.300048828125,
+            1200.5,
+            1135.300048828125,
+            1152.10009765625
+          ]
+        }
+      },
+      "warm": {
+        "intentToUsableMs": {
+          "n": 2,
+          "medianMs": 7328.25,
+          "minMs": 7282.599853515625,
+          "maxMs": 7373.900146484375,
+          "valuesMs": [
+            7282.599853515625,
+            7373.900146484375
+          ]
+        },
+        "intentToNavigationMs": {
+          "n": 2,
+          "medianMs": 6264.6500244140625,
+          "minMs": 6247.10009765625,
+          "maxMs": 6282.199951171875,
+          "valuesMs": [
+            6282.199951171875,
+            6247.10009765625
+          ]
+        },
+        "navigationToUsableMs": {
+          "n": 2,
+          "medianMs": 1063.5999755859375,
+          "minMs": 1000.39990234375,
+          "maxMs": 1126.800048828125,
+          "valuesMs": [
+            1000.39990234375,
+            1126.800048828125
+          ]
+        }
+      },
+      "readinessObservationInterval": {
+        "n": 4,
+        "medianMs": 37.7501220703125,
+        "minMs": 35.699951171875,
+        "maxMs": 42.699951171875,
+        "valuesMs": [
+          42.699951171875,
+          38.800048828125,
+          35.699951171875,
+          36.7001953125
+        ]
+      },
+      "batteryC": [
+        33.3,
+        33.2,
+        33.3,
+        35.3,
+        35.3,
+        35.4
+      ]
+    },
+    "network": {
+      "networkLazy": true,
+      "modulePathReuse": false,
+      "apkSha256": "6529bb7e5f9d6b1c05cd5d6d049d8e3bae7f4b8b3a382ca66630c33392a63334",
+      "timedProcesses": 4,
+      "warmupProcesses": 2,
+      "formal": {
+        "intentToUsableMs": {
+          "n": 4,
+          "medianMs": 7120.2501220703125,
+          "minMs": 6968.89990234375,
+          "maxMs": 7276.800048828125,
+          "valuesMs": [
+            7276.800048828125,
+            7103.10009765625,
+            6968.89990234375,
+            7137.400146484375
+          ]
+        },
+        "intentToNavigationMs": {
+          "n": 4,
+          "medianMs": 5969.85009765625,
+          "minMs": 5839.39990234375,
+          "maxMs": 6122.60009765625,
+          "valuesMs": [
+            6122.60009765625,
+            5974.10009765625,
+            5839.39990234375,
+            5965.60009765625
+          ]
+        },
+        "navigationToUsableMs": {
+          "n": 4,
+          "medianMs": 1141.8499755859375,
+          "minMs": 1129,
+          "maxMs": 1171.800048828125,
+          "valuesMs": [
+            1154.199951171875,
+            1129,
+            1129.5,
+            1171.800048828125
+          ]
+        }
+      },
+      "warm": {
+        "intentToUsableMs": {
+          "n": 2,
+          "medianMs": 7273.8499755859375,
+          "minMs": 7200.099853515625,
+          "maxMs": 7347.60009765625,
+          "valuesMs": [
+            7200.099853515625,
+            7347.60009765625
+          ]
+        },
+        "intentToNavigationMs": {
+          "n": 2,
+          "medianMs": 6098.75,
+          "minMs": 6004.699951171875,
+          "maxMs": 6192.800048828125,
+          "valuesMs": [
+            6004.699951171875,
+            6192.800048828125
+          ]
+        },
+        "navigationToUsableMs": {
+          "n": 2,
+          "medianMs": 1175.0999755859375,
+          "minMs": 1154.800048828125,
+          "maxMs": 1195.39990234375,
+          "valuesMs": [
+            1195.39990234375,
+            1154.800048828125
+          ]
+        }
+      },
+      "readinessObservationInterval": {
+        "n": 4,
+        "medianMs": 38.199951171875,
+        "minMs": 35.800048828125,
+        "maxMs": 39.89990234375,
+        "valuesMs": [
+          39.89990234375,
+          39.199951171875,
+          37.199951171875,
+          35.800048828125
+        ]
+      },
+      "batteryC": [
+        33.4,
+        33.4,
+        33.6,
+        35,
+        35.1,
+        35.2
+      ]
+    },
+    "module": {
+      "networkLazy": false,
+      "modulePathReuse": true,
+      "apkSha256": "5ba5f6d1cdfc7da3ceac4435a0d32bfc3b011a1d0d4e4918b3029a42f382eb58",
+      "timedProcesses": 4,
+      "warmupProcesses": 2,
+      "formal": {
+        "intentToUsableMs": {
+          "n": 4,
+          "medianMs": 7320.1500244140625,
+          "minMs": 7283.800048828125,
+          "maxMs": 7777.2998046875,
+          "valuesMs": [
+            7777.2998046875,
+            7334,
+            7283.800048828125,
+            7306.300048828125
+          ]
+        },
+        "intentToNavigationMs": {
+          "n": 4,
+          "medianMs": 6126.050048828125,
+          "minMs": 6094.300048828125,
+          "maxMs": 6815.89990234375,
+          "valuesMs": [
+            6815.89990234375,
+            6150.5,
+            6094.300048828125,
+            6101.60009765625
+          ]
+        },
+        "navigationToUsableMs": {
+          "n": 4,
+          "medianMs": 1186.5,
+          "minMs": 961.39990234375,
+          "maxMs": 1204.699951171875,
+          "valuesMs": [
+            961.39990234375,
+            1183.5,
+            1189.5,
+            1204.699951171875
+          ]
+        }
+      },
+      "warm": {
+        "intentToUsableMs": {
+          "n": 2,
+          "medianMs": 7377.8499755859375,
+          "minMs": 7350.89990234375,
+          "maxMs": 7404.800048828125,
+          "valuesMs": [
+            7350.89990234375,
+            7404.800048828125
+          ]
+        },
+        "intentToNavigationMs": {
+          "n": 2,
+          "medianMs": 6203.7999267578125,
+          "minMs": 6193.89990234375,
+          "maxMs": 6213.699951171875,
+          "valuesMs": [
+            6193.89990234375,
+            6213.699951171875
+          ]
+        },
+        "navigationToUsableMs": {
+          "n": 2,
+          "medianMs": 1174.050048828125,
+          "minMs": 1157,
+          "maxMs": 1191.10009765625,
+          "valuesMs": [
+            1157,
+            1191.10009765625
+          ]
+        }
+      },
+      "readinessObservationInterval": {
+        "n": 4,
+        "medianMs": 37.2999267578125,
+        "minMs": 35.39990234375,
+        "maxMs": 40.199951171875,
+        "valuesMs": [
+          35.599853515625,
+          39,
+          40.199951171875,
+          35.39990234375
+        ]
+      },
+      "batteryC": [
+        33.7,
+        33.8,
+        33.9,
+        34.6,
+        34.7,
+        34.8
+      ]
+    },
+    "both": {
+      "networkLazy": true,
+      "modulePathReuse": true,
+      "apkSha256": "47f863770e7d6ad6f963424629eb5db8d4d12c34a6ff87172fca7d5901552fa1",
+      "timedProcesses": 4,
+      "warmupProcesses": 2,
+      "formal": {
+        "intentToUsableMs": {
+          "n": 4,
+          "medianMs": 7112.39990234375,
+          "minMs": 6979.89990234375,
+          "maxMs": 7210,
+          "valuesMs": [
+            6979.89990234375,
+            7208.199951171875,
+            7210,
+            7016.599853515625
+          ]
+        },
+        "intentToNavigationMs": {
+          "n": 4,
+          "medianMs": 6036.7999267578125,
+          "minMs": 6012.5,
+          "maxMs": 6046.89990234375,
+          "valuesMs": [
+            6012.5,
+            6046.89990234375,
+            6029.699951171875,
+            6043.89990234375
+          ]
+        },
+        "navigationToUsableMs": {
+          "n": 4,
+          "medianMs": 1067.0,
+          "minMs": 967.39990234375,
+          "maxMs": 1180.300048828125,
+          "valuesMs": [
+            967.39990234375,
+            1161.300048828125,
+            1180.300048828125,
+            972.699951171875
+          ]
+        }
+      },
+      "warm": {
+        "intentToUsableMs": {
+          "n": 2,
+          "medianMs": 7125.949951171875,
+          "minMs": 7114.300048828125,
+          "maxMs": 7137.599853515625,
+          "valuesMs": [
+            7114.300048828125,
+            7137.599853515625
+          ]
+        },
+        "intentToNavigationMs": {
+          "n": 2,
+          "medianMs": 5984.5999755859375,
+          "minMs": 5971,
+          "maxMs": 5998.199951171875,
+          "valuesMs": [
+            5971,
+            5998.199951171875
+          ]
+        },
+        "navigationToUsableMs": {
+          "n": 2,
+          "medianMs": 1141.3499755859375,
+          "minMs": 1139.39990234375,
+          "maxMs": 1143.300048828125,
+          "valuesMs": [
+            1143.300048828125,
+            1139.39990234375
+          ]
+        }
+      },
+      "readinessObservationInterval": {
+        "n": 4,
+        "medianMs": 35.75,
+        "minMs": 35.599853515625,
+        "maxMs": 41.39990234375,
+        "valuesMs": [
+          35.599853515625,
+          35.800048828125,
+          35.699951171875,
+          41.39990234375
+        ]
+      },
+      "batteryC": [
+        34,
+        34.1,
+        34.2,
+        34.3,
+        34.5,
+        34.5
+      ]
+    }
+  },
+  "optimizationEffects": {
+    "networkLazy": {
+      "contrasts": [
+        {
+          "off": "none",
+          "on": "network",
+          "metrics": {
+            "intentToUsableMs": {
+              "offMedianMs": 7304.550048828125,
+              "onMedianMs": 7120.2501220703125,
+              "onMinusOffMs": -184.2999267578125,
+              "percent": -2.5230839069598776
+            },
+            "intentToNavigationMs": {
+              "offMedianMs": 6160.8499755859375,
+              "onMedianMs": 5969.85009765625,
+              "onMinusOffMs": -190.9998779296875,
+              "percent": -3.1002195912345987
+            },
+            "navigationToUsableMs": {
+              "offMedianMs": 1143.7000732421875,
+              "onMedianMs": 1141.8499755859375,
+              "onMinusOffMs": -1.85009765625,
+              "percent": -0.16176423343274848
+            }
+          },
+          "orderComparisons": [
+            {
+              "order": "forward",
+              "offMedianMs": 7228.1500244140625,
+              "onMedianMs": 7189.9500732421875,
+              "onMinusOffMs": -38.199951171875,
+              "percent": -0.5284886318470128
+            },
+            {
+              "order": "reverse",
+              "offMedianMs": 7304.550048828125,
+              "onMedianMs": 7053.1500244140625,
+              "onMinusOffMs": -251.4000244140625,
+              "percent": -3.441690764435168
+            }
+          ]
+        },
+        {
+          "off": "module",
+          "on": "both",
+          "metrics": {
+            "intentToUsableMs": {
+              "offMedianMs": 7320.1500244140625,
+              "onMedianMs": 7112.39990234375,
+              "onMinusOffMs": -207.7501220703125,
+              "percent": -2.8380582553284683
+            },
+            "intentToNavigationMs": {
+              "offMedianMs": 6126.050048828125,
+              "onMedianMs": 6036.7999267578125,
+              "onMinusOffMs": -89.2501220703125,
+              "percent": -1.45689508507012
+            },
+            "navigationToUsableMs": {
+              "offMedianMs": 1186.5,
+              "onMedianMs": 1067.0,
+              "onMinusOffMs": -119.5,
+              "percent": -10.0716392751791
+            }
+          },
+          "orderComparisons": [
+            {
+              "order": "forward",
+              "offMedianMs": 7555.64990234375,
+              "onMedianMs": 7094.0499267578125,
+              "onMinusOffMs": -461.5999755859375,
+              "percent": -6.1093351538528795
+            },
+            {
+              "order": "reverse",
+              "offMedianMs": 7295.050048828125,
+              "onMedianMs": 7113.2999267578125,
+              "onMinusOffMs": -181.7501220703125,
+              "percent": -2.491417068475199
+            }
+          ]
+        }
+      ],
+      "automaticRetention": false,
+      "allFourOrderContrastsFaster": true,
+      "directionalDeltasMs": [
+        -38.199951171875,
+        -251.4000244140625,
+        -461.5999755859375,
+        -181.7501220703125
+      ],
+      "defaultIfReliableBenefitNotEstablished": "remove this optimization"
+    },
+    "modulePathReuse": {
+      "contrasts": [
+        {
+          "off": "none",
+          "on": "module",
+          "metrics": {
+            "intentToUsableMs": {
+              "offMedianMs": 7304.550048828125,
+              "onMedianMs": 7320.1500244140625,
+              "onMinusOffMs": 15.5999755859375,
+              "percent": 0.21356518172450656
+            },
+            "intentToNavigationMs": {
+              "offMedianMs": 6160.8499755859375,
+              "onMedianMs": 6126.050048828125,
+              "onMinusOffMs": -34.7999267578125,
+              "percent": -0.5648559353939264
+            },
+            "navigationToUsableMs": {
+              "offMedianMs": 1143.7000732421875,
+              "onMedianMs": 1186.5,
+              "onMinusOffMs": 42.7999267578125,
+              "percent": 3.7422334543078417
+            }
+          },
+          "orderComparisons": [
+            {
+              "order": "forward",
+              "offMedianMs": 7228.1500244140625,
+              "onMedianMs": 7555.64990234375,
+              "onMinusOffMs": 327.4998779296875,
+              "percent": 4.530894860005841
+            },
+            {
+              "order": "reverse",
+              "offMedianMs": 7304.550048828125,
+              "onMedianMs": 7295.050048828125,
+              "onMinusOffMs": -9.5,
+              "percent": -0.130055923177963
+            }
+          ]
+        },
+        {
+          "off": "network",
+          "on": "both",
+          "metrics": {
+            "intentToUsableMs": {
+              "offMedianMs": 7120.2501220703125,
+              "onMedianMs": 7112.39990234375,
+              "onMinusOffMs": -7.8502197265625,
+              "percent": -0.11025202193711836
+            },
+            "intentToNavigationMs": {
+              "offMedianMs": 5969.85009765625,
+              "onMedianMs": 6036.7999267578125,
+              "onMinusOffMs": 66.9498291015625,
+              "percent": 1.1214658325817473
+            },
+            "navigationToUsableMs": {
+              "offMedianMs": 1141.8499755859375,
+              "onMedianMs": 1067.0,
+              "onMinusOffMs": -74.8499755859375,
+              "percent": -6.555149729501764
+            }
+          },
+          "orderComparisons": [
+            {
+              "order": "forward",
+              "offMedianMs": 7189.9500732421875,
+              "onMedianMs": 7094.0499267578125,
+              "onMinusOffMs": -95.900146484375,
+              "percent": -1.3338082393822615
+            },
+            {
+              "order": "reverse",
+              "offMedianMs": 7053.1500244140625,
+              "onMedianMs": 7113.2999267578125,
+              "onMinusOffMs": 60.14990234375,
+              "percent": 0.8528090588679538
+            }
+          ]
+        }
+      ],
+      "automaticRetention": false,
+      "allFourOrderContrastsFaster": false,
+      "directionalDeltasMs": [
+        327.4998779296875,
+        -9.5,
+        -95.900146484375,
+        60.14990234375
+      ],
+      "defaultIfReliableBenefitNotEstablished": "remove this optimization"
+    }
+  },
+  "blocks": [
+    {
+      "index": 0,
+      "name": "none",
+      "warmMetrics": {
+        "intentToNavigationMs": 6282.199951171875,
+        "intentToUsableMs": 7282.599853515625,
+        "navigationToUsableMs": 1000.39990234375,
+        "intentToNodeMs": null,
+        "nodeToHandoffMs": null,
+        "loaderMs": null,
+        "handoffToNavigationMs": null
+      },
+      "formal": {
+        "intentToUsableMs": {
+          "n": 2,
+          "medianMs": 7228.1500244140625,
+          "minMs": 7030.800048828125,
+          "maxMs": 7425.5,
+          "valuesMs": [
+            7030.800048828125,
+            7425.5
+          ]
+        },
+        "intentToNavigationMs": {
+          "n": 2,
+          "medianMs": 6139.25,
+          "minMs": 6053.5,
+          "maxMs": 6225,
+          "valuesMs": [
+            6053.5,
+            6225
+          ]
+        },
+        "navigationToUsableMs": {
+          "n": 2,
+          "medianMs": 1088.9000244140625,
+          "minMs": 977.300048828125,
+          "maxMs": 1200.5,
+          "valuesMs": [
+            977.300048828125,
+            1200.5
+          ]
+        }
+      }
+    },
+    {
+      "index": 1,
+      "name": "network",
+      "warmMetrics": {
+        "intentToNavigationMs": 6004.699951171875,
+        "intentToUsableMs": 7200.099853515625,
+        "navigationToUsableMs": 1195.39990234375,
+        "intentToNodeMs": null,
+        "nodeToHandoffMs": null,
+        "loaderMs": null,
+        "handoffToNavigationMs": null
+      },
+      "formal": {
+        "intentToUsableMs": {
+          "n": 2,
+          "medianMs": 7189.9500732421875,
+          "minMs": 7103.10009765625,
+          "maxMs": 7276.800048828125,
+          "valuesMs": [
+            7276.800048828125,
+            7103.10009765625
+          ]
+        },
+        "intentToNavigationMs": {
+          "n": 2,
+          "medianMs": 6048.35009765625,
+          "minMs": 5974.10009765625,
+          "maxMs": 6122.60009765625,
+          "valuesMs": [
+            6122.60009765625,
+            5974.10009765625
+          ]
+        },
+        "navigationToUsableMs": {
+          "n": 2,
+          "medianMs": 1141.5999755859375,
+          "minMs": 1129,
+          "maxMs": 1154.199951171875,
+          "valuesMs": [
+            1154.199951171875,
+            1129
+          ]
+        }
+      }
+    },
+    {
+      "index": 2,
+      "name": "module",
+      "warmMetrics": {
+        "intentToNavigationMs": 6193.89990234375,
+        "intentToUsableMs": 7350.89990234375,
+        "navigationToUsableMs": 1157,
+        "intentToNodeMs": null,
+        "nodeToHandoffMs": null,
+        "loaderMs": null,
+        "handoffToNavigationMs": null
+      },
+      "formal": {
+        "intentToUsableMs": {
+          "n": 2,
+          "medianMs": 7555.64990234375,
+          "minMs": 7334,
+          "maxMs": 7777.2998046875,
+          "valuesMs": [
+            7777.2998046875,
+            7334
+          ]
+        },
+        "intentToNavigationMs": {
+          "n": 2,
+          "medianMs": 6483.199951171875,
+          "minMs": 6150.5,
+          "maxMs": 6815.89990234375,
+          "valuesMs": [
+            6815.89990234375,
+            6150.5
+          ]
+        },
+        "navigationToUsableMs": {
+          "n": 2,
+          "medianMs": 1072.449951171875,
+          "minMs": 961.39990234375,
+          "maxMs": 1183.5,
+          "valuesMs": [
+            961.39990234375,
+            1183.5
+          ]
+        }
+      }
+    },
+    {
+      "index": 3,
+      "name": "both",
+      "warmMetrics": {
+        "intentToNavigationMs": 5971,
+        "intentToUsableMs": 7114.300048828125,
+        "navigationToUsableMs": 1143.300048828125,
+        "intentToNodeMs": null,
+        "nodeToHandoffMs": null,
+        "loaderMs": null,
+        "handoffToNavigationMs": null
+      },
+      "formal": {
+        "intentToUsableMs": {
+          "n": 2,
+          "medianMs": 7094.0499267578125,
+          "minMs": 6979.89990234375,
+          "maxMs": 7208.199951171875,
+          "valuesMs": [
+            6979.89990234375,
+            7208.199951171875
+          ]
+        },
+        "intentToNavigationMs": {
+          "n": 2,
+          "medianMs": 6029.699951171875,
+          "minMs": 6012.5,
+          "maxMs": 6046.89990234375,
+          "valuesMs": [
+            6012.5,
+            6046.89990234375
+          ]
+        },
+        "navigationToUsableMs": {
+          "n": 2,
+          "medianMs": 1064.3499755859375,
+          "minMs": 967.39990234375,
+          "maxMs": 1161.300048828125,
+          "valuesMs": [
+            967.39990234375,
+            1161.300048828125
+          ]
+        }
+      }
+    },
+    {
+      "index": 4,
+      "name": "both",
+      "warmMetrics": {
+        "intentToNavigationMs": 5998.199951171875,
+        "intentToUsableMs": 7137.599853515625,
+        "navigationToUsableMs": 1139.39990234375,
+        "intentToNodeMs": null,
+        "nodeToHandoffMs": null,
+        "loaderMs": null,
+        "handoffToNavigationMs": null
+      },
+      "formal": {
+        "intentToUsableMs": {
+          "n": 2,
+          "medianMs": 7113.2999267578125,
+          "minMs": 7016.599853515625,
+          "maxMs": 7210,
+          "valuesMs": [
+            7210,
+            7016.599853515625
+          ]
+        },
+        "intentToNavigationMs": {
+          "n": 2,
+          "medianMs": 6036.7999267578125,
+          "minMs": 6029.699951171875,
+          "maxMs": 6043.89990234375,
+          "valuesMs": [
+            6029.699951171875,
+            6043.89990234375
+          ]
+        },
+        "navigationToUsableMs": {
+          "n": 2,
+          "medianMs": 1076.5,
+          "minMs": 972.699951171875,
+          "maxMs": 1180.300048828125,
+          "valuesMs": [
+            1180.300048828125,
+            972.699951171875
+          ]
+        }
+      }
+    },
+    {
+      "index": 5,
+      "name": "module",
+      "warmMetrics": {
+        "intentToNavigationMs": 6213.699951171875,
+        "intentToUsableMs": 7404.800048828125,
+        "navigationToUsableMs": 1191.10009765625,
+        "intentToNodeMs": null,
+        "nodeToHandoffMs": null,
+        "loaderMs": null,
+        "handoffToNavigationMs": null
+      },
+      "formal": {
+        "intentToUsableMs": {
+          "n": 2,
+          "medianMs": 7295.050048828125,
+          "minMs": 7283.800048828125,
+          "maxMs": 7306.300048828125,
+          "valuesMs": [
+            7283.800048828125,
+            7306.300048828125
+          ]
+        },
+        "intentToNavigationMs": {
+          "n": 2,
+          "medianMs": 6097.9500732421875,
+          "minMs": 6094.300048828125,
+          "maxMs": 6101.60009765625,
+          "valuesMs": [
+            6094.300048828125,
+            6101.60009765625
+          ]
+        },
+        "navigationToUsableMs": {
+          "n": 2,
+          "medianMs": 1197.0999755859375,
+          "minMs": 1189.5,
+          "maxMs": 1204.699951171875,
+          "valuesMs": [
+            1189.5,
+            1204.699951171875
+          ]
+        }
+      }
+    },
+    {
+      "index": 6,
+      "name": "network",
+      "warmMetrics": {
+        "intentToNavigationMs": 6192.800048828125,
+        "intentToUsableMs": 7347.60009765625,
+        "navigationToUsableMs": 1154.800048828125,
+        "intentToNodeMs": null,
+        "nodeToHandoffMs": null,
+        "loaderMs": null,
+        "handoffToNavigationMs": null
+      },
+      "formal": {
+        "intentToUsableMs": {
+          "n": 2,
+          "medianMs": 7053.1500244140625,
+          "minMs": 6968.89990234375,
+          "maxMs": 7137.400146484375,
+          "valuesMs": [
+            6968.89990234375,
+            7137.400146484375
+          ]
+        },
+        "intentToNavigationMs": {
+          "n": 2,
+          "medianMs": 5902.5,
+          "minMs": 5839.39990234375,
+          "maxMs": 5965.60009765625,
+          "valuesMs": [
+            5839.39990234375,
+            5965.60009765625
+          ]
+        },
+        "navigationToUsableMs": {
+          "n": 2,
+          "medianMs": 1150.6500244140625,
+          "minMs": 1129.5,
+          "maxMs": 1171.800048828125,
+          "valuesMs": [
+            1129.5,
+            1171.800048828125
+          ]
+        }
+      }
+    },
+    {
+      "index": 7,
+      "name": "none",
+      "warmMetrics": {
+        "intentToNavigationMs": 6247.10009765625,
+        "intentToUsableMs": 7373.900146484375,
+        "navigationToUsableMs": 1126.800048828125,
+        "intentToNodeMs": null,
+        "nodeToHandoffMs": null,
+        "loaderMs": null,
+        "handoffToNavigationMs": null
+      },
+      "formal": {
+        "intentToUsableMs": {
+          "n": 2,
+          "medianMs": 7304.550048828125,
+          "minMs": 7258.60009765625,
+          "maxMs": 7350.5,
+          "valuesMs": [
+            7258.60009765625,
+            7350.5
+          ]
+        },
+        "intentToNavigationMs": {
+          "n": 2,
+          "medianMs": 6160.8499755859375,
+          "minMs": 6123.300048828125,
+          "maxMs": 6198.39990234375,
+          "valuesMs": [
+            6123.300048828125,
+            6198.39990234375
+          ]
+        },
+        "navigationToUsableMs": {
+          "n": 2,
+          "medianMs": 1143.7000732421875,
+          "minMs": 1135.300048828125,
+          "maxMs": 1152.10009765625,
+          "valuesMs": [
+            1135.300048828125,
+            1152.10009765625
+          ]
+        }
+      }
+    }
+  ],
+  "restored": {
+    "type": "restored",
+    "sha256": "47f863770e7d6ad6f963424629eb5db8d4d12c34a6ff87172fca7d5901552fa1"
+  },
+  "limitations": [
+    "Each configuration has four independent timed launches. Its two warmups are retained separately; no values are discarded.",
+    "UI readiness is a DOM-based usable-composer and webpage boot-indicator observation. The approximately 35ms polling interval is not a strict physical-display latency bound.",
+    "No DSH/Node/source instrumentation is present. Navigation and frontend medians cannot be added to reconstruct the total median or attributed directly to an optimization.",
+    "Both factorial contexts and both order directions must support a practical benefit before retention; the boolean direction screen alone is not evidence of statistical reliability.",
+    "The contrasts share configuration samples. Four contrast signs are not four additional independent experiments.",
+    "Small effects near observation granularity or natural run variability do not establish improvement. Default to removing an optimization if reliable benefit is not established.",
+    "Fixed 20s idle and before/after environment snapshots do not guarantee constant CPU frequency or absence of background load.",
+    "The same app data/plugins and warmed filesystem caches are reused; this measures process startup, not first-install or storage-cold startup."
+  ],
+  "allSamples": [
+    {
+      "name": "none",
+      "warm": true,
+      "pid": 27590,
+      "epoch": 1796321890058,
+      "cooldownMs": 20000,
+      "batteryC": 33.3,
+      "metrics": {
+        "intentToNavigationMs": 6282.199951171875,
+        "intentToUsableMs": 7282.599853515625,
+        "navigationToUsableMs": 1000.39990234375,
+        "intentToNodeMs": null,
+        "nodeToHandoffMs": null,
+        "loaderMs": null,
+        "handoffToNavigationMs": null
+      },
+      "ui": {
+        "firstSample": 1796321896366.5999,
+        "firstEditor": 1796321897305.3,
+        "firstUncovered": 1796321897340.5999,
+        "timeOrigin": 1796321896340.2,
+        "lastUnusableWallMs": 1796321897305.3,
+        "sampleCount": 11,
+        "alreadyPresent": false,
+        "firstSampleState": {
+          "realPage": true,
+          "hidden": false,
+          "editor": false,
+          "uncovered": false,
+          "spinner": false,
+          "moduleLoader": true,
+          "workspaceHook": false,
+          "usable": false
+        },
+        "navigation": {
+          "startTime": 0,
+          "responseStart": 11.100000023841858,
+          "responseEnd": 12.899999976158142
+        },
+        "usableWallMs": 1796321897340.5999,
+        "readinessWindowMs": 35.2998046875
+      }
+    },
+    {
+      "name": "none",
+      "warm": false,
+      "pid": 29230,
+      "epoch": 1796321924295,
+      "cooldownMs": 20000,
+      "batteryC": 33.2,
+      "metrics": {
+        "intentToNavigationMs": 6053.5,
+        "intentToUsableMs": 7030.800048828125,
+        "navigationToUsableMs": 977.300048828125,
+        "intentToNodeMs": null,
+        "nodeToHandoffMs": null,
+        "loaderMs": null,
+        "handoffToNavigationMs": null
+      },
+      "ui": {
+        "firstSample": 1796321930364.7,
+        "firstEditor": 1796321931283.1,
+        "firstUncovered": 1796321931325.8,
+        "timeOrigin": 1796321930348.5,
+        "lastUnusableWallMs": 1796321931283.1,
+        "sampleCount": 12,
+        "alreadyPresent": false,
+        "firstSampleState": {
+          "realPage": true,
+          "hidden": false,
+          "editor": false,
+          "uncovered": false,
+          "spinner": false,
+          "moduleLoader": true,
+          "workspaceHook": false,
+          "usable": false
+        },
+        "navigation": {
+          "startTime": 0,
+          "responseStart": 9.5,
+          "responseEnd": 11.300000071525574
+        },
+        "usableWallMs": 1796321931325.8,
+        "readinessWindowMs": 42.699951171875
+      }
+    },
+    {
+      "name": "none",
+      "warm": false,
+      "pid": 30659,
+      "epoch": 1796321958358,
+      "cooldownMs": 20000,
+      "batteryC": 33.3,
+      "metrics": {
+        "intentToNavigationMs": 6225,
+        "intentToUsableMs": 7425.5,
+        "navigationToUsableMs": 1200.5,
+        "intentToNodeMs": null,
+        "nodeToHandoffMs": null,
+        "loaderMs": null,
+        "handoffToNavigationMs": null
+      },
+      "ui": {
+        "firstSample": 1796321964657.1,
+        "firstEditor": 1796321965539.3,
+        "firstUncovered": 1796321965783.5,
+        "timeOrigin": 1796321964583,
+        "lastUnusableWallMs": 1796321965744.7,
+        "sampleCount": 14,
+        "alreadyPresent": false,
+        "firstSampleState": {
+          "realPage": true,
+          "hidden": false,
+          "editor": false,
+          "uncovered": false,
+          "spinner": false,
+          "moduleLoader": true,
+          "workspaceHook": false,
+          "usable": false
+        },
+        "navigation": {
+          "startTime": 0,
+          "responseStart": 9,
+          "responseEnd": 12.300000071525574
+        },
+        "usableWallMs": 1796321965783.5,
+        "readinessWindowMs": 38.800048828125
+      }
+    },
+    {
+      "name": "network",
+      "warm": true,
+      "pid": 32723,
+      "epoch": 1796322004505,
+      "cooldownMs": 20000,
+      "batteryC": 33.4,
+      "metrics": {
+        "intentToNavigationMs": 6004.699951171875,
+        "intentToUsableMs": 7200.099853515625,
+        "navigationToUsableMs": 1195.39990234375,
+        "intentToNodeMs": null,
+        "nodeToHandoffMs": null,
+        "loaderMs": null,
+        "handoffToNavigationMs": null
+      },
+      "ui": {
+        "firstSample": 1796322010776.5999,
+        "firstEditor": 1796322011462.0999,
+        "firstUncovered": 1796322011705.0999,
+        "timeOrigin": 1796322010509.7,
+        "lastUnusableWallMs": 1796322011666.4,
+        "sampleCount": 13,
+        "alreadyPresent": false,
+        "firstSampleState": {
+          "realPage": true,
+          "hidden": false,
+          "editor": false,
+          "uncovered": false,
+          "spinner": true,
+          "moduleLoader": true,
+          "workspaceHook": false,
+          "usable": false
+        },
+        "navigation": {
+          "startTime": 0,
+          "responseStart": 9,
+          "responseEnd": 10.200000047683716
+        },
+        "usableWallMs": 1796322011705.0999,
+        "readinessWindowMs": 38.699951171875
+      }
+    },
+    {
+      "name": "network",
+      "warm": false,
+      "pid": 2784,
+      "epoch": 1796322038531,
+      "cooldownMs": 20000,
+      "batteryC": 33.4,
+      "metrics": {
+        "intentToNavigationMs": 6122.60009765625,
+        "intentToUsableMs": 7276.800048828125,
+        "navigationToUsableMs": 1154.199951171875,
+        "intentToNodeMs": null,
+        "nodeToHandoffMs": null,
+        "loaderMs": null,
+        "handoffToNavigationMs": null
+      },
+      "ui": {
+        "firstSample": 1796322044704.2002,
+        "firstEditor": 1796322045586.4001,
+        "firstUncovered": 1796322045807.8,
+        "timeOrigin": 1796322044653.6,
+        "lastUnusableWallMs": 1796322045767.9001,
+        "sampleCount": 12,
+        "alreadyPresent": false,
+        "firstSampleState": {
+          "realPage": true,
+          "hidden": false,
+          "editor": false,
+          "uncovered": false,
+          "spinner": false,
+          "moduleLoader": true,
+          "workspaceHook": false,
+          "usable": false
+        },
+        "navigation": {
+          "startTime": 0,
+          "responseStart": 12.200000047683716,
+          "responseEnd": 14
+        },
+        "usableWallMs": 1796322045807.8,
+        "readinessWindowMs": 39.89990234375
+      }
+    },
+    {
+      "name": "network",
+      "warm": false,
+      "pid": 6484,
+      "epoch": 1796322072887,
+      "cooldownMs": 20000,
+      "batteryC": 33.6,
+      "metrics": {
+        "intentToNavigationMs": 5974.10009765625,
+        "intentToUsableMs": 7103.10009765625,
+        "navigationToUsableMs": 1129,
+        "intentToNodeMs": null,
+        "nodeToHandoffMs": null,
+        "loaderMs": null,
+        "handoffToNavigationMs": null
+      },
+      "ui": {
+        "firstSample": 1796322079104.4001,
+        "firstEditor": 1796322079779.5,
+        "firstUncovered": 1796322079990.1,
+        "timeOrigin": 1796322078861.1,
+        "lastUnusableWallMs": 1796322079950.9001,
+        "sampleCount": 12,
+        "alreadyPresent": false,
+        "firstSampleState": {
+          "realPage": true,
+          "hidden": false,
+          "editor": false,
+          "uncovered": false,
+          "spinner": true,
+          "moduleLoader": true,
+          "workspaceHook": false,
+          "usable": false
+        },
+        "navigation": {
+          "startTime": 0,
+          "responseStart": 12.600000023841858,
+          "responseEnd": 13.899999976158142
+        },
+        "usableWallMs": 1796322079990.1,
+        "readinessWindowMs": 39.199951171875
+      }
+    },
+    {
+      "name": "module",
+      "warm": true,
+      "pid": 8906,
+      "epoch": 1796322118319,
+      "cooldownMs": 20000,
+      "batteryC": 33.7,
+      "metrics": {
+        "intentToNavigationMs": 6193.89990234375,
+        "intentToUsableMs": 7350.89990234375,
+        "navigationToUsableMs": 1157,
+        "intentToNodeMs": null,
+        "nodeToHandoffMs": null,
+        "loaderMs": null,
+        "handoffToNavigationMs": null
+      },
+      "ui": {
+        "firstSample": 1796322124771,
+        "firstEditor": 1796322125457.5,
+        "firstUncovered": 1796322125669.9,
+        "timeOrigin": 1796322124512.9,
+        "lastUnusableWallMs": 1796322125634.0999,
+        "sampleCount": 12,
+        "alreadyPresent": false,
+        "firstSampleState": {
+          "realPage": true,
+          "hidden": false,
+          "editor": false,
+          "uncovered": false,
+          "spinner": true,
+          "moduleLoader": true,
+          "workspaceHook": false,
+          "usable": false
+        },
+        "navigation": {
+          "startTime": 0,
+          "responseStart": 10.299999952316284,
+          "responseEnd": 12.799999952316284
+        },
+        "usableWallMs": 1796322125669.9,
+        "readinessWindowMs": 35.800048828125
+      }
+    },
+    {
+      "name": "module",
+      "warm": false,
+      "pid": 10466,
+      "epoch": 1796322152861,
+      "cooldownMs": 20000,
+      "batteryC": 33.8,
+      "metrics": {
+        "intentToNavigationMs": 6815.89990234375,
+        "intentToUsableMs": 7777.2998046875,
+        "navigationToUsableMs": 961.39990234375,
+        "intentToNodeMs": null,
+        "nodeToHandoffMs": null,
+        "loaderMs": null,
+        "handoffToNavigationMs": null
+      },
+      "ui": {
+        "firstSample": 1796322159712,
+        "firstEditor": 1796322160602.7,
+        "firstUncovered": 1796322160638.2998,
+        "timeOrigin": 1796322159676.9,
+        "lastUnusableWallMs": 1796322160602.7,
+        "sampleCount": 11,
+        "alreadyPresent": false,
+        "firstSampleState": {
+          "realPage": true,
+          "hidden": false,
+          "editor": false,
+          "uncovered": false,
+          "spinner": false,
+          "moduleLoader": true,
+          "workspaceHook": false,
+          "usable": false
+        },
+        "navigation": {
+          "startTime": 0,
+          "responseStart": 9.299999952316284,
+          "responseEnd": 11.199999928474426
+        },
+        "usableWallMs": 1796322160638.2998,
+        "readinessWindowMs": 35.599853515625
+      }
+    },
+    {
+      "name": "module",
+      "warm": false,
+      "pid": 12308,
+      "epoch": 1796322187666,
+      "cooldownMs": 20000,
+      "batteryC": 33.9,
+      "metrics": {
+        "intentToNavigationMs": 6150.5,
+        "intentToUsableMs": 7334,
+        "navigationToUsableMs": 1183.5,
+        "intentToNodeMs": null,
+        "nodeToHandoffMs": null,
+        "loaderMs": null,
+        "handoffToNavigationMs": null
+      },
+      "ui": {
+        "firstSample": 1796322193865.3,
+        "firstEditor": 1796322194749.2,
+        "firstUncovered": 1796322195000,
+        "timeOrigin": 1796322193816.5,
+        "lastUnusableWallMs": 1796322194961,
+        "sampleCount": 14,
+        "alreadyPresent": false,
+        "firstSampleState": {
+          "realPage": true,
+          "hidden": false,
+          "editor": false,
+          "uncovered": false,
+          "spinner": false,
+          "moduleLoader": true,
+          "workspaceHook": false,
+          "usable": false
+        },
+        "navigation": {
+          "startTime": 0,
+          "responseStart": 9.700000047683716,
+          "responseEnd": 10.800000071525574
+        },
+        "usableWallMs": 1796322195000,
+        "readinessWindowMs": 39
+      }
+    },
+    {
+      "name": "both",
+      "warm": true,
+      "pid": 14194,
+      "epoch": 1796322233543,
+      "cooldownMs": 20000,
+      "batteryC": 34,
+      "metrics": {
+        "intentToNavigationMs": 5971,
+        "intentToUsableMs": 7114.300048828125,
+        "navigationToUsableMs": 1143.300048828125,
+        "intentToNodeMs": null,
+        "nodeToHandoffMs": null,
+        "loaderMs": null,
+        "handoffToNavigationMs": null
+      },
+      "ui": {
+        "firstSample": 1796322239581.9,
+        "firstEditor": 1796322240445.5,
+        "firstUncovered": 1796322240657.3,
+        "timeOrigin": 1796322239514,
+        "lastUnusableWallMs": 1796322240621.6,
+        "sampleCount": 12,
+        "alreadyPresent": false,
+        "firstSampleState": {
+          "realPage": true,
+          "hidden": false,
+          "editor": false,
+          "uncovered": false,
+          "spinner": false,
+          "moduleLoader": true,
+          "workspaceHook": false,
+          "usable": false
+        },
+        "navigation": {
+          "startTime": 0,
+          "responseStart": 11,
+          "responseEnd": 12.400000095367432
+        },
+        "usableWallMs": 1796322240657.3,
+        "readinessWindowMs": 35.699951171875
+      }
+    },
+    {
+      "name": "both",
+      "warm": false,
+      "pid": 15526,
+      "epoch": 1796322267441,
+      "cooldownMs": 20000,
+      "batteryC": 34.1,
+      "metrics": {
+        "intentToNavigationMs": 6012.5,
+        "intentToUsableMs": 6979.89990234375,
+        "navigationToUsableMs": 967.39990234375,
+        "intentToNodeMs": null,
+        "nodeToHandoffMs": null,
+        "loaderMs": null,
+        "handoffToNavigationMs": null
+      },
+      "ui": {
+        "firstSample": 1796322273476.9,
+        "firstEditor": 1796322274385.3,
+        "firstUncovered": 1796322274420.9,
+        "timeOrigin": 1796322273453.5,
+        "lastUnusableWallMs": 1796322274385.3,
+        "sampleCount": 10,
+        "alreadyPresent": false,
+        "firstSampleState": {
+          "realPage": true,
+          "hidden": false,
+          "editor": false,
+          "uncovered": false,
+          "spinner": false,
+          "moduleLoader": true,
+          "workspaceHook": false,
+          "usable": false
+        },
+        "navigation": {
+          "startTime": 0,
+          "responseStart": 10.199999928474426,
+          "responseEnd": 11.599999904632568
+        },
+        "usableWallMs": 1796322274420.9,
+        "readinessWindowMs": 35.599853515625
+      }
+    },
+    {
+      "name": "both",
+      "warm": false,
+      "pid": 16946,
+      "epoch": 1796322301283,
+      "cooldownMs": 20000,
+      "batteryC": 34.2,
+      "metrics": {
+        "intentToNavigationMs": 6046.89990234375,
+        "intentToUsableMs": 7208.199951171875,
+        "navigationToUsableMs": 1161.300048828125,
+        "intentToNodeMs": null,
+        "nodeToHandoffMs": null,
+        "loaderMs": null,
+        "handoffToNavigationMs": null
+      },
+      "ui": {
+        "firstSample": 1796322307430.5999,
+        "firstEditor": 1796322308284.2,
+        "firstUncovered": 1796322308491.2,
+        "timeOrigin": 1796322307329.9,
+        "lastUnusableWallMs": 1796322308455.4,
+        "sampleCount": 13,
+        "alreadyPresent": false,
+        "firstSampleState": {
+          "realPage": true,
+          "hidden": false,
+          "editor": false,
+          "uncovered": false,
+          "spinner": true,
+          "moduleLoader": true,
+          "workspaceHook": false,
+          "usable": false
+        },
+        "navigation": {
+          "startTime": 0,
+          "responseStart": 10.599999904632568,
+          "responseEnd": 11.299999952316284
+        },
+        "usableWallMs": 1796322308491.2,
+        "readinessWindowMs": 35.800048828125
+      }
+    },
+    {
+      "name": "both",
+      "warm": true,
+      "pid": 19405,
+      "epoch": 1796322347142,
+      "cooldownMs": 20000,
+      "batteryC": 34.3,
+      "metrics": {
+        "intentToNavigationMs": 5998.199951171875,
+        "intentToUsableMs": 7137.599853515625,
+        "navigationToUsableMs": 1139.39990234375,
+        "intentToNodeMs": null,
+        "nodeToHandoffMs": null,
+        "loaderMs": null,
+        "handoffToNavigationMs": null
+      },
+      "ui": {
+        "firstSample": 1796322353173.4,
+        "firstEditor": 1796322354070.9,
+        "firstUncovered": 1796322354279.5999,
+        "timeOrigin": 1796322353140.2,
+        "lastUnusableWallMs": 1796322354238.5999,
+        "sampleCount": 14,
+        "alreadyPresent": false,
+        "firstSampleState": {
+          "realPage": true,
+          "hidden": false,
+          "editor": false,
+          "uncovered": false,
+          "spinner": false,
+          "moduleLoader": true,
+          "workspaceHook": false,
+          "usable": false
+        },
+        "navigation": {
+          "startTime": 0,
+          "responseStart": 10,
+          "responseEnd": 10.799999952316284
+        },
+        "usableWallMs": 1796322354279.5999,
+        "readinessWindowMs": 41
+      }
+    },
+    {
+      "name": "both",
+      "warm": false,
+      "pid": 20884,
+      "epoch": 1796322381141,
+      "cooldownMs": 20000,
+      "batteryC": 34.5,
+      "metrics": {
+        "intentToNavigationMs": 6029.699951171875,
+        "intentToUsableMs": 7210,
+        "navigationToUsableMs": 1180.300048828125,
+        "intentToNodeMs": null,
+        "nodeToHandoffMs": null,
+        "loaderMs": null,
+        "handoffToNavigationMs": null
+      },
+      "ui": {
+        "firstSample": 1796322387190.2,
+        "firstEditor": 1796322388133.5999,
+        "firstUncovered": 1796322388351,
+        "timeOrigin": 1796322387170.7,
+        "lastUnusableWallMs": 1796322388315.3,
+        "sampleCount": 14,
+        "alreadyPresent": false,
+        "firstSampleState": {
+          "realPage": true,
+          "hidden": false,
+          "editor": false,
+          "uncovered": false,
+          "spinner": false,
+          "moduleLoader": true,
+          "workspaceHook": false,
+          "usable": false
+        },
+        "navigation": {
+          "startTime": 0,
+          "responseStart": 12.299999952316284,
+          "responseEnd": 13.399999976158142
+        },
+        "usableWallMs": 1796322388351,
+        "readinessWindowMs": 35.699951171875
+      }
+    },
+    {
+      "name": "both",
+      "warm": false,
+      "pid": 23091,
+      "epoch": 1796322415622,
+      "cooldownMs": 20000,
+      "batteryC": 34.5,
+      "metrics": {
+        "intentToNavigationMs": 6043.89990234375,
+        "intentToUsableMs": 7016.599853515625,
+        "navigationToUsableMs": 972.699951171875,
+        "intentToNodeMs": null,
+        "nodeToHandoffMs": null,
+        "loaderMs": null,
+        "handoffToNavigationMs": null
+      },
+      "ui": {
+        "firstSample": 1796322421695.0999,
+        "firstEditor": 1796322422597.2,
+        "firstUncovered": 1796322422638.5999,
+        "timeOrigin": 1796322421665.9,
+        "lastUnusableWallMs": 1796322422597.2,
+        "sampleCount": 11,
+        "alreadyPresent": false,
+        "firstSampleState": {
+          "realPage": true,
+          "hidden": false,
+          "editor": false,
+          "uncovered": false,
+          "spinner": false,
+          "moduleLoader": true,
+          "workspaceHook": false,
+          "usable": false
+        },
+        "navigation": {
+          "startTime": 0,
+          "responseStart": 10.399999976158142,
+          "responseEnd": 12.5
+        },
+        "usableWallMs": 1796322422638.5999,
+        "readinessWindowMs": 41.39990234375
+      }
+    },
+    {
+      "name": "module",
+      "warm": true,
+      "pid": 25143,
+      "epoch": 1796322461095,
+      "cooldownMs": 20000,
+      "batteryC": 34.6,
+      "metrics": {
+        "intentToNavigationMs": 6213.699951171875,
+        "intentToUsableMs": 7404.800048828125,
+        "navigationToUsableMs": 1191.10009765625,
+        "intentToNodeMs": null,
+        "nodeToHandoffMs": null,
+        "loaderMs": null,
+        "handoffToNavigationMs": null
+      },
+      "ui": {
+        "firstSample": 1796322467369.3,
+        "firstEditor": 1796322468254.0999,
+        "firstUncovered": 1796322468499.8,
+        "timeOrigin": 1796322467308.7,
+        "lastUnusableWallMs": 1796322468459.5,
+        "sampleCount": 14,
+        "alreadyPresent": false,
+        "firstSampleState": {
+          "realPage": true,
+          "hidden": false,
+          "editor": false,
+          "uncovered": false,
+          "spinner": false,
+          "moduleLoader": true,
+          "workspaceHook": false,
+          "usable": false
+        },
+        "navigation": {
+          "startTime": 0,
+          "responseStart": 11.600000023841858,
+          "responseEnd": 12.800000071525574
+        },
+        "usableWallMs": 1796322468499.8,
+        "readinessWindowMs": 40.300048828125
+      }
+    },
+    {
+      "name": "module",
+      "warm": false,
+      "pid": 26527,
+      "epoch": 1796322495458,
+      "cooldownMs": 20000,
+      "batteryC": 34.7,
+      "metrics": {
+        "intentToNavigationMs": 6094.300048828125,
+        "intentToUsableMs": 7283.800048828125,
+        "navigationToUsableMs": 1189.5,
+        "intentToNodeMs": null,
+        "nodeToHandoffMs": null,
+        "loaderMs": null,
+        "handoffToNavigationMs": null
+      },
+      "ui": {
+        "firstSample": 1796322501572.2,
+        "firstEditor": 1796322502494.4001,
+        "firstUncovered": 1796322502741.8,
+        "timeOrigin": 1796322501552.3,
+        "lastUnusableWallMs": 1796322502701.6,
+        "sampleCount": 15,
+        "alreadyPresent": false,
+        "firstSampleState": {
+          "realPage": true,
+          "hidden": false,
+          "editor": false,
+          "uncovered": false,
+          "spinner": false,
+          "moduleLoader": true,
+          "workspaceHook": false,
+          "usable": false
+        },
+        "navigation": {
+          "startTime": 0,
+          "responseStart": 12.700000047683716,
+          "responseEnd": 14.299999952316284
+        },
+        "usableWallMs": 1796322502741.8,
+        "readinessWindowMs": 40.199951171875
+      }
+    },
+    {
+      "name": "module",
+      "warm": false,
+      "pid": 28413,
+      "epoch": 1796322529129,
+      "cooldownMs": 20000,
+      "batteryC": 34.8,
+      "metrics": {
+        "intentToNavigationMs": 6101.60009765625,
+        "intentToUsableMs": 7306.300048828125,
+        "navigationToUsableMs": 1204.699951171875,
+        "intentToNodeMs": null,
+        "nodeToHandoffMs": null,
+        "loaderMs": null,
+        "handoffToNavigationMs": null
+      },
+      "ui": {
+        "firstSample": 1796322535285.1,
+        "firstEditor": 1796322536199.7002,
+        "firstUncovered": 1796322536435.3,
+        "timeOrigin": 1796322535230.6,
+        "lastUnusableWallMs": 1796322536399.9001,
+        "sampleCount": 14,
+        "alreadyPresent": false,
+        "firstSampleState": {
+          "realPage": true,
+          "hidden": false,
+          "editor": false,
+          "uncovered": false,
+          "spinner": false,
+          "moduleLoader": true,
+          "workspaceHook": false,
+          "usable": false
+        },
+        "navigation": {
+          "startTime": 0,
+          "responseStart": 9.600000023841858,
+          "responseEnd": 10.5
+        },
+        "usableWallMs": 1796322536435.3,
+        "readinessWindowMs": 35.39990234375
+      }
+    },
+    {
+      "name": "network",
+      "warm": true,
+      "pid": 30168,
+      "epoch": 1796322575027,
+      "cooldownMs": 20000,
+      "batteryC": 35,
+      "metrics": {
+        "intentToNavigationMs": 6192.800048828125,
+        "intentToUsableMs": 7347.60009765625,
+        "navigationToUsableMs": 1154.800048828125,
+        "intentToNodeMs": null,
+        "nodeToHandoffMs": null,
+        "loaderMs": null,
+        "handoffToNavigationMs": null
+      },
+      "ui": {
+        "firstSample": 1796322581478.6,
+        "firstEditor": 1796322582157.3,
+        "firstUncovered": 1796322582374.6,
+        "timeOrigin": 1796322581219.8,
+        "lastUnusableWallMs": 1796322582338.9001,
+        "sampleCount": 11,
+        "alreadyPresent": false,
+        "firstSampleState": {
+          "realPage": true,
+          "hidden": false,
+          "editor": false,
+          "uncovered": false,
+          "spinner": true,
+          "moduleLoader": true,
+          "workspaceHook": false,
+          "usable": false
+        },
+        "navigation": {
+          "startTime": 0,
+          "responseStart": 11.5,
+          "responseEnd": 12.899999976158142
+        },
+        "usableWallMs": 1796322582374.6,
+        "readinessWindowMs": 35.699951171875
+      }
+    },
+    {
+      "name": "network",
+      "warm": false,
+      "pid": 31603,
+      "epoch": 1796322609092,
+      "cooldownMs": 20000,
+      "batteryC": 35.1,
+      "metrics": {
+        "intentToNavigationMs": 5839.39990234375,
+        "intentToUsableMs": 6968.89990234375,
+        "navigationToUsableMs": 1129.5,
+        "intentToNodeMs": null,
+        "nodeToHandoffMs": null,
+        "loaderMs": null,
+        "handoffToNavigationMs": null
+      },
+      "ui": {
+        "firstSample": 1796322615008.5,
+        "firstEditor": 1796322615848.4,
+        "firstUncovered": 1796322616060.9,
+        "timeOrigin": 1796322614931.4,
+        "lastUnusableWallMs": 1796322616023.7,
+        "sampleCount": 13,
+        "alreadyPresent": false,
+        "firstSampleState": {
+          "realPage": true,
+          "hidden": false,
+          "editor": false,
+          "uncovered": false,
+          "spinner": false,
+          "moduleLoader": true,
+          "workspaceHook": false,
+          "usable": false
+        },
+        "navigation": {
+          "startTime": 0,
+          "responseStart": 11.5,
+          "responseEnd": 13.199999928474426
+        },
+        "usableWallMs": 1796322616060.9,
+        "readinessWindowMs": 37.199951171875
+      }
+    },
+    {
+      "name": "network",
+      "warm": false,
+      "pid": 677,
+      "epoch": 1796322643037,
+      "cooldownMs": 20000,
+      "batteryC": 35.2,
+      "metrics": {
+        "intentToNavigationMs": 5965.60009765625,
+        "intentToUsableMs": 7137.400146484375,
+        "navigationToUsableMs": 1171.800048828125,
+        "intentToNodeMs": null,
+        "nodeToHandoffMs": null,
+        "loaderMs": null,
+        "handoffToNavigationMs": null
+      },
+      "ui": {
+        "firstSample": 1796322649652.3,
+        "firstEditor": 1796322649962.2002,
+        "firstUncovered": 1796322650174.4001,
+        "timeOrigin": 1796322649002.6,
+        "lastUnusableWallMs": 1796322650138.6,
+        "sampleCount": 12,
+        "alreadyPresent": false,
+        "firstSampleState": {
+          "realPage": true,
+          "hidden": false,
+          "editor": false,
+          "uncovered": false,
+          "spinner": true,
+          "moduleLoader": true,
+          "workspaceHook": true,
+          "usable": false
+        },
+        "navigation": {
+          "startTime": 0,
+          "responseStart": 9.800000071525574,
+          "responseEnd": 11.5
+        },
+        "usableWallMs": 1796322650174.4001,
+        "readinessWindowMs": 35.800048828125
+      }
+    },
+    {
+      "name": "none",
+      "warm": true,
+      "pid": 4638,
+      "epoch": 1796322688569,
+      "cooldownMs": 20000,
+      "batteryC": 35.3,
+      "metrics": {
+        "intentToNavigationMs": 6247.10009765625,
+        "intentToUsableMs": 7373.900146484375,
+        "navigationToUsableMs": 1126.800048828125,
+        "intentToNodeMs": null,
+        "nodeToHandoffMs": null,
+        "loaderMs": null,
+        "handoffToNavigationMs": null
+      },
+      "ui": {
+        "firstSample": 1796322694850.9001,
+        "firstEditor": 1796322695719.7002,
+        "firstUncovered": 1796322695942.9001,
+        "timeOrigin": 1796322694816.1,
+        "lastUnusableWallMs": 1796322695907.2002,
+        "sampleCount": 15,
+        "alreadyPresent": false,
+        "firstSampleState": {
+          "realPage": true,
+          "hidden": false,
+          "editor": false,
+          "uncovered": false,
+          "spinner": false,
+          "moduleLoader": true,
+          "workspaceHook": false,
+          "usable": false
+        },
+        "navigation": {
+          "startTime": 0,
+          "responseStart": 13.5,
+          "responseEnd": 15.600000023841858
+        },
+        "usableWallMs": 1796322695942.9001,
+        "readinessWindowMs": 35.699951171875
+      }
+    },
+    {
+      "name": "none",
+      "warm": false,
+      "pid": 7602,
+      "epoch": 1796322722877,
+      "cooldownMs": 20000,
+      "batteryC": 35.3,
+      "metrics": {
+        "intentToNavigationMs": 6123.300048828125,
+        "intentToUsableMs": 7258.60009765625,
+        "navigationToUsableMs": 1135.300048828125,
+        "intentToNodeMs": null,
+        "nodeToHandoffMs": null,
+        "loaderMs": null,
+        "handoffToNavigationMs": null
+      },
+      "ui": {
+        "firstSample": 1796322729041.5,
+        "firstEditor": 1796322729914.9001,
+        "firstUncovered": 1796322730135.6,
+        "timeOrigin": 1796322729000.3,
+        "lastUnusableWallMs": 1796322730099.9001,
+        "sampleCount": 12,
+        "alreadyPresent": false,
+        "firstSampleState": {
+          "realPage": true,
+          "hidden": false,
+          "editor": false,
+          "uncovered": false,
+          "spinner": false,
+          "moduleLoader": true,
+          "workspaceHook": false,
+          "usable": false
+        },
+        "navigation": {
+          "startTime": 0,
+          "responseStart": 11.699999928474426,
+          "responseEnd": 14
+        },
+        "usableWallMs": 1796322730135.6,
+        "readinessWindowMs": 35.699951171875
+      }
+    },
+    {
+      "name": "none",
+      "warm": false,
+      "pid": 9221,
+      "epoch": 1796322756908,
+      "cooldownMs": 20000,
+      "batteryC": 35.4,
+      "metrics": {
+        "intentToNavigationMs": 6198.39990234375,
+        "intentToUsableMs": 7350.5,
+        "navigationToUsableMs": 1152.10009765625,
+        "intentToNodeMs": null,
+        "nodeToHandoffMs": null,
+        "loaderMs": null,
+        "handoffToNavigationMs": null
+      },
+      "ui": {
+        "firstSample": 1796322763169.5,
+        "firstEditor": 1796322764048.2,
+        "firstUncovered": 1796322764258.5,
+        "timeOrigin": 1796322763106.4,
+        "lastUnusableWallMs": 1796322764221.7998,
+        "sampleCount": 13,
+        "alreadyPresent": false,
+        "firstSampleState": {
+          "realPage": true,
+          "hidden": false,
+          "editor": false,
+          "uncovered": false,
+          "spinner": false,
+          "moduleLoader": true,
+          "workspaceHook": false,
+          "usable": false
+        },
+        "navigation": {
+          "startTime": 0,
+          "responseStart": 12,
+          "responseEnd": 13.299999952316284
+        },
+        "usableWallMs": 1796322764258.5,
+        "readinessWindowMs": 36.7001953125
+      }
+    }
+  ],
+  "decision": {
+    "retain": [
+      "NetworkTools manifest lazy parsing"
+    ],
+    "remove": [
+      "within-call module URL/path conversion reuse"
+    ],
+    "reason": "NetworkTools has same-direction evidence in both factorial contexts and both order directions; retain as a limited engineering result, not statistical significance. Module conversion differences are below observation granularity and reverse sign.",
+    "notClaimed": [
+      "Every launch saves184ms",
+      "A universal2.5% improvement",
+      "184ms equals pure JSON parsing cost",
+      "Module reuse definitely slows startup"
+    ]
+  },
+  "sourceSelection": {
+    "variant": "network",
+    "testedApk": "E:\\project\\some-idea\\.tmp\\sugar-two-retained-20261204\\network.apk",
+    "testedApkSha256": "6529bb7e5f9d6b1c05cd5d6d049d8e3bae7f4b8b3a382ca66630c33392a63334",
+    "sources": [
+      {
+        "path": "E:\\project\\DSH-Sugar\\app\\src\\main\\kotlin\\app\\dsh\\sugar\\runtime\\NetworkTools.kt",
+        "beforeSha256": "17758f1a76a12e08e9b2e1fe473d51aa95c0aeef6d18533d5964767350375a5b",
+        "afterSha256": "17758f1a76a12e08e9b2e1fe473d51aa95c0aeef6d18533d5964767350375a5b",
+        "changed": false,
+        "testedSource": "E:\\project\\some-idea\\.tmp\\sugar-two-retained-20261204\\network\\on\\kotlin\\app\\dsh\\sugar\\runtime\\NetworkTools.kt"
+      },
+      {
+        "path": "E:\\project\\DSH-Sugar\\app\\src\\main\\assets\\guest\\plugin-module-view.cjs",
+        "beforeSha256": "488bfe7ee2580c5250030e2edc9a6e40e65005e0cc95559aa0e5ac7edf7530b0",
+        "afterSha256": "99d6c3048d30a427c136ef00bc14e0f86e8ab1c33d72e2e60f2a5d3ec80c7274",
+        "changed": true,
+        "testedSource": "E:\\project\\some-idea\\.tmp\\sugar-two-retained-20261204\\module\\off\\plugin-module-view.cjs"
+      }
+    ],
+    "otherKotlinAndGuestDependenciesUnchanged": true
+  },
+  "finalBuild": {
+    "passed": true,
+    "selectedVariant": "network",
+    "normalBuild": "E:\\project\\some-idea\\.tmp\\sugar-two-retained-20261204\\final-normal-build.apk",
+    "normalBuildSha256": "df6d153bb15774a53659a6192c9fe60839709dc806c1db381f24b52c3a52a0f9",
+    "testedApk": "E:\\project\\some-idea\\.tmp\\sugar-two-retained-20261204\\network.apk",
+    "testedApkSha256": "6529bb7e5f9d6b1c05cd5d6d049d8e3bae7f4b8b3a382ca66630c33392a63334",
+    "entryCount": 402,
+    "allEntriesAndCompressionMethodsMatchMeasuredPackage": true,
+    "allEightDexMatch": true,
+    "nativeAndDshAssetsMatch": true,
+    "selectedProductionSourcesMatch": true,
+    "normalBuildLogSha256": "c42f3053830e58c9f9a235d7b8df2dad8a9eb78fb3ce733811ece826870a409c",
+    "installArtifact": "Use the measured APK; normal production build has identical entry contents."
+  },
+  "finalInstall": {
+    "installed": true,
+    "variant": "network",
+    "sha256": "6529bb7e5f9d6b1c05cd5d6d049d8e3bae7f4b8b3a382ca66630c33392a63334",
+    "appDataPreserved": true,
+    "ui": {
+      "composer": true,
+      "draftLength": 0,
+      "stopButton": false,
+      "hidden": false,
+      "workspaceHook": true
+    },
+    "sourceMatchesNormalBuildAndTestedApk": true
+  },
+  "environmentReview": {
+    "scope": "All16 timed launches; no sample exclusions. Before/after snapshots are not continuous or atomic frequency traces.",
+    "allPrelaunchPolicyCapsIdentical": true,
+    "prelaunchPolicyCaps": [
+      {
+        "policy": 0,
+        "maxKHz": 3072000
+      },
+      {
+        "policy": 6,
+        "maxKHz": 3513600
+      }
+    ],
+    "batteryRangeC": [
+      33.2,
+      35.4
+    ],
+    "thermalStatuses": [
+      0
+    ],
+    "unavailable": [],
+    "launches": [
+      {
+        "name": "none",
+        "epoch": 1796321924295,
+        "batteryC": 33.2,
+        "before": [
+          {
+            "policy": 0,
+            "scaling_cur_freq": 3072000,
+            "scaling_min_freq": 556800,
+            "scaling_max_freq": 3072000,
+            "cpuinfo_min_freq": 384000,
+            "cpuinfo_max_freq": 3532800,
+            "scaling_governor": "walt",
+            "affected_cpus": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          },
+          {
+            "policy": 6,
+            "scaling_cur_freq": 1017600,
+            "scaling_min_freq": 1017600,
+            "scaling_max_freq": 3513600,
+            "cpuinfo_min_freq": 1017600,
+            "cpuinfo_max_freq": 4320000,
+            "scaling_governor": "walt",
+            "affected_cpus": [
+              6,
+              7
+            ]
+          }
+        ],
+        "after": [
+          {
+            "policy": 0,
+            "scaling_cur_freq": 2745600,
+            "scaling_min_freq": 556800,
+            "scaling_max_freq": 2745600,
+            "cpuinfo_min_freq": 384000,
+            "cpuinfo_max_freq": 3532800,
+            "scaling_governor": "walt",
+            "affected_cpus": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          },
+          {
+            "policy": 6,
+            "scaling_cur_freq": 2438400,
+            "scaling_min_freq": 1017600,
+            "scaling_max_freq": 2438400,
+            "cpuinfo_min_freq": 1017600,
+            "cpuinfo_max_freq": 4320000,
+            "scaling_governor": "walt",
+            "affected_cpus": [
+              6,
+              7
+            ]
+          }
+        ]
+      },
+      {
+        "name": "none",
+        "epoch": 1796321958358,
+        "batteryC": 33.3,
+        "before": [
+          {
+            "policy": 0,
+            "scaling_cur_freq": 1152000,
+            "scaling_min_freq": 556800,
+            "scaling_max_freq": 3072000,
+            "cpuinfo_min_freq": 384000,
+            "cpuinfo_max_freq": 3532800,
+            "scaling_governor": "walt",
+            "affected_cpus": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          },
+          {
+            "policy": 6,
+            "scaling_cur_freq": 1017600,
+            "scaling_min_freq": 1017600,
+            "scaling_max_freq": 3513600,
+            "cpuinfo_min_freq": 1017600,
+            "cpuinfo_max_freq": 4320000,
+            "scaling_governor": "walt",
+            "affected_cpus": [
+              6,
+              7
+            ]
+          }
+        ],
+        "after": [
+          {
+            "policy": 0,
+            "scaling_cur_freq": 2745600,
+            "scaling_min_freq": 556800,
+            "scaling_max_freq": 2745600,
+            "cpuinfo_min_freq": 384000,
+            "cpuinfo_max_freq": 3532800,
+            "scaling_governor": "walt",
+            "affected_cpus": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          },
+          {
+            "policy": 6,
+            "scaling_cur_freq": 2438400,
+            "scaling_min_freq": 1017600,
+            "scaling_max_freq": 2438400,
+            "cpuinfo_min_freq": 1017600,
+            "cpuinfo_max_freq": 4320000,
+            "scaling_governor": "walt",
+            "affected_cpus": [
+              6,
+              7
+            ]
+          }
+        ]
+      },
+      {
+        "name": "network",
+        "epoch": 1796322038531,
+        "batteryC": 33.4,
+        "before": [
+          {
+            "policy": 0,
+            "scaling_cur_freq": 2745600,
+            "scaling_min_freq": 556800,
+            "scaling_max_freq": 3072000,
+            "cpuinfo_min_freq": 384000,
+            "cpuinfo_max_freq": 3532800,
+            "scaling_governor": "walt",
+            "affected_cpus": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          },
+          {
+            "policy": 6,
+            "scaling_cur_freq": 1017600,
+            "scaling_min_freq": 1017600,
+            "scaling_max_freq": 3513600,
+            "cpuinfo_min_freq": 1017600,
+            "cpuinfo_max_freq": 4320000,
+            "scaling_governor": "walt",
+            "affected_cpus": [
+              6,
+              7
+            ]
+          }
+        ],
+        "after": [
+          {
+            "policy": 0,
+            "scaling_cur_freq": 2400000,
+            "scaling_min_freq": 556800,
+            "scaling_max_freq": 2745600,
+            "cpuinfo_min_freq": 384000,
+            "cpuinfo_max_freq": 3532800,
+            "scaling_governor": "walt",
+            "affected_cpus": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          },
+          {
+            "policy": 6,
+            "scaling_cur_freq": 2649600,
+            "scaling_min_freq": 1017600,
+            "scaling_max_freq": 2649600,
+            "cpuinfo_min_freq": 1017600,
+            "cpuinfo_max_freq": 4320000,
+            "scaling_governor": "walt",
+            "affected_cpus": [
+              6,
+              7
+            ]
+          }
+        ]
+      },
+      {
+        "name": "network",
+        "epoch": 1796322072887,
+        "batteryC": 33.6,
+        "before": [
+          {
+            "policy": 0,
+            "scaling_cur_freq": 1785600,
+            "scaling_min_freq": 556800,
+            "scaling_max_freq": 3072000,
+            "cpuinfo_min_freq": 384000,
+            "cpuinfo_max_freq": 3532800,
+            "scaling_governor": "walt",
+            "affected_cpus": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          },
+          {
+            "policy": 6,
+            "scaling_cur_freq": 1017600,
+            "scaling_min_freq": 1017600,
+            "scaling_max_freq": 3513600,
+            "cpuinfo_min_freq": 1017600,
+            "cpuinfo_max_freq": 4320000,
+            "scaling_governor": "walt",
+            "affected_cpus": [
+              6,
+              7
+            ]
+          }
+        ],
+        "after": [
+          {
+            "policy": 0,
+            "scaling_cur_freq": 2400000,
+            "scaling_min_freq": 556800,
+            "scaling_max_freq": 2400000,
+            "cpuinfo_min_freq": 384000,
+            "cpuinfo_max_freq": 3532800,
+            "scaling_governor": "walt",
+            "affected_cpus": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          },
+          {
+            "policy": 6,
+            "scaling_cur_freq": 2438400,
+            "scaling_min_freq": 1017600,
+            "scaling_max_freq": 2438400,
+            "cpuinfo_min_freq": 1017600,
+            "cpuinfo_max_freq": 4320000,
+            "scaling_governor": "walt",
+            "affected_cpus": [
+              6,
+              7
+            ]
+          }
+        ]
+      },
+      {
+        "name": "module",
+        "epoch": 1796322152861,
+        "batteryC": 33.8,
+        "before": [
+          {
+            "policy": 0,
+            "scaling_cur_freq": 2400000,
+            "scaling_min_freq": 556800,
+            "scaling_max_freq": 3072000,
+            "cpuinfo_min_freq": 384000,
+            "cpuinfo_max_freq": 3532800,
+            "scaling_governor": "walt",
+            "affected_cpus": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          },
+          {
+            "policy": 6,
+            "scaling_cur_freq": 1017600,
+            "scaling_min_freq": 1017600,
+            "scaling_max_freq": 3513600,
+            "cpuinfo_min_freq": 1017600,
+            "cpuinfo_max_freq": 4320000,
+            "scaling_governor": "walt",
+            "affected_cpus": [
+              6,
+              7
+            ]
+          }
+        ],
+        "after": [
+          {
+            "policy": 0,
+            "scaling_cur_freq": 2745600,
+            "scaling_min_freq": 556800,
+            "scaling_max_freq": 2745600,
+            "cpuinfo_min_freq": 384000,
+            "cpuinfo_max_freq": 3532800,
+            "scaling_governor": "walt",
+            "affected_cpus": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          },
+          {
+            "policy": 6,
+            "scaling_cur_freq": 2438400,
+            "scaling_min_freq": 1017600,
+            "scaling_max_freq": 2438400,
+            "cpuinfo_min_freq": 1017600,
+            "cpuinfo_max_freq": 4320000,
+            "scaling_governor": "walt",
+            "affected_cpus": [
+              6,
+              7
+            ]
+          }
+        ]
+      },
+      {
+        "name": "module",
+        "epoch": 1796322187666,
+        "batteryC": 33.9,
+        "before": [
+          {
+            "policy": 0,
+            "scaling_cur_freq": 1363200,
+            "scaling_min_freq": 556800,
+            "scaling_max_freq": 3072000,
+            "cpuinfo_min_freq": 384000,
+            "cpuinfo_max_freq": 3532800,
+            "scaling_governor": "walt",
+            "affected_cpus": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          },
+          {
+            "policy": 6,
+            "scaling_cur_freq": 1017600,
+            "scaling_min_freq": 1017600,
+            "scaling_max_freq": 3513600,
+            "cpuinfo_min_freq": 1017600,
+            "cpuinfo_max_freq": 4320000,
+            "scaling_governor": "walt",
+            "affected_cpus": [
+              6,
+              7
+            ]
+          }
+        ],
+        "after": [
+          {
+            "policy": 0,
+            "scaling_cur_freq": 2745600,
+            "scaling_min_freq": 556800,
+            "scaling_max_freq": 2745600,
+            "cpuinfo_min_freq": 384000,
+            "cpuinfo_max_freq": 3532800,
+            "scaling_governor": "walt",
+            "affected_cpus": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          },
+          {
+            "policy": 6,
+            "scaling_cur_freq": 2438400,
+            "scaling_min_freq": 1017600,
+            "scaling_max_freq": 2438400,
+            "cpuinfo_min_freq": 1017600,
+            "cpuinfo_max_freq": 4320000,
+            "scaling_governor": "walt",
+            "affected_cpus": [
+              6,
+              7
+            ]
+          }
+        ]
+      },
+      {
+        "name": "both",
+        "epoch": 1796322267441,
+        "batteryC": 34.1,
+        "before": [
+          {
+            "policy": 0,
+            "scaling_cur_freq": 1363200,
+            "scaling_min_freq": 556800,
+            "scaling_max_freq": 3072000,
+            "cpuinfo_min_freq": 384000,
+            "cpuinfo_max_freq": 3532800,
+            "scaling_governor": "walt",
+            "affected_cpus": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          },
+          {
+            "policy": 6,
+            "scaling_cur_freq": 1017600,
+            "scaling_min_freq": 1017600,
+            "scaling_max_freq": 3513600,
+            "cpuinfo_min_freq": 1017600,
+            "cpuinfo_max_freq": 4320000,
+            "scaling_governor": "walt",
+            "affected_cpus": [
+              6,
+              7
+            ]
+          }
+        ],
+        "after": [
+          {
+            "policy": 0,
+            "scaling_cur_freq": 2745600,
+            "scaling_min_freq": 556800,
+            "scaling_max_freq": 2745600,
+            "cpuinfo_min_freq": 384000,
+            "cpuinfo_max_freq": 3532800,
+            "scaling_governor": "walt",
+            "affected_cpus": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          },
+          {
+            "policy": 6,
+            "scaling_cur_freq": 2438400,
+            "scaling_min_freq": 1017600,
+            "scaling_max_freq": 2438400,
+            "cpuinfo_min_freq": 1017600,
+            "cpuinfo_max_freq": 4320000,
+            "scaling_governor": "walt",
+            "affected_cpus": [
+              6,
+              7
+            ]
+          }
+        ]
+      },
+      {
+        "name": "both",
+        "epoch": 1796322301283,
+        "batteryC": 34.2,
+        "before": [
+          {
+            "policy": 0,
+            "scaling_cur_freq": 1152000,
+            "scaling_min_freq": 556800,
+            "scaling_max_freq": 3072000,
+            "cpuinfo_min_freq": 384000,
+            "cpuinfo_max_freq": 3532800,
+            "scaling_governor": "walt",
+            "affected_cpus": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          },
+          {
+            "policy": 6,
+            "scaling_cur_freq": 1017600,
+            "scaling_min_freq": 1017600,
+            "scaling_max_freq": 3513600,
+            "cpuinfo_min_freq": 1017600,
+            "cpuinfo_max_freq": 4320000,
+            "scaling_governor": "walt",
+            "affected_cpus": [
+              6,
+              7
+            ]
+          }
+        ],
+        "after": [
+          {
+            "policy": 0,
+            "scaling_cur_freq": 2227200,
+            "scaling_min_freq": 556800,
+            "scaling_max_freq": 2400000,
+            "cpuinfo_min_freq": 384000,
+            "cpuinfo_max_freq": 3532800,
+            "scaling_governor": "walt",
+            "affected_cpus": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          },
+          {
+            "policy": 6,
+            "scaling_cur_freq": 2438400,
+            "scaling_min_freq": 1017600,
+            "scaling_max_freq": 2438400,
+            "cpuinfo_min_freq": 1017600,
+            "cpuinfo_max_freq": 4320000,
+            "scaling_governor": "walt",
+            "affected_cpus": [
+              6,
+              7
+            ]
+          }
+        ]
+      },
+      {
+        "name": "both",
+        "epoch": 1796322381141,
+        "batteryC": 34.5,
+        "before": [
+          {
+            "policy": 0,
+            "scaling_cur_freq": 2400000,
+            "scaling_min_freq": 556800,
+            "scaling_max_freq": 3072000,
+            "cpuinfo_min_freq": 384000,
+            "cpuinfo_max_freq": 3532800,
+            "scaling_governor": "walt",
+            "affected_cpus": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          },
+          {
+            "policy": 6,
+            "scaling_cur_freq": 1017600,
+            "scaling_min_freq": 1017600,
+            "scaling_max_freq": 3513600,
+            "cpuinfo_min_freq": 1017600,
+            "cpuinfo_max_freq": 4320000,
+            "scaling_governor": "walt",
+            "affected_cpus": [
+              6,
+              7
+            ]
+          }
+        ],
+        "after": [
+          {
+            "policy": 0,
+            "scaling_cur_freq": 2400000,
+            "scaling_min_freq": 556800,
+            "scaling_max_freq": 2745600,
+            "cpuinfo_min_freq": 384000,
+            "cpuinfo_max_freq": 3532800,
+            "scaling_governor": "walt",
+            "affected_cpus": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          },
+          {
+            "policy": 6,
+            "scaling_cur_freq": 2438400,
+            "scaling_min_freq": 1017600,
+            "scaling_max_freq": 2438400,
+            "cpuinfo_min_freq": 1017600,
+            "cpuinfo_max_freq": 4320000,
+            "scaling_governor": "walt",
+            "affected_cpus": [
+              6,
+              7
+            ]
+          }
+        ]
+      },
+      {
+        "name": "both",
+        "epoch": 1796322415622,
+        "batteryC": 34.5,
+        "before": [
+          {
+            "policy": 0,
+            "scaling_cur_freq": 1555200,
+            "scaling_min_freq": 556800,
+            "scaling_max_freq": 3072000,
+            "cpuinfo_min_freq": 384000,
+            "cpuinfo_max_freq": 3532800,
+            "scaling_governor": "walt",
+            "affected_cpus": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          },
+          {
+            "policy": 6,
+            "scaling_cur_freq": 1017600,
+            "scaling_min_freq": 1017600,
+            "scaling_max_freq": 3513600,
+            "cpuinfo_min_freq": 1017600,
+            "cpuinfo_max_freq": 4320000,
+            "scaling_governor": "walt",
+            "affected_cpus": [
+              6,
+              7
+            ]
+          }
+        ],
+        "after": [
+          {
+            "policy": 0,
+            "scaling_cur_freq": 2400000,
+            "scaling_min_freq": 556800,
+            "scaling_max_freq": 2745600,
+            "cpuinfo_min_freq": 384000,
+            "cpuinfo_max_freq": 3532800,
+            "scaling_governor": "walt",
+            "affected_cpus": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          },
+          {
+            "policy": 6,
+            "scaling_cur_freq": 2438400,
+            "scaling_min_freq": 1017600,
+            "scaling_max_freq": 2438400,
+            "cpuinfo_min_freq": 1017600,
+            "cpuinfo_max_freq": 4320000,
+            "scaling_governor": "walt",
+            "affected_cpus": [
+              6,
+              7
+            ]
+          }
+        ]
+      },
+      {
+        "name": "module",
+        "epoch": 1796322495458,
+        "batteryC": 34.7,
+        "before": [
+          {
+            "policy": 0,
+            "scaling_cur_freq": 2400000,
+            "scaling_min_freq": 556800,
+            "scaling_max_freq": 3072000,
+            "cpuinfo_min_freq": 384000,
+            "cpuinfo_max_freq": 3532800,
+            "scaling_governor": "walt",
+            "affected_cpus": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          },
+          {
+            "policy": 6,
+            "scaling_cur_freq": 1017600,
+            "scaling_min_freq": 1017600,
+            "scaling_max_freq": 3513600,
+            "cpuinfo_min_freq": 1017600,
+            "cpuinfo_max_freq": 4320000,
+            "scaling_governor": "walt",
+            "affected_cpus": [
+              6,
+              7
+            ]
+          }
+        ],
+        "after": [
+          {
+            "policy": 0,
+            "scaling_cur_freq": 2400000,
+            "scaling_min_freq": 556800,
+            "scaling_max_freq": 2400000,
+            "cpuinfo_min_freq": 384000,
+            "cpuinfo_max_freq": 3532800,
+            "scaling_governor": "walt",
+            "affected_cpus": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          },
+          {
+            "policy": 6,
+            "scaling_cur_freq": 2438400,
+            "scaling_min_freq": 1017600,
+            "scaling_max_freq": 2438400,
+            "cpuinfo_min_freq": 1017600,
+            "cpuinfo_max_freq": 4320000,
+            "scaling_governor": "walt",
+            "affected_cpus": [
+              6,
+              7
+            ]
+          }
+        ]
+      },
+      {
+        "name": "module",
+        "epoch": 1796322529129,
+        "batteryC": 34.8,
+        "before": [
+          {
+            "policy": 0,
+            "scaling_cur_freq": 1785600,
+            "scaling_min_freq": 556800,
+            "scaling_max_freq": 3072000,
+            "cpuinfo_min_freq": 384000,
+            "cpuinfo_max_freq": 3532800,
+            "scaling_governor": "walt",
+            "affected_cpus": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          },
+          {
+            "policy": 6,
+            "scaling_cur_freq": 1017600,
+            "scaling_min_freq": 1017600,
+            "scaling_max_freq": 3513600,
+            "cpuinfo_min_freq": 1017600,
+            "cpuinfo_max_freq": 4320000,
+            "scaling_governor": "walt",
+            "affected_cpus": [
+              6,
+              7
+            ]
+          }
+        ],
+        "after": [
+          {
+            "policy": 0,
+            "scaling_cur_freq": 2745600,
+            "scaling_min_freq": 556800,
+            "scaling_max_freq": 2400000,
+            "cpuinfo_min_freq": 384000,
+            "cpuinfo_max_freq": 3532800,
+            "scaling_governor": "walt",
+            "affected_cpus": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          },
+          {
+            "policy": 6,
+            "scaling_cur_freq": 2438400,
+            "scaling_min_freq": 1017600,
+            "scaling_max_freq": 2438400,
+            "cpuinfo_min_freq": 1017600,
+            "cpuinfo_max_freq": 4320000,
+            "scaling_governor": "walt",
+            "affected_cpus": [
+              6,
+              7
+            ]
+          }
+        ]
+      },
+      {
+        "name": "network",
+        "epoch": 1796322609092,
+        "batteryC": 35.1,
+        "before": [
+          {
+            "policy": 0,
+            "scaling_cur_freq": 1785600,
+            "scaling_min_freq": 556800,
+            "scaling_max_freq": 3072000,
+            "cpuinfo_min_freq": 384000,
+            "cpuinfo_max_freq": 3532800,
+            "scaling_governor": "walt",
+            "affected_cpus": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          },
+          {
+            "policy": 6,
+            "scaling_cur_freq": 1017600,
+            "scaling_min_freq": 1017600,
+            "scaling_max_freq": 3513600,
+            "cpuinfo_min_freq": 1017600,
+            "cpuinfo_max_freq": 4320000,
+            "scaling_governor": "walt",
+            "affected_cpus": [
+              6,
+              7
+            ]
+          }
+        ],
+        "after": [
+          {
+            "policy": 0,
+            "scaling_cur_freq": 2400000,
+            "scaling_min_freq": 556800,
+            "scaling_max_freq": 2745600,
+            "cpuinfo_min_freq": 384000,
+            "cpuinfo_max_freq": 3532800,
+            "scaling_governor": "walt",
+            "affected_cpus": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          },
+          {
+            "policy": 6,
+            "scaling_cur_freq": 2649600,
+            "scaling_min_freq": 1017600,
+            "scaling_max_freq": 2649600,
+            "cpuinfo_min_freq": 1017600,
+            "cpuinfo_max_freq": 4320000,
+            "scaling_governor": "walt",
+            "affected_cpus": [
+              6,
+              7
+            ]
+          }
+        ]
+      },
+      {
+        "name": "network",
+        "epoch": 1796322643037,
+        "batteryC": 35.2,
+        "before": [
+          {
+            "policy": 0,
+            "scaling_cur_freq": 2400000,
+            "scaling_min_freq": 556800,
+            "scaling_max_freq": 3072000,
+            "cpuinfo_min_freq": 384000,
+            "cpuinfo_max_freq": 3532800,
+            "scaling_governor": "walt",
+            "affected_cpus": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          },
+          {
+            "policy": 6,
+            "scaling_cur_freq": 1017600,
+            "scaling_min_freq": 1017600,
+            "scaling_max_freq": 3513600,
+            "cpuinfo_min_freq": 1017600,
+            "cpuinfo_max_freq": 4320000,
+            "scaling_governor": "walt",
+            "affected_cpus": [
+              6,
+              7
+            ]
+          }
+        ],
+        "after": [
+          {
+            "policy": 0,
+            "scaling_cur_freq": 2400000,
+            "scaling_min_freq": 556800,
+            "scaling_max_freq": 2745600,
+            "cpuinfo_min_freq": 384000,
+            "cpuinfo_max_freq": 3532800,
+            "scaling_governor": "walt",
+            "affected_cpus": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          },
+          {
+            "policy": 6,
+            "scaling_cur_freq": 2438400,
+            "scaling_min_freq": 1017600,
+            "scaling_max_freq": 2438400,
+            "cpuinfo_min_freq": 1017600,
+            "cpuinfo_max_freq": 4320000,
+            "scaling_governor": "walt",
+            "affected_cpus": [
+              6,
+              7
+            ]
+          }
+        ]
+      },
+      {
+        "name": "none",
+        "epoch": 1796322722877,
+        "batteryC": 35.3,
+        "before": [
+          {
+            "policy": 0,
+            "scaling_cur_freq": 3072000,
+            "scaling_min_freq": 556800,
+            "scaling_max_freq": 3072000,
+            "cpuinfo_min_freq": 384000,
+            "cpuinfo_max_freq": 3532800,
+            "scaling_governor": "walt",
+            "affected_cpus": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          },
+          {
+            "policy": 6,
+            "scaling_cur_freq": 1017600,
+            "scaling_min_freq": 1017600,
+            "scaling_max_freq": 3513600,
+            "cpuinfo_min_freq": 1017600,
+            "cpuinfo_max_freq": 4320000,
+            "scaling_governor": "walt",
+            "affected_cpus": [
+              6,
+              7
+            ]
+          }
+        ],
+        "after": [
+          {
+            "policy": 0,
+            "scaling_cur_freq": 2400000,
+            "scaling_min_freq": 556800,
+            "scaling_max_freq": 2400000,
+            "cpuinfo_min_freq": 384000,
+            "cpuinfo_max_freq": 3532800,
+            "scaling_governor": "walt",
+            "affected_cpus": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          },
+          {
+            "policy": 6,
+            "scaling_cur_freq": 2438400,
+            "scaling_min_freq": 1017600,
+            "scaling_max_freq": 2438400,
+            "cpuinfo_min_freq": 1017600,
+            "cpuinfo_max_freq": 4320000,
+            "scaling_governor": "walt",
+            "affected_cpus": [
+              6,
+              7
+            ]
+          }
+        ]
+      },
+      {
+        "name": "none",
+        "epoch": 1796322756908,
+        "batteryC": 35.4,
+        "before": [
+          {
+            "policy": 0,
+            "scaling_cur_freq": 1785600,
+            "scaling_min_freq": 556800,
+            "scaling_max_freq": 3072000,
+            "cpuinfo_min_freq": 384000,
+            "cpuinfo_max_freq": 3532800,
+            "scaling_governor": "walt",
+            "affected_cpus": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          },
+          {
+            "policy": 6,
+            "scaling_cur_freq": 1017600,
+            "scaling_min_freq": 1017600,
+            "scaling_max_freq": 3513600,
+            "cpuinfo_min_freq": 1017600,
+            "cpuinfo_max_freq": 4320000,
+            "scaling_governor": "walt",
+            "affected_cpus": [
+              6,
+              7
+            ]
+          }
+        ],
+        "after": [
+          {
+            "policy": 0,
+            "scaling_cur_freq": 2745600,
+            "scaling_min_freq": 556800,
+            "scaling_max_freq": 2745600,
+            "cpuinfo_min_freq": 384000,
+            "cpuinfo_max_freq": 3532800,
+            "scaling_governor": "walt",
+            "affected_cpus": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          },
+          {
+            "policy": 6,
+            "scaling_cur_freq": 2438400,
+            "scaling_min_freq": 1017600,
+            "scaling_max_freq": 2438400,
+            "cpuinfo_min_freq": 1017600,
+            "cpuinfo_max_freq": 4320000,
+            "scaling_governor": "walt",
+            "affected_cpus": [
+              6,
+              7
+            ]
+          }
+        ]
+      }
+    ],
+    "limitations": [
+      "Postlaunch policy maximum frequencies differ and are generally lower than prelaunch; no claim of sustained equal frequencies.",
+      "Thermal status0 does not imply no thermal or scheduler effects.",
+      "The generic thermal-service parser can include cached sensor sections and non-temperature sensor types; do not treat its aggregated sensor extrema as current CPU temperature. Raw snapshots remain in independent-summary.json."
+    ]
+  },
+  "moduleValidation": {
+    "schema": 1,
+    "passed": true,
+    "node": "v24.18.0",
+    "platform": "win32",
+    "fixtureHashes": {
+      "runner": "4c982c9aec81d472de1b569f93daa7485424cbffff83c1a6075dda4c6bb76a6f",
+      "differential": "f34d5db5b53d18b743dc850f2a3825bbca03d85deaa0825b1449e2aa8d20dafa",
+      "realRouting": "75837a3a7bf191cb59a80225a0057c14e0492baf788a827d6a79b8dad4197c8c",
+      "originalRouting": "75837a3a7bf191cb59a80225a0057c14e0492baf788a827d6a79b8dad4197c8c"
+    },
+    "dependenciesMatch": true,
+    "sourcesMatch": true,
+    "productionUnchanged": true,
+    "runs": [
+      {
+        "name": "syntax-on",
+        "command": [
+          "C:\\Program Files\\nodejs\\node.exe",
+          "--check",
+          "E:\\project\\some-idea\\.tmp\\sugar-two-retained-20261204\\module\\on\\plugin-module-view.cjs"
+        ],
+        "status": 0,
+        "signal": null,
+        "errorCode": null,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "name": "syntax-off",
+        "command": [
+          "C:\\Program Files\\nodejs\\node.exe",
+          "--check",
+          "E:\\project\\some-idea\\.tmp\\sugar-two-retained-20261204\\module\\off\\plugin-module-view.cjs"
+        ],
+        "status": 0,
+        "signal": null,
+        "errorCode": null,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "name": "differential",
+        "command": [
+          "C:\\Program Files\\nodejs\\node.exe",
+          "E:\\project\\some-idea\\.tmp\\sugar-two-retained-20261204\\module\\check-equivalence.cjs"
+        ],
+        "status": 0,
+        "signal": null,
+        "errorCode": null,
+        "stdout": "{\"passed\":true,\"checks\":7630,\"oldParses\":6991,\"newParses\":6672,\"savedParseCalls\":319,\"scope\":\"Differential complete resolve/load results and exact error name/code/message; Linux/Windows URLs, malformed/encoded paths, URL query/fragment, SDK boundary, evolving imported/hostLoaded/CJS cache and mutable pluginRoots.\",\"performanceClaim\":\"None. Parse calls are logical counts in this fixture, not real startup elapsed time.\"}\n",
+        "stderr": ""
+      },
+      {
+        "name": "routing-on",
+        "command": [
+          "C:\\Program Files\\nodejs\\node.exe",
+          "E:\\project\\some-idea\\.tmp\\sugar-two-retained-20261204\\module\\check-plugin-routing.cjs",
+          "E:\\project\\some-idea\\.tmp\\sugar-two-retained-20261204\\module\\on"
+        ],
+        "status": 0,
+        "signal": null,
+        "errorCode": null,
+        "stdout": "Plugin routing passed: real ESM/CJS imports, raw PNG, sync/async/stream/handles, concurrent workspaces, background identity, no workspace, read-only, Host fs unchanged; cached non-SDK shared helpers rejected, private/fresh helpers and SDK allowed.\n",
+        "stderr": ""
+      },
+      {
+        "name": "routing-off",
+        "command": [
+          "C:\\Program Files\\nodejs\\node.exe",
+          "E:\\project\\some-idea\\.tmp\\sugar-two-retained-20261204\\module\\check-plugin-routing.cjs",
+          "E:\\project\\some-idea\\.tmp\\sugar-two-retained-20261204\\module\\off"
+        ],
+        "status": 0,
+        "signal": null,
+        "errorCode": null,
+        "stdout": "Plugin routing passed: real ESM/CJS imports, raw PNG, sync/async/stream/handles, concurrent workspaces, background identity, no workspace, read-only, Host fs unchanged; cached non-SDK shared helpers rejected, private/fresh helpers and SDK allowed.\n",
+        "stderr": ""
+      }
+    ],
+    "initialRestrictedAttempt": {
+      "routingOnExit": 1,
+      "routingOffExit": 1,
+      "bothError": "EIO / fetch failed in requestSync at first loopback workspace write",
+      "scope": "Restricted tool invocation. Rerun here uses normal loopback permissions; initial failures retained, not counted as semantic passes."
+    },
+    "scope": "Host Node real ESM/CJS routing and loopback workspace fixture; not Android execution, timing, or hostile-code isolation acceptance."
+  },
+  "kotlinClassAudit": {
+    "schema": 1,
+    "passed": true,
+    "onFiles": 556,
+    "offFiles": 556,
+    "changed": [
+      "app/dsh/sugar/runtime/NetworkTools$Bundle.class",
+      "app/dsh/sugar/runtime/NetworkTools.class"
+    ],
+    "changedHashes": {
+      "app/dsh/sugar/runtime/NetworkTools$Bundle.class": {
+        "on": "c181d273d2b4ce8e367bb01ca5750b3ac4454baee4af2411c5d89252b41f3bd9",
+        "off": "19c6fc150ae35b02f98a0572e4e88c09aff27e4a7d52077fcae68fa45070f289"
+      },
+      "app/dsh/sugar/runtime/NetworkTools.class": {
+        "on": "5d0436262b9d7ba193573a46d7a4927541a3e814a20fe97f4cafa6cef476f48e",
+        "off": "f742fe8717d21b5d8b97c83a73dcd2129d1b1df11247522641474e3a340b3ff4"
+      }
+    },
+    "unchangedCommonFiles": 554,
+    "scope": "All app Kotlin compiler outputs including imported Sucrune Kotlin; only NetworkTools-related class byte changes allowed."
+  },
+  "provenance": {
+    "network\\build-manifest.json": "4145116b721c39d8da106f9f80d0fbd09456d1a9e73667e3ea608a600e52ebfc",
+    "module\\manifest.json": "66a4b03fa9588a25575fb36bc355524bc4bc52815b1ef55c3aba07b15a9ce504",
+    "review\\final-measurement-review.json": "4df40a1b88860c4f6dc09194db3a739fc5051e336a1bd4a25ad852b6e7e0d669",
+    "final-build-verification.json": "5a880d1d6ecd0fd2e0275e83bd38568d8098c3604256923933d440c2d13859f3",
+    "source-selection.json": "d9332f5dd98bd99f00cc39478c21fbd0c2c19695cfb3cbc7355402eff03a8853",
+    "final-install.json": "932509054f5b60623eb2ace82cdae429fa05fb716e05f7f7e91c8e88cc159509"
+  }
+}

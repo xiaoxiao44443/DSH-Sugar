@@ -1,9 +1,11 @@
 package app.dsh.sugar.runtime
 
+import app.dsh.sugar.PageRestore
 import app.dsh.sugar.R
 import app.dsh.sugar.RecoveryBrowserActivity
 import app.dsh.sugar.sugarString
 import android.content.Context
+import android.os.FileObserver
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
@@ -14,6 +16,7 @@ import java.net.HttpURLConnection
 import java.net.Proxy
 import java.net.URL
 import java.util.UUID
+import java.util.concurrent.ArrayBlockingQueue
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
@@ -108,6 +111,9 @@ object SugarRuntime {
             }
             client.writeFile(id, "$pluginDir/client.js", module.toByteArray(Charsets.UTF_8))
         }
+        // Sugar-owned UI preferences only. The same boot identity is reused across normal HTML reloads.
+        client.writeFile(id, "/opt/sugar/page-restore.js",
+            PageRestore.prepareHostSnapshot(app).toByteArray(Charsets.UTF_8))
         val workspacePatch = "/opt/sugar/android-workspace.patch.yml"
         app.assets.open("guest/android-workspace.patch.yml").use {
             client.writeFile(id, workspacePatch, it.readBytes())
@@ -139,7 +145,7 @@ object SugarRuntime {
         val launched = Server(execution)
         server = launched
         try {
-            val login = awaitLogin(client, id, execution, handoff)
+            val login = awaitLogin(app, client, id, execution, handoff)
             // Erase the launch credential before doing network or WebView work.
             client.writeFile(id, handoff, byteArrayOf())
             onConnecting()
@@ -201,34 +207,57 @@ object SugarRuntime {
         client.waitFor(execution, 20_000)
     }
 
-    internal fun awaitLogin(client: RuntimeClient, id: String, execution: String, handoff: String): URL {
+    internal fun awaitLogin(context: Context, client: RuntimeClient, id: String, execution: String, handoff: String): URL {
         val deadline = SystemClock.elapsedRealtime() + 180_000
-        while (SystemClock.elapsedRealtime() < deadline) {
-            val record = client.getExecution(execution)
-            if (record.getString("state") != "running") {
-                val code = record.optString("exit_code", record.getString("state"))
-                val output = record.optString("stderr") + record.optString("stdout")
-                val native = record.optJSONObject("result")?.optJSONObject("native")
-                val known = listOf("ERR_MODULE_NOT_FOUND", "MODULE_NOT_FOUND", "ERR_DLOPEN_FAILED",
-                    "EADDRINUSE", "EACCES", "ENOENT", "ENOSPC", "ENOSYS", "ENOMEM", "SIGSEGV")
-                    .firstOrNull { output.contains(it) }
-                val stage = native?.optString("stage")?.takeIf { it.matches(Regex("[a-z0-9_]{1,48}")) }
-                val detail = listOfNotNull(code, known, stage).joinToString(" / ")
-                throw IllegalStateException("DSH 在 WebUI 就绪前退出（$detail）")
+        val changed = ArrayBlockingQueue<Unit>(1)
+        var observer: FileObserver? = null
+        try {
+            try {
+                val directory = GuestImage.root(context.applicationContext, id).resolve("tmp").toFile()
+                val name = handoff.substringAfterLast('/')
+                observer = object : FileObserver(directory, FileObserver.MOVED_TO) {
+                    override fun onEvent(event: Int, path: String?) {
+                        if ((event and FileObserver.MOVED_TO) != 0 && path == name) changed.offer(Unit)
+                    }
+                }
+                observer?.startWatching()
+            } catch (_: Exception) {
+                // Observation is optional; the timed poll still checks the real handoff.
+                try { observer?.stopWatching() } catch (_: Exception) { }
+                observer = null
             }
-            val login = try { client.readFile(id, handoff).toString(Charsets.US_ASCII) }
-            catch (failure: RuntimeExceptionWithCode) {
-                if (failure.code != "not_found") throw failure
-                null
+            // Read immediately after registration. The queue retains a hint arriving
+            // between a missing-file read and poll; never clear it before waiting.
+            while (SystemClock.elapsedRealtime() < deadline) {
+                val record = client.getExecution(execution)
+                if (record.getString("state") != "running") {
+                    val code = record.optString("exit_code", record.getString("state"))
+                    val output = record.optString("stderr") + record.optString("stdout")
+                    val native = record.optJSONObject("result")?.optJSONObject("native")
+                    val known = listOf("ERR_MODULE_NOT_FOUND", "MODULE_NOT_FOUND", "ERR_DLOPEN_FAILED",
+                        "EADDRINUSE", "EACCES", "ENOENT", "ENOSPC", "ENOSYS", "ENOMEM", "SIGSEGV")
+                        .firstOrNull { output.contains(it) }
+                    val stage = native?.optString("stage")?.takeIf { it.matches(Regex("[a-z0-9_]{1,48}")) }
+                    val detail = listOfNotNull(code, known, stage).joinToString(" / ")
+                    throw IllegalStateException("DSH 在 WebUI 就绪前退出（$detail）")
+                }
+                val login = try { client.readFile(id, handoff).toString(Charsets.US_ASCII) }
+                catch (failure: RuntimeExceptionWithCode) {
+                    if (failure.code != "not_found") throw failure
+                    null
+                }
+                if (login != null) {
+                    val match = loginPattern.matchEntire(login)
+                    check(match != null && match.groupValues[1].toInt() in 1..65535) { "DSH 返回了无效的本机地址" }
+                    return URL(login)
+                }
+                val remaining = deadline - SystemClock.elapsedRealtime()
+                if (remaining > 0) changed.poll(minOf(300L, remaining), TimeUnit.MILLISECONDS)
             }
-            if (login != null) {
-                val match = loginPattern.matchEntire(login)
-                check(match != null && match.groupValues[1].toInt() in 1..65535) { "DSH 返回了无效的本机地址" }
-                return URL(login)
-            }
-            Thread.sleep(300)
+            throw IllegalStateException("等待 DSH WebUI 启动超时")
+        } finally {
+            try { observer?.stopWatching() } catch (_: Exception) { }
         }
-        throw IllegalStateException("等待 DSH WebUI 启动超时")
     }
 
     private fun open(url: URL): HttpURLConnection =

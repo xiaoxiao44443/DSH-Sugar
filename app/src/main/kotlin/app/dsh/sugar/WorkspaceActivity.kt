@@ -39,6 +39,7 @@ class WorkspaceActivity : Activity() {
     private var web: WebView? = null
     private lateinit var workspaceChrome: WorkspaceChrome
     private lateinit var webAssets: WebUiAssets
+    private val pageRestore by lazy { PageRestore(applicationContext) }
     private val taskScreen by lazy { TaskScreenDimmer(this) }
     private fun hasAgentTurn() = DesktopPetActivity.status().sessionId != null
     private val turnChanged: () -> Unit = { runOnUiThread { taskScreen.taskChanged(hasAgentTurn()) } }
@@ -345,6 +346,7 @@ class WorkspaceActivity : Activity() {
 
             override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
                 if (web === view) {
+                    pageRestore.close()
                     localFolders.detach()
                     workspaceMenus.detach()
                     artifactTransfer.detach()
@@ -386,6 +388,7 @@ class WorkspaceActivity : Activity() {
             override fun onPageFinished(view: WebView, url: String) {
                 val endpoint = activeEndpoint ?: return
                 if (web === view && endpoint.owns(url)) {
+                    if (resumed) pageRestore.bind(view, endpoint)
                     if (splash.visibility == View.GONE) edgeNavigation.attach(view, endpoint)
                     settingsEditor.attach(view, endpoint.origin)
                     workspaceMenus.attach(view, endpoint)
@@ -537,6 +540,7 @@ class WorkspaceActivity : Activity() {
     }
 
     private fun discardBrowser() {
+        pageRestore.close()
         edgeNavigation.detach()
         localFolders.detach()
         artifactTransfer.detach()
@@ -569,6 +573,10 @@ class WorkspaceActivity : Activity() {
     override fun onResume() {
         super.onResume()
         resumed = true
+        val restoreView = web
+        val restoreEndpoint = (session.state as? LaunchState.Ready)?.endpoint
+        if (restoreView != null && restoreEndpoint != null && restoreEndpoint.owns(restoreView.url.orEmpty()))
+            pageRestore.bind(restoreView, restoreEndpoint)
         DesktopPetActivity.addListener(turnChanged)
         taskScreen.resume(hasAgentTurn())
         recovery?.resume(this)
@@ -578,6 +586,8 @@ class WorkspaceActivity : Activity() {
     }
 
     override fun onPause() {
+        pageRestore.captureNow()
+        pageRestore.close()
         resumed = false
         DesktopPetActivity.removeListener(turnChanged)
         taskScreen.pause()

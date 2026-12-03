@@ -1,0 +1,167 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "scope": "Navigation history seeding after page restoration only. Native startup cover and restoration timing unchanged.",
+  "apkSha256": "47f863770e7d6ad6f963424629eb5db8d4d12c34a6ff87172fca7d5901552fa1",
+  "sourceChanges": [
+    {
+      "path": "app/src/main/assets/guest/dsh-sugar-navigation/client.js",
+      "sha256": "8d55080702fba599b17e8af283a7e520b1e69c2635d13b10e1b8acad3ad182e3"
+    },
+    {
+      "path": "app/src/main/assets/sugar-shell.js",
+      "sha256": "2ed3e5df027515829690e4da5231e2860ed709b071000c7624983929930c0676"
+    }
+  ],
+  "apkEntryChanges": [
+    "assets/guest/dsh-sugar-navigation/client.js",
+    "assets/sugar-shell.js"
+  ],
+  "build": {
+    "passed": true,
+    "evidence": {
+      "path": "E:/project/some-idea/.tmp/sugar-reveal-20261203/build.log",
+      "sha256": "22cf9a9a63e7a69427eb97013a73f518f3711bc0f97b7a8f9f53494e39c3c581"
+    },
+    "tasks": [
+      ":app:assembleDebug",
+      ":app:testDebugUnitTest"
+    ],
+    "unitTask": "UP-TO-DATE in this build; not presented as a new test execution"
+  },
+  "javascript": {
+    "navigationHistory": {
+      "checks": 47,
+      "passed": true,
+      "evidence": {
+        "path": "E:/project/some-idea/.tmp/sugar-reveal-20261203/navigation-only/manifest.json",
+        "sha256": "a43880b0c2341367aa08e67bdcbd6839746e1858ce58f44d5d4abbdd725619bf"
+      }
+    },
+    "shellHistory": {
+      "checks": 17,
+      "passed": true,
+      "basis": "Root reported successful focused shell-history run; source recorded in applied-navigation.json"
+    },
+    "existingRestoreNavigation": {
+      "checks": 29,
+      "passed": true
+    },
+    "existingMobileNavigation": {
+      "passed": true
+    },
+    "sourceManifest": {
+      "path": "E:/project/some-idea/.tmp/sugar-reveal-20261203/applied-navigation.json",
+      "sha256": "d3073dddecf896f4bcbe7a2efa8482c5976e7a11a204c3fb456644f9bfee915b"
+    }
+  },
+  "device": {
+    "sample": "navigation-final-02",
+    "checksPassed": 21,
+    "coldRestoreChecks": {
+      "freshProcess": true,
+      "originChanged": true,
+      "sessionRestored": true,
+      "workspaceRestored": true,
+      "pageSessionRestored": true,
+      "viewStored": true,
+      "chatRendered": true,
+      "panelRestored": true,
+      "rightRestored": true,
+      "tabRestored": true
+    },
+    "navigationChecks": {
+      "native_shell_mounted": true,
+      "target_existing_chat": true,
+      "existing_home_bookmark": true,
+      "real_shell_available": true,
+      "real_shell_back_accepted": true,
+      "back_to_same_workspace_home": true,
+      "real_rail_forward_accepted": true,
+      "forward_to_original_chat": true,
+      "scrub_cancel_keeps_chat": true,
+      "scrub_commit_to_existing_home": true,
+      "scrub_forward_to_original_chat": true
+    },
+    "originalRestored": true,
+    "freshProcess": true,
+    "originChanged": true,
+    "beforePid": 3937,
+    "afterPid": 11618,
+    "noMessagesSent": true,
+    "noSessionCreated": true,
+    "noConfigurationChanged": true,
+    "evidence": {
+      "path": "E:/project/some-idea/.tmp/sugar-earlypage-20261203/restore/device/navigation-final-02/result.json",
+      "sha256": "f6c9ad8ccd81125ab3f32ff9bd90a7a1cefa31cec4bec9c6173bc90ffb9244ee"
+    }
+  },
+  "harness": {
+    "entry": {
+      "path": "E:/project/some-idea/.tmp/sugar-earlypage-20261203/restore/phone-navigation-check.cjs",
+      "sha256": "f7f180af478cd8bea9bc7e2fddb4fe4537b9efa6a5c5a92d7410b0697e4372e0"
+    },
+    "helper": {
+      "path": "E:/project/some-idea/.tmp/sugar-earlypage-20261203/restore/navigation-check.cjs",
+      "sha256": "8ceca943342ee7bbb5bda585be11e0673407af154ce540a2f5180bc9b13a760b"
+    },
+    "firstAttempt": {
+      "sample": "navigation-final-01",
+      "passed": false,
+      "error": "navigation_real_shell_available",
+      "coldRestoreChecksPassed": 10,
+      "originalRestored": true,
+      "evidence": {
+        "path": "E:/project/some-idea/.tmp/sugar-earlypage-20261203/restore/device/navigation-final-01/result.json",
+        "sha256": "dcfc96b03bad6e9ff66180c72fb899679fe987c03cba3b62c23c3ad4b3e7932e"
+      },
+      "frozenHelper": {
+        "path": "E:/project/some-idea/.tmp/sugar-earlypage-20261203/restore/device/navigation-final-01/navigation-check-v1.cjs",
+        "sha256": "2dbbc37519c864ad51107b3783916d53c34bccb4b161fd9c912085ea3f4cff5a"
+      }
+    },
+    "correction": "Before any back action, poll for at most 15 seconds until SugarShell.back, SugarEdgeNav.setExpanded, connected rail, enabled back button, and forward button exist. Continue immediately when ready; no app gate or fixed startup sleep."
+  },
+  "finalIdle": {
+    "basis": "Final check-phone --after receipt, current authenticated document only",
+    "apkSha256": "47f863770e7d6ad6f963424629eb5db8d4d12c34a6ff87172fca7d5901552fa1",
+    "pid": 11618,
+    "composer": true,
+    "draftLength": 0,
+    "stopButton": false,
+    "hidden": false,
+    "workspaceHook": true,
+    "evidence": {
+      "path": "E:/project/some-idea/.tmp/sugar-reveal-20261203/phone-final-navigation.json",
+      "sha256": "55dd15c65df96f1bc46fd3a64f586648f9ce255be4bf80843e562691cdabf163"
+    }
+  },
+  "limitations": [
+    "One installed phone/app configuration, one successful navigation acceptance after preserving an earlier harness failure.",
+    "Scrub move/cancel/commit invoke the actual Sugar shell event handler using synthetic DOM events. This does not test Android hardware/OS pointer recognition.",
+    "Only an existing reusable blank in the same workspace is used; the harness aborts before back if its bookmark cannot stage.",
+    "No startup performance, first-visible-frame, no-flash, or speedup conclusion. Reveal gating and visual capture experiments were not integrated.",
+    "Scope is the 10 cold-restore checks and 11 navigation checks; no new global-panel or trajectory restart claim is added by this chat-only run."
+  ],
+  "diagnosticCleanup": {
+    "status": "completed",
+    "process": "own failed screenrecord stdout diagnostic",
+    "pid": 28909,
+    "starttimeTicks": 223083016,
+    "signalResult": "Permission denied from adb shell",
+    "rootPath": "User explicitly authorized root cleanup; executed guarded sugar-root command in a new ordinary Sugar terminal through the existing native authorization path",
+    "userRecorderUntouched": true,
+    "remainingAction": null,
+    "previousStatus": "incomplete",
+    "resolvedUtc": "2026-12-03T14:15:31.850450+00:00",
+    "identityChecks": [
+      "PID 28909",
+      "starttime 223083016",
+      "exact full screenrecord command line"
+    ],
+    "originalProcessAbsent": true,
+    "temporaryTerminalClosed": true,
+    "sugarPidUnchanged": 11618,
+    "systemRecorderPidUnchanged": 17359
+  }
+}

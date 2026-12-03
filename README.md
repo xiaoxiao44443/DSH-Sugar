@@ -90,6 +90,7 @@ python scripts/prepare-toolbox-fixture.py
 ## 开发文档
 
 - [Android 使用与开发记录](docs/android-notes.md)　配置文件、首次启动、构建参数与历史真机验证。
+- [性能研究与验证](docs/runtime-performance-integration.md)　当前保留方案、启动分账、未采用实验与复测入口。
 - [工作区与文件](docs/projects-and-files.md)　项目隔离、共享 DSH 数据、手机目录与系统文件管理器。
 - [手机操作脚本](app/src/main/assets/guest/mobile-use-guide.md)　使用 `mobile_use` 观察屏幕、执行动作、等待事件或接受用户插话。
 - [Root 使用与权限](docs/root-access.md)　手机连接、工作区提权脚本与授权生命周期。
