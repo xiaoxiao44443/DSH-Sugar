@@ -1,0 +1,409 @@
+{
+  "schema": 1,
+  "date": "2026-12-04",
+  "kind": "plugin-stdin-and-durable-state-validation",
+  "status": "validated",
+  "scope": "Sugar-owned plugin child_process bridge plus Sucrune RuntimeClient durable-state getter. No DSH/Node/third-party changes; no ChildProcess facade replacement or lifecycle-barrier relaxation.",
+  "productionSourceSha256": {
+    "DSH-Sugar/app/src/main/assets/guest/plugin-process.cjs": "2c23604cdda595965dc8bed877ec0f7f6923b0a9800a167da96d96cc441c56bf",
+    "DSH-Sugar/app/src/main/assets/guest/plugin-child.cjs": "f8d1b3c384b3974f6822916f6460ea2b337c2c64f20e3ab7118bab2275242917",
+    "Sucrune/android/probeapp/src/main/kotlin/com/sucrune/probe/RuntimeClient.kt": "027e31f797670e5976322d1829604ef59438c514ca599d644254381a11867b14",
+    "DSH-Sugar/app/src/main/kotlin/app/dsh/sugar/runtime/ProjectBridge.kt": "942fedea9666ea3d8acb68de194aeab6d591c604a0aaea2cb8ebc8807f60eab6",
+    "DSH-Sugar/app/src/main/kotlin/app/dsh/sugar/runtime/PluginGlobalWorker.kt": "412fcdfca89b92525becebd5622668380e11b0a06bf10a956cabf35602637dbf",
+    "DSH-Sugar/scripts/plugin-process-fixture.cjs": "66fd3e087268ddac95fd6ffa7857d1fc1f453a1a9a24d86408b77689d2487edb",
+    "DSH-Sugar/scripts/check-plugin-process.cjs": "7f1e8be989846b39cd8e660bed26e86a72d6cb319a23539fe2890f096d78382d"
+  },
+  "pluginStdin": {
+    "change": "Only explicit stdin ignore uses native ignore. Shim sends no stdin EOF RPC; spawnSync validates input as before but does not append ignored input after its private bootstrap.",
+    "preserved": [
+      "native ChildProcess object",
+      "ordinary pipe/bootstrap framing",
+      "execFile stdout/stderr capture",
+      "read-only guard",
+      "timeouts/cancellation and backpressure"
+    ],
+    "host": {
+      "formalProcessChecks": 23,
+      "transportChecks": 5,
+      "passed": true,
+      "scratchDifferentialChecks": 30,
+      "countScope": "Windows real shim plus local mock process worker; request counts, not Android latency",
+      "observedHttpRequests": {
+        "asyncIgnoredStdin": [
+          2,
+          1
+        ],
+        "syncIgnoredSmallInput": [
+          3,
+          1
+        ],
+        "syncIgnoredOneMiBInput": [
+          19,
+          1
+        ]
+      },
+      "chunksDependOnPipeFraming": true
+    },
+    "embeddedAb": {
+      "receipt": ".tmp/runtime-remaining-20261204/process-state/device-runs/2026-12-04T14-07-24-159Z-plugin-embedded/receipt.json",
+      "receiptSha256": "36d20737ae43c7ef939e013da407c3b9680c0ec4d7804cc90a80a81891cc1a41",
+      "summarySha256": "6135656617c45c56df2ecd17cb6ac7d6e7728a58ae2c5abc1ae66942fe0a75dd",
+      "instrumentationSha256": "aa105d81ab6ed1c07ad334b0cf0fbccb4ae400c385d7049147b15cf2071cf5e9",
+      "workspaceCleanupSha256": "1aed42a2c6b449526e69cfe975b87e04edb919846de38889e9d7be39dd55e417",
+      "applicationUid": 10427,
+      "targetApkSha256": "23281112c15bc63aef09c155951bef3cc490f805d05a160a10435bdffd7e8d19",
+      "qaApkSha256": "f03ea692f2ec128e72232fb9439fd92fd3406e7b92194848b6b6cc1129233bb5",
+      "checks": 18,
+      "fixtureRemoved": true,
+      "workspaceCleanupPassed": true,
+      "readinessPassed": true,
+      "registryUnchanged": true,
+      "residentSurvived": true,
+      "cpuMaxFrequencyKHz": {
+        "policies": [
+          0,
+          6
+        ],
+        "before": [
+          3072000,
+          3801600
+        ],
+        "after": [
+          2400000,
+          1689600
+        ]
+      },
+      "instrumentationMs": 29928,
+      "fixtureElapsedMs": 14363,
+      "sourceMode": "exact embedded baseline/candidate bytes, real project worker",
+      "sourceHashes": {
+        "baseline": {
+          "plugin-process.cjs": "51e9395ee54c19e527bd8f3bb8fabd64a4a2cdef17adcf66450bbb6757248737",
+          "plugin-child.cjs": "144f9c7586d9e935f177f0d0f7d9a685889a4e13fbd8927ca5c0748660105663"
+        },
+        "candidate": {
+          "plugin-process.cjs": "2c23604cdda595965dc8bed877ec0f7f6923b0a9800a167da96d96cc441c56bf",
+          "plugin-child.cjs": "f8d1b3c384b3974f6822916f6460ea2b337c2c64f20e3ab7118bab2275242917"
+        }
+      },
+      "baseline": {
+        "fd0Character": false,
+        "fd0Socket": true,
+        "eofBytes": 0,
+        "inputBytes": 17,
+        "deliveredIgnoredInputBytes": 17
+      },
+      "candidate": {
+        "fd0Character": true,
+        "fd0Socket": false,
+        "eofBytes": 0,
+        "inputBytes": 1048576,
+        "deliveredIgnoredInputBytes": 0,
+        "execFileSyncIgnoredInputBytes": 1048576,
+        "execFileSyncDeliveredBytes": 0
+      }
+    },
+    "installedAssets": {
+      "receipt": ".tmp/runtime-remaining-20261204/process-state/device-runs/2026-12-04T14-27-09-689Z-plugin-installed/receipt.json",
+      "receiptSha256": "0f0d192749e7bcf1bb840c042131d1e89c41a57af08a4cad76ce925d989de80f",
+      "summarySha256": "aa9ddd2c4d58ee651e4e38cb22d713db7b0f4199a53d6aff364636829eaf784f",
+      "instrumentationSha256": "ce3eb8e048f2a7d9498f4aaebe1954f280260492c1e552a570a3a67dd01e6917",
+      "workspaceCleanupSha256": "4b2ae0abf24331802eff578c1e046a2fa18d6934cd3834a79ba3a1f3f48cafd8",
+      "applicationUid": 10427,
+      "targetApkSha256": "832136622cfc056b233def6d6fb29bde21da2ce4502d68564a4ef25490b71954",
+      "qaApkSha256": "0a9428ebc860d0af3a8a95b037be5adb972a3ca97662e67438d347ba3134c9af",
+      "checks": 16,
+      "fixtureRemoved": true,
+      "workspaceCleanupPassed": true,
+      "readinessPassed": true,
+      "registryUnchanged": true,
+      "residentSurvived": true,
+      "cpuMaxFrequencyKHz": {
+        "policies": [
+          0,
+          6
+        ],
+        "before": [
+          2745600,
+          3801600
+        ],
+        "after": [
+          2400000,
+          1689600
+        ]
+      },
+      "instrumentationMs": 28809,
+      "fixtureElapsedMs": 13567
+    },
+    "remoteStopEvidence": {
+      "methods": [
+        "AbortSignal with SIGKILL",
+        "timeout with SIGKILL"
+      ],
+      "readyIdentityBeforeStop": true,
+      "independentSameEndpointAliveProbeBeforeStop": true,
+      "afterStop": "ESRCH for the owned target PID",
+      "meaning": "Target lease absent from project scope, not an independent kernel waitpid/reaping proof. Worker cleanup is separately checked by RuntimeClient results and receipt-owned workspace deletion.",
+      "nativeBasis": [
+        "guest_fork_child.c:1749-1751",
+        "guest_processes.c:486",
+        "project_scope.c:153-168"
+      ]
+    },
+    "performanceClaim": "One redundant stdin EOF request removed for explicit ignore; no measured complete plugin/command/startup speedup.",
+    "retainedFailedAttempts": [
+      {
+        "scope": "scratch implementation draft",
+        "observation": "Without excluding ignored input from spawnSync bootstrap carrier, 1 MiB input produced EOF error. Final third-line correction passed."
+      },
+      {
+        "scope": "host fixture expectation",
+        "observation": "Old stdin was incorrectly required to be FIFO; actual bridge pipe may be a socket. Corrected to record the type and require candidate character-device EOF. Original failure logs retained."
+      },
+      {
+        "scope": "device QA v1 installed mode",
+        "summary": ".tmp/runtime-remaining-20261204/process-state/device-runs/2026-12-04T14-12-52-728Z-plugin-installed/summary.json",
+        "summarySha256": "6e18413d7e52b66c72dbccdd35320c943167f0438fe86fd12020c05c5741f9bd",
+        "targetApkSha256": "832136622cfc056b233def6d6fb29bde21da2ce4502d68564a4ef25490b71954",
+        "qaApkSha256": "f03ea692f2ec128e72232fb9439fd92fd3406e7b92194848b6b6cc1129233bb5",
+        "passed": false,
+        "cleanupPassed": true,
+        "readinessPassed": true,
+        "observation": "Fixture ran in a project image, which intentionally does not install host-side plugin-process/plugin-child modules. It failed before its first check, retaining only Error type, not a recorded error code. QA v2 uses the actual control image, preserves exact hash validation, and exposes safe source SHA/error diagnostics. No production deployment code changed.",
+        "productionBasis": [
+          "ProjectUserland.kt:118 project helper list",
+          "RuntimeAssets.kt:46 control bridge assets",
+          "SugarRuntime.kt:86 control runtime root"
+        ],
+        "v1ArtifactArchive": "device-plugin/v1"
+      },
+      {
+        "scope": "device QA v2 progress protocol",
+        "summary": ".tmp/runtime-remaining-20261204/process-state/device-runs/2026-12-04T14-21-21-813Z-plugin-installed/summary.json",
+        "summarySha256": "4ea03fd1e7d3111ae302708ee64f46bb70db7052562eb550037abaf2f82f2771",
+        "targetApkSha256": "832136622cfc056b233def6d6fb29bde21da2ce4502d68564a4ef25490b71954",
+        "qaApkSha256": "e121b000438337ba0de165c2784ddac506ba9d26bb4487c3e969109df621e9c0",
+        "passed": false,
+        "cleanupPassed": true,
+        "readinessPassed": true,
+        "observation": "source-sha256 contained digits but the existing Java progress protocol permits only lowercase letters/hyphens. Instrumentation rejected that label before source SHA reporting. QA v3 renamed it source-digest and statically validates all fixed labels; no production code, source hash assertion, installed control environment, or receiver regex was relaxed.",
+        "v2ArtifactArchive": "device-plugin/v2"
+      }
+    ]
+  },
+  "stateGetter": {
+    "api": "RuntimeClient.getExecutionState(id): String",
+    "semantics": "Durable state only, not process health or cleanup completion. Retains exec.get first read and durable reread when the session map lookup under sessionsLock is absent.",
+    "use": "Only three Sugar worker-reuse state-only call sites; full getExecution/startup stdout polling unchanged.",
+    "savedWorkPerLiveRunningCall": {
+      "captureTextCalls": 2,
+      "inputSnapshots": 1,
+      "runtimeJsonObjects": 1,
+      "jsonPutCalls": 15,
+      "maxCaptureBytesDecoded": 131072,
+      "durableCoreReadsSaved": 0
+    },
+    "hostStateScenarios": 12,
+    "device": {
+      "receipt": ".tmp/runtime-remaining-20261204/process-state/device-runs/2026-12-04T14-05-35-164Z-state/receipt.json",
+      "receiptSha256": "c0067e0250435f2cb504bdaef0c7b727fd5a0ab31bd7b7a0e3ae62c5ca4f24bf",
+      "summarySha256": "52e8f47997933d7595ff2a1cf871b8a84c69738a168d118cd654bd58756dbc3e",
+      "instrumentationSha256": "9ba1f6f25ccef4e0c4992733f1d1a986a351cd504e72fe9db14c34d519e3a535",
+      "workspaceCleanupSha256": "89bc5272a23ae7eda0921d113260f8a88b4f58a18cdc2b5581c83ef39e8dc94f",
+      "applicationUid": 10427,
+      "targetApkSha256": "23281112c15bc63aef09c155951bef3cc490f805d05a160a10435bdffd7e8d19",
+      "qaApkSha256": "66d277e18c83b47b79ab05fe5db74a4820c0116a7a857bd51285b1d328a02e2d",
+      "checks": 9,
+      "fixtureRemoved": true,
+      "workspaceCleanupPassed": true,
+      "readinessPassed": true,
+      "registryUnchanged": true,
+      "residentSurvived": true,
+      "cpuMaxFrequencyKHz": {
+        "policies": [
+          0,
+          6
+        ],
+        "before": [
+          3072000,
+          3801600
+        ],
+        "after": [
+          2400000,
+          1689600
+        ]
+      },
+      "instrumentationMs": 16547,
+      "fixtureElapsedMs": 1915
+    },
+    "actualGetterSource": "installed-production-RuntimeClient",
+    "schedule": {
+      "order": [
+        "full",
+        "state",
+        "state",
+        "full"
+      ],
+      "warmupsPerBlock": 1,
+      "warmupCalls": 64,
+      "formalBatchesPerBlock": 3,
+      "callsPerFormalBatch": 128,
+      "formalBatchMeansPerVariantCase": 6,
+      "allRowsRetained": 32,
+      "warmupRowsExcludedFromStatistics": 8
+    },
+    "perCallStats": [
+      {
+        "outputBytesPerStream": 26,
+        "variants": {
+          "full": {
+            "formalBatchMeans": 6,
+            "wallUsPerCall": {
+              "median": 153.99068359375002,
+              "min": 143.873703125,
+              "max": 191.731765625
+            },
+            "threadCpuUsPerCall": {
+              "median": 149.39046484375,
+              "min": 142.4707109375,
+              "max": 158.0895703125
+            }
+          },
+          "state": {
+            "formalBatchMeans": 6,
+            "wallUsPerCall": {
+              "median": 140.03214453125,
+              "min": 132.441,
+              "max": 156.1865234375
+            },
+            "threadCpuUsPerCall": {
+              "median": 136.94863671874998,
+              "min": 131.230484375,
+              "max": 143.742671875
+            }
+          }
+        },
+        "blocks": [
+          {
+            "block": 0,
+            "variant": "full",
+            "formalBatches": 3,
+            "wallUsPerCallMedian": 153.72965625,
+            "threadCpuUsPerCallMedian": 150.5171875
+          },
+          {
+            "block": 1,
+            "variant": "state",
+            "formalBatches": 3,
+            "wallUsPerCallMedian": 132.998859375,
+            "threadCpuUsPerCallMedian": 132.11465625
+          },
+          {
+            "block": 2,
+            "variant": "state",
+            "formalBatches": 3,
+            "wallUsPerCallMedian": 143.0668125,
+            "threadCpuUsPerCallMedian": 138.4525703125
+          },
+          {
+            "block": 3,
+            "variant": "full",
+            "formalBatches": 3,
+            "wallUsPerCallMedian": 154.2517109375,
+            "threadCpuUsPerCallMedian": 148.2637421875
+          }
+        ],
+        "wallMedianSavedUs": 13.958539062500023
+      },
+      {
+        "outputBytesPerStream": 65536,
+        "variants": {
+          "full": {
+            "formalBatchMeans": 6,
+            "wallUsPerCall": {
+              "median": 657.97953125,
+              "min": 634.571125,
+              "max": 701.8920859375
+            },
+            "threadCpuUsPerCall": {
+              "median": 608.0538203125,
+              "min": 601.9563125,
+              "max": 634.151203125
+            }
+          },
+          "state": {
+            "formalBatchMeans": 6,
+            "wallUsPerCall": {
+              "median": 140.574546875,
+              "min": 135.93953125,
+              "max": 165.926515625
+            },
+            "threadCpuUsPerCall": {
+              "median": 137.79666015625,
+              "min": 134.256984375,
+              "max": 142.3616328125
+            }
+          }
+        },
+        "blocks": [
+          {
+            "block": 0,
+            "variant": "full",
+            "formalBatches": 3,
+            "wallUsPerCallMedian": 675.54809375,
+            "threadCpuUsPerCallMedian": 617.5928046875
+          },
+          {
+            "block": 1,
+            "variant": "state",
+            "formalBatches": 3,
+            "wallUsPerCallMedian": 140.106609375,
+            "threadCpuUsPerCallMedian": 137.6916484375
+          },
+          {
+            "block": 2,
+            "variant": "state",
+            "formalBatches": 3,
+            "wallUsPerCallMedian": 147.939453125,
+            "threadCpuUsPerCallMedian": 137.901671875
+          },
+          {
+            "block": 3,
+            "variant": "full",
+            "formalBatches": 3,
+            "wallUsPerCallMedian": 654.9556484375,
+            "threadCpuUsPerCallMedian": 607.8869765625
+          }
+        ],
+        "wallMedianSavedUs": 517.404984375
+      }
+    ],
+    "limits": [
+      "One ordinary App session and one ABBA per output case, with the same real live execution for both getters.",
+      "Finite output is synthetic. Normal resident workers usually retain a short port line; 64 KiB per stream is the bounded high-output case, not typical traffic.",
+      "Both paths include real durable I/O; reflection invocation and state extraction are included.",
+      "Thread CPU excludes helper threads. Process CPU is coarse and includes other App work; it is not used for the reported savings.",
+      "CPU max-frequency snapshots enclose the whole instrumentation, not individual batches; policy0 3072000→2400000 and policy6 3801600→1689600 kHz. No frequency-normalized or cross-run claim.",
+      "Getter savings do not establish endpoint, command, full-plugin, loading or App startup speedup."
+    ]
+  },
+  "separateLaterNativeChange": "A later >=4 MiB ELF snapshot threshold/rebuild is independent. These receipts retain the exact target APK hashes used; do not relabel them as measurements of a later APK.",
+  "finalNormalRestore": {
+    "source": ".tmp/runtime-remaining-20261204/normal-restored.json",
+    "sha256": "a2f1207fbc094e2ba94a38cff57d99ea158121b311f01df7e348a7cd9b21cff9",
+    "at": "2026-12-04T14:28:24.086Z",
+    "normalApkSha256": "832136622cfc056b233def6d6fb29bde21da2ce4502d68564a4ef25490b71954",
+    "uiReady": true,
+    "pluginCount": 222,
+    "inventoryRestored": true,
+    "voiceActive": true,
+    "temporaryProbeDirectoriesRemaining": 0,
+    "packageIntegrity": {
+      "source": ".tmp/runtime-remaining-20261204/package-integrity.json",
+      "sha256": "590aa4a8b7b35459ec07a93215f697951fe2b451a4b71da29a8be3ceed780712",
+      "sourceHashesMatch": true,
+      "packagedGuestAndRuntimeAssetsMatch": true,
+      "noElfDiagnosticMarker": true
+    }
+  }
+}

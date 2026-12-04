@@ -1,0 +1,1881 @@
+{
+  "schema": 1,
+  "date": "2026-12-04",
+  "status": "completed_candidate_rejected",
+  "decision": {
+    "decision": "rejected",
+    "reason": "No demonstrated startup or network preparation benefit; streaming receipt parse slower in this diagnostic sample. Preserve earlier static deployment and history retention improvements.",
+    "restoredSourceSha256": "17758f1a76a12e08e9b2e1fe473d51aa95c0aeef6d18533d5964767350375a5b",
+    "candidateSourceSha256": "89f7a565b07630c6bdac7d4da5bf53edd4ef0e99242b715dbb3ee72efe247c5e",
+    "onlyRestoredFile": "E:\\project\\DSH-Sugar\\app\\src\\main\\kotlin\\app\\dsh\\sugar\\runtime\\NetworkTools.kt"
+  },
+  "normalComparison": {
+    "order": [
+      "A1: warm+2",
+      "B: warm+4",
+      "A2: warm+2"
+    ],
+    "baseline": {
+      "intentToNavigationMs": {
+        "values": [
+          5575.800048828125,
+          5546.699951171875,
+          5553,
+          5521.39990234375
+        ],
+        "median": 5549.8499755859375,
+        "min": 5521.39990234375,
+        "max": 5575.800048828125
+      },
+      "intentToUsableMs": {
+        "values": [
+          6788.699951171875,
+          6700,
+          6506.60009765625,
+          6528
+        ],
+        "median": 6614.0,
+        "min": 6506.60009765625,
+        "max": 6788.699951171875
+      },
+      "navigationToUsableMs": {
+        "values": [
+          1212.89990234375,
+          1153.300048828125,
+          953.60009765625,
+          1006.60009765625
+        ],
+        "median": 1079.9500732421875,
+        "min": 953.60009765625,
+        "max": 1212.89990234375
+      }
+    },
+    "candidate": {
+      "intentToNavigationMs": {
+        "values": [
+          5574.89990234375,
+          5585,
+          5550.800048828125,
+          5556.39990234375
+        ],
+        "median": 5565.64990234375,
+        "min": 5550.800048828125,
+        "max": 5585
+      },
+      "intentToUsableMs": {
+        "values": [
+          6749.599853515625,
+          6717.10009765625,
+          6740.699951171875,
+          6722.2998046875
+        ],
+        "median": 6731.4998779296875,
+        "min": 6717.10009765625,
+        "max": 6749.599853515625
+      },
+      "navigationToUsableMs": {
+        "values": [
+          1174.699951171875,
+          1132.10009765625,
+          1189.89990234375,
+          1165.89990234375
+        ],
+        "median": 1170.2999267578125,
+        "min": 1132.10009765625,
+        "max": 1189.89990234375
+      }
+    },
+    "candidateMinusBaselineMs": {
+      "intentToNavigationMs": 15.7999267578125,
+      "intentToUsableMs": 117.4998779296875,
+      "navigationToUsableMs": 90.349853515625
+    },
+    "interpretation": "No demonstrated benefit. A block medians differ by 227 ms mainly after navigation; small samples and order/thermal/ART effects prevent attributing the aggregate difference to this parser alone."
+  },
+  "measurements": {
+    "detail-A-01": {
+      "name": "detail-A-01",
+      "sha256": "2508312bb41d76405079dde09297634a37f43274bed0da80fee5f5def880782c",
+      "plan": {
+        "schema": 1,
+        "serial": "97af8db1",
+        "apkSha256": "48aa86dc2bc74b04e5a7d504b31d66444b72d12847aca15d80ba2335ddbb8351",
+        "warmups": 1,
+        "formal": 2,
+        "block": "detail-A",
+        "cooldownMs": 20000,
+        "traceWaitMs": 5000,
+        "normalMode": false,
+        "driverSha256": "6d4e0ece18e5b277bdc36e145b615b59e2a46b491d6577560258c245bbd2f8f0",
+        "observerSha256": "644f39ffa220214836678b48b056c21ea1934d77558e8384345f65b566042416",
+        "baselineInventorySha256": "fb25d96ed16281955a8a50266ec5699cee4799469d80159c325f1a769330e307",
+        "diagnosticManifestSha256": "4cd04ac4f9ea25b83c7f0bdeebc5a8020df9d67169e9b3fa8d355d49ea1d9bc4",
+        "sourceManifestSha256": "4cd04ac4f9ea25b83c7f0bdeebc5a8020df9d67169e9b3fa8d355d49ea1d9bc4",
+        "scope": "Instrumented process-cold launches with warmed filesystem caches. No model calls. Nested trace scopes overlap and must not be summed together. Native draw submitted is not physical display scanout."
+      },
+      "samples": [
+        {
+          "index": 0,
+          "warm": true,
+          "pid": 18672,
+          "metrics": {
+            "intentToNavigationMs": 5655,
+            "intentToUsableMs": 6844.5,
+            "navigationToUsableMs": 1189.5,
+            "intentToActivityMs": 153,
+            "intentToNativeDrawSubmittedMs": 236,
+            "activityToDshStatusMs": 369.845,
+            "nativeDrawToDshStatusMs": 286.895468,
+            "checkLinuxToStartDshMs": 205.462083,
+            "runtimeEntryToStartDshMs": 296.299323,
+            "startDshToReadyDispatchMs": 5128.162446
+          },
+          "inventory": {
+            "count": 222,
+            "sha256": "fb25d96ed16281955a8a50266ec5699cee4799469d80159c325f1a769330e307",
+            "voiceActive": true
+          }
+        },
+        {
+          "index": 1,
+          "warm": false,
+          "pid": 20202,
+          "metrics": {
+            "intentToNavigationMs": 5555.300048828125,
+            "intentToUsableMs": 6725.300048828125,
+            "navigationToUsableMs": 1170,
+            "intentToActivityMs": 145,
+            "intentToNativeDrawSubmittedMs": 226,
+            "activityToDshStatusMs": 375.481875,
+            "nativeDrawToDshStatusMs": 294.244531,
+            "checkLinuxToStartDshMs": 222.288802,
+            "runtimeEntryToStartDshMs": 303.632968,
+            "startDshToReadyDispatchMs": 5030.057655
+          },
+          "inventory": {
+            "count": 222,
+            "sha256": "fb25d96ed16281955a8a50266ec5699cee4799469d80159c325f1a769330e307",
+            "voiceActive": true
+          }
+        },
+        {
+          "index": 2,
+          "warm": false,
+          "pid": 22038,
+          "metrics": {
+            "intentToNavigationMs": 5623.5,
+            "intentToUsableMs": 6707,
+            "navigationToUsableMs": 1083.5,
+            "intentToActivityMs": 148,
+            "intentToNativeDrawSubmittedMs": 232,
+            "activityToDshStatusMs": 405.210208,
+            "nativeDrawToDshStatusMs": 321.466718,
+            "checkLinuxToStartDshMs": 278.510573,
+            "runtimeEntryToStartDshMs": 330.815364,
+            "startDshToReadyDispatchMs": 5065.654581
+          },
+          "inventory": {
+            "count": 222,
+            "sha256": "fb25d96ed16281955a8a50266ec5699cee4799469d80159c325f1a769330e307",
+            "voiceActive": true
+          }
+        }
+      ],
+      "failures": [],
+      "formal": {
+        "intentToNavigationMs": {
+          "values": [
+            5555.300048828125,
+            5623.5
+          ],
+          "count": 2,
+          "median": 5589.4000244140625,
+          "min": 5555.300048828125,
+          "max": 5623.5
+        },
+        "intentToUsableMs": {
+          "values": [
+            6725.300048828125,
+            6707
+          ],
+          "count": 2,
+          "median": 6716.1500244140625,
+          "min": 6707,
+          "max": 6725.300048828125
+        },
+        "navigationToUsableMs": {
+          "values": [
+            1170,
+            1083.5
+          ],
+          "count": 2,
+          "median": 1126.75,
+          "min": 1083.5,
+          "max": 1170
+        },
+        "intentToActivityMs": {
+          "values": [
+            145,
+            148
+          ],
+          "count": 2,
+          "median": 146.5,
+          "min": 145,
+          "max": 148
+        },
+        "intentToNativeDrawSubmittedMs": {
+          "values": [
+            226,
+            232
+          ],
+          "count": 2,
+          "median": 229.0,
+          "min": 226,
+          "max": 232
+        },
+        "activityToDshStatusMs": {
+          "values": [
+            375.481875,
+            405.210208
+          ],
+          "count": 2,
+          "median": 390.3460415,
+          "min": 375.481875,
+          "max": 405.210208
+        },
+        "nativeDrawToDshStatusMs": {
+          "values": [
+            294.244531,
+            321.466718
+          ],
+          "count": 2,
+          "median": 307.8556245,
+          "min": 294.244531,
+          "max": 321.466718
+        },
+        "checkLinuxToStartDshMs": {
+          "values": [
+            222.288802,
+            278.510573
+          ],
+          "count": 2,
+          "median": 250.39968750000003,
+          "min": 222.288802,
+          "max": 278.510573
+        },
+        "runtimeEntryToStartDshMs": {
+          "values": [
+            303.632968,
+            330.815364
+          ],
+          "count": 2,
+          "median": 317.22416599999997,
+          "min": 303.632968,
+          "max": 330.815364
+        },
+        "startDshToReadyDispatchMs": {
+          "values": [
+            5030.057655,
+            5065.654581
+          ],
+          "count": 2,
+          "median": 5047.856118,
+          "min": 5030.057655,
+          "max": 5065.654581
+        }
+      },
+      "warmMetrics": [
+        {
+          "intentToNavigationMs": 5655,
+          "intentToUsableMs": 6844.5,
+          "navigationToUsableMs": 1189.5,
+          "intentToActivityMs": 153,
+          "intentToNativeDrawSubmittedMs": 236,
+          "activityToDshStatusMs": 369.845,
+          "nativeDrawToDshStatusMs": 286.895468,
+          "checkLinuxToStartDshMs": 205.462083,
+          "runtimeEntryToStartDshMs": 296.299323,
+          "startDshToReadyDispatchMs": 5128.162446
+        }
+      ],
+      "networkTools": {
+        "samples": [
+          {
+            "index": 1,
+            "phases": [
+              {
+                "phase": "entry",
+                "wallMs": 0.000417,
+                "threadCpuMs": null
+              },
+              {
+                "phase": "asset_open",
+                "wallMs": 0.478542,
+                "threadCpuMs": 0.382084
+              },
+              {
+                "phase": "manifest_read",
+                "wallMs": 1.365885,
+                "threadCpuMs": 1.303074
+              },
+              {
+                "phase": "manifest_digest",
+                "wallMs": 0.631562,
+                "threadCpuMs": 0.575104
+              },
+              {
+                "phase": "manifest_hex",
+                "wallMs": 3.680678,
+                "threadCpuMs": 3.268855
+              },
+              {
+                "phase": "bundle_ready",
+                "wallMs": 0.824947,
+                "threadCpuMs": 0.729062
+              },
+              {
+                "phase": "receipt_stat",
+                "wallMs": 0.441146,
+                "threadCpuMs": 0.379377
+              },
+              {
+                "phase": "receipt_read",
+                "wallMs": 3.078542,
+                "threadCpuMs": 3.041042
+              },
+              {
+                "phase": "receipt_parse",
+                "wallMs": 153.19125,
+                "threadCpuMs": 115.166074
+              },
+              {
+                "phase": "receipt_hit",
+                "wallMs": 0.140781,
+                "threadCpuMs": 0.132761
+              },
+              {
+                "phase": "finish",
+                "wallMs": 0.075573,
+                "threadCpuMs": 0.07323
+              }
+            ],
+            "totalWallMs": 163.909323,
+            "totalCpuMs": 125.050663
+          },
+          {
+            "index": 2,
+            "phases": [
+              {
+                "phase": "entry",
+                "wallMs": 0.000625,
+                "threadCpuMs": null
+              },
+              {
+                "phase": "asset_open",
+                "wallMs": 7.17625,
+                "threadCpuMs": 0.366771
+              },
+              {
+                "phase": "manifest_read",
+                "wallMs": 1.08,
+                "threadCpuMs": 1.031095
+              },
+              {
+                "phase": "manifest_digest",
+                "wallMs": 0.3625,
+                "threadCpuMs": 0.349946
+              },
+              {
+                "phase": "manifest_hex",
+                "wallMs": 0.978438,
+                "threadCpuMs": 0.968334
+              },
+              {
+                "phase": "bundle_ready",
+                "wallMs": 0.181094,
+                "threadCpuMs": 0.158279
+              },
+              {
+                "phase": "receipt_stat",
+                "wallMs": 0.196093,
+                "threadCpuMs": 0.192448
+              },
+              {
+                "phase": "receipt_read",
+                "wallMs": 52.998178,
+                "threadCpuMs": 32.43782
+              },
+              {
+                "phase": "receipt_parse",
+                "wallMs": 166.393489,
+                "threadCpuMs": 154.070303
+              },
+              {
+                "phase": "receipt_hit",
+                "wallMs": 0.193281,
+                "threadCpuMs": 0.134323
+              },
+              {
+                "phase": "finish",
+                "wallMs": 0.077813,
+                "threadCpuMs": 0.079271
+              }
+            ],
+            "totalWallMs": 229.637761,
+            "totalCpuMs": 189.78859
+          }
+        ],
+        "totalWallMs": {
+          "values": [
+            163.909323,
+            229.637761
+          ],
+          "count": 2,
+          "median": 196.77354200000002,
+          "min": 163.909323,
+          "max": 229.637761
+        },
+        "totalCpuMs": {
+          "values": [
+            125.050663,
+            189.78859
+          ],
+          "count": 2,
+          "median": 157.4196265,
+          "min": 125.050663,
+          "max": 189.78859
+        },
+        "phases": {
+          "entry": {
+            "wallMs": {
+              "values": [
+                0.000417,
+                0.000625
+              ],
+              "count": 2,
+              "median": 0.000521,
+              "min": 0.000417,
+              "max": 0.000625
+            },
+            "threadCpuMs": null
+          },
+          "asset_open": {
+            "wallMs": {
+              "values": [
+                0.478542,
+                7.17625
+              ],
+              "count": 2,
+              "median": 3.827396,
+              "min": 0.478542,
+              "max": 7.17625
+            },
+            "threadCpuMs": {
+              "values": [
+                0.382084,
+                0.366771
+              ],
+              "count": 2,
+              "median": 0.3744275,
+              "min": 0.366771,
+              "max": 0.382084
+            }
+          },
+          "manifest_read": {
+            "wallMs": {
+              "values": [
+                1.365885,
+                1.08
+              ],
+              "count": 2,
+              "median": 1.2229425,
+              "min": 1.08,
+              "max": 1.365885
+            },
+            "threadCpuMs": {
+              "values": [
+                1.303074,
+                1.031095
+              ],
+              "count": 2,
+              "median": 1.1670845,
+              "min": 1.031095,
+              "max": 1.303074
+            }
+          },
+          "manifest_digest": {
+            "wallMs": {
+              "values": [
+                0.631562,
+                0.3625
+              ],
+              "count": 2,
+              "median": 0.497031,
+              "min": 0.3625,
+              "max": 0.631562
+            },
+            "threadCpuMs": {
+              "values": [
+                0.575104,
+                0.349946
+              ],
+              "count": 2,
+              "median": 0.46252499999999996,
+              "min": 0.349946,
+              "max": 0.575104
+            }
+          },
+          "manifest_hex": {
+            "wallMs": {
+              "values": [
+                3.680678,
+                0.978438
+              ],
+              "count": 2,
+              "median": 2.329558,
+              "min": 0.978438,
+              "max": 3.680678
+            },
+            "threadCpuMs": {
+              "values": [
+                3.268855,
+                0.968334
+              ],
+              "count": 2,
+              "median": 2.1185945,
+              "min": 0.968334,
+              "max": 3.268855
+            }
+          },
+          "bundle_ready": {
+            "wallMs": {
+              "values": [
+                0.824947,
+                0.181094
+              ],
+              "count": 2,
+              "median": 0.5030205,
+              "min": 0.181094,
+              "max": 0.824947
+            },
+            "threadCpuMs": {
+              "values": [
+                0.729062,
+                0.158279
+              ],
+              "count": 2,
+              "median": 0.44367049999999997,
+              "min": 0.158279,
+              "max": 0.729062
+            }
+          },
+          "receipt_stat": {
+            "wallMs": {
+              "values": [
+                0.441146,
+                0.196093
+              ],
+              "count": 2,
+              "median": 0.3186195,
+              "min": 0.196093,
+              "max": 0.441146
+            },
+            "threadCpuMs": {
+              "values": [
+                0.379377,
+                0.192448
+              ],
+              "count": 2,
+              "median": 0.2859125,
+              "min": 0.192448,
+              "max": 0.379377
+            }
+          },
+          "receipt_read": {
+            "wallMs": {
+              "values": [
+                3.078542,
+                52.998178
+              ],
+              "count": 2,
+              "median": 28.03836,
+              "min": 3.078542,
+              "max": 52.998178
+            },
+            "threadCpuMs": {
+              "values": [
+                3.041042,
+                32.43782
+              ],
+              "count": 2,
+              "median": 17.739431,
+              "min": 3.041042,
+              "max": 32.43782
+            }
+          },
+          "receipt_parse": {
+            "wallMs": {
+              "values": [
+                153.19125,
+                166.393489
+              ],
+              "count": 2,
+              "median": 159.7923695,
+              "min": 153.19125,
+              "max": 166.393489
+            },
+            "threadCpuMs": {
+              "values": [
+                115.166074,
+                154.070303
+              ],
+              "count": 2,
+              "median": 134.6181885,
+              "min": 115.166074,
+              "max": 154.070303
+            }
+          },
+          "receipt_hit": {
+            "wallMs": {
+              "values": [
+                0.140781,
+                0.193281
+              ],
+              "count": 2,
+              "median": 0.16703099999999999,
+              "min": 0.140781,
+              "max": 0.193281
+            },
+            "threadCpuMs": {
+              "values": [
+                0.132761,
+                0.134323
+              ],
+              "count": 2,
+              "median": 0.133542,
+              "min": 0.132761,
+              "max": 0.134323
+            }
+          },
+          "finish": {
+            "wallMs": {
+              "values": [
+                0.075573,
+                0.077813
+              ],
+              "count": 2,
+              "median": 0.076693,
+              "min": 0.075573,
+              "max": 0.077813
+            },
+            "threadCpuMs": {
+              "values": [
+                0.07323,
+                0.079271
+              ],
+              "count": 2,
+              "median": 0.0762505,
+              "min": 0.07323,
+              "max": 0.079271
+            }
+          }
+        }
+      }
+    },
+    "detail-B-01": {
+      "name": "detail-B-01",
+      "sha256": "bc1bd8ad4c943e8ea9154c974564ecdf2bbf46b5bb2e9583016c612e66ea51bf",
+      "plan": {
+        "schema": 1,
+        "serial": "97af8db1",
+        "apkSha256": "44a177bf5390f134713662cd692777c3c77ae66c7895fa0219e795b5c29e6d6d",
+        "warmups": 1,
+        "formal": 2,
+        "block": "detail-B",
+        "cooldownMs": 20000,
+        "traceWaitMs": 5000,
+        "normalMode": false,
+        "driverSha256": "d88d46195421a4dd8776b19d7c3931e686c591f1edd3c2b953bfbfee02fa8556",
+        "observerSha256": "644f39ffa220214836678b48b056c21ea1934d77558e8384345f65b566042416",
+        "baselineInventorySha256": "fb25d96ed16281955a8a50266ec5699cee4799469d80159c325f1a769330e307",
+        "diagnosticManifestSha256": "9a4a4fa79807965f9d226ee3decbfd3fa6061aa592d2d3e4e2699cec7854768b",
+        "sourceManifestSha256": "9a4a4fa79807965f9d226ee3decbfd3fa6061aa592d2d3e4e2699cec7854768b",
+        "scope": "Instrumented process-cold launches with warmed filesystem caches. No model calls. Nested trace scopes overlap and must not be summed together. Native draw submitted is not physical display scanout."
+      },
+      "samples": [
+        {
+          "index": 0,
+          "warm": true,
+          "pid": 31857,
+          "metrics": {
+            "intentToNavigationMs": 5594.199951171875,
+            "intentToUsableMs": 6745.199951171875,
+            "navigationToUsableMs": 1151,
+            "intentToActivityMs": 142,
+            "intentToNativeDrawSubmittedMs": 222,
+            "activityToDshStatusMs": 398.617864,
+            "nativeDrawToDshStatusMs": 318.533281,
+            "checkLinuxToStartDshMs": 274.181301,
+            "runtimeEntryToStartDshMs": 328.790051,
+            "startDshToReadyDispatchMs": 5047.811353
+          },
+          "inventory": {
+            "count": 222,
+            "sha256": "fb25d96ed16281955a8a50266ec5699cee4799469d80159c325f1a769330e307",
+            "voiceActive": true
+          }
+        },
+        {
+          "index": 1,
+          "warm": false,
+          "pid": 1438,
+          "metrics": {
+            "intentToNavigationMs": 6483.5,
+            "intentToUsableMs": 7655.5,
+            "navigationToUsableMs": 1172,
+            "intentToActivityMs": 144,
+            "intentToNativeDrawSubmittedMs": 227,
+            "activityToDshStatusMs": 382.763333,
+            "nativeDrawToDshStatusMs": 299.723021,
+            "checkLinuxToStartDshMs": 247.619636,
+            "runtimeEntryToStartDshMs": 309.850261,
+            "startDshToReadyDispatchMs": 5950.443956
+          },
+          "inventory": {
+            "count": 222,
+            "sha256": "fb25d96ed16281955a8a50266ec5699cee4799469d80159c325f1a769330e307",
+            "voiceActive": true
+          }
+        },
+        {
+          "index": 2,
+          "warm": false,
+          "pid": 4482,
+          "metrics": {
+            "intentToNavigationMs": 5575.5,
+            "intentToUsableMs": 6659.89990234375,
+            "navigationToUsableMs": 1084.39990234375,
+            "intentToActivityMs": 149,
+            "intentToNativeDrawSubmittedMs": 231,
+            "activityToDshStatusMs": 379.075781,
+            "nativeDrawToDshStatusMs": 297.417552,
+            "checkLinuxToStartDshMs": 239.894791,
+            "runtimeEntryToStartDshMs": 306.671354,
+            "startDshToReadyDispatchMs": 5040.878175
+          },
+          "inventory": {
+            "count": 222,
+            "sha256": "fb25d96ed16281955a8a50266ec5699cee4799469d80159c325f1a769330e307",
+            "voiceActive": true
+          }
+        }
+      ],
+      "failures": [],
+      "formal": {
+        "intentToNavigationMs": {
+          "values": [
+            6483.5,
+            5575.5
+          ],
+          "count": 2,
+          "median": 6029.5,
+          "min": 5575.5,
+          "max": 6483.5
+        },
+        "intentToUsableMs": {
+          "values": [
+            7655.5,
+            6659.89990234375
+          ],
+          "count": 2,
+          "median": 7157.699951171875,
+          "min": 6659.89990234375,
+          "max": 7655.5
+        },
+        "navigationToUsableMs": {
+          "values": [
+            1172,
+            1084.39990234375
+          ],
+          "count": 2,
+          "median": 1128.199951171875,
+          "min": 1084.39990234375,
+          "max": 1172
+        },
+        "intentToActivityMs": {
+          "values": [
+            144,
+            149
+          ],
+          "count": 2,
+          "median": 146.5,
+          "min": 144,
+          "max": 149
+        },
+        "intentToNativeDrawSubmittedMs": {
+          "values": [
+            227,
+            231
+          ],
+          "count": 2,
+          "median": 229.0,
+          "min": 227,
+          "max": 231
+        },
+        "activityToDshStatusMs": {
+          "values": [
+            382.763333,
+            379.075781
+          ],
+          "count": 2,
+          "median": 380.919557,
+          "min": 379.075781,
+          "max": 382.763333
+        },
+        "nativeDrawToDshStatusMs": {
+          "values": [
+            299.723021,
+            297.417552
+          ],
+          "count": 2,
+          "median": 298.5702865,
+          "min": 297.417552,
+          "max": 299.723021
+        },
+        "checkLinuxToStartDshMs": {
+          "values": [
+            247.619636,
+            239.894791
+          ],
+          "count": 2,
+          "median": 243.7572135,
+          "min": 239.894791,
+          "max": 247.619636
+        },
+        "runtimeEntryToStartDshMs": {
+          "values": [
+            309.850261,
+            306.671354
+          ],
+          "count": 2,
+          "median": 308.2608075,
+          "min": 306.671354,
+          "max": 309.850261
+        },
+        "startDshToReadyDispatchMs": {
+          "values": [
+            5950.443956,
+            5040.878175
+          ],
+          "count": 2,
+          "median": 5495.6610655,
+          "min": 5040.878175,
+          "max": 5950.443956
+        }
+      },
+      "warmMetrics": [
+        {
+          "intentToNavigationMs": 5594.199951171875,
+          "intentToUsableMs": 6745.199951171875,
+          "navigationToUsableMs": 1151,
+          "intentToActivityMs": 142,
+          "intentToNativeDrawSubmittedMs": 222,
+          "activityToDshStatusMs": 398.617864,
+          "nativeDrawToDshStatusMs": 318.533281,
+          "checkLinuxToStartDshMs": 274.181301,
+          "runtimeEntryToStartDshMs": 328.790051,
+          "startDshToReadyDispatchMs": 5047.811353
+        }
+      ],
+      "networkTools": {
+        "samples": [
+          {
+            "index": 1,
+            "phases": [
+              {
+                "phase": "entry",
+                "wallMs": 0.000365,
+                "threadCpuMs": null
+              },
+              {
+                "phase": "asset_open",
+                "wallMs": 0.922969,
+                "threadCpuMs": 0.223647
+              },
+              {
+                "phase": "manifest_read",
+                "wallMs": 2.835625,
+                "threadCpuMs": 1.025261
+              },
+              {
+                "phase": "manifest_digest",
+                "wallMs": 0.799375,
+                "threadCpuMs": 0.756564
+              },
+              {
+                "phase": "manifest_hex",
+                "wallMs": 11.034635,
+                "threadCpuMs": 1.683646
+              },
+              {
+                "phase": "bundle_ready",
+                "wallMs": 0.387083,
+                "threadCpuMs": 0.378594
+              },
+              {
+                "phase": "receipt_stat",
+                "wallMs": 0.234219,
+                "threadCpuMs": 0.235
+              },
+              {
+                "phase": "receipt_read",
+                "wallMs": 3.563906,
+                "threadCpuMs": 3.276303
+              },
+              {
+                "phase": "receipt_stream",
+                "wallMs": 176.797813,
+                "threadCpuMs": 140.086931
+              },
+              {
+                "phase": "receipt_hit",
+                "wallMs": 0.097135,
+                "threadCpuMs": 0.092135
+              },
+              {
+                "phase": "finish",
+                "wallMs": 0.077969,
+                "threadCpuMs": 0.073907
+              }
+            ],
+            "totalWallMs": 196.751094,
+            "totalCpuMs": 147.831988
+          },
+          {
+            "index": 2,
+            "phases": [
+              {
+                "phase": "entry",
+                "wallMs": 0.000938,
+                "threadCpuMs": null
+              },
+              {
+                "phase": "asset_open",
+                "wallMs": 0.409844,
+                "threadCpuMs": 0.406771
+              },
+              {
+                "phase": "manifest_read",
+                "wallMs": 1.575937,
+                "threadCpuMs": 1.547657
+              },
+              {
+                "phase": "manifest_digest",
+                "wallMs": 0.478385,
+                "threadCpuMs": 0.474791
+              },
+              {
+                "phase": "manifest_hex",
+                "wallMs": 1.508438,
+                "threadCpuMs": 1.473802
+              },
+              {
+                "phase": "bundle_ready",
+                "wallMs": 1.008698,
+                "threadCpuMs": 0.256094
+              },
+              {
+                "phase": "receipt_stat",
+                "wallMs": 7.618073,
+                "threadCpuMs": 0.304584
+              },
+              {
+                "phase": "receipt_read",
+                "wallMs": 2.376823,
+                "threadCpuMs": 2.257605
+              },
+              {
+                "phase": "receipt_stream",
+                "wallMs": 183.768437,
+                "threadCpuMs": 141.793228
+              },
+              {
+                "phase": "receipt_hit",
+                "wallMs": 0.1125,
+                "threadCpuMs": 0.103698
+              },
+              {
+                "phase": "finish",
+                "wallMs": 0.063854,
+                "threadCpuMs": 0.060104
+              }
+            ],
+            "totalWallMs": 198.921927,
+            "totalCpuMs": 148.678334
+          }
+        ],
+        "totalWallMs": {
+          "values": [
+            196.751094,
+            198.921927
+          ],
+          "count": 2,
+          "median": 197.8365105,
+          "min": 196.751094,
+          "max": 198.921927
+        },
+        "totalCpuMs": {
+          "values": [
+            147.831988,
+            148.678334
+          ],
+          "count": 2,
+          "median": 148.255161,
+          "min": 147.831988,
+          "max": 148.678334
+        },
+        "phases": {
+          "entry": {
+            "wallMs": {
+              "values": [
+                0.000365,
+                0.000938
+              ],
+              "count": 2,
+              "median": 0.0006515,
+              "min": 0.000365,
+              "max": 0.000938
+            },
+            "threadCpuMs": null
+          },
+          "asset_open": {
+            "wallMs": {
+              "values": [
+                0.922969,
+                0.409844
+              ],
+              "count": 2,
+              "median": 0.6664065,
+              "min": 0.409844,
+              "max": 0.922969
+            },
+            "threadCpuMs": {
+              "values": [
+                0.223647,
+                0.406771
+              ],
+              "count": 2,
+              "median": 0.315209,
+              "min": 0.223647,
+              "max": 0.406771
+            }
+          },
+          "manifest_read": {
+            "wallMs": {
+              "values": [
+                2.835625,
+                1.575937
+              ],
+              "count": 2,
+              "median": 2.205781,
+              "min": 1.575937,
+              "max": 2.835625
+            },
+            "threadCpuMs": {
+              "values": [
+                1.025261,
+                1.547657
+              ],
+              "count": 2,
+              "median": 1.286459,
+              "min": 1.025261,
+              "max": 1.547657
+            }
+          },
+          "manifest_digest": {
+            "wallMs": {
+              "values": [
+                0.799375,
+                0.478385
+              ],
+              "count": 2,
+              "median": 0.63888,
+              "min": 0.478385,
+              "max": 0.799375
+            },
+            "threadCpuMs": {
+              "values": [
+                0.756564,
+                0.474791
+              ],
+              "count": 2,
+              "median": 0.6156775,
+              "min": 0.474791,
+              "max": 0.756564
+            }
+          },
+          "manifest_hex": {
+            "wallMs": {
+              "values": [
+                11.034635,
+                1.508438
+              ],
+              "count": 2,
+              "median": 6.2715365,
+              "min": 1.508438,
+              "max": 11.034635
+            },
+            "threadCpuMs": {
+              "values": [
+                1.683646,
+                1.473802
+              ],
+              "count": 2,
+              "median": 1.578724,
+              "min": 1.473802,
+              "max": 1.683646
+            }
+          },
+          "bundle_ready": {
+            "wallMs": {
+              "values": [
+                0.387083,
+                1.008698
+              ],
+              "count": 2,
+              "median": 0.6978905000000001,
+              "min": 0.387083,
+              "max": 1.008698
+            },
+            "threadCpuMs": {
+              "values": [
+                0.378594,
+                0.256094
+              ],
+              "count": 2,
+              "median": 0.31734399999999996,
+              "min": 0.256094,
+              "max": 0.378594
+            }
+          },
+          "receipt_stat": {
+            "wallMs": {
+              "values": [
+                0.234219,
+                7.618073
+              ],
+              "count": 2,
+              "median": 3.926146,
+              "min": 0.234219,
+              "max": 7.618073
+            },
+            "threadCpuMs": {
+              "values": [
+                0.235,
+                0.304584
+              ],
+              "count": 2,
+              "median": 0.26979200000000003,
+              "min": 0.235,
+              "max": 0.304584
+            }
+          },
+          "receipt_read": {
+            "wallMs": {
+              "values": [
+                3.563906,
+                2.376823
+              ],
+              "count": 2,
+              "median": 2.9703644999999996,
+              "min": 2.376823,
+              "max": 3.563906
+            },
+            "threadCpuMs": {
+              "values": [
+                3.276303,
+                2.257605
+              ],
+              "count": 2,
+              "median": 2.766954,
+              "min": 2.257605,
+              "max": 3.276303
+            }
+          },
+          "receipt_stream": {
+            "wallMs": {
+              "values": [
+                176.797813,
+                183.768437
+              ],
+              "count": 2,
+              "median": 180.28312499999998,
+              "min": 176.797813,
+              "max": 183.768437
+            },
+            "threadCpuMs": {
+              "values": [
+                140.086931,
+                141.793228
+              ],
+              "count": 2,
+              "median": 140.9400795,
+              "min": 140.086931,
+              "max": 141.793228
+            }
+          },
+          "receipt_hit": {
+            "wallMs": {
+              "values": [
+                0.097135,
+                0.1125
+              ],
+              "count": 2,
+              "median": 0.10481750000000001,
+              "min": 0.097135,
+              "max": 0.1125
+            },
+            "threadCpuMs": {
+              "values": [
+                0.092135,
+                0.103698
+              ],
+              "count": 2,
+              "median": 0.09791649999999999,
+              "min": 0.092135,
+              "max": 0.103698
+            }
+          },
+          "finish": {
+            "wallMs": {
+              "values": [
+                0.077969,
+                0.063854
+              ],
+              "count": 2,
+              "median": 0.07091149999999999,
+              "min": 0.063854,
+              "max": 0.077969
+            },
+            "threadCpuMs": {
+              "values": [
+                0.073907,
+                0.060104
+              ],
+              "count": 2,
+              "median": 0.0670055,
+              "min": 0.060104,
+              "max": 0.073907
+            }
+          }
+        }
+      }
+    },
+    "normal-A1": {
+      "name": "normal-A1",
+      "sha256": "cbe82eddf01bf3752dbb181eaffbe36b1735ded46d30b62a27d8d92de2be92d0",
+      "plan": {
+        "schema": 1,
+        "serial": "97af8db1",
+        "apkSha256": "dd683525a85d2231b3bc9dca88b50b4d2eaca7c43bd615fb07042466b157a32e",
+        "warmups": 1,
+        "formal": 2,
+        "block": "normal-A1",
+        "cooldownMs": 20000,
+        "traceWaitMs": 0,
+        "normalMode": true,
+        "driverSha256": "d88d46195421a4dd8776b19d7c3931e686c591f1edd3c2b953bfbfee02fa8556",
+        "observerSha256": "644f39ffa220214836678b48b056c21ea1934d77558e8384345f65b566042416",
+        "baselineInventorySha256": "fb25d96ed16281955a8a50266ec5699cee4799469d80159c325f1a769330e307",
+        "diagnosticManifestSha256": null,
+        "sourceManifestSha256": null,
+        "scope": "Uninstrumented process-cold launches with warmed filesystem caches. Same CDP readiness observer, guards and fixed cooldown; no trace collection or model calls."
+      },
+      "samples": [
+        {
+          "index": 0,
+          "warm": true,
+          "pid": 2358,
+          "metrics": {
+            "intentToNavigationMs": 7660.5,
+            "intentToUsableMs": 8661.39990234375,
+            "navigationToUsableMs": 1000.89990234375
+          },
+          "inventory": {
+            "count": 222,
+            "sha256": "fb25d96ed16281955a8a50266ec5699cee4799469d80159c325f1a769330e307",
+            "voiceActive": true
+          }
+        },
+        {
+          "index": 1,
+          "warm": false,
+          "pid": 5770,
+          "metrics": {
+            "intentToNavigationMs": 5575.800048828125,
+            "intentToUsableMs": 6788.699951171875,
+            "navigationToUsableMs": 1212.89990234375
+          },
+          "inventory": {
+            "count": 222,
+            "sha256": "fb25d96ed16281955a8a50266ec5699cee4799469d80159c325f1a769330e307",
+            "voiceActive": true
+          }
+        },
+        {
+          "index": 2,
+          "warm": false,
+          "pid": 8582,
+          "metrics": {
+            "intentToNavigationMs": 5546.699951171875,
+            "intentToUsableMs": 6700,
+            "navigationToUsableMs": 1153.300048828125
+          },
+          "inventory": {
+            "count": 222,
+            "sha256": "fb25d96ed16281955a8a50266ec5699cee4799469d80159c325f1a769330e307",
+            "voiceActive": true
+          }
+        }
+      ],
+      "failures": [],
+      "formal": {
+        "intentToNavigationMs": {
+          "values": [
+            5575.800048828125,
+            5546.699951171875
+          ],
+          "count": 2,
+          "median": 5561.25,
+          "min": 5546.699951171875,
+          "max": 5575.800048828125
+        },
+        "intentToUsableMs": {
+          "values": [
+            6788.699951171875,
+            6700
+          ],
+          "count": 2,
+          "median": 6744.3499755859375,
+          "min": 6700,
+          "max": 6788.699951171875
+        },
+        "navigationToUsableMs": {
+          "values": [
+            1212.89990234375,
+            1153.300048828125
+          ],
+          "count": 2,
+          "median": 1183.0999755859375,
+          "min": 1153.300048828125,
+          "max": 1212.89990234375
+        }
+      },
+      "warmMetrics": [
+        {
+          "intentToNavigationMs": 7660.5,
+          "intentToUsableMs": 8661.39990234375,
+          "navigationToUsableMs": 1000.89990234375
+        }
+      ]
+    },
+    "normal-B": {
+      "name": "normal-B",
+      "sha256": "0a431fa7c0f94702fe53dbaa5cb3f71859a5a6aab3d5e5e1fe70f8cedda04343",
+      "plan": {
+        "schema": 1,
+        "serial": "97af8db1",
+        "apkSha256": "d5d58fd034456db424029e4429e490111f5ad84c4b7644f7a81422a5ec3c3555",
+        "warmups": 1,
+        "formal": 4,
+        "block": "normal-B",
+        "cooldownMs": 20000,
+        "traceWaitMs": 0,
+        "normalMode": true,
+        "driverSha256": "d88d46195421a4dd8776b19d7c3931e686c591f1edd3c2b953bfbfee02fa8556",
+        "observerSha256": "644f39ffa220214836678b48b056c21ea1934d77558e8384345f65b566042416",
+        "baselineInventorySha256": "fb25d96ed16281955a8a50266ec5699cee4799469d80159c325f1a769330e307",
+        "diagnosticManifestSha256": null,
+        "sourceManifestSha256": null,
+        "scope": "Uninstrumented process-cold launches with warmed filesystem caches. Same CDP readiness observer, guards and fixed cooldown; no trace collection or model calls."
+      },
+      "samples": [
+        {
+          "index": 0,
+          "warm": true,
+          "pid": 16513,
+          "metrics": {
+            "intentToNavigationMs": 5695.5,
+            "intentToUsableMs": 6697.89990234375,
+            "navigationToUsableMs": 1002.39990234375
+          },
+          "inventory": {
+            "count": 222,
+            "sha256": "fb25d96ed16281955a8a50266ec5699cee4799469d80159c325f1a769330e307",
+            "voiceActive": true
+          }
+        },
+        {
+          "index": 1,
+          "warm": false,
+          "pid": 18347,
+          "metrics": {
+            "intentToNavigationMs": 5574.89990234375,
+            "intentToUsableMs": 6749.599853515625,
+            "navigationToUsableMs": 1174.699951171875
+          },
+          "inventory": {
+            "count": 222,
+            "sha256": "fb25d96ed16281955a8a50266ec5699cee4799469d80159c325f1a769330e307",
+            "voiceActive": true
+          }
+        },
+        {
+          "index": 2,
+          "warm": false,
+          "pid": 19896,
+          "metrics": {
+            "intentToNavigationMs": 5585,
+            "intentToUsableMs": 6717.10009765625,
+            "navigationToUsableMs": 1132.10009765625
+          },
+          "inventory": {
+            "count": 222,
+            "sha256": "fb25d96ed16281955a8a50266ec5699cee4799469d80159c325f1a769330e307",
+            "voiceActive": true
+          }
+        },
+        {
+          "index": 3,
+          "warm": false,
+          "pid": 21434,
+          "metrics": {
+            "intentToNavigationMs": 5550.800048828125,
+            "intentToUsableMs": 6740.699951171875,
+            "navigationToUsableMs": 1189.89990234375
+          },
+          "inventory": {
+            "count": 222,
+            "sha256": "fb25d96ed16281955a8a50266ec5699cee4799469d80159c325f1a769330e307",
+            "voiceActive": true
+          }
+        },
+        {
+          "index": 4,
+          "warm": false,
+          "pid": 23712,
+          "metrics": {
+            "intentToNavigationMs": 5556.39990234375,
+            "intentToUsableMs": 6722.2998046875,
+            "navigationToUsableMs": 1165.89990234375
+          },
+          "inventory": {
+            "count": 222,
+            "sha256": "fb25d96ed16281955a8a50266ec5699cee4799469d80159c325f1a769330e307",
+            "voiceActive": true
+          }
+        }
+      ],
+      "failures": [],
+      "formal": {
+        "intentToNavigationMs": {
+          "values": [
+            5574.89990234375,
+            5585,
+            5550.800048828125,
+            5556.39990234375
+          ],
+          "count": 4,
+          "median": 5565.64990234375,
+          "min": 5550.800048828125,
+          "max": 5585
+        },
+        "intentToUsableMs": {
+          "values": [
+            6749.599853515625,
+            6717.10009765625,
+            6740.699951171875,
+            6722.2998046875
+          ],
+          "count": 4,
+          "median": 6731.4998779296875,
+          "min": 6717.10009765625,
+          "max": 6749.599853515625
+        },
+        "navigationToUsableMs": {
+          "values": [
+            1174.699951171875,
+            1132.10009765625,
+            1189.89990234375,
+            1165.89990234375
+          ],
+          "count": 4,
+          "median": 1170.2999267578125,
+          "min": 1132.10009765625,
+          "max": 1189.89990234375
+        }
+      },
+      "warmMetrics": [
+        {
+          "intentToNavigationMs": 5695.5,
+          "intentToUsableMs": 6697.89990234375,
+          "navigationToUsableMs": 1002.39990234375
+        }
+      ]
+    },
+    "normal-A2": {
+      "name": "normal-A2",
+      "sha256": "7bb85768494cf011a7d6943e0f07c5dd94d30a9c119759328c07682b51445105",
+      "plan": {
+        "schema": 1,
+        "serial": "97af8db1",
+        "apkSha256": "dd683525a85d2231b3bc9dca88b50b4d2eaca7c43bd615fb07042466b157a32e",
+        "warmups": 1,
+        "formal": 2,
+        "block": "normal-A2",
+        "cooldownMs": 20000,
+        "traceWaitMs": 0,
+        "normalMode": true,
+        "driverSha256": "d88d46195421a4dd8776b19d7c3931e686c591f1edd3c2b953bfbfee02fa8556",
+        "observerSha256": "644f39ffa220214836678b48b056c21ea1934d77558e8384345f65b566042416",
+        "baselineInventorySha256": "fb25d96ed16281955a8a50266ec5699cee4799469d80159c325f1a769330e307",
+        "diagnosticManifestSha256": null,
+        "sourceManifestSha256": null,
+        "scope": "Uninstrumented process-cold launches with warmed filesystem caches. Same CDP readiness observer, guards and fixed cooldown; no trace collection or model calls."
+      },
+      "samples": [
+        {
+          "index": 0,
+          "warm": true,
+          "pid": 25953,
+          "metrics": {
+            "intentToNavigationMs": 5643.199951171875,
+            "intentToUsableMs": 6798.89990234375,
+            "navigationToUsableMs": 1155.699951171875
+          },
+          "inventory": {
+            "count": 222,
+            "sha256": "fb25d96ed16281955a8a50266ec5699cee4799469d80159c325f1a769330e307",
+            "voiceActive": true
+          }
+        },
+        {
+          "index": 1,
+          "warm": false,
+          "pid": 27574,
+          "metrics": {
+            "intentToNavigationMs": 5553,
+            "intentToUsableMs": 6506.60009765625,
+            "navigationToUsableMs": 953.60009765625
+          },
+          "inventory": {
+            "count": 222,
+            "sha256": "fb25d96ed16281955a8a50266ec5699cee4799469d80159c325f1a769330e307",
+            "voiceActive": true
+          }
+        },
+        {
+          "index": 2,
+          "warm": false,
+          "pid": 29254,
+          "metrics": {
+            "intentToNavigationMs": 5521.39990234375,
+            "intentToUsableMs": 6528,
+            "navigationToUsableMs": 1006.60009765625
+          },
+          "inventory": {
+            "count": 222,
+            "sha256": "fb25d96ed16281955a8a50266ec5699cee4799469d80159c325f1a769330e307",
+            "voiceActive": true
+          }
+        }
+      ],
+      "failures": [],
+      "formal": {
+        "intentToNavigationMs": {
+          "values": [
+            5553,
+            5521.39990234375
+          ],
+          "count": 2,
+          "median": 5537.199951171875,
+          "min": 5521.39990234375,
+          "max": 5553
+        },
+        "intentToUsableMs": {
+          "values": [
+            6506.60009765625,
+            6528
+          ],
+          "count": 2,
+          "median": 6517.300048828125,
+          "min": 6506.60009765625,
+          "max": 6528
+        },
+        "navigationToUsableMs": {
+          "values": [
+            953.60009765625,
+            1006.60009765625
+          ],
+          "count": 2,
+          "median": 980.10009765625,
+          "min": 953.60009765625,
+          "max": 1006.60009765625
+        }
+      },
+      "warmMetrics": [
+        {
+          "intentToNavigationMs": 5643.199951171875,
+          "intentToUsableMs": 6798.89990234375,
+          "navigationToUsableMs": 1155.699951171875
+        }
+      ]
+    }
+  },
+  "fixture": {
+    "schema": 1,
+    "recordedAt": "2026-12-04T11:51:59.225385+00:00",
+    "status": "passed",
+    "scope": "Android-platform differential validation of the known-string-shape receipt fast path and its legacy JSONObject fallback; synthetic in-memory receipts.",
+    "result": {
+      "passed": 19,
+      "failed": 0,
+      "comparisons": 97,
+      "fastHits": 12,
+      "fallbacks": 85
+    },
+    "identity": {
+      "androidSdk": 35,
+      "uid": 10422,
+      "process": "com.sucrune.probe",
+      "ordinaryAppManager": true
+    },
+    "cases": [
+      "network_receipt_2052_entries_bad_tail",
+      "network_receipt_2052_entries_version_first",
+      "network_receipt_2052_entries_version_last_and_miss",
+      "network_receipt_android_manager_identity",
+      "network_receipt_canonical_hit_and_miss",
+      "network_receipt_comments_legacy_fallback",
+      "network_receipt_duplicate_version_last_wins",
+      "network_receipt_escapes_and_utf8",
+      "network_receipt_exact_proposal_provenance",
+      "network_receipt_field_order",
+      "network_receipt_missing_version_and_invalid_root",
+      "network_receipt_noncanonical_installed_uses_legacy_parser",
+      "network_receipt_numeric_boolean_null_versions",
+      "network_receipt_overflow_numbers_preserve_old_errors",
+      "network_receipt_single_quotes_and_legacy_separators",
+      "network_receipt_trailing_data_requires_legacy_fallback",
+      "network_receipt_truncated_tail_never_fast_hits",
+      "network_receipt_unknown_nested_fields",
+      "network_receipt_update_keeps_previous_installed_map"
+    ],
+    "caseCountMethod": "Unique names; live instrumentation stream and final summary duplicate the same run, not two independent runs.",
+    "comparisonContract": "Compare final hit result or exception class and message with JSONObject(text).optString(\"version\"); malformed/truncated tails cannot fast-hit. The candidate invokes the unchanged parser for unsupported types/fields/syntax.",
+    "evidence": {
+      "deviceLog": {
+        "path": "E:\\project\\some-idea\\.tmp\\startup-network-tools-20261204\\device-receipt-known-shape-fixtures.log",
+        "sha256": "5fd4c4e8e1ffbb56864d76b32d861a872fa337449a7bc2d563d69b9b04138382",
+        "bytes": 16210
+      },
+      "buildReport": {
+        "path": "E:\\project\\some-idea\\.tmp\\startup-network-tools-20261204\\receipt-probe-known-shape-build-report.json",
+        "sha256": "0016ca784933f409f857bfd785cb4b94556e41faf1ad340aa77b63303c651342",
+        "bytes": 2962
+      },
+      "testApk": {
+        "path": "E:\\project\\some-idea\\.tmp\\startup-network-tools-20261204\\artifacts\\probeapp-network-receipt-known-shape-validation-androidTest.apk",
+        "bytes": 712858162,
+        "sha256": "be7e556a75c7c9208bb1577d358ece466bd183959bbe36b29eec08e30cc35cc0"
+      },
+      "packagedSourceAssets": {
+        "network-receipt-helper-source.kt": {
+          "sha256": "55ef1671d75706fdd31b4ea8060f0317a72a790fe6faeea1e94c79543bffdfb0",
+          "bytes": 2530,
+          "matchesBuildInput": true
+        },
+        "network-receipt-checks-source.kt": {
+          "sha256": "c56a0a5b40b4c18b1dc0dc5c6faa24a565ae51d24c59aae92287f642bf24a01f",
+          "bytes": 16736,
+          "matchesBuildInput": true
+        },
+        "network-receipt-source-provenance.json": {
+          "sha256": "6d465c59192aafeee4c5c8aa35fc129da41b35102b9797a603afb7a7666683b4",
+          "bytes": 640,
+          "matchesBuildInput": true
+        }
+      },
+      "guardedInjectionRestored": true,
+      "injectionConflicts": []
+    },
+    "functionProvenance": {
+      "sha256": "248d821150d8737ea90cb61fafc4e507fbca10aacf7141ea7c8ed28126332141",
+      "bytes": 1613,
+      "definition": "Entire private helper function, LF line endings and one final newline; excludes imports and proposal comments.",
+      "productionPath": "E:\\project\\DSH-Sugar\\app\\src\\main\\kotlin\\app\\dsh\\sugar\\runtime\\NetworkTools.kt",
+      "currentProductionFullFileSha256": "89f7a565b07630c6bdac7d4da5bf53edd4ef0e99242b715dbb3ee72efe247c5e",
+      "currentProductionTemporarilyInstrumented": false,
+      "recordedNormalCandidateFullFileSha256": "89f7a565b07630c6bdac7d4da5bf53edd4ef0e99242b715dbb3ee72efe247c5e",
+      "productionFunctionMatchesFixtureVerbatim": true,
+      "fixtureSourceSha256": "c56a0a5b40b4c18b1dc0dc5c6faa24a565ae51d24c59aae92287f642bf24a01f",
+      "proposalSourceSha256": "55ef1671d75706fdd31b4ea8060f0317a72a790fe6faeea1e94c79543bffdfb0",
+      "chain": "Build report records the exact Kotlin source injected and checked before Gradle; the generated fixture contains the proposal verbatim. APK source assets match those inputs, runtime provenance matches their hashes, and the current production helper matches that function. No claim of binary decompilation or formal proof."
+    },
+    "previousV1": {
+      "status": "superseded",
+      "deviceLog": {
+        "path": "E:\\project\\some-idea\\.tmp\\startup-network-tools-20261204\\device-receipt-fixtures.log",
+        "sha256": "dd797c834528e5b2789fe6ef2fa10169f315360b1b6e6c27a24c55d94a656250",
+        "bytes": 11622
+      },
+      "passed": 17,
+      "failed": 1,
+      "comparisons": 70,
+      "observedFailure": "The test incorrectly required semicolon-separated object syntax to take fallback. This Android JsonReader accepts it: fast=true. The final result matched JSONObject before the extra fast-path expectation failed.",
+      "correctedExpectation": "Do not prescribe fallback for semicolons; require final behavior equivalence. V2 records semicolon fast=true and hit=true.",
+      "independentReviewFinding": "V1 skipped arbitrary unknown values, risking fast success where JSONObject rejects non-finite numeric conversion (for example overflow). V1 did not have the new overflow cases; its 17/18 result does not prove that boundary.",
+      "v2Fix": "Fast path accepts only top-level version STRING and installed OBJECT of STRING values, with a complete document end check. Unknown fields and all other types use legacy JSONObject. New overflow and duplicate-field cases passed on Android.",
+      "preservedArtifacts": [
+        "device-receipt-fixtures.log",
+        "receipt-probe-build-report.json",
+        "build-receipt-probe.log",
+        "artifacts/probeapp-network-receipt-validation-androidTest.apk"
+      ]
+    },
+    "unchangedUpdateBranch": {
+      "baseline": {
+        "path": "E:\\project\\some-idea\\.tmp\\startup-network-tools-20261204\\NetworkTools.before.kt",
+        "sha256": "17758f1a76a12e08e9b2e1fe473d51aa95c0aeef6d18533d5964767350375a5b",
+        "bytes": 4820
+      },
+      "equal": true,
+      "comparison": "Exact text after CRLF-to-LF normalization, from the existing running-environment guard through Files.move(pending, receipt, ATOMIC_MOVE, REPLACE_EXISTING), inclusive.",
+      "sha256": "1785c32aecf5535705b653d3484d5e27a5ad74b9892f0bd8c8725e2378b70325",
+      "bytes": 3092,
+      "scope": "Includes old installed-map lookup, independent/user-edited file preservation, zip validation, imports and receipt writer. This is source comparison, not a fresh deployment test."
+    },
+    "historicalLifecycleEvidence": {
+      "status": "historical_only",
+      "reportedPassed": 19,
+      "rerunForThisCandidate": false,
+      "documentation": {
+        "path": "E:\\project\\DSH-Sugar\\docs\\runtime-performance-integration.md",
+        "sha256": "88e678c7d768fd885beccafc3e5e02b89265949d855406f99f71fa5e0e921820",
+        "bytes": 14118
+      },
+      "line": 33,
+      "documentationText": "`NetworkTools` 仍读取 APK 内工具清单字节并计算原版本摘要，仅在安装或更新时解析列表。停止状态要求、导入长度/摘要校验、用户编辑保护和原子 receipt 发布不变。普通 App 的 **19 项检查**覆盖新环境安装、已有版本复用且不触发解析、receipt 所有文件更新、用户修改保留；唯一测试环境通过正常接口删除。这是功能回归，不能拿其诊断耗时代替独立启动对照。",
+      "rawRunReverified": false,
+      "relatedResearchRecord": "E:/project/DSH-Sugar/docs/validation/android15-sugar-factorial-20261204.json",
+      "source": "Existing repository documentation reports 19 ordinary-App lifecycle checks for the prior NetworkTools optimization: first install, matching-version reuse without manifest parsing, receipt file updates and user-edit preservation. The original device log was not re-located/reverified for this summary. This is historical documentation, not a new run or new-environment acceptance for this parser candidate."
+    },
+    "limits": [
+      "No complete fresh Linux environment or real network-tools installation/update was exercised by this fixture.",
+      "The previous lifecycle acceptance and unchanged update-block source comparison are separate historical/static evidence.",
+      "No actual process kill, device power loss or concurrent hostile same-UID modification was exercised.",
+      "This test is semantic evidence, not startup performance evidence; 156 ms or other stage totals cannot be attributed solely to JSON parsing.",
+      "The helper still reads and scans the whole receipt and may allocate STRING tokens; its intended reduction is JSONObject/installed-map materialization on known matching receipts."
+    ],
+    "actions": {
+      "productionWrites": 0,
+      "builds": 0,
+      "deviceActions": 0,
+      "note": "This record consumes parent-run device evidence and earlier guarded-build artifacts; only scratch files are written."
+    }
+  },
+  "build": {
+    "normalApkSha256": "d5d58fd034456db424029e4429e490111f5ad84c4b7644f7a81422a5ec3c3555",
+    "bytes": 400960001,
+    "baselineSha256": "dd683525a85d2231b3bc9dca88b50b4d2eaca7c43bd615fb07042466b157a32e",
+    "unchangedAssetsAndNativeEntries": 335,
+    "changedAssetsAndNative": [],
+    "diagnosticStringInDex": false,
+    "source": {
+      "source": "E:\\project\\DSH-Sugar\\app\\src\\main\\kotlin\\app\\dsh\\sugar\\runtime\\NetworkTools.kt",
+      "beforeSha256": "17758f1a76a12e08e9b2e1fe473d51aa95c0aeef6d18533d5964767350375a5b",
+      "afterSha256": "89f7a565b07630c6bdac7d4da5bf53edd4ef0e99242b715dbb3ee72efe247c5e",
+      "helperSha256": "55ef1671d75706fdd31b4ea8060f0317a72a790fe6faeea1e94c79543bffdfb0",
+      "scope": "Only change allocation behavior on validated matching network-tools receipts; keep existing parser on fallback, writer, update and preservation logic unchanged.",
+      "helperFunctionSha256": "248d821150d8737ea90cb61fafc4e507fbca10aacf7141ea7c8ed28126332141",
+      "helperFunctionVerbatimInAndroidFixture": true,
+      "variant": "known-string-receipt-shape"
+    }
+  },
+  "diagnosticBuildRestoration": {
+    "schema": 1,
+    "repository": "E:\\project\\DSH-Sugar",
+    "buildReturnCode": 0,
+    "restored": [
+      {
+        "path": "app/src/main/kotlin/app/dsh/sugar/runtime/NetworkTools.kt",
+        "ok": true,
+        "sha256": "89f7a565b07630c6bdac7d4da5bf53edd4ef0e99242b715dbb3ee72efe247c5e"
+      },
+      {
+        "path": "app/src/main/kotlin/app/dsh/sugar/runtime/SugarPreparePerf.kt",
+        "ok": true,
+        "sha256": null
+      },
+      {
+        "path": "app/src/main/kotlin/app/dsh/sugar/LaunchScreen.kt",
+        "ok": true,
+        "sha256": "13e037ea9538d910c3fff6a1a4fc6fe25139fb9f0dd05f1a72f9a03e939c80be"
+      },
+      {
+        "path": "app/src/main/kotlin/app/dsh/sugar/NativeSplashCover.kt",
+        "ok": true,
+        "sha256": "351345ef2307bd67d11b51254c4570300be39b84d687a4b2b533db80e677dccc"
+      },
+      {
+        "path": "app/src/main/kotlin/app/dsh/sugar/WorkspaceActivity.kt",
+        "ok": true,
+        "sha256": "54b02057e3f5f100e821ebecaf8fab340165ed2b7973dad865fe45c52767d0e2"
+      },
+      {
+        "path": "app/src/main/kotlin/app/dsh/sugar/runtime/RuntimeForegroundService.kt",
+        "ok": true,
+        "sha256": "99d38831695b9df6c7ef9c81a4fbeb21130075ae986e2cd875b577616ba8254f"
+      },
+      {
+        "path": "app/src/main/kotlin/app/dsh/sugar/runtime/GuestImage.kt",
+        "ok": true,
+        "sha256": "6e47f7cec037d128caa56630c6454a6ff69e59d32775d706e3408d4f078a4d43"
+      },
+      {
+        "path": "app/src/main/kotlin/app/dsh/sugar/runtime/SugarRuntime.kt",
+        "ok": true,
+        "sha256": "c2cce4b27d4a5e7e3d6f4605d03ca56684c66d82ad7da0a74287ca1d8e663289"
+      }
+    ],
+    "conflicts": []
+  },
+  "finalNormalInstall": {
+    "at": "2026-12-04T11:58:15.965Z",
+    "normalApkSha256": "dd683525a85d2231b3bc9dca88b50b4d2eaca7c43bd615fb07042466b157a32e",
+    "pid": 8481,
+    "uiReady": true,
+    "pluginCount": 222,
+    "inventoryRestored": true,
+    "voiceActive": true,
+    "temporaryProbeDirectoriesRemaining": 0
+  },
+  "finalBuildOutput": {
+    "method": "Restored the exact previously tested normal APK after diagnostic build, no new compile claimed",
+    "sha256": "dd683525a85d2231b3bc9dca88b50b4d2eaca7c43bd615fb07042466b157a32e"
+  },
+  "limits": [
+    "Diagnostic n=2 per variant, one warmup excluded; phase intervals overlap and medians must not be added.",
+    "B diagnostic first formal total 7655.5 ms retained; extra time is after progress_start_dsh, not evidence that receipt parsing caused it.",
+    "Normal launches use all 222 plugin entries and all five voice entries; no model calls or configuration changes.",
+    "Android differential fixture is in-memory parse compatibility only; full install/update lifecycle not repeated in this campaign.",
+    "No DSH, Node, native runtime, plugin assets or receipt writer were changed. Candidate production source was reverted exactly."
+  ],
+  "evidenceFiles": {
+    "device-receipt-fixtures.log": "dd797c834528e5b2789fe6ef2fa10169f315360b1b6e6c27a24c55d94a656250",
+    "device-receipt-known-shape-fixtures.log": "5fd4c4e8e1ffbb56864d76b32d861a872fa337449a7bc2d563d69b9b04138382",
+    "build-normal-known-shape.log": "057cdf2be5d5655721fe030309be362650b6441ee89f32f4539ec7a25a471bb9",
+    "build-detail-B-known-shape.log": "d22f44da5f7a52e62aefcc6ca975259efe0a0b98999bce8e704a5ccc02e7aa95",
+    "receipt-probe-known-shape-build-report.json": "0016ca784933f409f857bfd785cb4b94556e41faf1ad340aa77b63303c651342"
+  }
+}

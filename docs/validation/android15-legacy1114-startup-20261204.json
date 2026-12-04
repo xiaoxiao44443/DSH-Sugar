@@ -1,0 +1,173 @@
+{
+  "schema": 1,
+  "date": "2026-12-04",
+  "status": "completed",
+  "scope": "Independent legacy clone; process-cold launches with warmed filesystem caches. Descriptive historical reference, not a controlled Sugar-only A/B.",
+  "apk": {
+    "original_file": "DSH-Sugar-20261114-dsh-0.2.2-rc.3-arm64-debug.apk",
+    "original_sha256": "cc4f02a33349ffc58b7f513544cd744bb2131f4f55736e9c158ffa3fb7988b8f",
+    "clone_sha256": "d34d4f30da4025375412e14f5d476116c17b4b32724a03ba7ac3840c94326417",
+    "package": "app.dsh.sugar.legacy1114",
+    "sugar_version": "0.1.0",
+    "version_code": 1,
+    "dsh_version": "0.2.2-rc.3",
+    "changes": [
+      "Manifest package, display label, task affinity and provider authorities",
+      "Resource-table package name",
+      "Re-signing"
+    ],
+    "unchanged": {
+      "dex_files": 8,
+      "native_libraries": 5,
+      "assets": 261,
+      "all_other_non_signature_payloads": true
+    },
+    "signature_v3_verified": true,
+    "zip_alignment_verified": true,
+    "limit": "Only startup exercised; full equivalence of URI/provider/ADB/accessibility features not established."
+  },
+  "configuration": {
+    "clean_independent_data": true,
+    "copied_user_data_or_credentials": false,
+    "model_configured": false,
+    "plugins": 211,
+    "inventory_digest": "280c8726f05868ee079c8debd62d6a8da8ba3611f3c200dc99f0673acb78000d",
+    "speech_or_voice_entry_ids": [],
+    "current_extra_voice_and_custom_plugins_configured": false,
+    "voice_disabled_for_test": false,
+    "onboarding_patch": {
+      "id": "ui-settings-models",
+      "config": {
+        "credentialOnboarding": false
+      }
+    },
+    "onboarding_effect": "Existing rc.3 host option suppresses automatic credential dialog and onboarding-initiated Models controller.load. No fake API key or model request. Manual model settings remain available.",
+    "dismissal_limit": "X only updates in-memory React completion state; it is not persisted across page recreation. Preview-notice acknowledgement is separate."
+  },
+  "method": {
+    "warmups": 1,
+    "formal_samples": 4,
+    "cooldown_ms": 20000,
+    "endpoint": "Launch intent to CDP-visible usable composer after launch cover removal",
+    "normal_uninstrumented_code": true,
+    "model_calls": false,
+    "initial_extraction_and_setup_excluded": true,
+    "all_observers_attached_before_ready": true,
+    "inventory_unchanged_all_samples": true
+  },
+  "samples": [
+    {
+      "index": 0,
+      "warm": true,
+      "metrics_ms": {
+        "intentToNavigationMs": 4973.89990234375,
+        "intentToUsableMs": 5850.39990234375,
+        "navigationToUsableMs": 876.5
+      },
+      "readiness_observation_window_ms": 39.89990234375
+    },
+    {
+      "index": 1,
+      "warm": false,
+      "metrics_ms": {
+        "intentToNavigationMs": 5008.39990234375,
+        "intentToUsableMs": 5922.89990234375,
+        "navigationToUsableMs": 914.5
+      },
+      "readiness_observation_window_ms": 38.300048828125
+    },
+    {
+      "index": 2,
+      "warm": false,
+      "metrics_ms": {
+        "intentToNavigationMs": 4933.300048828125,
+        "intentToUsableMs": 5771.60009765625,
+        "navigationToUsableMs": 838.300048828125
+      },
+      "readiness_observation_window_ms": 53.300048828125
+    },
+    {
+      "index": 3,
+      "warm": false,
+      "metrics_ms": {
+        "intentToNavigationMs": 4861.5,
+        "intentToUsableMs": 5730.39990234375,
+        "navigationToUsableMs": 868.89990234375
+      },
+      "readiness_observation_window_ms": 39.7998046875
+    },
+    {
+      "index": 4,
+      "warm": false,
+      "metrics_ms": {
+        "intentToNavigationMs": 5056.5,
+        "intentToUsableMs": 5970.89990234375,
+        "navigationToUsableMs": 914.39990234375
+      },
+      "readiness_observation_window_ms": 40.199951171875
+    }
+  ],
+  "formal_medians_ms": {
+    "intentToNavigationMs": 4970.8499755859375,
+    "intentToUsableMs": 5847.25,
+    "navigationToUsableMs": 891.64990234375
+  },
+  "formal_usable_range_ms": [
+    5730.39990234375,
+    5970.89990234375
+  ],
+  "formal_failures": [],
+  "excluded_attempt": {
+    "id": "steady-01",
+    "status": "measurement_cancelled",
+    "warmup_ms": 94430.60009765625,
+    "warmup_reason": "Account dialog required manual dismissal; excluded in full",
+    "formal_1": "Observation aborted while account dialog blocked readiness",
+    "formal_completed": 0,
+    "first_provisioning": "Readiness check only; not a measured first-install duration."
+  },
+  "current_reference": {
+    "record": "android15-runtime-assets-retention-20261204.json",
+    "current_normal_median_ms": 6637.099853515625,
+    "legacy_clean_median_ms": 5847.25,
+    "descriptive_difference_ms": 789.849853515625,
+    "current_plugins": 222,
+    "current_active_voice_entries": 5,
+    "current_voice_preserved": true,
+    "causal_attribution": false,
+    "confounders": [
+      "DSH rc.3 versus rc.5 and runtime/app versions",
+      "Independent fresh UID/data versus existing configured-model profile and history",
+      "211 default plugins versus 222 including extra voice/custom plugins",
+      "Automatic credential onboarding disabled only for clean clone",
+      "Separate sequential runs with possibly different cache/load/thermal conditions"
+    ],
+    "conclusion": "The approximately 0.79-second difference cannot establish Sugar regression or quantify any single plugin."
+  },
+  "archive_limit": {
+    "requested_1114_not_earliest_candidate": true,
+    "earlier_candidate_file": "DSH-Sugar-dsh-0.2.2-rc.3-arm64-debug.apk",
+    "earlier_candidate_sha256": "71c17272c0cbd8059fed95bf3fdc62cacf04f87a7500caa88693aa6a99a8d346",
+    "evidence": "Advisory filesystem mtime precedes dated APK; dated APK adds display_rect and phone/pet guidance. Same rc.3 rootfs/native payloads.",
+    "date_limit": "APK ZIP timestamps normalized to 1981; no trusted embedded build date or exact pre-release Git commit. Earliest candidate only within scanned archive locations.",
+    "first_public_release": {
+      "tag": "v0.1.0",
+      "commit": "fbd3310195f3283a4eccea15118b68547a1381de",
+      "author_date": "2026-11-15T00:30:15+08:00"
+    }
+  },
+  "end_state": {
+    "normal_app_not_overwritten": true,
+    "test_clone_force_stopped": true,
+    "force_stop_source": "Measurement coordinator confirmation after driver completion"
+  },
+  "evidence_sha256": {
+    "clone_payload_verification": "a481bf30f5023f7e329192c83c92619ce334429347391af52546307e982b1012",
+    "clone_build_report": "c15c06e83dcb71ff80f9d9cf512a69e2eab08652d6f7ffc74c7e2f9e8c027d35",
+    "steady_02_plan": "7e057d510d794a2c2b77003cbc76c08adc4ae999d18be1d8c03896172f251ac7",
+    "steady_02_results": "e940ad2d5d0ccba3bfb534427a799275c07b86d91b9bb226037f0362bde76b24",
+    "cancelled_steady_01_results": "b101ce80bf6025f589c7916c64aea658f95e9c9ddf514a46a60c214b0eb2c9eb",
+    "onboarding_setting": "8bc5b1d8301455299384ebf0e0a468ea42bc4f019218d56a66de4289725fd3bb",
+    "archive_and_source_review": "ebc7f799aa0561f25c2546afb41717c63b6c09ba6b6f68ea81d401ae6243dabe"
+  }
+}

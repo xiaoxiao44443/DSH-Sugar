@@ -48,7 +48,7 @@ async function main() {
     text+=bytes.toString('utf8');if(text.length>2*1024*1024)throw Error('Project process frame is too large');
     for(let end;(end=text.indexOf('\n'))>=0;){
       const frame=JSON.parse(text.slice(0,end));text=text.slice(end+1);
-      if(frame.type==='start'){started=true;void pump();}
+      if(frame.type==='start'){started=true;if(spec.stdio.stdin!=='ignore')void pump();}
       else if(frame.type==='data'){
         const dest=frame.name==='stdout'?process.stdout:frame.name==='stderr'?process.stderr:null;
         if(dest&&!dest.write(Buffer.from(frame.data,'base64')))await once(dest,'drain');

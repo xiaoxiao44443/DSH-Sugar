@@ -1,0 +1,1101 @@
+{
+  "schema": 1,
+  "status": "validated_retained",
+  "date": "2026-12-04",
+  "objective": "Measure and reduce Sugar-owned work before Starting DSH WebUI; leave DSH and shipped plugins unchanged.",
+  "candidate": [
+    "Read and validate all execution history on restart, while avoiding retention/sort of terminal records and duplicate syntax scans of already decoded JSON.",
+    "Use file.ensure for explicitly unchanged bundled assets; compare live content and strict metadata, otherwise retain atomic file.write behavior."
+  ],
+  "artifacts": {
+    "sugarInstrumented": {
+      "baselineSha256": "8f0aca4143c09640a492077363624c731ec9a652efa3fa5fdc6a20a4979f933a",
+      "candidateSha256": "34192f41ac7965cee2de170c8691b1c8dae662f16204cac32640bb78e903000b",
+      "assetsUnchanged": true,
+      "addedEntries": [],
+      "removedEntries": [],
+      "changedEntries": [
+        "classes4.dex",
+        "classes5.dex",
+        "classes6.dex",
+        "lib/arm64-v8a/libsucrune_core.so"
+      ]
+    },
+    "sugarNormal": {
+      "baselineSha256": "6c39bd58f549e04650a81998f8a1eaee6bb72b0793eda81dee15ac4509b831c0",
+      "candidateSha256": "895b0576e77be4e49a908d99387694e6ea1ec959723520ecb03dfe2eaf4b5542",
+      "assetsUnchanged": true,
+      "addedEntries": [],
+      "removedEntries": [],
+      "changedEntries": [
+        "classes4.dex",
+        "classes5.dex",
+        "classes6.dex",
+        "lib/arm64-v8a/libsucrune_core.so"
+      ]
+    },
+    "runtime": {
+      "baselineSha256": "aedebae3e7eb955a46e69bfa5bed3411be9c95cfaa1e3ec8f4b2bd494464f0ac",
+      "candidateSha256": "dbc019f0d7865f5ffc7a9bf1412df99de860428e0bffd4430b1ce7f6b924ee66",
+      "assetsUnchanged": true,
+      "addedEntries": [],
+      "removedEntries": [],
+      "changedEntries": [
+        "META-INF/version-control-info.textproto",
+        "classes.dex",
+        "lib/arm64-v8a/libsucrune_core.so",
+        "lib/x86_64/libsucrune_core.so"
+      ]
+    },
+    "coreArm64": {
+      "baseline": "5aec8dc752bb4f7410694650c63f6264fb1d610d907157c2aec735b9748f23fd",
+      "candidate": "860389e6cdf920d5853284deba2b44db1e3770fca60e4e2a638bef680a958b56"
+    },
+    "unchangedNativeLibraries": [
+      "libsucrune_probe.so",
+      "libsucrune_runner.so"
+    ],
+    "dependencyVersion": "DSH 0.2.2-rc.5"
+  },
+  "buildValidation": [
+    {
+      "name": "go_core_host_tests",
+      "status": "passed",
+      "scope": "Windows/amd64 complete Go test-core suite; not Android guest execution.",
+      "evidence": {
+        "artifact": "test-core.log",
+        "sha256": "2afa1c6bf861f327d60e74b09fa90bc9eb66457c1a7a76857517432c5b04970d"
+      }
+    },
+    {
+      "name": "android_runtime",
+      "status": "passed",
+      "scope": "ARM64/x86_64 Go libraries, validation APK, androidTest APK and lint built successfully.",
+      "evidence": {
+        "artifact": "build-runtime-final-test.log",
+        "sha256": "facc5fb4d657e78cdb2731f143918f88de0cc27d14df05714cb7502c4271aefa"
+      }
+    },
+    {
+      "name": "sugar_diagnostic",
+      "status": "passed",
+      "scope": "Temporary trace APK compiled successfully; instrumentation source restored afterward.",
+      "evidence": {
+        "artifact": "build-sugar-diagnostic.log",
+        "sha256": "acf6533602e6074dd3a9ce303d8140ba501a32cbe16c1828267d797be03d4cbb"
+      }
+    },
+    {
+      "name": "sugar_normal",
+      "status": "passed",
+      "scope": "Normal debug APK and lint succeeded; existing connection, plugin filesystem/glob/routing/transport/process and device-routing build checks passed.",
+      "evidence": {
+        "artifact": "build-sugar-normal-fixed.log",
+        "sha256": "f089abaf094bee92287c32bbdbd45528d5ca605eb8251706762c22441d1ab284"
+      }
+    }
+  ],
+  "androidFileEnsure": {
+    "evidence": {
+      "artifact": "file-ensure-fixture-validation.json",
+      "sha256": "da8ffe887aa8fd1790de5ca1236b9415de07b6ba5ec2b6a6ba451cc693aefa02"
+    },
+    "sourceSha256": "d8ac198fec1936067b2f09a313b49317b35993038e46cd3965d301848c40eb3f",
+    "counts": {
+      "expected_cases": 14,
+      "instrumentation_passed": 13,
+      "instrumentation_failed": 1,
+      "classified_fixture_blocked": 1,
+      "all_passed": false,
+      "summary": "13 passed; 1 fixture blocked before hardlink reuse/detach assertion. This is not a 14/14 pass."
+    },
+    "uid": 10422,
+    "euid": 10422,
+    "egid": 10422,
+    "tests": [
+      "Create file and empty file; repeated identical content returns changed=false and preserves inode/mtime.",
+      "Same-size content edits with restored mtime are detected and repaired.",
+      "0644 and 000 permissions are repaired to 0600.",
+      "Managed hardlink markers detach correctly and preserve the other alias with updated refcount.",
+      "Shared-tool markers detach to a private regular file.",
+      "Ordinary symlinks, symlink parents and parent traversal are rejected; fixture sentinels remain unchanged.",
+      "1 MiB content boundary, oversized input rejection and replacing an oversized existing file.",
+      "Invalid base64, workspace root, missing parent, directory and corrupt managed marker errors.",
+      "Original file.write still replaces identical content and does not return changed.",
+      "Denied parent write preserves existing inode/content.",
+      "Two concurrent identical requests publish once: one changed=true and one changed=false.",
+      "Cache SGID 20422 differs from process EGID 10422; repeated ensure safely uses atomic replacement (changed=true), preserving 0600, UID, inherited GID, nlink=1 and content."
+    ],
+    "physicalHardlink": {
+      "status": "fixture_blocked",
+      "errno": "EACCES",
+      "stage": "Os.link before the intended hardlink detach call",
+      "cause": "Unknown; no usable audit evidence, so SELinux causation is not established.",
+      "assertionRetained": true,
+      "androidDetachBehaviorEstablished": false
+    },
+    "cacheGid": 20422,
+    "fixturesRemoved": true,
+    "boundary": "13 passed and 1 original failing fixture; not 14/14. Independent files/cache test roots only; no production runtime data or model calls."
+  },
+  "instrumented": {
+    "status": "complete",
+    "evidence": {
+      "artifact": "measurement/ab-summary.json",
+      "sha256": "f221a6489cf5a288976ba5fe884a1488e3c9f96d5f767b8ee490380950e9305c"
+    },
+    "sequence": [
+      "A1",
+      "B1",
+      "B2",
+      "A2"
+    ],
+    "design": {
+      "warmupsPerBlock": 1,
+      "formalsPerBlock": 2,
+      "formalTotal": 8,
+      "formalPerVariant": 4,
+      "cooldownMs": 20000,
+      "cacheState": "process-cold, filesystem-cache-warm",
+      "exclusion": "Only predeclared index 0 warmups; no outlier, failure or temperature filtering."
+    },
+    "integrity": {
+      "validation": "All four blocks complete; all declared warmups and formals retained; plans, clocks, identities and snapshots validated.",
+      "warnings": [],
+      "pluginRowsUnchanged": 222,
+      "activeVoiceEntriesUnchanged": 5,
+      "driverSha256": "60036693bdffde7e816fa807a6bf76bfdbaac66149a156f178fbae50d7cd079d",
+      "observerSha256": "644f39ffa220214836678b48b056c21ea1934d77558e8384345f65b566042416",
+      "baselineInventorySha256": "fb25d96ed16281955a8a50266ec5699cee4799469d80159c325f1a769330e307"
+    },
+    "values": {
+      "unit": "milliseconds rounded to 0.001",
+      "metricColumns": [
+        "activityToDshStatusMs",
+        "checkLinuxToStartDshMs",
+        "intentToActivityMs",
+        "intentToNativeDrawSubmittedMs",
+        "intentToNavigationMs",
+        "intentToUsableMs",
+        "nativeDrawToDshStatusMs",
+        "navigationToUsableMs",
+        "runtimeEntryToStartDshMs",
+        "startDshToReadyDispatchMs"
+      ],
+      "phaseColumns": [
+        "runtime/orphan_cleanup",
+        "runtime/builtin_plugins",
+        "runtime/guest_scripts"
+      ],
+      "formalRows": [
+        {
+          "sample": "A1:1",
+          "metrics": [
+            580.441,
+            239.696,
+            142,
+            223,
+            5901.5,
+            7127.8,
+            500.081,
+            1226.3,
+            509.294,
+            5172.474
+          ],
+          "phases": [
+            263.994,
+            61.135,
+            124.948
+          ]
+        },
+        {
+          "sample": "A1:2",
+          "metrics": [
+            598.948,
+            241.45,
+            145,
+            228,
+            5936.1,
+            6891.9,
+            516.064,
+            955.8,
+            525.865,
+            5186.672
+          ],
+          "phases": [
+            277.524,
+            63.345,
+            125.89
+          ]
+        },
+        {
+          "sample": "B1:1",
+          "metrics": [
+            550.991,
+            225.525,
+            146,
+            228,
+            6022.3,
+            7183.6,
+            469.06,
+            1161.3,
+            478.418,
+            5317.127
+          ],
+          "phases": [
+            246.376,
+            49.98,
+            110.178
+          ]
+        },
+        {
+          "sample": "B1:2",
+          "metrics": [
+            547.24,
+            226.438,
+            144,
+            227,
+            5697.5,
+            6903.6,
+            464.699,
+            1206.1,
+            474.158,
+            5000.036
+          ],
+          "phases": [
+            241.03,
+            48.425,
+            105.355
+          ]
+        },
+        {
+          "sample": "B2:1",
+          "metrics": [
+            535.654,
+            210.376,
+            151,
+            232,
+            5748.8,
+            6935.3,
+            454.201,
+            1186.5,
+            463.531,
+            5055.991
+          ],
+          "phases": [
+            245.983,
+            48.165,
+            105.439
+          ]
+        },
+        {
+          "sample": "B2:2",
+          "metrics": [
+            557.227,
+            225.376,
+            141,
+            229,
+            5991.3,
+            7157.3,
+            469.363,
+            1166,
+            478.35,
+            5286.785
+          ],
+          "phases": [
+            246.749,
+            48.482,
+            109.32
+          ]
+        },
+        {
+          "sample": "A2:1",
+          "metrics": [
+            609.742,
+            255.494,
+            148,
+            228,
+            5818.3,
+            6968.7,
+            530.082,
+            1150.4,
+            538.963,
+            5052.337
+          ],
+          "phases": [
+            276.822,
+            65.346,
+            137.527
+          ]
+        },
+        {
+          "sample": "A2:2",
+          "metrics": [
+            578.947,
+            239.231,
+            150,
+            234,
+            5776.2,
+            6771.3,
+            494.555,
+            995.1,
+            503.933,
+            5040.289
+          ],
+          "phases": [
+            257.742,
+            60.898,
+            124.306
+          ]
+        }
+      ],
+      "excludedWarmups": [
+        {
+          "sample": "A1:0",
+          "intentToUsableMs": 7507.3
+        },
+        {
+          "sample": "B1:0",
+          "intentToUsableMs": 7062.1
+        },
+        {
+          "sample": "B2:0",
+          "intentToUsableMs": 6474.7
+        },
+        {
+          "sample": "A2:0",
+          "intentToUsableMs": 6933.2
+        }
+      ]
+    },
+    "metricComparison": {
+      "activityToDshStatusMs": {
+        "baselineMedianMs": 589.694,
+        "candidateMedianMs": 549.115,
+        "candidateMinusBaselineMs": -40.579,
+        "baselineRangeMs": [
+          578.947,
+          609.742
+        ],
+        "candidateRangeMs": [
+          535.654,
+          557.227
+        ]
+      },
+      "checkLinuxToStartDshMs": {
+        "baselineMedianMs": 240.573,
+        "candidateMedianMs": 225.451,
+        "candidateMinusBaselineMs": -15.123,
+        "baselineRangeMs": [
+          239.231,
+          255.494
+        ],
+        "candidateRangeMs": [
+          210.376,
+          226.438
+        ]
+      },
+      "intentToActivityMs": {
+        "baselineMedianMs": 146.5,
+        "candidateMedianMs": 145,
+        "candidateMinusBaselineMs": -1.5,
+        "baselineRangeMs": [
+          142,
+          150
+        ],
+        "candidateRangeMs": [
+          141,
+          151
+        ]
+      },
+      "intentToNativeDrawSubmittedMs": {
+        "baselineMedianMs": 228,
+        "candidateMedianMs": 228.5,
+        "candidateMinusBaselineMs": 0.5,
+        "baselineRangeMs": [
+          223,
+          234
+        ],
+        "candidateRangeMs": [
+          227,
+          232
+        ]
+      },
+      "intentToNavigationMs": {
+        "baselineMedianMs": 5859.9,
+        "candidateMedianMs": 5870.05,
+        "candidateMinusBaselineMs": 10.15,
+        "baselineRangeMs": [
+          5776.2,
+          5936.1
+        ],
+        "candidateRangeMs": [
+          5697.5,
+          6022.3
+        ]
+      },
+      "intentToUsableMs": {
+        "baselineMedianMs": 6930.3,
+        "candidateMedianMs": 7046.3,
+        "candidateMinusBaselineMs": 116,
+        "baselineRangeMs": [
+          6771.3,
+          7127.8
+        ],
+        "candidateRangeMs": [
+          6903.6,
+          7183.6
+        ]
+      },
+      "nativeDrawToDshStatusMs": {
+        "baselineMedianMs": 508.072,
+        "candidateMedianMs": 466.88,
+        "candidateMinusBaselineMs": -41.192,
+        "baselineRangeMs": [
+          494.555,
+          530.082
+        ],
+        "candidateRangeMs": [
+          454.201,
+          469.363
+        ]
+      },
+      "navigationToUsableMs": {
+        "baselineMedianMs": 1072.75,
+        "candidateMedianMs": 1176.25,
+        "candidateMinusBaselineMs": 103.5,
+        "baselineRangeMs": [
+          955.8,
+          1226.3
+        ],
+        "candidateRangeMs": [
+          1161.3,
+          1206.1
+        ]
+      },
+      "runtimeEntryToStartDshMs": {
+        "baselineMedianMs": 517.579,
+        "candidateMedianMs": 476.254,
+        "candidateMinusBaselineMs": -41.325,
+        "baselineRangeMs": [
+          503.933,
+          538.963
+        ],
+        "candidateRangeMs": [
+          463.531,
+          478.418
+        ]
+      },
+      "startDshToReadyDispatchMs": {
+        "baselineMedianMs": 5112.406,
+        "candidateMedianMs": 5171.388,
+        "candidateMinusBaselineMs": 58.982,
+        "baselineRangeMs": [
+          5040.289,
+          5186.672
+        ],
+        "candidateRangeMs": [
+          5000.036,
+          5317.127
+        ]
+      }
+    },
+    "phaseComparison": {
+      "runtime/orphan_cleanup": {
+        "baselineMedianMs": 270.408,
+        "candidateMedianMs": 246.179,
+        "candidateMinusBaselineMs": -24.228,
+        "baselineRangeMs": [
+          257.742,
+          277.524
+        ],
+        "candidateRangeMs": [
+          241.03,
+          246.749
+        ]
+      },
+      "runtime/builtin_plugins": {
+        "baselineMedianMs": 62.24,
+        "candidateMedianMs": 48.453,
+        "candidateMinusBaselineMs": -13.787,
+        "baselineRangeMs": [
+          60.898,
+          65.346
+        ],
+        "candidateRangeMs": [
+          48.165,
+          49.98
+        ]
+      },
+      "runtime/guest_scripts": {
+        "baselineMedianMs": 125.419,
+        "candidateMedianMs": 107.379,
+        "candidateMinusBaselineMs": -18.039,
+        "baselineRangeMs": [
+          124.306,
+          137.527
+        ],
+        "candidateRangeMs": [
+          105.355,
+          110.178
+        ]
+      }
+    },
+    "blockOrderCheck": {
+      "B1MinusA1": {
+        "runtimeEntryToStartDshMs": {
+          "baselineMedian": 517.579,
+          "candidateMedian": 476.288,
+          "candidateMinusBaselineMs": -41.292,
+          "percent": -7.978
+        },
+        "intentToUsableMs": {
+          "baselineMedian": 7009.85,
+          "candidateMedian": 7043.6,
+          "candidateMinusBaselineMs": 33.75,
+          "percent": 0.481
+        }
+      },
+      "B2MinusA2": {
+        "runtimeEntryToStartDshMs": {
+          "baselineMedian": 521.448,
+          "candidateMedian": 470.941,
+          "candidateMinusBaselineMs": -50.508,
+          "percent": -9.686
+        },
+        "intentToUsableMs": {
+          "baselineMedian": 6870,
+          "candidateMedian": 7046.3,
+          "candidateMinusBaselineMs": 176.3,
+          "percent": 2.566
+        }
+      }
+    },
+    "conclusion": "Local runtime-entry to Starting DSH WebUI median improved about 41 ms; instrumented total usable-page median did not improve (candidate +116 ms). This combined experiment cannot attribute savings to an individual change.",
+    "boundaries": [
+      "Only predeclared warmup index 0 is excluded from statistics; every warmup remains in blocks.samples. No outlier or temperature filtering.",
+      "Values are process-cold, filesystem-cache-warm measurements. Four formal launches per variant do not establish a broad population confidence interval.",
+      "Local phase statistics use one occurrence per launch; repeated phases remain listed by sample without a misleading combined launch median.",
+      "Do not add nested scopes or separate medians. Temperature snapshots and CPU caps are contextual observations, not causal diagnoses.",
+      "The candidate combines history and static-asset changes; aggregate comparison cannot isolate one feature.",
+      "Instrumented and normal APK results must remain separate; a local phase saving is not automatically a total startup saving."
+    ]
+  },
+  "diagnosticSourceRestoration": {
+    "status": "verified",
+    "evidence": {
+      "artifact": "candidate-diagnostic/last-build-restoration.json",
+      "sha256": "b970a7db08066527f5a01e58a698526e701eaca43280d1a31bc818a6e8282ddb"
+    },
+    "buildReturnCode": 0,
+    "conflicts": [],
+    "files": [
+      {
+        "path": "app/src/main/kotlin/app/dsh/sugar/runtime/SugarPreparePerf.kt",
+        "sha256": null,
+        "restored": true
+      },
+      {
+        "path": "app/src/main/kotlin/app/dsh/sugar/LaunchScreen.kt",
+        "sha256": "13e037ea9538d910c3fff6a1a4fc6fe25139fb9f0dd05f1a72f9a03e939c80be",
+        "restored": true
+      },
+      {
+        "path": "app/src/main/kotlin/app/dsh/sugar/NativeSplashCover.kt",
+        "sha256": "351345ef2307bd67d11b51254c4570300be39b84d687a4b2b533db80e677dccc",
+        "restored": true
+      },
+      {
+        "path": "app/src/main/kotlin/app/dsh/sugar/WorkspaceActivity.kt",
+        "sha256": "54b02057e3f5f100e821ebecaf8fab340165ed2b7973dad865fe45c52767d0e2",
+        "restored": true
+      },
+      {
+        "path": "app/src/main/kotlin/app/dsh/sugar/runtime/RuntimeForegroundService.kt",
+        "sha256": "a869c94bb6479c38db5588971097a32817b571e4d7c8ccdedfad832ac2dcefaa",
+        "restored": true
+      },
+      {
+        "path": "app/src/main/kotlin/app/dsh/sugar/runtime/GuestImage.kt",
+        "sha256": "6e47f7cec037d128caa56630c6454a6ff69e59d32775d706e3408d4f078a4d43",
+        "restored": true
+      },
+      {
+        "path": "app/src/main/kotlin/app/dsh/sugar/runtime/SugarRuntime.kt",
+        "sha256": "294e529c1b20be6186a052d449d67f79d1dd18c0e53dd49cae6953987ad8d775",
+        "restored": true
+      }
+    ]
+  },
+  "normal": {
+    "status": "complete_with_whole_block_retry",
+    "source": "E:\\project\\some-idea\\.tmp\\startup-prepare-optimization-20261204\\measurement\\normal-ab-summary.json",
+    "sourceSha256": "e474976c0c6b87dc390c659fd2dcb17245d2d377b8debb4b35052146576e7905",
+    "sequence": [
+      "A1",
+      "B1",
+      "B2",
+      "A2"
+    ],
+    "warnings": [
+      "A2_original_failed_and_whole_block_retried; original_attempt_excluded_from_formal_statistics"
+    ],
+    "variants": {
+      "A": {
+        "apkSha256": "6c39bd58f549e04650a81998f8a1eaee6bb72b0793eda81dee15ac4509b831c0",
+        "formalCount": 4,
+        "metrics": {
+          "intentToNavigationMs": {
+            "count": 4,
+            "missing": 0,
+            "values": [
+              5813.699951171875,
+              5889.300048828125,
+              5909.89990234375,
+              6234.800048828125
+            ],
+            "min": 5813.699951171875,
+            "max": 6234.800048828125,
+            "range": 421.10009765625,
+            "median": 5899.5999755859375,
+            "mean": 5961.924987792969
+          },
+          "intentToUsableMs": {
+            "count": 4,
+            "missing": 0,
+            "values": [
+              6868.800048828125,
+              7031.900146484375,
+              7113.5,
+              7409.10009765625
+            ],
+            "min": 6868.800048828125,
+            "max": 7409.10009765625,
+            "range": 540.300048828125,
+            "median": 7072.7000732421875,
+            "mean": 7105.8250732421875
+          },
+          "navigationToUsableMs": {
+            "count": 4,
+            "missing": 0,
+            "values": [
+              1055.10009765625,
+              1142.60009765625,
+              1203.60009765625,
+              1174.300048828125
+            ],
+            "min": 1055.10009765625,
+            "max": 1203.60009765625,
+            "range": 148.5,
+            "median": 1158.4500732421875,
+            "mean": 1143.9000854492188
+          }
+        },
+        "phases": {}
+      },
+      "B": {
+        "apkSha256": "895b0576e77be4e49a908d99387694e6ea1ec959723520ecb03dfe2eaf4b5542",
+        "formalCount": 4,
+        "metrics": {
+          "intentToNavigationMs": {
+            "count": 4,
+            "missing": 0,
+            "values": [
+              5965.300048828125,
+              6070.60009765625,
+              6117.5,
+              6068.60009765625
+            ],
+            "min": 5965.300048828125,
+            "max": 6117.5,
+            "range": 152.199951171875,
+            "median": 6069.60009765625,
+            "mean": 6055.500061035156
+          },
+          "intentToUsableMs": {
+            "count": 4,
+            "missing": 0,
+            "values": [
+              6941.300048828125,
+              7205.7001953125,
+              7113.5,
+              7063.900146484375
+            ],
+            "min": 6941.300048828125,
+            "max": 7205.7001953125,
+            "range": 264.400146484375,
+            "median": 7088.7000732421875,
+            "mean": 7081.10009765625
+          },
+          "navigationToUsableMs": {
+            "count": 4,
+            "missing": 0,
+            "values": [
+              976,
+              1135.10009765625,
+              996,
+              995.300048828125
+            ],
+            "min": 976,
+            "max": 1135.10009765625,
+            "range": 159.10009765625,
+            "median": 995.6500244140625,
+            "mean": 1025.6000366210938
+          }
+        },
+        "phases": {}
+      }
+    },
+    "comparison": {
+      "metrics": {
+        "intentToNavigationMs": {
+          "baselineMedian": 5899.5999755859375,
+          "candidateMedian": 6069.60009765625,
+          "candidateMinusBaselineMs": 170.0001220703125,
+          "percent": 2.881553372666227
+        },
+        "intentToUsableMs": {
+          "baselineMedian": 7072.7000732421875,
+          "candidateMedian": 7088.7000732421875,
+          "candidateMinusBaselineMs": 16,
+          "percent": 0.2262219496700001
+        },
+        "navigationToUsableMs": {
+          "baselineMedian": 1158.4500732421875,
+          "candidateMedian": 995.6500244140625,
+          "candidateMinusBaselineMs": -162.800048828125,
+          "percent": -14.053264149096371
+        }
+      },
+      "phases": {},
+      "blockPairs": {
+        "B1MinusA1": {
+          "intentToNavigationMs": {
+            "baselineMedian": 5851.5,
+            "candidateMedian": 6017.9500732421875,
+            "candidateMinusBaselineMs": 166.4500732421875,
+            "percent": 2.844571020117705
+          },
+          "intentToUsableMs": {
+            "baselineMedian": 6950.35009765625,
+            "candidateMedian": 7073.5001220703125,
+            "candidateMinusBaselineMs": 123.1500244140625,
+            "percent": 1.7718535423933583
+          },
+          "navigationToUsableMs": {
+            "baselineMedian": 1098.85009765625,
+            "candidateMedian": 1055.550048828125,
+            "candidateMinusBaselineMs": -43.300048828125,
+            "percent": -3.9404873258400004
+          }
+        },
+        "B2MinusA2": {
+          "intentToNavigationMs": {
+            "baselineMedian": 6072.3499755859375,
+            "candidateMedian": 6093.050048828125,
+            "candidateMinusBaselineMs": 20.7000732421875,
+            "percent": 0.34089064901418326
+          },
+          "intentToUsableMs": {
+            "baselineMedian": 7261.300048828125,
+            "candidateMedian": 7088.7000732421875,
+            "candidateMinusBaselineMs": -172.5999755859375,
+            "percent": -2.376984485220285
+          },
+          "navigationToUsableMs": {
+            "baselineMedian": 1188.9500732421875,
+            "candidateMedian": 995.6500244140625,
+            "candidateMinusBaselineMs": -193.300048828125,
+            "percent": -16.258045916176165
+          }
+        }
+      }
+    },
+    "samples": [
+      {
+        "block": "A1",
+        "rows": [
+          {
+            "index": 0,
+            "warm": true,
+            "epoch": 1796335488446,
+            "metrics": {
+              "intentToNavigationMs": 5913.300048828125,
+              "intentToUsableMs": 7079.60009765625,
+              "navigationToUsableMs": 1166.300048828125
+            },
+            "inventorySha256": "fb25d96ed16281955a8a50266ec5699cee4799469d80159c325f1a769330e307"
+          },
+          {
+            "index": 1,
+            "warm": false,
+            "epoch": 1796335525144,
+            "metrics": {
+              "intentToNavigationMs": 5813.699951171875,
+              "intentToUsableMs": 6868.800048828125,
+              "navigationToUsableMs": 1055.10009765625
+            },
+            "inventorySha256": "fb25d96ed16281955a8a50266ec5699cee4799469d80159c325f1a769330e307"
+          },
+          {
+            "index": 2,
+            "warm": false,
+            "epoch": 1796335561526,
+            "metrics": {
+              "intentToNavigationMs": 5889.300048828125,
+              "intentToUsableMs": 7031.900146484375,
+              "navigationToUsableMs": 1142.60009765625
+            },
+            "inventorySha256": "fb25d96ed16281955a8a50266ec5699cee4799469d80159c325f1a769330e307"
+          }
+        ]
+      },
+      {
+        "block": "B1",
+        "rows": [
+          {
+            "index": 0,
+            "warm": true,
+            "epoch": 1796335640463,
+            "metrics": {
+              "intentToNavigationMs": 5758.89990234375,
+              "intentToUsableMs": 6886.39990234375,
+              "navigationToUsableMs": 1127.5
+            },
+            "inventorySha256": "fb25d96ed16281955a8a50266ec5699cee4799469d80159c325f1a769330e307"
+          },
+          {
+            "index": 1,
+            "warm": false,
+            "epoch": 1796335676917,
+            "metrics": {
+              "intentToNavigationMs": 5965.300048828125,
+              "intentToUsableMs": 6941.300048828125,
+              "navigationToUsableMs": 976
+            },
+            "inventorySha256": "fb25d96ed16281955a8a50266ec5699cee4799469d80159c325f1a769330e307"
+          },
+          {
+            "index": 2,
+            "warm": false,
+            "epoch": 1796335713491,
+            "metrics": {
+              "intentToNavigationMs": 6070.60009765625,
+              "intentToUsableMs": 7205.7001953125,
+              "navigationToUsableMs": 1135.10009765625
+            },
+            "inventorySha256": "fb25d96ed16281955a8a50266ec5699cee4799469d80159c325f1a769330e307"
+          }
+        ]
+      },
+      {
+        "block": "B2",
+        "rows": [
+          {
+            "index": 0,
+            "warm": true,
+            "epoch": 1796335782431,
+            "metrics": {
+              "intentToNavigationMs": 6006.39990234375,
+              "intentToUsableMs": 6978,
+              "navigationToUsableMs": 971.60009765625
+            },
+            "inventorySha256": "fb25d96ed16281955a8a50266ec5699cee4799469d80159c325f1a769330e307"
+          },
+          {
+            "index": 1,
+            "warm": false,
+            "epoch": 1796335818992,
+            "metrics": {
+              "intentToNavigationMs": 6117.5,
+              "intentToUsableMs": 7113.5,
+              "navigationToUsableMs": 996
+            },
+            "inventorySha256": "fb25d96ed16281955a8a50266ec5699cee4799469d80159c325f1a769330e307"
+          },
+          {
+            "index": 2,
+            "warm": false,
+            "epoch": 1796335855552,
+            "metrics": {
+              "intentToNavigationMs": 6068.60009765625,
+              "intentToUsableMs": 7063.900146484375,
+              "navigationToUsableMs": 995.300048828125
+            },
+            "inventorySha256": "fb25d96ed16281955a8a50266ec5699cee4799469d80159c325f1a769330e307"
+          }
+        ]
+      },
+      {
+        "block": "A2",
+        "rows": [
+          {
+            "index": 0,
+            "warm": true,
+            "epoch": 1796336441690,
+            "metrics": {
+              "intentToNavigationMs": 5918.10009765625,
+              "intentToUsableMs": 7137.800048828125,
+              "navigationToUsableMs": 1219.699951171875
+            },
+            "inventorySha256": "fb25d96ed16281955a8a50266ec5699cee4799469d80159c325f1a769330e307"
+          },
+          {
+            "index": 1,
+            "warm": false,
+            "epoch": 1796336477504,
+            "metrics": {
+              "intentToNavigationMs": 5909.89990234375,
+              "intentToUsableMs": 7113.5,
+              "navigationToUsableMs": 1203.60009765625
+            },
+            "inventorySha256": "fb25d96ed16281955a8a50266ec5699cee4799469d80159c325f1a769330e307"
+          },
+          {
+            "index": 2,
+            "warm": false,
+            "epoch": 1796336514097,
+            "metrics": {
+              "intentToNavigationMs": 6234.800048828125,
+              "intentToUsableMs": 7409.10009765625,
+              "navigationToUsableMs": 1174.300048828125
+            },
+            "inventorySha256": "fb25d96ed16281955a8a50266ec5699cee4799469d80159c325f1a769330e307"
+          }
+        ]
+      }
+    ],
+    "retryAudit": {
+      "kind": "explicit_whole_A2_block_retry",
+      "originalDirectory": "E:\\project\\some-idea\\.tmp\\startup-prepare-optimization-20261204\\measurement\\normal-A2",
+      "retryDirectory": "E:\\project\\some-idea\\.tmp\\startup-prepare-optimization-20261204\\measurement\\normal-A2-retry",
+      "originalPlanFileSha256": "c179a0191a47b1fe6f74b4d6bfaa50ec0f82a0fb016d98ddd7840215edb78c1e",
+      "originalResultsFileSha256": "c3a1c293d763e5d615fb1cbd83821035a2c4e36e08b9757576fce6699f618036",
+      "originalStartedAt": "2026-12-03T22:11:48.216Z",
+      "originalCleanupAt": "2026-12-03T22:13:25.123Z",
+      "originalFinishedAt": "2026-12-03T22:13:25.124Z",
+      "retryStartedAt": "2026-12-03T22:20:14.898Z",
+      "originalFailureRows": [
+        {
+          "at": "2026-12-03T22:13:22.947Z",
+          "block": "A2",
+          "type": "sample_failure",
+          "index": 1,
+          "warm": false,
+          "stage": "inventory",
+          "reason": "external_operation_failed",
+          "pid": 17255,
+          "epoch": 1796335971490,
+          "ui": {
+            "firstSample": 1796335977520.1,
+            "firstEditor": 1796335978390.4001,
+            "firstUncovered": 1796335978612.2002,
+            "timeOrigin": 1796335977452.1,
+            "lastUnusableWallMs": 1796335978576.5,
+            "sampleCount": 13,
+            "alreadyPresent": false,
+            "firstSampleState": {
+              "realPage": true,
+              "hidden": false,
+              "editor": false,
+              "uncovered": false,
+              "spinner": false,
+              "moduleLoader": true,
+              "workspaceHook": false,
+              "usable": false
+            },
+            "navigation": {
+              "startTime": 0,
+              "responseStart": 11,
+              "responseEnd": 12.300000071525574
+            },
+            "usableWallMs": 1796335978612.2002,
+            "readinessWindowMs": 35.7001953125
+          },
+          "trace": null,
+          "missing": null
+        }
+      ],
+      "originalObservedAttempts": [
+        {
+          "type": "sample",
+          "index": 0,
+          "warm": true,
+          "pid": 15716,
+          "epoch": 1796335934759,
+          "stage": null,
+          "reason": null,
+          "observedUi": {
+            "intentToNavigationMs": 6269.199951171875,
+            "intentToUsableMs": 7245.89990234375,
+            "navigationToUsableMs": 976.699951171875,
+            "readinessWindowMs": 35.300048828125
+          },
+          "usedInFormalStatistics": false
+        },
+        {
+          "type": "sample_failure",
+          "index": 1,
+          "warm": false,
+          "pid": 17255,
+          "epoch": 1796335971490,
+          "stage": "inventory",
+          "reason": "external_operation_failed",
+          "observedUi": {
+            "intentToNavigationMs": 5962.10009765625,
+            "intentToUsableMs": 7122.2001953125,
+            "navigationToUsableMs": 1160.10009765625,
+            "readinessWindowMs": 35.7001953125
+          },
+          "usedInFormalStatistics": false
+        }
+      ],
+      "originalCleanupRow": {
+        "at": "2026-12-03T22:13:25.123Z",
+        "block": "A2",
+        "type": "app_left_running",
+        "pid": 17255,
+        "apkSha256": "6c39bd58f549e04650a81998f8a1eaee6bb72b0793eda81dee15ac4509b831c0",
+        "inventory": {
+          "count": 222,
+          "sha256": "fb25d96ed16281955a8a50266ec5699cee4799469d80159c325f1a769330e307",
+          "voiceActive": true
+        }
+      },
+      "exclusion": "The entire original failed A2 attempt is retained as evidence and excluded from formal statistics, including its already-observed failed UI time. The retry repeats one warmup and both formal launches; no individual sample is replaced according to its speed."
+    },
+    "conclusion": "Total startup is effectively unchanged: +16 ms median, overlapping ranges and opposite block-pair direction. No proven end-to-end benefit or regression. Retain for the measured local saving and reduced publication work; do not claim seconds saved."
+  },
+  "finalInstall": {
+    "status": "complete",
+    "at": "2026-12-03T22:22:55.029Z",
+    "normalApkSha256": "895b0576e77be4e49a908d99387694e6ea1ec959723520ecb03dfe2eaf4b5542",
+    "pid": 3030,
+    "uiReady": true,
+    "pluginCount": 222,
+    "inventoryRestored": true,
+    "voiceActive": true,
+    "temporaryProbeDirectoriesRemaining": 0,
+    "receiptSha256": "260aa5580c1f01a5a321258851a122b50f12038c0fe334653024f9d8ef24a4eb",
+    "diagnosticClassPresent": false
+  },
+  "oldVideo": {
+    "status": "observational_only",
+    "visibleArtworkToWebuiSeconds": {
+      "new": 0.667099,
+      "old": 0.067044
+    },
+    "displayedCheckingLinuxSeconds": {
+      "new": 0.33355,
+      "old": 0.067044
+    },
+    "conclusion": "Different app/DSH versions, timing endpoints, recording FPS, history, configuration and device state prevent a same-version causal comparison. Displayed status dwell is not backend duration; the new short clip does not capture page readiness."
+  },
+  "retention": "All formal/warmup rows and the original failed A2 are retained in source evidence. No speed-based filtering. Compact permanent record only; no user data or history removed.",
+  "decision": {
+    "history": "retain; full validation/recovery order preserved; local median -24.2283855 ms",
+    "ensure": "retain; live comparison and conservative fallback; local asset work reduced",
+    "totalStartupClaim": "none",
+    "remainingHypothesis": "Base64/JSON/JNI content marshaling may dominate remaining static refresh; not yet isolated."
+  }
+}

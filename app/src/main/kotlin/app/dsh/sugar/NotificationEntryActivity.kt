@@ -3,6 +3,7 @@ package app.dsh.sugar
 import android.Manifest
 import android.app.Activity
 import android.app.ActivityManager
+import android.app.ActivityOptions
 import android.app.Notification
 import android.app.NotificationManager
 import android.content.Context
@@ -30,7 +31,11 @@ class NotificationEntryActivity : Activity() {
             if (session != null) prefs.edit().remove(SESSION).apply()
             val open = Intent(this, WorkspaceActivity::class.java).setAction(intent.action).setData(intent.data)
             if (intent.hasCategory(Intent.CATEGORY_LAUNCHER)) open.addCategory(Intent.CATEGORY_LAUNCHER)
-            startActivity(open)
+            if (launcher) {
+                // The invisible entry is routing, not another page to slide through.
+                open.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION)
+                startActivity(open, ActivityOptions.makeCustomAnimation(this, 0, 0).toBundle())
+            } else startActivity(open)
         }
         finish()
     }

@@ -3,11 +3,9 @@ package app.dsh.sugar
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Context
-import android.content.res.ColorStateList
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Insets
-import android.view.Gravity
 import android.view.View
 import android.webkit.JavascriptInterface
 import android.webkit.RenderProcessGoneDetail
@@ -15,11 +13,7 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import android.widget.Button
 import android.widget.FrameLayout
-import android.widget.LinearLayout
-import android.widget.ProgressBar
-import android.widget.TextView
 import app.dsh.sugar.shared.LaunchState
 import org.json.JSONObject
 import java.io.IOException
@@ -36,13 +30,7 @@ internal class LaunchScreen(
     val paper get() = Color.parseColor(settings.backgroundColor)
     private val ink get() = if (Color.luminance(paper) > .179f) Color.BLACK else Color.WHITE
     private var safe = Insets.NONE
-    private val fallback = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER }
-    private val label = TextView(context).apply {
-        gravity = Gravity.CENTER
-        textSize = 16f
-        accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
-    }
-    private val progress = ProgressBar(context, null, android.R.attr.progressBarStyleHorizontal).apply { isIndeterminate = true }
+    private val fallback = NativeSplashCover(context)
     private var failureView: LaunchFailureView? = null
     private var foregroundActive = true
     private var document: WebView? = null
@@ -53,8 +41,8 @@ internal class LaunchScreen(
     private var failed = false
     private var message = ""
     private var percent: Int? = null
+    private var coverRevision = 0L
     private var awaitingFirstFrame = true
-    private var nativeOnly = false
     private val imageTimeout = Runnable { if (!painted && !ended) useNativeCover() }
     private val deadline = Runnable { exitCover() }
     private val readyExit = Runnable { if (ready && !ended && !ending) exitCover() }
@@ -63,8 +51,6 @@ internal class LaunchScreen(
 
     init {
         isClickable = true
-        fallback.addView(label, LinearLayout.LayoutParams(-1, -2))
-        fallback.addView(progress, LinearLayout.LayoutParams(dp(100), dp(4)).apply { topMargin = dp(12) })
         addView(fallback, LayoutParams(-1, -1))
     }
 
@@ -76,43 +62,45 @@ internal class LaunchScreen(
         ready = false
         failed = false
         awaitingFirstFrame = true
-        nativeOnly = false
         message = context.sugarString(R.string.sugar_launching)
         percent = null
         visibility = VISIBLE
-        fallback.setBackgroundColor(paper)
-        label.setTextColor(ink)
-        progress.indeterminateTintList = ColorStateList.valueOf(ink)
-        progress.progressTintList = progress.indeterminateTintList
+        fallback.configure(settings)
         renderFallback()
-        // Let the Activity dispatch the runtime launch before initializing Chromium.
-        post { if (!ended && !ending && document == null && !activity.isDestroyed) createDocument() }
     }
 
     override fun dispatchDraw(canvas: Canvas) {
         super.dispatchDraw(canvas)
-        if (!ended && awaitingFirstFrame && (painted || nativeOnly)) {
+        if (!ended && awaitingFirstFrame) {
             awaitingFirstFrame = false
             if (settings.durationMs > 0) postDelayed(deadline, settings.durationMs.toLong())
             else if (ready) postOnAnimation(readyExit)
+            // Draw the native artwork and copy before Chromium can hold up the UI thread.
+            // The WebView later takes over the same layout for animated images and exits.
+            post { if (!ended && !ending && document == null && !activity.isDestroyed) createDocument() }
         }
     }
 
     fun updateInsets(insets: Insets) {
+        if (safe != insets) ++coverRevision
         safe = insets
-        fallback.setPadding(dp(16) + safe.left, safe.top, dp(16) + safe.right, safe.bottom)
+        fallback.updateInsets(safe)
         failureView?.setPadding(dp(16) + safe.left, safe.top, dp(16) + safe.right, safe.bottom)
         if (painted) applyInsets()
     }
 
-    private fun applyInsets() {
+    private fun insetScript(): String {
         val px = listOf(safe.top, safe.right, safe.bottom, safe.left).joinToString(" ") {
             "${it / resources.displayMetrics.density}px"
         }
-        document?.evaluateJavascript("page.style.setProperty('--safe',${JSONObject.quote(px)})", null)
+        return "page.style.setProperty('--safe',${JSONObject.quote(px)})"
     }
 
+    private fun applyInsets() { document?.evaluateJavascript(insetScript(), null) }
+
     fun update(state: LaunchState) {
+        val previousMessage = message
+        val previousPercent = percent
         val alreadyFailed = failed
         ready = state is LaunchState.Ready
         failed = state is LaunchState.Failed
@@ -123,6 +111,7 @@ internal class LaunchScreen(
             is LaunchState.Ready -> context.sugarString(R.string.splash_ready)
         }
         percent = if (ready) 100 else STAGE_PERCENT.find(message)?.groupValues?.get(1)?.toInt()?.coerceIn(0, 100)
+        if (message != previousMessage || percent != previousPercent) ++coverRevision
         if (failed) {
             if (!alreadyFailed) dispose()
             visibility = VISIBLE
@@ -147,16 +136,15 @@ internal class LaunchScreen(
 
     private fun renderFallback() {
         fallback.visibility = if (failed || (painted && !ending) || (ready && (ending || ended))) GONE else VISIBLE
-        label.text = if (ended || ending || failed) message else settings.loadingText
-        label.visibility = if (label.text.isNotEmpty()) VISIBLE else GONE
-        progress.isIndeterminate = percent == null
-        percent?.let { progress.progress = it }
-        progress.visibility = if (!failed && (ended || ending || settings.showProgress)) VISIBLE else GONE
+        // A timed-out cover leaves the existing plain loader underneath. Keep native
+        // artwork intact when it is itself fading out before the WebView is ready.
+        fallback.showArtwork(!ended && (!ending || !painted))
+        fallback.updateStage(message, percent)
     }
 
-    private fun updateStage() {
-        document?.evaluateJavascript("updateStage(${JSONObject.quote(message)},$percent)", null)
-    }
+    private fun stageScript() = "updateStage(${JSONObject.quote(message)},$percent)"
+
+    private fun updateStage() { document?.evaluateJavascript(stageScript(), null) }
 
     private fun openWorkspace() {
         if (visibility == GONE) return
@@ -200,7 +188,7 @@ internal class LaunchScreen(
             document?.evaluateJavascript("exitSplash()", null)
             postDelayed(guard, 650) // A backgrounded renderer may stop delivering animation callbacks.
         } else if (!painted && ready && animateExit()) {
-            // If artwork couldn't be rendered, dissolve the native loading layer.
+            // The native first-frame cover can also finish before Chromium is ready.
             fallback.visibility = VISIBLE
             fallback.animate().alpha(0f).setDuration(230).withEndAction { finishExit() }.start()
         } else finishExit()
@@ -238,9 +226,37 @@ internal class LaunchScreen(
         removeCallbacks(imageTimeout)
         document?.let { document = null; removeView(it); it.destroy() }
         painted = false
-        nativeOnly = true
         renderFallback()
         invalidate()
+    }
+
+    /** Do not replace the native cover with a frame containing an obsolete stage or safe area. */
+    private fun commitDocument(cover: WebView) {
+        fun current() = document === cover && !painted && !ended && !ending
+        if (!current()) return
+        val revision = coverRevision
+        cover.evaluateJavascript("${insetScript()};${stageScript()}") {
+            if (!current()) return@evaluateJavascript
+            if (revision != coverRevision) {
+                commitDocument(cover)
+                return@evaluateJavascript
+            }
+            cover.postVisualStateCallback(revision, object : WebView.VisualStateCallback() {
+                override fun onComplete(requestId: Long) {
+                    if (!current()) return
+                    if (revision != coverRevision) {
+                        commitDocument(cover)
+                        return
+                    }
+                    // The existing image timeout and normal cover exit bound this handoff.
+                    removeCallbacks(imageTimeout)
+                    painted = true
+                    cover.alpha = 1f
+                    renderFallback()
+                    invalidate()
+                }
+            })
+        }
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -252,6 +268,7 @@ internal class LaunchScreen(
         cover.setBackgroundColor(Color.TRANSPARENT)
         cover.alpha = 0f
         cover.settings.apply {
+            textZoom = fallback.textZoom
             javaScriptEnabled = true
             allowContentAccess = false
             allowFileAccess = false
@@ -260,23 +277,7 @@ internal class LaunchScreen(
         val image = SplashSettings.customImage(context)
         val config = settings.json().put("language", SugarLanguage.read(context)).put("custom", image != null).put("reducedMotion", reducedMotion())
         cover.addJavascriptInterface(object {
-            @JavascriptInterface fun painted() { post {
-                if (document === cover && !ended && !ending) {
-                    applyInsets()
-                    updateStage()
-                    // An image load event can precede its first composited frame, especially for APNG.
-                    cover.postVisualStateCallback(0L, object : WebView.VisualStateCallback() {
-                        override fun onComplete(requestId: Long) {
-                            if (document !== cover || ended || ending) return
-                            removeCallbacks(imageTimeout)
-                            painted = true
-                            cover.alpha = 1f
-                            renderFallback()
-                            invalidate()
-                        }
-                    })
-                }
-            } }
+            @JavascriptInterface fun painted() { post { commitDocument(cover) } }
             @JavascriptInterface fun dismissed() { post { if (document === cover) finishExit() } }
         }, "SugarLaunch")
         // All resources, including custom media, are served as typed streams at fixed URLs.

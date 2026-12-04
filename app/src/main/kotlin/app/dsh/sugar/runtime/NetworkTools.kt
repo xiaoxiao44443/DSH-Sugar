@@ -31,8 +31,15 @@ internal object NetworkTools {
         }
         val version = bundle.version + baseImage
         val receipt = metadata.resolve("sugar-network-tools.json")
-        val previous = if (Files.isRegularFile(receipt, NOFOLLOW_LINKS)) JSONObject(receipt.toFile().readText()) else JSONObject()
-        if (previous.optString("version") == version) return
+        val receiptBytes = if (Files.isRegularFile(receipt, NOFOLLOW_LINKS)) receipt.toFile().readBytes() else null
+        // Recheck the complete receipt bytes on every start. Only an unchanged,
+        // previously parsed receipt can reuse the disposable validation index.
+        if (receiptBytes != null && NetworkToolsReceiptIndex.matches(receipt, version, receiptBytes)) return
+        val previous = if (receiptBytes != null) JSONObject(String(receiptBytes, Charsets.UTF_8)) else JSONObject()
+        if (previous.optString("version") == version) {
+            if (receiptBytes != null) NetworkToolsReceiptIndex.remember(receipt, version, receiptBytes)
+            return
+        }
         check(client.getEnvironment(env).getString("state") != "running") { "请在沙箱停止后更新网络工具。" }
         val installed = JSONObject()
         val old = previous.optJSONObject("installed")
@@ -76,7 +83,9 @@ internal object NetworkTools {
             }
         }
         val pending = metadata.resolve("sugar-network-tools.tmp")
-        Files.write(pending, JSONObject().put("version", version).put("installed", installed).toString().toByteArray())
+        val record = JSONObject().put("version", version).put("installed", installed).toString().toByteArray()
+        Files.write(pending, record)
         Files.move(pending, receipt, ATOMIC_MOVE, REPLACE_EXISTING)
+        NetworkToolsReceiptIndex.remember(receipt, version, record)
     }
 }

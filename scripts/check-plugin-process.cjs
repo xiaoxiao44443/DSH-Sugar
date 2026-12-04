@@ -26,6 +26,45 @@ async function main(){
   await check('missing and read-only workspace rejected',()=>{current=undefined;assert.throws(()=>proc.spawn(process.execPath,[]),{code:'EACCES'});current={...endpoint,writable:false};assert.throws(()=>proc.spawn(process.execPath,[]),{code:'EACCES'});current=endpoint;});
   await check('global programs retain a background execution channel',async()=>{current=undefined;const globalProc=require(path.join(assets,'plugin-process.cjs')).create({current:()=>current,globalEndpoint:()=>({...endpoint,global:true})});const value=await promisify(globalProc.execFile)(process.execPath,['-e','process.stdout.write("global")']);assert.equal(value.stdout,'global');assert.throws(()=>globalProc.spawn(process.execPath,[],{cwd:'/workspace'}),{code:'EACCES'});current=endpoint;});
   await check('ignored stdin keeps the public Node interface',async()=>{const child=proc.spawn(process.execPath,['-e',''],{stdio:'ignore'});assert.equal(child.stdin,null);assert.equal((await once(child,'close'))[0],0);});
+  await check('ignored stdin reaches native null device and EOF',async()=>{
+    const script='const fs=require("node:fs");const kind=fs.fstatSync(0).isCharacterDevice();let n=0;process.stdin.on("data",b=>n+=b.length);process.stdin.on("end",()=>process.stdout.write(JSON.stringify({kind,n})));';
+    const options={stdio:['ignore','pipe','pipe'],encoding:'utf8'};
+    const expected=require('node:child_process').spawnSync(process.execPath,['-e',script],options);
+    const child=proc.spawn(process.execPath,['-e',script],options);const output=[];child.stdout.on('data',b=>output.push(b));
+    assert.equal(child.stdin,null);assert.equal(child.stdio[0],null);assert.equal((await once(child,'close'))[0],0);
+    assert.equal(Buffer.concat(output).toString(),expected.stdout);
+  });
+  await check('ignored sync stdin discards one MiB input without carrier EOF error',()=>{
+    const args=['-e','let n=0;process.stdin.on("data",b=>n+=b.length);process.stdin.on("end",()=>process.stdout.write(String(n)))'];
+    const options={stdio:['ignore','pipe','pipe'],input:Buffer.alloc(1048576,173),encoding:'utf8'};
+    const expected=require('node:child_process').spawnSync(process.execPath,args,options),actual=proc.spawnSync(process.execPath,args,options);
+    assert.equal(actual.error,undefined);assert.equal(actual.status,expected.status);assert.equal(actual.stdout,expected.stdout);assert.equal(actual.stdout,'0');
+    assert.equal(proc.execFileSync(process.execPath,args,options),expected.stdout);
+  });
+  await check('ignored sync stdin keeps invalid input validation',()=>{
+    for(const api of [proc,require('node:child_process')]){
+      assert.throws(()=>api.spawnSync(process.execPath,['-e',''],{stdio:'ignore',input:123}),TypeError);
+      assert.throws(()=>api.execFileSync(process.execPath,['-e',''],{stdio:'ignore',input:123}),TypeError);
+    }
+  });
+  await check('execFile continues capturing output when stdio option is ignored',async()=>{
+    const args=['-e','process.stdout.write("out");process.stderr.write("err")'],options={stdio:'ignore'};
+    assert.deepEqual(await promisify(proc.execFile)(process.execPath,args,options),await promisify(require('node:child_process').execFile)(process.execPath,args,options));
+  });
+  await check('ordinary one MiB pipe input remains lossless',()=>{
+    const input=Buffer.alloc(1048576,173),result=proc.spawnSync(process.execPath,['-e','process.stdin.pipe(process.stdout)'],{input,maxBuffer:2097152});
+    assert.equal(result.error,undefined);assert.equal(result.status,0);assert.deepEqual(result.stdout,input);
+  });
+  await check('ignored stdin retains native spawn exit close order',async()=>{
+    async function events(api){const child=api.spawn(process.execPath,['-e','setTimeout(()=>{},20)'],{stdio:'ignore'});const values=[];
+      for(const type of ['spawn','exit','close'])child.on(type,()=>values.push(type));await once(child,'close');return values;}
+    assert.deepEqual(await events(proc),await events(require('node:child_process')));
+  });
+  await check('ignored stdin abort emits one error and closes',async()=>{
+    const controller=new AbortController(),child=proc.spawn(process.execPath,['-e','setInterval(()=>{},1000)'],{stdio:'ignore',signal:controller.signal});let count=0;
+    assert.equal(child.stdin,null);const closed=new Promise(resolve=>child.once('close',resolve));child.on('error',error=>{assert.equal(error.name,'AbortError');count++;});
+    setTimeout(()=>controller.abort(),250);await closed;assert.equal(count,1);
+  });
   await check('fd and unsupported options fail closed',()=>{assert.throws(()=>proc.spawn(process.execPath,[],{detached:true}),{code:'ENOTSUP'});assert.throws(()=>new proc.ChildProcess(),{code:'ENOTSUP'});});
  }finally{await transport.close();server.postMessage('close');await once(server,'exit');}
  console.log(JSON.stringify({passed:results.filter(r=>r.ok).length,total:results.length,failures:results.filter(r=>!r.ok)},null,2));

@@ -1,0 +1,71 @@
+// Deploy only Sugar's fixed runtime support files. Their build-time content
+// manifest changes for same-versionCode development installs as well as releases.
+def runtimeAssetsDir = layout.buildDirectory.dir('generated/runtimeAssets')
+def runtimeSources = file('src/main/assets/guest')
+def runtimeRecipes = new TreeMap<String, List<String>>()
+def clientScripts = [
+    'dsh-sugar-workspace': ['picker.js', 'workspace-ui.js', 'client.js'],
+    'dsh-sugar-file-actions': ['client.js'],
+    'dsh-sugar-navigation': ['client.js'],
+    'dsh-sugar-notifications': [],
+    'dsh-sugar-adb': [],
+    'dsh-sugar-mobile-use': ['client.js'],
+]
+def joinedClients = [] as Set
+clientScripts.each { plugin, clients ->
+    def hostFiles = plugin == 'dsh-sugar-notifications' ? ['package.json', 'index.js', 'pet-replies.js', 'pet-voice.js'] :
+        plugin == 'dsh-sugar-adb' ? ['package.json', 'index.js', 'root-permissions.js'] : ['package.json', 'index.js']
+    hostFiles.each { name -> runtimeRecipes["/opt/sugar/$plugin/$name".toString()] = ["$plugin/$name".toString()] }
+    if (plugin == 'dsh-sugar-mobile-use') runtimeRecipes['/opt/sugar/dsh-sugar-mobile-use/guide.md'] = ['mobile-use-guide.md']
+    if (!clients.empty) {
+        String path = "/opt/sugar/$plugin/client.js"
+        runtimeRecipes[path] = clients.collect { "$plugin/$it".toString() }
+        joinedClients.add(path)
+    }
+}
+['project-routing.cjs', 'workspace-root.cjs', 'adb-cli-sessions.cjs', 'sugar-user-turn.cjs', 'root-agents.mjs',
+ 'project-hooks.json', 'project-creator-hooks.json', 'project-process.cjs', 'picker-folders.cjs',
+ 'workspace-directory-picker.mjs', 'session-storage.cjs', 'session-images.cjs', 'plugin-module-view.cjs',
+ 'plugin-files.cjs', 'plugin-directories.cjs', 'plugin-glob.cjs', 'plugin-glob-engine.cjs', 'plugin-minimatch.cjs',
+ 'plugin-glob-LICENSE.txt', 'plugin-file-transport.cjs', 'plugin-process.cjs', 'plugin-child.cjs',
+ 'plugin-global-worker.cjs', 'project-process-worker.cjs', 'android-workspace.patch.yml', 'web-host.cjs'].each { name ->
+    runtimeRecipes["/opt/sugar/$name".toString()] = [name]
+}
+if (runtimeRecipes.size() != 46) throw new GradleException('Unexpected Sugar runtime asset inventory')
+
+def prepareRuntimeAssets = tasks.register('prepareRuntimeAssets') {
+    inputs.files(runtimeRecipes.values().flatten().unique().collect { new File(runtimeSources, it) })
+    inputs.file(rootProject.file('gradle/runtime-assets.gradle'))
+    inputs.property('schema', 1)
+    inputs.property('recipes', groovy.json.JsonOutput.toJson(runtimeRecipes))
+    outputs.dir(runtimeAssetsDir)
+    doLast {
+        def destination = runtimeAssetsDir.get().asFile.canonicalFile
+        def buildRoot = layout.buildDirectory.get().asFile.canonicalFile
+        if (destination != new File(buildRoot, 'generated/runtimeAssets').canonicalFile ||
+                !destination.toPath().startsWith(buildRoot.toPath())) {
+            throw new GradleException('Unexpected generated runtime asset directory')
+        }
+        if (destination.exists() && !destination.deleteDir()) throw new GradleException('Cannot replace generated runtime assets')
+        def rows = []
+        runtimeRecipes.each { path, sources ->
+            byte[] bytes
+            if (joinedClients.contains(path)) {
+                def parts = sources.collect { new File(runtimeSources, it).getText('UTF-8') }
+                bytes = ('(() => {\n' + parts.join('\n') + '\n})();\n').getBytes('UTF-8')
+            } else {
+                bytes = new File(runtimeSources, sources[0]).bytes
+            }
+            if (bytes.length > 1024 * 1024) throw new GradleException("Runtime asset exceeds file API limit: $path")
+            def target = new File(destination, 'runtime-assets/files' + path)
+            target.parentFile.mkdirs()
+            target.bytes = bytes
+            rows.add([path: path, size: bytes.length,
+                sha256: java.security.MessageDigest.getInstance('SHA-256').digest(bytes).encodeHex().toString()])
+        }
+        new File(destination, 'runtime-assets/manifest.json').setText(
+            groovy.json.JsonOutput.toJson([schema: 1, files: rows]) + '\n', 'UTF-8')
+    }
+}
+android.sourceSets.main.assets.srcDir(runtimeAssetsDir.get().asFile)
+tasks.named('preBuild').configure { dependsOn prepareRuntimeAssets }

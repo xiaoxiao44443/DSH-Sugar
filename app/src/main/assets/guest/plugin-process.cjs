@@ -26,7 +26,7 @@ exports.create=({current,globalEndpoint,shim=path.join(__dirname,'plugin-child.c
     env.PWD=cwd;
     let argv=[file,...args];
     if(options.shell){const shell=typeof options.shell==='string'?options.shell:'/bin/sh';argv=[shell,'-c',[file,...args].join(' ')];}
-    const spec={argv,cwd,env,graceMs:1000,stdio:{stdin:'pipe',stdout:'pipe',stderr:'pipe'}};
+    const spec={argv,cwd,env,graceMs:1000,stdio:{stdin:descriptors[0]==='ignore'?'ignore':'pipe',stdout:'pipe',stderr:'pipe'}};
     const data=Buffer.from(JSON.stringify({endpoint:{url:ep.url,token:ep.token},spec}));
     const length=Buffer.alloc(4);length.writeUInt32BE(data.length);
     return {input:Buffer.concat([length,data]),descriptors};
@@ -46,7 +46,7 @@ exports.create=({current,globalEndpoint,shim=path.join(__dirname,'plugin-child.c
     [args,options]=normal(args,options);const spec=prepare(file,args,options);
     if(spec.descriptors[0]==='inherit'||spec.descriptors[0]===0)throw unsupported();
     const input=options.input===undefined?Buffer.alloc(0):Buffer.from(options.input,options.encoding==='buffer'?undefined:options.encoding);
-    return native.spawnSync(runtime,[shim],{input:Buffer.concat([spec.input,input]),encoding:options.encoding,
+    return native.spawnSync(runtime,[shim],{input:spec.descriptors[0]==='ignore'?spec.input:Buffer.concat([spec.input,input]),encoding:options.encoding,
       stdio:['pipe',spec.descriptors[1]??'pipe',spec.descriptors[2]??'pipe'],timeout:options.timeout,
       maxBuffer:options.maxBuffer,killSignal:options.killSignal,windowsHide:true});
   }

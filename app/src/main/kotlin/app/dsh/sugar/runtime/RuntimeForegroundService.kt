@@ -109,6 +109,7 @@ internal class RuntimeForegroundService : Service() {
     }
 
     private fun startRuntime(startup: Startup) {
+        ExecutionHistoryMaintenance.stop()
         working = startup
         if (petOnly) {
             petOnly = false
@@ -127,6 +128,7 @@ internal class RuntimeForegroundService : Service() {
                             connected.addAll(startup.listeners)
                             startup.publish { it.onReady(address) }
                             startup.listeners.clear()
+                            ExecutionHistoryMaintenance.start(applicationContext)
                         }
                     } })
                 main.post {
@@ -189,6 +191,7 @@ internal class RuntimeForegroundService : Service() {
     }
 
     private fun stopRuntimeNotice(message: String, destroying: Boolean = false) {
+        ExecutionHistoryMaintenance.stop()
         val clients = connected + pending?.listeners.orEmpty()
         connected.clear()
         working = null
@@ -219,6 +222,7 @@ internal class RuntimeForegroundService : Service() {
     }
 
     override fun onDestroy() {
+        ExecutionHistoryMaintenance.stop()
         takeoverOverlay?.close()
         takeoverOverlay = null
         MobileUseTasks.stopAll()

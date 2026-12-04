@@ -8,7 +8,9 @@ const http = require('node:http');
 const { PassThrough } = require('node:stream');
 const { EventEmitter } = require('node:events');
 const { serialize, deserialize } = require('node:v8');
-const { createBackend, MAX_BYTES } = require('../app/src/main/assets/guest/plugin-files-worker.cjs');
+const workerFilename = path.join(process.env.SUGAR_PLUGIN_TEST_ASSETS ||
+  path.resolve(__dirname, '../app/src/main/assets/guest'), 'plugin-files-worker.cjs');
+const { createBackend, MAX_BYTES } = require(workerFilename);
 
 (async () => {
   const base = path.resolve(os.tmpdir());
@@ -25,6 +27,7 @@ const { createBackend, MAX_BYTES } = require('../app/src/main/assets/guest/plugi
   const checks = [];
   let server, limited, idle;
   try {
+    checks.push(...await require('./plugin-files-response-fixture.cjs')({root:first, filename:workerFilename}));
     const image = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10, 0, 255, 13, 128, 0]);
     await call('mkdir', '/workspace/images', { recursive: true });
     await call('writeFile', '/workspace/images/generated.png', image);

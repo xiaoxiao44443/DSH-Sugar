@@ -1,0 +1,2418 @@
+{
+  "schema": 1,
+  "date": "2026-12-04",
+  "status": "passed_installed_normal_not_committed",
+  "scope": "Sugar support-resource deployment plus explicitly requested execution-history retention; no DSH/Node/upstream plugin changes.",
+  "design": {
+    "design": "before_after_not_ABBA",
+    "reason": "A-before retains the original history. Candidate later prunes old records under explicit user authorization; switching APK back does not restore the same dataset.",
+    "sequence": [
+      "Normal A-before: one declared warmup plus four formal launches",
+      "Diagnostic A-before: one declared warmup plus four formal launches",
+      "Build and validate candidate plus isolated fixture",
+      "Candidate first deployment/maintenance observed separately, with before/after history counts",
+      "Diagnostic B-after: declared warmup plus four formal launches",
+      "Normal B-after: declared warmup plus four formal launches",
+      "Final installed normal APK and usable page verified"
+    ],
+    "retentionPolicy": {
+      "maxAgeDays": 7,
+      "maxRecords": 500,
+      "minAgeHours": 1,
+      "scheduledAfterReadySeconds": 60,
+      "repeatHours": 6,
+      "failureRetryHours": 1
+    },
+    "configuration": "Keep all 222 plugin entries and five active voice entries unchanged; preserve user workspaces and conversations. Record each APK hash and actual history counts.",
+    "guards": "Reuse existing awake/unlocked, no recorder, idle composer/no active model task, process-stop and fresh usable-page guards. No sample deletion or temperature-based filtering.",
+    "diagnosticGenerator": "generate-diagnostic.py --out candidate-diagnostic (scratch outputs only)",
+    "commonWindow": [
+      "runtime/directories_shared_home",
+      "runtime/progress_start_dsh"
+    ],
+    "windowExtractor": "static-window.py --input A-before=<results.jsonl> --input B-after=<results.jsonl> --out static-window.json",
+    "windowMeaning": "From completed SharedDshHome setup to Starting DSH WebUI. It includes all 46 static resources plus dynamic page-restore, launch-environment and web-command setup in both versions.",
+    "phaseWarning": "Do not compare builtin_plugins or guest_scripts individually after regrouping. Use the common window; native draw submission is not physical display scanout.",
+    "limits": "Keep instrumented and normal results separate. Resource deployment and history pruning are combined changes; total startup improvement cannot isolate each contribution. First deployment is not a steady-state receipt hit.",
+    "results": "completed; see normal, diagnostic and diagnosticStageAnalysis"
+  },
+  "normal": [
+    {
+      "label": "normal-A-before",
+      "sourceSha256": "f89cd4c5a532d6b76423974bf72f6634c313da09b2352dfb816c44b39ed83c29",
+      "formalCount": 4,
+      "samples": [
+        {
+          "index": 0,
+          "warm": true,
+          "metricsMs": {
+            "intentToNavigationMs": 10085.39990234375,
+            "intentToUsableMs": 11106.2998046875,
+            "navigationToUsableMs": 1020.89990234375
+          },
+          "inventory": {
+            "count": 222,
+            "sha256": "fb25d96ed16281955a8a50266ec5699cee4799469d80159c325f1a769330e307",
+            "voiceActive": true
+          }
+        },
+        {
+          "index": 1,
+          "warm": false,
+          "metricsMs": {
+            "intentToNavigationMs": 5595.699951171875,
+            "intentToUsableMs": 6744.39990234375,
+            "navigationToUsableMs": 1148.699951171875
+          },
+          "inventory": {
+            "count": 222,
+            "sha256": "fb25d96ed16281955a8a50266ec5699cee4799469d80159c325f1a769330e307",
+            "voiceActive": true
+          }
+        },
+        {
+          "index": 2,
+          "warm": false,
+          "metricsMs": {
+            "intentToNavigationMs": 5653.699951171875,
+            "intentToUsableMs": 6742.699951171875,
+            "navigationToUsableMs": 1089
+          },
+          "inventory": {
+            "count": 222,
+            "sha256": "fb25d96ed16281955a8a50266ec5699cee4799469d80159c325f1a769330e307",
+            "voiceActive": true
+          }
+        },
+        {
+          "index": 3,
+          "warm": false,
+          "metricsMs": {
+            "intentToNavigationMs": 5490.800048828125,
+            "intentToUsableMs": 6620.300048828125,
+            "navigationToUsableMs": 1129.5
+          },
+          "inventory": {
+            "count": 222,
+            "sha256": "fb25d96ed16281955a8a50266ec5699cee4799469d80159c325f1a769330e307",
+            "voiceActive": true
+          }
+        },
+        {
+          "index": 4,
+          "warm": false,
+          "metricsMs": {
+            "intentToNavigationMs": 5911.5,
+            "intentToUsableMs": 7081.39990234375,
+            "navigationToUsableMs": 1169.89990234375
+          },
+          "inventory": {
+            "count": 222,
+            "sha256": "fb25d96ed16281955a8a50266ec5699cee4799469d80159c325f1a769330e307",
+            "voiceActive": true
+          }
+        }
+      ],
+      "formalMetricsMs": {
+        "intentToNavigationMs": {
+          "values": [
+            5595.699951171875,
+            5653.699951171875,
+            5490.800048828125,
+            5911.5
+          ],
+          "median": 5624.699951171875,
+          "range": [
+            5490.800048828125,
+            5911.5
+          ]
+        },
+        "intentToUsableMs": {
+          "values": [
+            6744.39990234375,
+            6742.699951171875,
+            6620.300048828125,
+            7081.39990234375
+          ],
+          "median": 6743.5499267578125,
+          "range": [
+            6620.300048828125,
+            7081.39990234375
+          ]
+        },
+        "navigationToUsableMs": {
+          "values": [
+            1148.699951171875,
+            1089,
+            1129.5,
+            1169.89990234375
+          ],
+          "median": 1139.0999755859375,
+          "range": [
+            1089,
+            1169.89990234375
+          ]
+        }
+      },
+      "failures": []
+    },
+    {
+      "label": "normal-B-after",
+      "sourceSha256": "d6670959d22c7f971adcfc5998807df54b9cc2024619d08bc5ded48afbeb5713",
+      "formalCount": 4,
+      "samples": [
+        {
+          "index": 0,
+          "warm": true,
+          "metricsMs": {
+            "intentToNavigationMs": 5633.800048828125,
+            "intentToUsableMs": 6801.300048828125,
+            "navigationToUsableMs": 1167.5
+          },
+          "inventory": {
+            "count": 222,
+            "sha256": "fb25d96ed16281955a8a50266ec5699cee4799469d80159c325f1a769330e307",
+            "voiceActive": true
+          }
+        },
+        {
+          "index": 1,
+          "warm": false,
+          "metricsMs": {
+            "intentToNavigationMs": 5589.39990234375,
+            "intentToUsableMs": 6564.699951171875,
+            "navigationToUsableMs": 975.300048828125
+          },
+          "inventory": {
+            "count": 222,
+            "sha256": "fb25d96ed16281955a8a50266ec5699cee4799469d80159c325f1a769330e307",
+            "voiceActive": true
+          }
+        },
+        {
+          "index": 2,
+          "warm": false,
+          "metricsMs": {
+            "intentToNavigationMs": 5581.89990234375,
+            "intentToUsableMs": 6705.7998046875,
+            "navigationToUsableMs": 1123.89990234375
+          },
+          "inventory": {
+            "count": 222,
+            "sha256": "fb25d96ed16281955a8a50266ec5699cee4799469d80159c325f1a769330e307",
+            "voiceActive": true
+          }
+        },
+        {
+          "index": 3,
+          "warm": false,
+          "metricsMs": {
+            "intentToNavigationMs": 5597.199951171875,
+            "intentToUsableMs": 6573.099853515625,
+            "navigationToUsableMs": 975.89990234375
+          },
+          "inventory": {
+            "count": 222,
+            "sha256": "fb25d96ed16281955a8a50266ec5699cee4799469d80159c325f1a769330e307",
+            "voiceActive": true
+          }
+        },
+        {
+          "index": 4,
+          "warm": false,
+          "metricsMs": {
+            "intentToNavigationMs": 5529.89990234375,
+            "intentToUsableMs": 6701.099853515625,
+            "navigationToUsableMs": 1171.199951171875
+          },
+          "inventory": {
+            "count": 222,
+            "sha256": "fb25d96ed16281955a8a50266ec5699cee4799469d80159c325f1a769330e307",
+            "voiceActive": true
+          }
+        }
+      ],
+      "formalMetricsMs": {
+        "intentToNavigationMs": {
+          "values": [
+            5589.39990234375,
+            5581.89990234375,
+            5597.199951171875,
+            5529.89990234375
+          ],
+          "median": 5585.64990234375,
+          "range": [
+            5529.89990234375,
+            5597.199951171875
+          ]
+        },
+        "intentToUsableMs": {
+          "values": [
+            6564.699951171875,
+            6705.7998046875,
+            6573.099853515625,
+            6701.099853515625
+          ],
+          "median": 6637.099853515625,
+          "range": [
+            6564.699951171875,
+            6705.7998046875
+          ]
+        },
+        "navigationToUsableMs": {
+          "values": [
+            975.300048828125,
+            1123.89990234375,
+            975.89990234375,
+            1171.199951171875
+          ],
+          "median": 1049.89990234375,
+          "range": [
+            975.300048828125,
+            1171.199951171875
+          ]
+        }
+      },
+      "failures": []
+    }
+  ],
+  "diagnostic": [
+    {
+      "label": "diagnostic-A-before",
+      "sourceSha256": "141ba723813b4ec4fe08d874cf48514302a6b94bea5fee9eeada6f372a86c1f0",
+      "formalCount": 4,
+      "samples": [
+        {
+          "index": 0,
+          "warm": true,
+          "metricsMs": {
+            "intentToNavigationMs": 5769.60009765625,
+            "intentToUsableMs": 6916.5,
+            "navigationToUsableMs": 1146.89990234375,
+            "intentToActivityMs": 151,
+            "intentToNativeDrawSubmittedMs": 232,
+            "activityToDshStatusMs": 556.792188,
+            "nativeDrawToDshStatusMs": 475.680209,
+            "checkLinuxToStartDshMs": 232.811249,
+            "runtimeEntryToStartDshMs": 484.57677,
+            "startDshToReadyDispatchMs": 5057.52453
+          },
+          "inventory": {
+            "count": 222,
+            "sha256": "fb25d96ed16281955a8a50266ec5699cee4799469d80159c325f1a769330e307",
+            "voiceActive": true
+          }
+        },
+        {
+          "index": 1,
+          "warm": false,
+          "metricsMs": {
+            "intentToNavigationMs": 5889.300048828125,
+            "intentToUsableMs": 6867.10009765625,
+            "navigationToUsableMs": 977.800048828125,
+            "intentToActivityMs": 163,
+            "intentToNativeDrawSubmittedMs": 246,
+            "activityToDshStatusMs": 550.17375,
+            "nativeDrawToDshStatusMs": 467.193542,
+            "checkLinuxToStartDshMs": 207.731615,
+            "runtimeEntryToStartDshMs": 476.440104,
+            "startDshToReadyDispatchMs": 5168.7638
+          },
+          "inventory": {
+            "count": 222,
+            "sha256": "fb25d96ed16281955a8a50266ec5699cee4799469d80159c325f1a769330e307",
+            "voiceActive": true
+          }
+        },
+        {
+          "index": 2,
+          "warm": false,
+          "metricsMs": {
+            "intentToNavigationMs": 5811.39990234375,
+            "intentToUsableMs": 7028.39990234375,
+            "navigationToUsableMs": 1217,
+            "intentToActivityMs": 145,
+            "intentToNativeDrawSubmittedMs": 226,
+            "activityToDshStatusMs": 540.911563,
+            "nativeDrawToDshStatusMs": 460.063907,
+            "checkLinuxToStartDshMs": 229.498906,
+            "runtimeEntryToStartDshMs": 469.25901,
+            "startDshToReadyDispatchMs": 5120.844581
+          },
+          "inventory": {
+            "count": 222,
+            "sha256": "fb25d96ed16281955a8a50266ec5699cee4799469d80159c325f1a769330e307",
+            "voiceActive": true
+          }
+        },
+        {
+          "index": 3,
+          "warm": false,
+          "metricsMs": {
+            "intentToNavigationMs": 5792,
+            "intentToUsableMs": 6766.199951171875,
+            "navigationToUsableMs": 974.199951171875,
+            "intentToActivityMs": 144,
+            "intentToNativeDrawSubmittedMs": 229,
+            "activityToDshStatusMs": 558.903854,
+            "nativeDrawToDshStatusMs": 474.155104,
+            "checkLinuxToStartDshMs": 227.843125,
+            "runtimeEntryToStartDshMs": 483.577708,
+            "startDshToReadyDispatchMs": 5085.354061
+          },
+          "inventory": {
+            "count": 222,
+            "sha256": "fb25d96ed16281955a8a50266ec5699cee4799469d80159c325f1a769330e307",
+            "voiceActive": true
+          }
+        },
+        {
+          "index": 4,
+          "warm": false,
+          "metricsMs": {
+            "intentToNavigationMs": 5840.800048828125,
+            "intentToUsableMs": 6953.60009765625,
+            "navigationToUsableMs": 1112.800048828125,
+            "intentToActivityMs": 163,
+            "intentToNativeDrawSubmittedMs": 244,
+            "activityToDshStatusMs": 545.102344,
+            "nativeDrawToDshStatusMs": 463.635208,
+            "checkLinuxToStartDshMs": 213.531093,
+            "runtimeEntryToStartDshMs": 473.316822,
+            "startDshToReadyDispatchMs": 5128.580519
+          },
+          "inventory": {
+            "count": 222,
+            "sha256": "fb25d96ed16281955a8a50266ec5699cee4799469d80159c325f1a769330e307",
+            "voiceActive": true
+          }
+        }
+      ],
+      "formalMetricsMs": {
+        "intentToNavigationMs": {
+          "values": [
+            5889.300048828125,
+            5811.39990234375,
+            5792,
+            5840.800048828125
+          ],
+          "median": 5826.0999755859375,
+          "range": [
+            5792,
+            5889.300048828125
+          ]
+        },
+        "intentToUsableMs": {
+          "values": [
+            6867.10009765625,
+            7028.39990234375,
+            6766.199951171875,
+            6953.60009765625
+          ],
+          "median": 6910.35009765625,
+          "range": [
+            6766.199951171875,
+            7028.39990234375
+          ]
+        },
+        "navigationToUsableMs": {
+          "values": [
+            977.800048828125,
+            1217,
+            974.199951171875,
+            1112.800048828125
+          ],
+          "median": 1045.300048828125,
+          "range": [
+            974.199951171875,
+            1217
+          ]
+        },
+        "intentToActivityMs": {
+          "values": [
+            163,
+            145,
+            144,
+            163
+          ],
+          "median": 154.0,
+          "range": [
+            144,
+            163
+          ]
+        },
+        "intentToNativeDrawSubmittedMs": {
+          "values": [
+            246,
+            226,
+            229,
+            244
+          ],
+          "median": 236.5,
+          "range": [
+            226,
+            246
+          ]
+        },
+        "activityToDshStatusMs": {
+          "values": [
+            550.17375,
+            540.911563,
+            558.903854,
+            545.102344
+          ],
+          "median": 547.638047,
+          "range": [
+            540.911563,
+            558.903854
+          ]
+        },
+        "nativeDrawToDshStatusMs": {
+          "values": [
+            467.193542,
+            460.063907,
+            474.155104,
+            463.635208
+          ],
+          "median": 465.41437499999995,
+          "range": [
+            460.063907,
+            474.155104
+          ]
+        },
+        "checkLinuxToStartDshMs": {
+          "values": [
+            207.731615,
+            229.498906,
+            227.843125,
+            213.531093
+          ],
+          "median": 220.687109,
+          "range": [
+            207.731615,
+            229.498906
+          ]
+        },
+        "runtimeEntryToStartDshMs": {
+          "values": [
+            476.440104,
+            469.25901,
+            483.577708,
+            473.316822
+          ],
+          "median": 474.878463,
+          "range": [
+            469.25901,
+            483.577708
+          ]
+        },
+        "startDshToReadyDispatchMs": {
+          "values": [
+            5168.7638,
+            5120.844581,
+            5085.354061,
+            5128.580519
+          ],
+          "median": 5124.71255,
+          "range": [
+            5085.354061,
+            5168.7638
+          ]
+        }
+      },
+      "failures": []
+    },
+    {
+      "label": "diagnostic-B-after",
+      "sourceSha256": "f540715cf5e5cc8ca1bd704848e682512400c3dbe14902dae0dc151bdd9a6daa",
+      "formalCount": 4,
+      "samples": [
+        {
+          "index": 0,
+          "warm": true,
+          "metricsMs": {
+            "intentToNavigationMs": 5538.89990234375,
+            "intentToUsableMs": 6522.39990234375,
+            "navigationToUsableMs": 983.5,
+            "intentToActivityMs": 158,
+            "intentToNativeDrawSubmittedMs": 241,
+            "activityToDshStatusMs": 361.97,
+            "nativeDrawToDshStatusMs": 279.252187,
+            "checkLinuxToStartDshMs": 231.339531,
+            "runtimeEntryToStartDshMs": 288.910937,
+            "startDshToReadyDispatchMs": 5014.488592
+          },
+          "inventory": {
+            "count": 222,
+            "sha256": "fb25d96ed16281955a8a50266ec5699cee4799469d80159c325f1a769330e307",
+            "voiceActive": true
+          }
+        },
+        {
+          "index": 1,
+          "warm": false,
+          "metricsMs": {
+            "intentToNavigationMs": 5582.10009765625,
+            "intentToUsableMs": 6566.300048828125,
+            "navigationToUsableMs": 984.199951171875,
+            "intentToActivityMs": 155,
+            "intentToNativeDrawSubmittedMs": 238,
+            "activityToDshStatusMs": 359.798906,
+            "nativeDrawToDshStatusMs": 276.479843,
+            "checkLinuxToStartDshMs": 225.331771,
+            "runtimeEntryToStartDshMs": 285.928177,
+            "startDshToReadyDispatchMs": 5062.359894
+          },
+          "inventory": {
+            "count": 222,
+            "sha256": "fb25d96ed16281955a8a50266ec5699cee4799469d80159c325f1a769330e307",
+            "voiceActive": true
+          }
+        },
+        {
+          "index": 2,
+          "warm": false,
+          "metricsMs": {
+            "intentToNavigationMs": 5603.89990234375,
+            "intentToUsableMs": 6788.39990234375,
+            "navigationToUsableMs": 1184.5,
+            "intentToActivityMs": 143,
+            "intentToNativeDrawSubmittedMs": 228,
+            "activityToDshStatusMs": 401.685468,
+            "nativeDrawToDshStatusMs": 317.389114,
+            "checkLinuxToStartDshMs": 277.445833,
+            "runtimeEntryToStartDshMs": 327.538333,
+            "startDshToReadyDispatchMs": 5052.18729
+          },
+          "inventory": {
+            "count": 222,
+            "sha256": "fb25d96ed16281955a8a50266ec5699cee4799469d80159c325f1a769330e307",
+            "voiceActive": true
+          }
+        },
+        {
+          "index": 3,
+          "warm": false,
+          "metricsMs": {
+            "intentToNavigationMs": 5514.89990234375,
+            "intentToUsableMs": 6674.5,
+            "navigationToUsableMs": 1159.60009765625,
+            "intentToActivityMs": 142,
+            "intentToNativeDrawSubmittedMs": 228,
+            "activityToDshStatusMs": 386.993021,
+            "nativeDrawToDshStatusMs": 300.891563,
+            "checkLinuxToStartDshMs": 245.872187,
+            "runtimeEntryToStartDshMs": 311.183437,
+            "startDshToReadyDispatchMs": 4981.501092
+          },
+          "inventory": {
+            "count": 222,
+            "sha256": "fb25d96ed16281955a8a50266ec5699cee4799469d80159c325f1a769330e307",
+            "voiceActive": true
+          }
+        },
+        {
+          "index": 4,
+          "warm": false,
+          "metricsMs": {
+            "intentToNavigationMs": 5576.10009765625,
+            "intentToUsableMs": 6522.10009765625,
+            "navigationToUsableMs": 946,
+            "intentToActivityMs": 146,
+            "intentToNativeDrawSubmittedMs": 228,
+            "activityToDshStatusMs": 406.269063,
+            "nativeDrawToDshStatusMs": 323.915781,
+            "checkLinuxToStartDshMs": 225.547031,
+            "runtimeEntryToStartDshMs": 310.277343,
+            "startDshToReadyDispatchMs": 5041.212029
+          },
+          "inventory": {
+            "count": 222,
+            "sha256": "fb25d96ed16281955a8a50266ec5699cee4799469d80159c325f1a769330e307",
+            "voiceActive": true
+          }
+        }
+      ],
+      "formalMetricsMs": {
+        "intentToNavigationMs": {
+          "values": [
+            5582.10009765625,
+            5603.89990234375,
+            5514.89990234375,
+            5576.10009765625
+          ],
+          "median": 5579.10009765625,
+          "range": [
+            5514.89990234375,
+            5603.89990234375
+          ]
+        },
+        "intentToUsableMs": {
+          "values": [
+            6566.300048828125,
+            6788.39990234375,
+            6674.5,
+            6522.10009765625
+          ],
+          "median": 6620.4000244140625,
+          "range": [
+            6522.10009765625,
+            6788.39990234375
+          ]
+        },
+        "navigationToUsableMs": {
+          "values": [
+            984.199951171875,
+            1184.5,
+            1159.60009765625,
+            946
+          ],
+          "median": 1071.9000244140625,
+          "range": [
+            946,
+            1184.5
+          ]
+        },
+        "intentToActivityMs": {
+          "values": [
+            155,
+            143,
+            142,
+            146
+          ],
+          "median": 144.5,
+          "range": [
+            142,
+            155
+          ]
+        },
+        "intentToNativeDrawSubmittedMs": {
+          "values": [
+            238,
+            228,
+            228,
+            228
+          ],
+          "median": 228.0,
+          "range": [
+            228,
+            238
+          ]
+        },
+        "activityToDshStatusMs": {
+          "values": [
+            359.798906,
+            401.685468,
+            386.993021,
+            406.269063
+          ],
+          "median": 394.3392445,
+          "range": [
+            359.798906,
+            406.269063
+          ]
+        },
+        "nativeDrawToDshStatusMs": {
+          "values": [
+            276.479843,
+            317.389114,
+            300.891563,
+            323.915781
+          ],
+          "median": 309.1403385,
+          "range": [
+            276.479843,
+            323.915781
+          ]
+        },
+        "checkLinuxToStartDshMs": {
+          "values": [
+            225.331771,
+            277.445833,
+            245.872187,
+            225.547031
+          ],
+          "median": 235.709609,
+          "range": [
+            225.331771,
+            277.445833
+          ]
+        },
+        "runtimeEntryToStartDshMs": {
+          "values": [
+            285.928177,
+            327.538333,
+            311.183437,
+            310.277343
+          ],
+          "median": 310.73039,
+          "range": [
+            285.928177,
+            327.538333
+          ]
+        },
+        "startDshToReadyDispatchMs": {
+          "values": [
+            5062.359894,
+            5052.18729,
+            4981.501092,
+            5041.212029
+          ],
+          "median": 5046.6996595,
+          "range": [
+            4981.501092,
+            5062.359894
+          ]
+        }
+      },
+      "failures": []
+    }
+  ],
+  "diagnosticStageAnalysis": {
+    "schema": 1,
+    "design": "before_after_with_history_pruning_not_same_dataset_ABBA",
+    "units": "milliseconds",
+    "intervalDefinitions": {
+      "runtimeStartToCheckRequest": {
+        "start": "runtime/entry",
+        "end": "runtime/progress_check_linux"
+      },
+      "orphanHistoryCleanup": {
+        "start": "runtime/abandoned_profiles",
+        "end": "runtime/orphan_cleanup"
+      },
+      "checkRequestToSharedHomeComplete": {
+        "start": "runtime/progress_check_linux",
+        "end": "runtime/directories_shared_home"
+      },
+      "guestImage": {
+        "start": "runtime/progress_check_linux",
+        "end": "runtime/guest_image"
+      },
+      "networkTools": {
+        "start": "guest_image/image_resolver",
+        "end": "guest_image/network_tools"
+      },
+      "staticCommonWindow": {
+        "start": "runtime/directories_shared_home",
+        "end": "runtime/progress_start_dsh"
+      },
+      "runtimeStartToDshRequest": {
+        "start": "runtime/entry",
+        "end": "runtime/progress_start_dsh"
+      },
+      "checkRequestToDshRequest": {
+        "start": "runtime/progress_check_linux",
+        "end": "runtime/progress_start_dsh"
+      },
+      "checkRequestToUiCheck": {
+        "start": "runtime/progress_check_linux",
+        "end": "activity/ui_check_linux"
+      },
+      "uiCheckToUiDsh": {
+        "start": "activity/ui_check_linux",
+        "end": "activity/ui_start_dsh"
+      },
+      "dshRequestToUiDsh": {
+        "start": "runtime/progress_start_dsh",
+        "end": "activity/ui_start_dsh"
+      },
+      "nativeDrawToUiDsh": {
+        "start": "native_cover/first_draw_submitted",
+        "end": "activity/ui_start_dsh"
+      },
+      "runtimeEntryToNativeDraw": {
+        "start": "runtime/entry",
+        "end": "native_cover/first_draw_submitted"
+      },
+      "webViewCreation": {
+        "start": "splash_webview/create_start",
+        "end": "splash_webview/created"
+      },
+      "webViewStartToFirstCommit": {
+        "start": "splash_webview/create_start",
+        "end": "splash_webview/first_visible_commit"
+      }
+    },
+    "blocks": [
+      {
+        "label": "diagnostic-A-before",
+        "sourceSha256": "141ba723813b4ec4fe08d874cf48514302a6b94bea5fee9eeada6f372a86c1f0",
+        "warmupCount": 1,
+        "formalCount": 4,
+        "failures": [],
+        "intervalsMs": {
+          "runtimeStartToCheckRequest": {
+            "values": [
+              268.708489,
+              239.760104,
+              255.734583,
+              259.785729
+            ],
+            "median": 257.760156,
+            "mean": 255.997226,
+            "range": [
+              239.760104,
+              268.708489
+            ]
+          },
+          "orphanHistoryCleanup": {
+            "values": [
+              261.986302,
+              233.559427,
+              248.395729,
+              253.058229
+            ],
+            "median": 250.726979,
+            "mean": 249.249922,
+            "range": [
+              233.559427,
+              261.986302
+            ]
+          },
+          "checkRequestToSharedHomeComplete": {
+            "values": [
+              45.853594,
+              62.874479,
+              63.713802,
+              48.268125
+            ],
+            "median": 55.571302,
+            "mean": 55.1775,
+            "range": [
+              45.853594,
+              63.713802
+            ]
+          },
+          "guestImage": {
+            "values": [
+              37.684583,
+              54.500312,
+              54.248282,
+              38.884323
+            ],
+            "median": 46.566303,
+            "mean": 46.329375,
+            "range": [
+              37.684583,
+              54.500312
+            ]
+          },
+          "networkTools": {
+            "values": [
+              33.29776,
+              47.011094,
+              45.592343,
+              32.789062
+            ],
+            "median": 39.445051,
+            "mean": 39.672565,
+            "range": [
+              32.789062,
+              47.011094
+            ]
+          },
+          "staticCommonWindow": {
+            "values": [
+              161.878021,
+              166.624427,
+              164.129323,
+              165.262968
+            ],
+            "median": 164.696146,
+            "mean": 164.473685,
+            "range": [
+              161.878021,
+              166.624427
+            ]
+          },
+          "runtimeStartToDshRequest": {
+            "values": [
+              476.440104,
+              469.25901,
+              483.577708,
+              473.316822
+            ],
+            "median": 474.878463,
+            "mean": 475.648411,
+            "range": [
+              469.25901,
+              483.577708
+            ]
+          },
+          "checkRequestToDshRequest": {
+            "values": [
+              207.731615,
+              229.498906,
+              227.843125,
+              213.531093
+            ],
+            "median": 220.687109,
+            "mean": 219.651185,
+            "range": [
+              207.731615,
+              229.498906
+            ]
+          },
+          "checkRequestToUiCheck": {
+            "values": [
+              -0.216198,
+              6.904635,
+              4.019271,
+              -0.224584
+            ],
+            "median": 1.901536,
+            "mean": 2.620781,
+            "range": [
+              -0.224584,
+              6.904635
+            ]
+          },
+          "uiCheckToUiDsh": {
+            "values": [
+              207.742761,
+              222.40224,
+              223.640104,
+              213.56849
+            ],
+            "median": 217.985365,
+            "mean": 216.838399,
+            "range": [
+              207.742761,
+              223.640104
+            ]
+          },
+          "dshRequestToUiDsh": {
+            "values": [
+              -0.205052,
+              -0.192031,
+              -0.18375,
+              -0.187187
+            ],
+            "median": -0.189609,
+            "mean": -0.192005,
+            "range": [
+              -0.205052,
+              -0.18375
+            ]
+          },
+          "nativeDrawToUiDsh": {
+            "values": [
+              467.193542,
+              460.063907,
+              474.155104,
+              463.635208
+            ],
+            "median": 465.414375,
+            "mean": 466.26194,
+            "range": [
+              460.063907,
+              474.155104
+            ]
+          },
+          "runtimeEntryToNativeDraw": {
+            "values": [
+              9.04151,
+              9.003072,
+              9.238854,
+              9.494427
+            ],
+            "median": 9.140182,
+            "mean": 9.194466,
+            "range": [
+              9.003072,
+              9.494427
+            ]
+          },
+          "webViewCreation": {
+            "values": [
+              67.828489,
+              64.951406,
+              78.022188,
+              64.940312
+            ],
+            "median": 66.389948,
+            "mean": 68.935599,
+            "range": [
+              64.940312,
+              78.022188
+            ]
+          },
+          "webViewStartToFirstCommit": {
+            "values": [
+              161.362656,
+              168.477968,
+              214.973594,
+              159.975312
+            ],
+            "median": 164.920312,
+            "mean": 176.197383,
+            "range": [
+              159.975312,
+              214.973594
+            ]
+          }
+        },
+        "startupMetricsMs": {
+          "intentToNavigationMs": {
+            "values": [
+              5889.300049,
+              5811.399902,
+              5792,
+              5840.800049
+            ],
+            "median": 5826.099976,
+            "mean": 5833.375,
+            "range": [
+              5792,
+              5889.300049
+            ]
+          },
+          "intentToUsableMs": {
+            "values": [
+              6867.100098,
+              7028.399902,
+              6766.199951,
+              6953.600098
+            ],
+            "median": 6910.350098,
+            "mean": 6903.825012,
+            "range": [
+              6766.199951,
+              7028.399902
+            ]
+          },
+          "navigationToUsableMs": {
+            "values": [
+              977.800049,
+              1217,
+              974.199951,
+              1112.800049
+            ],
+            "median": 1045.300049,
+            "mean": 1070.450012,
+            "range": [
+              974.199951,
+              1217
+            ]
+          },
+          "intentToActivityMs": {
+            "values": [
+              163,
+              145,
+              144,
+              163
+            ],
+            "median": 154.0,
+            "mean": 153.75,
+            "range": [
+              144,
+              163
+            ]
+          },
+          "intentToNativeDrawSubmittedMs": {
+            "values": [
+              246,
+              226,
+              229,
+              244
+            ],
+            "median": 236.5,
+            "mean": 236.25,
+            "range": [
+              226,
+              246
+            ]
+          },
+          "activityToDshStatusMs": {
+            "values": [
+              550.17375,
+              540.911563,
+              558.903854,
+              545.102344
+            ],
+            "median": 547.638047,
+            "mean": 548.772878,
+            "range": [
+              540.911563,
+              558.903854
+            ]
+          },
+          "nativeDrawToDshStatusMs": {
+            "values": [
+              467.193542,
+              460.063907,
+              474.155104,
+              463.635208
+            ],
+            "median": 465.414375,
+            "mean": 466.26194,
+            "range": [
+              460.063907,
+              474.155104
+            ]
+          },
+          "checkLinuxToStartDshMs": {
+            "values": [
+              207.731615,
+              229.498906,
+              227.843125,
+              213.531093
+            ],
+            "median": 220.687109,
+            "mean": 219.651185,
+            "range": [
+              207.731615,
+              229.498906
+            ]
+          },
+          "runtimeEntryToStartDshMs": {
+            "values": [
+              476.440104,
+              469.25901,
+              483.577708,
+              473.316822
+            ],
+            "median": 474.878463,
+            "mean": 475.648411,
+            "range": [
+              469.25901,
+              483.577708
+            ]
+          },
+          "startDshToReadyDispatchMs": {
+            "values": [
+              5168.7638,
+              5120.844581,
+              5085.354061,
+              5128.580519
+            ],
+            "median": 5124.71255,
+            "mean": 5125.88574,
+            "range": [
+              5085.354061,
+              5168.7638
+            ]
+          }
+        },
+        "networkWebViewTimingFromRuntimeEntryMs": [
+          {
+            "index": 1,
+            "nativeDrawSubmitted": 9.04151,
+            "networkStart": 272.860885,
+            "networkEnd": 306.158645,
+            "webViewStart": 28.804427,
+            "webViewCreated": 96.632916,
+            "webViewFirstCommit": 190.167083,
+            "networkOverlapWithWebViewStartToCommitMs": 0
+          },
+          {
+            "index": 2,
+            "nativeDrawSubmitted": 9.003072,
+            "networkStart": 246.994947,
+            "networkEnd": 294.006041,
+            "webViewStart": 28.365104,
+            "webViewCreated": 93.31651,
+            "webViewFirstCommit": 196.843072,
+            "networkOverlapWithWebViewStartToCommitMs": 0
+          },
+          {
+            "index": 3,
+            "nativeDrawSubmitted": 9.238854,
+            "networkStart": 264.147917,
+            "networkEnd": 309.74026,
+            "webViewStart": 33.266354,
+            "webViewCreated": 111.288542,
+            "webViewFirstCommit": 248.239948,
+            "networkOverlapWithWebViewStartToCommitMs": 0
+          },
+          {
+            "index": 4,
+            "nativeDrawSubmitted": 9.494427,
+            "networkStart": 265.651354,
+            "networkEnd": 298.440416,
+            "webViewStart": 27.102604,
+            "webViewCreated": 92.042916,
+            "webViewFirstCommit": 187.077916,
+            "networkOverlapWithWebViewStartToCommitMs": 0
+          }
+        ]
+      },
+      {
+        "label": "diagnostic-B-after",
+        "sourceSha256": "f540715cf5e5cc8ca1bd704848e682512400c3dbe14902dae0dc151bdd9a6daa",
+        "warmupCount": 1,
+        "formalCount": 4,
+        "failures": [],
+        "intervalsMs": {
+          "runtimeStartToCheckRequest": {
+            "values": [
+              60.596406,
+              50.0925,
+              65.31125,
+              84.730312
+            ],
+            "median": 62.953828,
+            "mean": 65.182617,
+            "range": [
+              50.0925,
+              84.730312
+            ]
+          },
+          "orphanHistoryCleanup": {
+            "values": [
+              53.392396,
+              42.977552,
+              58.269166,
+              72.409062
+            ],
+            "median": 55.830781,
+            "mean": 56.762044,
+            "range": [
+              42.977552,
+              72.409062
+            ]
+          },
+          "checkRequestToSharedHomeComplete": {
+            "values": [
+              210.808802,
+              250.217344,
+              230.324375,
+              202.939375
+            ],
+            "median": 220.566588,
+            "mean": 223.572474,
+            "range": [
+              202.939375,
+              250.217344
+            ]
+          },
+          "guestImage": {
+            "values": [
+              202.733542,
+              229.609739,
+              210.007344,
+              189.146198
+            ],
+            "median": 206.370443,
+            "mean": 207.874206,
+            "range": [
+              189.146198,
+              229.609739
+            ]
+          },
+          "networkTools": {
+            "values": [
+              187.733385,
+              216.371302,
+              199.014062,
+              179.065781
+            ],
+            "median": 193.373723,
+            "mean": 195.546132,
+            "range": [
+              179.065781,
+              216.371302
+            ]
+          },
+          "staticCommonWindow": {
+            "values": [
+              14.522969,
+              27.228489,
+              15.547812,
+              22.607656
+            ],
+            "median": 19.077734,
+            "mean": 19.976731,
+            "range": [
+              14.522969,
+              27.228489
+            ]
+          },
+          "runtimeStartToDshRequest": {
+            "values": [
+              285.928177,
+              327.538333,
+              311.183437,
+              310.277343
+            ],
+            "median": 310.73039,
+            "mean": 308.731823,
+            "range": [
+              285.928177,
+              327.538333
+            ]
+          },
+          "checkRequestToDshRequest": {
+            "values": [
+              225.331771,
+              277.445833,
+              245.872187,
+              225.547031
+            ],
+            "median": 235.709609,
+            "mean": 243.549205,
+            "range": [
+              225.331771,
+              277.445833
+            ]
+          },
+          "checkRequestToUiCheck": {
+            "values": [
+              109.53599,
+              145.93875,
+              124.263541,
+              71.6125
+            ],
+            "median": 116.899766,
+            "mean": 112.837695,
+            "range": [
+              71.6125,
+              145.93875
+            ]
+          },
+          "uiCheckToUiDsh": {
+            "values": [
+              115.857187,
+              131.347083,
+              121.460834,
+              176.931719
+            ],
+            "median": 126.403959,
+            "mean": 136.399206,
+            "range": [
+              115.857187,
+              176.931719
+            ]
+          },
+          "dshRequestToUiDsh": {
+            "values": [
+              0.061406,
+              -0.16,
+              -0.147812,
+              22.997188
+            ],
+            "median": -0.043203,
+            "mean": 5.687696,
+            "range": [
+              -0.16,
+              22.997188
+            ]
+          },
+          "nativeDrawToUiDsh": {
+            "values": [
+              276.479843,
+              317.389114,
+              300.891563,
+              323.915781
+            ],
+            "median": 309.140338,
+            "mean": 304.669075,
+            "range": [
+              276.479843,
+              323.915781
+            ]
+          },
+          "runtimeEntryToNativeDraw": {
+            "values": [
+              9.50974,
+              9.989219,
+              10.144062,
+              9.35875
+            ],
+            "median": 9.749479,
+            "mean": 9.750443,
+            "range": [
+              9.35875,
+              10.144062
+            ]
+          },
+          "webViewCreation": {
+            "values": [
+              73.415781,
+              84.518489,
+              80.76599,
+              68.395
+            ],
+            "median": 77.090885,
+            "mean": 76.773815,
+            "range": [
+              68.395,
+              84.518489
+            ]
+          },
+          "webViewStartToFirstCommit": {
+            "values": [
+              174.131354,
+              316.497552,
+              296.283646,
+              248.649583
+            ],
+            "median": 272.466614,
+            "mean": 258.890534,
+            "range": [
+              174.131354,
+              316.497552
+            ]
+          }
+        },
+        "startupMetricsMs": {
+          "intentToNavigationMs": {
+            "values": [
+              5582.100098,
+              5603.899902,
+              5514.899902,
+              5576.100098
+            ],
+            "median": 5579.100098,
+            "mean": 5569.25,
+            "range": [
+              5514.899902,
+              5603.899902
+            ]
+          },
+          "intentToUsableMs": {
+            "values": [
+              6566.300049,
+              6788.399902,
+              6674.5,
+              6522.100098
+            ],
+            "median": 6620.400024,
+            "mean": 6637.825012,
+            "range": [
+              6522.100098,
+              6788.399902
+            ]
+          },
+          "navigationToUsableMs": {
+            "values": [
+              984.199951,
+              1184.5,
+              1159.600098,
+              946
+            ],
+            "median": 1071.900024,
+            "mean": 1068.575012,
+            "range": [
+              946,
+              1184.5
+            ]
+          },
+          "intentToActivityMs": {
+            "values": [
+              155,
+              143,
+              142,
+              146
+            ],
+            "median": 144.5,
+            "mean": 146.5,
+            "range": [
+              142,
+              155
+            ]
+          },
+          "intentToNativeDrawSubmittedMs": {
+            "values": [
+              238,
+              228,
+              228,
+              228
+            ],
+            "median": 228.0,
+            "mean": 230.5,
+            "range": [
+              228,
+              238
+            ]
+          },
+          "activityToDshStatusMs": {
+            "values": [
+              359.798906,
+              401.685468,
+              386.993021,
+              406.269063
+            ],
+            "median": 394.339245,
+            "mean": 388.686615,
+            "range": [
+              359.798906,
+              406.269063
+            ]
+          },
+          "nativeDrawToDshStatusMs": {
+            "values": [
+              276.479843,
+              317.389114,
+              300.891563,
+              323.915781
+            ],
+            "median": 309.140338,
+            "mean": 304.669075,
+            "range": [
+              276.479843,
+              323.915781
+            ]
+          },
+          "checkLinuxToStartDshMs": {
+            "values": [
+              225.331771,
+              277.445833,
+              245.872187,
+              225.547031
+            ],
+            "median": 235.709609,
+            "mean": 243.549205,
+            "range": [
+              225.331771,
+              277.445833
+            ]
+          },
+          "runtimeEntryToStartDshMs": {
+            "values": [
+              285.928177,
+              327.538333,
+              311.183437,
+              310.277343
+            ],
+            "median": 310.73039,
+            "mean": 308.731823,
+            "range": [
+              285.928177,
+              327.538333
+            ]
+          },
+          "startDshToReadyDispatchMs": {
+            "values": [
+              5062.359894,
+              5052.18729,
+              4981.501092,
+              5041.212029
+            ],
+            "median": 5046.69966,
+            "mean": 5034.315076,
+            "range": [
+              4981.501092,
+              5062.359894
+            ]
+          }
+        },
+        "networkWebViewTimingFromRuntimeEntryMs": [
+          {
+            "index": 1,
+            "nativeDrawSubmitted": 9.50974,
+            "networkStart": 75.083125,
+            "networkEnd": 262.81651,
+            "webViewStart": 29.382396,
+            "webViewCreated": 102.798177,
+            "webViewFirstCommit": 203.51375,
+            "networkOverlapWithWebViewStartToCommitMs": 128.430625
+          },
+          {
+            "index": 2,
+            "nativeDrawSubmitted": 9.989219,
+            "networkStart": 62.717031,
+            "networkEnd": 279.088333,
+            "webViewStart": 33.295625,
+            "webViewCreated": 117.814114,
+            "webViewFirstCommit": 349.793177,
+            "networkOverlapWithWebViewStartToCommitMs": 216.371302
+          },
+          {
+            "index": 3,
+            "nativeDrawSubmitted": 10.144062,
+            "networkStart": 76.028125,
+            "networkEnd": 275.042187,
+            "webViewStart": 30.730104,
+            "webViewCreated": 111.496094,
+            "webViewFirstCommit": 327.01375,
+            "networkOverlapWithWebViewStartToCommitMs": 199.014062
+          },
+          {
+            "index": 4,
+            "nativeDrawSubmitted": 9.35875,
+            "networkStart": 94.519843,
+            "networkEnd": 273.585624,
+            "webViewStart": 29.672135,
+            "webViewCreated": 98.067135,
+            "webViewFirstCommit": 278.321718,
+            "networkOverlapWithWebViewStartToCommitMs": 179.065781
+          }
+        ]
+      }
+    ],
+    "differenceBMinusA": {
+      "runtimeStartToCheckRequest": {
+        "medianBMinusA": -194.806328,
+        "meanBMinusA": -190.814609
+      },
+      "orphanHistoryCleanup": {
+        "medianBMinusA": -194.896198,
+        "meanBMinusA": -192.487878
+      },
+      "checkRequestToSharedHomeComplete": {
+        "medianBMinusA": 164.995286,
+        "meanBMinusA": 168.394974
+      },
+      "guestImage": {
+        "medianBMinusA": 159.80414,
+        "meanBMinusA": 161.544831
+      },
+      "networkTools": {
+        "medianBMinusA": 153.928672,
+        "meanBMinusA": 155.873567
+      },
+      "staticCommonWindow": {
+        "medianBMinusA": -145.618412,
+        "meanBMinusA": -144.496954
+      },
+      "runtimeStartToDshRequest": {
+        "medianBMinusA": -164.148073,
+        "meanBMinusA": -166.916588
+      },
+      "checkRequestToDshRequest": {
+        "medianBMinusA": 15.0225,
+        "meanBMinusA": 23.89802
+      },
+      "checkRequestToUiCheck": {
+        "medianBMinusA": 114.99823,
+        "meanBMinusA": 110.216914
+      },
+      "uiCheckToUiDsh": {
+        "medianBMinusA": -91.581406,
+        "meanBMinusA": -80.439193
+      },
+      "dshRequestToUiDsh": {
+        "medianBMinusA": 0.146406,
+        "meanBMinusA": 5.879701
+      },
+      "nativeDrawToUiDsh": {
+        "medianBMinusA": -156.274037,
+        "meanBMinusA": -161.592865
+      },
+      "runtimeEntryToNativeDraw": {
+        "medianBMinusA": 0.609297,
+        "meanBMinusA": 0.555977
+      },
+      "webViewCreation": {
+        "medianBMinusA": 10.700937,
+        "meanBMinusA": 7.838216
+      },
+      "webViewStartToFirstCommit": {
+        "medianBMinusA": 107.546302,
+        "meanBMinusA": 82.693151
+      }
+    },
+    "headlineMediansMs": {
+      "intentToNavigationMs": {
+        "A": 5826.099976,
+        "B": 5579.100098,
+        "BMinusA": -246.999878
+      },
+      "intentToUsableMs": {
+        "A": 6910.350098,
+        "B": 6620.400024,
+        "BMinusA": -289.950074
+      },
+      "navigationToUsableMs": {
+        "A": 1045.300049,
+        "B": 1071.900024,
+        "BMinusA": 26.599975
+      },
+      "intentToActivityMs": {
+        "A": 154.0,
+        "B": 144.5,
+        "BMinusA": -9.5
+      },
+      "intentToNativeDrawSubmittedMs": {
+        "A": 236.5,
+        "B": 228.0,
+        "BMinusA": -8.5
+      },
+      "activityToDshStatusMs": {
+        "A": 547.638047,
+        "B": 394.339245,
+        "BMinusA": -153.298802
+      },
+      "nativeDrawToDshStatusMs": {
+        "A": 465.414375,
+        "B": 309.140338,
+        "BMinusA": -156.274037
+      },
+      "checkLinuxToStartDshMs": {
+        "A": 220.687109,
+        "B": 235.709609,
+        "BMinusA": 15.0225
+      },
+      "runtimeEntryToStartDshMs": {
+        "A": 474.878463,
+        "B": 310.73039,
+        "BMinusA": -164.148073
+      },
+      "startDshToReadyDispatchMs": {
+        "A": 5124.71255,
+        "B": 5046.69966,
+        "BMinusA": -78.01289
+      }
+    },
+    "comparableSectionMediansMs": {
+      "orphanHistoryCleanup": {
+        "A": 250.726979,
+        "B": 55.830781,
+        "BMinusA": -194.896198
+      },
+      "networkTools": {
+        "A": 39.445051,
+        "B": 193.373723,
+        "BMinusA": 153.928672
+      },
+      "staticCommonWindow": {
+        "A": 164.696146,
+        "B": 19.077734,
+        "BMinusA": -145.618412
+      }
+    },
+    "additiveMeanDecomposition": {
+      "intervals": [
+        "runtimeStartToCheckRequest",
+        "checkRequestToSharedHomeComplete",
+        "staticCommonWindow"
+      ],
+      "sumDeltaMs": -166.916589,
+      "totalDeltaMs": -166.916588
+    },
+    "offsetAccountingMeanMs": [
+      {
+        "section": "runtimeStartToCheckRequest",
+        "A": 255.997226,
+        "B": 65.182617,
+        "BMinusA": -190.814609
+      },
+      {
+        "section": "checkRequestToSharedHomeComplete",
+        "A": 55.1775,
+        "B": 223.572474,
+        "BMinusA": 168.394974
+      },
+      {
+        "section": "staticCommonWindow",
+        "A": 164.473685,
+        "B": 19.976731,
+        "BMinusA": -144.496954
+      }
+    ],
+    "boundaryObservations": {
+      "nativeDrawAfterRuntimeEntryInAllFormalSamples": true,
+      "BIndex4RuntimeEntryToNativeDrawMs": 9.35875,
+      "BIndex4DshRequestToUiCallbackMs": 22.997188,
+      "meaning": "The worker/runtime starts before the native draw event. Native-draw-to-DSH therefore excludes the first roughly 9-10 ms of runtime work; it also includes UI callback delivery delay, including roughly 23 ms on B index 4."
+    },
+    "findings": [
+      "The resource common window and history cleanup both shrink, while guest_image/network_tools grows and offsets much of their combined savings.",
+      "In A, network_tools starts after WebView first commit in all four samples; in B it overlaps WebView initialization/rendering in all four samples.",
+      "Earlier post-history work overlapping WebView is a contention/timing hypothesis supported by temporal overlap, not a demonstrated CPU, lock or I/O cause.",
+      "checkLinuxToStartDshMs is runtime progress request to runtime progress request, not the time between displayed status callbacks; the latter is uiCheckToUiDsh.",
+      "Progress request trace marks occur just after the callback invocation; tiny negative callback-delivery deltas are expected when UI runs immediately."
+    ],
+    "limits": [
+      "All four formal samples are included. Only declared warmups are excluded; no sample filtering.",
+      "Do not compare regrouped builtin_plugins or guest_scripts duration labels across versions.",
+      "History is pruned between versions, so this is a before/after operational comparison, not a same-history crossover or causal isolation.",
+      "Trace records wall-clock spans. It does not distinguish CPU execution, scheduler delay, Java/AssetManager locks, GC or storage waits.",
+      "Native draw and WebView commit are instrumentation events, not verified physical display scanout.",
+      "Normal noninstrumented B results remain separate and are needed for user-visible overall startup assessment."
+    ]
+  },
+  "normalMedianDeltaMs": -106.4500732421875,
+  "realDelayedMaintenance": {
+    "at": "2026-12-04T10:54:37.726Z",
+    "pid": 15849,
+    "directoriesBeforeObservation": 3632,
+    "directoriesAfter": 502,
+    "observedWaitMs": 20934,
+    "counts": {
+      "scanned": 3632,
+      "deleted": 3130,
+      "retained": 500,
+      "running": 2,
+      "protected": 33,
+      "skipped_invalid": 0
+    }
+  },
+  "finalInstall": {
+    "at": "2026-12-04T11:05:04.778Z",
+    "normalApkSha256": "dd683525a85d2231b3bc9dca88b50b4d2eaca7c43bd615fb07042466b157a32e",
+    "pid": 8245,
+    "uiReady": true,
+    "pluginCount": 222,
+    "inventoryRestored": true,
+    "voiceActive": true,
+    "temporaryProbeDirectoriesRemaining": 0
+  },
+  "finalStorage": {
+    "at": "2026-12-04T11:05:05.648Z",
+    "pid": 8245,
+    "executionDirectories": 532,
+    "receipt": {
+      "modifiedAt": "2026-12-04T10:53:30.000Z",
+      "bytes": 5872,
+      "mode": 600,
+      "uid": 10427,
+      "sha256": "877af9b6d40d4d7d1d88f27fdb0d4cac6d37c13adea4af7ca108f45c45eb9b3e"
+    },
+    "note": "Read-only final state. Execution count may exceed 502 as benchmark launches add records. Receipt mtime can be compared with deployment and measurement timestamps."
+  },
+  "packaging": {
+    "schema": 1,
+    "baselineSha256": "895b0576e77be4e49a908d99387694e6ea1ec959723520ecb03dfe2eaf4b5542",
+    "expectedCount": 46,
+    "legacyOutputInventory": [
+      {
+        "path": "/opt/sugar/adb-cli-sessions.cjs",
+        "size": 6723,
+        "sha256": "a7d3c8619a593c4f7934c8c320b745c73ea5590e95a0c5529e73844f78c663d5"
+      },
+      {
+        "path": "/opt/sugar/android-workspace.patch.yml",
+        "size": 882,
+        "sha256": "9a9e58de32be9fa686ffcf1ed2f4e2517e63257e49cfb69340b7f5bc255ca025"
+      },
+      {
+        "path": "/opt/sugar/dsh-sugar-adb/index.js",
+        "size": 15557,
+        "sha256": "8f580067ad03589c34485ba5423e4cb35cb00b150bff7e6336a3e9c7bfb88ba6"
+      },
+      {
+        "path": "/opt/sugar/dsh-sugar-adb/package.json",
+        "size": 173,
+        "sha256": "c79a9a6ae28f7bb23765f4abf31f4207bdf99b322be80debad22adef68e730e1"
+      },
+      {
+        "path": "/opt/sugar/dsh-sugar-adb/root-permissions.js",
+        "size": 1942,
+        "sha256": "ca7dc37ca1963b49f038d64a996c45214214cc93c53cee95579fa341a4832853"
+      },
+      {
+        "path": "/opt/sugar/dsh-sugar-file-actions/client.js",
+        "size": 11204,
+        "sha256": "688e8944cbf5123850aa4cd2843bbb4a62445f2ed7ef5ada5a6588c86b16ef21"
+      },
+      {
+        "path": "/opt/sugar/dsh-sugar-file-actions/index.js",
+        "size": 116,
+        "sha256": "8768cc58a69517ca5559176a0c66840c79320bd44d10806affd0ffaef72acd13"
+      },
+      {
+        "path": "/opt/sugar/dsh-sugar-file-actions/package.json",
+        "size": 617,
+        "sha256": "97e215096ded1748f6640b9f811fd30d62a3bccce5312e429f916fc6dde8a1cb"
+      },
+      {
+        "path": "/opt/sugar/dsh-sugar-mobile-use/client.js",
+        "size": 3496,
+        "sha256": "c57c242078f51446cc208432d0e533482a141f178b0e6af4caa8620a02655a11"
+      },
+      {
+        "path": "/opt/sugar/dsh-sugar-mobile-use/guide.md",
+        "size": 35716,
+        "sha256": "5f470920c2a1897e8fdc45866ac49223dafd94a3f242e032192a936fed3616f4"
+      },
+      {
+        "path": "/opt/sugar/dsh-sugar-mobile-use/index.js",
+        "size": 19447,
+        "sha256": "5cccd40e2566dd0cdc9adb5820289b2894586268b9eb5eb0247608702a2be3a6"
+      },
+      {
+        "path": "/opt/sugar/dsh-sugar-mobile-use/package.json",
+        "size": 378,
+        "sha256": "89b254e68a10886c3b3a80d7de90cd859f5cc27e4a18d5a34d1365240e231ca2"
+      },
+      {
+        "path": "/opt/sugar/dsh-sugar-navigation/client.js",
+        "size": 35462,
+        "sha256": "2db21df7103d8e5690102e70930c21818e6b0dd697aaea6eef255584e14fb7d1"
+      },
+      {
+        "path": "/opt/sugar/dsh-sugar-navigation/index.js",
+        "size": 930,
+        "sha256": "c38cf4becd7a9f62de55f6dcdf6d465972babb7df5f472775fdc222d8a7bedc9"
+      },
+      {
+        "path": "/opt/sugar/dsh-sugar-navigation/package.json",
+        "size": 535,
+        "sha256": "c2457ec773adf5614215932314203347cdb9d5753bebb6412729e09ae02b0edb"
+      },
+      {
+        "path": "/opt/sugar/dsh-sugar-notifications/index.js",
+        "size": 24371,
+        "sha256": "e5dc9635cdc891a5e466818723fa1cd220c626fcf8bf7d4d2869e4ca66f86e34"
+      },
+      {
+        "path": "/opt/sugar/dsh-sugar-notifications/package.json",
+        "size": 175,
+        "sha256": "5d8b490eb348de0ebf93cc4d3d8bf1c021d476f6f4a3284954dbfabeeebf5423"
+      },
+      {
+        "path": "/opt/sugar/dsh-sugar-notifications/pet-replies.js",
+        "size": 7021,
+        "sha256": "f5a2985ab2b8d3497c0db3801002a44879521e0867c585106dab769551d5f213"
+      },
+      {
+        "path": "/opt/sugar/dsh-sugar-notifications/pet-voice.js",
+        "size": 3179,
+        "sha256": "f339d1d2241d7de6bbaf78e4aed28d9b1e9e6c228b7d286d2a06a567ae20e05f"
+      },
+      {
+        "path": "/opt/sugar/dsh-sugar-workspace/client.js",
+        "size": 18122,
+        "sha256": "6f2720751dcf8ecfb6df178c24210077e231396cfd2f6a6e4a172320c41c1a72"
+      },
+      {
+        "path": "/opt/sugar/dsh-sugar-workspace/index.js",
+        "size": 1423,
+        "sha256": "7f71de6604ffdc45d2e9f136f3f256a4bf226b434ef932384859cc3f5fc51384"
+      },
+      {
+        "path": "/opt/sugar/dsh-sugar-workspace/package.json",
+        "size": 525,
+        "sha256": "e49b5350992c301d336a6f79146e7b79b80b0a1c69d2ac0045a880d27eef7c92"
+      },
+      {
+        "path": "/opt/sugar/picker-folders.cjs",
+        "size": 7726,
+        "sha256": "8993410b65da9cd8d6503ae72b70934d57a7aae83bf7b5ebacb8069c67ad8a77"
+      },
+      {
+        "path": "/opt/sugar/plugin-child.cjs",
+        "size": 3592,
+        "sha256": "144f9c7586d9e935f177f0d0f7d9a685889a4e13fbd8927ca5c0748660105663"
+      },
+      {
+        "path": "/opt/sugar/plugin-directories.cjs",
+        "size": 8970,
+        "sha256": "8fa1d74173e2bb574aeca5916d6e408d0d17a4e5e0c74776e7a1273a104208f7"
+      },
+      {
+        "path": "/opt/sugar/plugin-file-transport.cjs",
+        "size": 4530,
+        "sha256": "f224e5838ec845ec8acdc95aa62ec7215ae178ca4847078700bab0c08d6ffd79"
+      },
+      {
+        "path": "/opt/sugar/plugin-files.cjs",
+        "size": 27421,
+        "sha256": "14ed223d290bf39ea60563d8ac67cd9a5037f5f07b1a697cb709136406ee40fc"
+      },
+      {
+        "path": "/opt/sugar/plugin-glob-LICENSE.txt",
+        "size": 157609,
+        "sha256": "5888dbb9a1d2b18f2c3e6c5f6af1b39de658372b402a0577b002777f14c62ace"
+      },
+      {
+        "path": "/opt/sugar/plugin-glob-engine.cjs",
+        "size": 32408,
+        "sha256": "827ba5d5b722dde3605cba72b7fd69434733914312196e0a33c5a9be2afc5d73"
+      },
+      {
+        "path": "/opt/sugar/plugin-glob.cjs",
+        "size": 3567,
+        "sha256": "4310bf1531361d62be43d32bd2073a0a7606d8e004d424e60e9197b7708eb235"
+      },
+      {
+        "path": "/opt/sugar/plugin-global-worker.cjs",
+        "size": 3279,
+        "sha256": "e512e63a08fe1f9a0c6b90b55d32d53c071745ae3d1ad9e9f78968e7dd45a9d4"
+      },
+      {
+        "path": "/opt/sugar/plugin-minimatch.cjs",
+        "size": 67306,
+        "sha256": "cc81999df1c14592cf6e319a6bc780f7e2e86fb86ded0fe9298bd990e2ee48e2"
+      },
+      {
+        "path": "/opt/sugar/plugin-module-view.cjs",
+        "size": 4280,
+        "sha256": "99d6c3048d30a427c136ef00bc14e0f86e8ab1c33d72e2e60f2a5d3ec80c7274"
+      },
+      {
+        "path": "/opt/sugar/plugin-process.cjs",
+        "size": 6018,
+        "sha256": "51e9395ee54c19e527bd8f3bb8fabd64a4a2cdef17adcf66450bbb6757248737"
+      },
+      {
+        "path": "/opt/sugar/project-creator-hooks.json",
+        "size": 2642,
+        "sha256": "b15d53b2d1af54932b624b5ee11f40346392eeca845540b2b6e3624409028fd4"
+      },
+      {
+        "path": "/opt/sugar/project-hooks.json",
+        "size": 26704,
+        "sha256": "71d0928206b7cfb0bae60f97498a3e183eb7b397ddfeecf83213fcee2b9646ac"
+      },
+      {
+        "path": "/opt/sugar/project-process-worker.cjs",
+        "size": 6699,
+        "sha256": "dd226cf1e0c9892435d25da3e5410da51adaf20e39e9a79625153c5c260d6160"
+      },
+      {
+        "path": "/opt/sugar/project-process.cjs",
+        "size": 9499,
+        "sha256": "8e99784d944b3b9f831c70b943fa9deb9655382ecd4d50b70d04a879ea48b0a5"
+      },
+      {
+        "path": "/opt/sugar/project-routing.cjs",
+        "size": 30065,
+        "sha256": "1d7b5583a0f4347440f2fc87c97c3189729b597860b77943e2285f71005ba4c8"
+      },
+      {
+        "path": "/opt/sugar/root-agents.mjs",
+        "size": 333,
+        "sha256": "86ddf465640497bbcf94fb54f204a95e145a5b660589bc340e5955e0d75e638b"
+      },
+      {
+        "path": "/opt/sugar/session-images.cjs",
+        "size": 22328,
+        "sha256": "191b6ccc8cd84394d5beb371c0d2aba59cb5a875b3831d2840a2c5273ea8a475"
+      },
+      {
+        "path": "/opt/sugar/session-storage.cjs",
+        "size": 15905,
+        "sha256": "dad1d0843c7ae7171f1a397e83adc1f3ed0cbc7a8782c3ee084923e12f8abd33"
+      },
+      {
+        "path": "/opt/sugar/sugar-user-turn.cjs",
+        "size": 388,
+        "sha256": "a1f3379292677012861a4db75f46a456c191232dbe65fc3e47c8b9e93cc92d8c"
+      },
+      {
+        "path": "/opt/sugar/web-host.cjs",
+        "size": 1340,
+        "sha256": "e4ae570cc337b08f9997257a140489788bd41a3e74d0a012522090af0bfdf95b"
+      },
+      {
+        "path": "/opt/sugar/workspace-directory-picker.mjs",
+        "size": 775,
+        "sha256": "a0ed5f0a5b121609b3cd2ccf22f24dbebb766d8f2aaa70a36f12fd7f356086e2"
+      },
+      {
+        "path": "/opt/sugar/workspace-root.cjs",
+        "size": 650,
+        "sha256": "bb036ec2923fe41e44947a76729694c5a5188cbec16ddd7b2bcfb7927b63d33c"
+      }
+    ],
+    "candidate": {
+      "sha256": "dd683525a85d2231b3bc9dca88b50b4d2eaca7c43bd615fb07042466b157a32e",
+      "manifestSha256": "03ee5e0be7288414e94ee7102290af0659a55133068c609abad0595df8cd3945",
+      "count": 46,
+      "totalPayloadBytes": 632028,
+      "allPayloadsMatchLegacyOutput": true,
+      "allLegacyAssetsUnchanged": true
+    },
+    "deviceActions": 0
+  },
+  "runtimePackaging": {
+    "schema": 1,
+    "candidateApkSha256": "dd683525a85d2231b3bc9dca88b50b4d2eaca7c43bd615fb07042466b157a32e",
+    "sourceRuntimeApkSha256": "4f17758cba4afff059627582b445a3fc85ee1e5f4ef18c697a590a44beb3270e",
+    "baselineApkSha256": "895b0576e77be4e49a908d99387694e6ea1ec959723520ecb03dfe2eaf4b5542",
+    "libraries": [
+      {
+        "path": "lib/arm64-v8a/libsucrune_core.so",
+        "baselineSha256": "860389e6cdf920d5853284deba2b44db1e3770fca60e4e2a638bef680a958b56",
+        "candidateSha256": "df5abacc076fffcdcc9144792860d287e2cbd1f807b4cf13228e5194e8ee1f7f",
+        "runtimeBuildSha256": "df5abacc076fffcdcc9144792860d287e2cbd1f807b4cf13228e5194e8ee1f7f",
+        "matchesRuntimeBuild": true,
+        "changedFromBaseline": true,
+        "size": 3000512
+      },
+      {
+        "path": "lib/arm64-v8a/libsucrune_probe.so",
+        "baselineSha256": "6981e4efc2ce1418a843d474a628ad0df79e8242c6ea00351b174a3803a887a2",
+        "candidateSha256": "6981e4efc2ce1418a843d474a628ad0df79e8242c6ea00351b174a3803a887a2",
+        "runtimeBuildSha256": "6981e4efc2ce1418a843d474a628ad0df79e8242c6ea00351b174a3803a887a2",
+        "matchesRuntimeBuild": true,
+        "changedFromBaseline": false,
+        "size": 908656
+      },
+      {
+        "path": "lib/arm64-v8a/libsucrune_runner.so",
+        "baselineSha256": "48b2cde937fb94d511da827655b559dbfc5c3988a496612fa98ce68bdcf618ed",
+        "candidateSha256": "48b2cde937fb94d511da827655b559dbfc5c3988a496612fa98ce68bdcf618ed",
+        "runtimeBuildSha256": "48b2cde937fb94d511da827655b559dbfc5c3988a496612fa98ce68bdcf618ed",
+        "matchesRuntimeBuild": true,
+        "changedFromBaseline": false,
+        "size": 726320
+      }
+    ],
+    "largeLegacyAssets": [
+      {
+        "path": "assets/guest/rootfs.zip",
+        "size": 306201772,
+        "sha256": "ee966c784a4cc640a7d035b7afa5d794382b9df09a91e8b3747c13824b487685",
+        "unchanged": true
+      },
+      {
+        "path": "assets/mobile-python/runtime.zip",
+        "size": 14009477,
+        "sha256": "b72a25d01dbc566b25e7a7b2f5b1ab6996c3b9148c6d0c0c158f5524b14fd4b6",
+        "unchanged": true
+      },
+      {
+        "path": "assets/network-tools/tools.zip",
+        "size": 28936516,
+        "sha256": "2b27b57b28e942e5a51a285eaf6cb78d6b3ac81f8da832fd682ab6142f441e4d",
+        "unchanged": true
+      },
+      {
+        "path": "assets/pnpm/files/dist/pnpm.cjs",
+        "size": 7546648,
+        "sha256": "930fe74c335e95a8f9f6786f115f00c37ae82493ba7bdbddaddd9e06de542f43",
+        "unchanged": true
+      },
+      {
+        "path": "assets/project/tools/rg",
+        "size": 4771240,
+        "sha256": "e152ea689d6e8420357e592f0d8253b96476c164118ca3e6e13074fa1705ddda",
+        "unchanged": true
+      },
+      {
+        "path": "assets/sugar-splash/default.png",
+        "size": 2446214,
+        "sha256": "1d1315d25ea3b4f8c8a9fd29ff6aa33ae210031195d5981e09333442e4e15893",
+        "unchanged": true
+      },
+      {
+        "path": "assets/sugar-splash/startup-failure.webp",
+        "size": 1580746,
+        "sha256": "613c25a82681e36b7c2bc920a268430bd25295baf1fa4384abf7fd05288add5b",
+        "unchanged": true
+      },
+      {
+        "path": "assets/open-source-notices.json",
+        "size": 4780295,
+        "sha256": "8f5388181973bba7a667b4e969442ba5548f36c567aa3ef97043bb6976319597",
+        "unchanged": true
+      }
+    ],
+    "deviceActions": 0,
+    "allLegacyAssetCount": 283,
+    "newAssetNames": [
+      "assets/runtime-assets/files/opt/sugar/adb-cli-sessions.cjs",
+      "assets/runtime-assets/files/opt/sugar/android-workspace.patch.yml",
+      "assets/runtime-assets/files/opt/sugar/dsh-sugar-adb/index.js",
+      "assets/runtime-assets/files/opt/sugar/dsh-sugar-adb/package.json",
+      "assets/runtime-assets/files/opt/sugar/dsh-sugar-adb/root-permissions.js",
+      "assets/runtime-assets/files/opt/sugar/dsh-sugar-file-actions/client.js",
+      "assets/runtime-assets/files/opt/sugar/dsh-sugar-file-actions/index.js",
+      "assets/runtime-assets/files/opt/sugar/dsh-sugar-file-actions/package.json",
+      "assets/runtime-assets/files/opt/sugar/dsh-sugar-mobile-use/client.js",
+      "assets/runtime-assets/files/opt/sugar/dsh-sugar-mobile-use/guide.md",
+      "assets/runtime-assets/files/opt/sugar/dsh-sugar-mobile-use/index.js",
+      "assets/runtime-assets/files/opt/sugar/dsh-sugar-mobile-use/package.json",
+      "assets/runtime-assets/files/opt/sugar/dsh-sugar-navigation/client.js",
+      "assets/runtime-assets/files/opt/sugar/dsh-sugar-navigation/index.js",
+      "assets/runtime-assets/files/opt/sugar/dsh-sugar-navigation/package.json",
+      "assets/runtime-assets/files/opt/sugar/dsh-sugar-notifications/index.js",
+      "assets/runtime-assets/files/opt/sugar/dsh-sugar-notifications/package.json",
+      "assets/runtime-assets/files/opt/sugar/dsh-sugar-notifications/pet-replies.js",
+      "assets/runtime-assets/files/opt/sugar/dsh-sugar-notifications/pet-voice.js",
+      "assets/runtime-assets/files/opt/sugar/dsh-sugar-workspace/client.js",
+      "assets/runtime-assets/files/opt/sugar/dsh-sugar-workspace/index.js",
+      "assets/runtime-assets/files/opt/sugar/dsh-sugar-workspace/package.json",
+      "assets/runtime-assets/files/opt/sugar/picker-folders.cjs",
+      "assets/runtime-assets/files/opt/sugar/plugin-child.cjs",
+      "assets/runtime-assets/files/opt/sugar/plugin-directories.cjs",
+      "assets/runtime-assets/files/opt/sugar/plugin-file-transport.cjs",
+      "assets/runtime-assets/files/opt/sugar/plugin-files.cjs",
+      "assets/runtime-assets/files/opt/sugar/plugin-glob-LICENSE.txt",
+      "assets/runtime-assets/files/opt/sugar/plugin-glob-engine.cjs",
+      "assets/runtime-assets/files/opt/sugar/plugin-glob.cjs",
+      "assets/runtime-assets/files/opt/sugar/plugin-global-worker.cjs",
+      "assets/runtime-assets/files/opt/sugar/plugin-minimatch.cjs",
+      "assets/runtime-assets/files/opt/sugar/plugin-module-view.cjs",
+      "assets/runtime-assets/files/opt/sugar/plugin-process.cjs",
+      "assets/runtime-assets/files/opt/sugar/project-creator-hooks.json",
+      "assets/runtime-assets/files/opt/sugar/project-hooks.json",
+      "assets/runtime-assets/files/opt/sugar/project-process-worker.cjs",
+      "assets/runtime-assets/files/opt/sugar/project-process.cjs",
+      "assets/runtime-assets/files/opt/sugar/project-routing.cjs",
+      "assets/runtime-assets/files/opt/sugar/root-agents.mjs",
+      "assets/runtime-assets/files/opt/sugar/session-images.cjs",
+      "assets/runtime-assets/files/opt/sugar/session-storage.cjs",
+      "assets/runtime-assets/files/opt/sugar/sugar-user-turn.cjs",
+      "assets/runtime-assets/files/opt/sugar/web-host.cjs",
+      "assets/runtime-assets/files/opt/sugar/workspace-directory-picker.mjs",
+      "assets/runtime-assets/files/opt/sugar/workspace-root.cjs",
+      "assets/runtime-assets/manifest.json"
+    ],
+    "allLargeLegacyAssetsUnchanged": true
+  },
+  "androidFixture": {
+    "schema": 1,
+    "status": "passed",
+    "passed": 16,
+    "failed": 0,
+    "expectedTests": 16,
+    "evidence": {
+      "log": "device-fixtures.log",
+      "logSha256": "9537032a482d8b438634cc981b6117ee58018bfa0ee6af2d8e66b84bab14d1e4",
+      "caseCountMethod": "Unique case names; live stream and final summary repeat the same cases, not separate runs.",
+      "probeApkSha256": "4f17758cba4afff059627582b445a3fc85ee1e5f4ef18c697a590a44beb3270e",
+      "instrumentationApkSha256": "d4f051f2d508b94fab7a0d2ff4fef95afb71d13d042d82dad8246f2cf2b960da"
+    },
+    "scope": {
+      "runtime": "Android app-UID NativeProbe.coreCall plus unchanged production RuntimeAssets installer",
+      "data": "Synthetic 46-file payloads and histories in a unique Probe filesDir child; no user workspace or real history accessed",
+      "managerIdentityAssertions": [
+        "Process UID equals application UID",
+        "UID is neither root nor adb shell",
+        "Process is the Probe main application process"
+      ],
+      "numericUid": "Not printed in captured stream; no numeric UID inferred",
+      "modelCalls": 0,
+      "realWorkerStarted": false
+    },
+    "source": {
+      "productionSourceSha256": "1c165308b500117cc18c2873c5b9c9a11841153413b03b20ef9c6c1bfb65bd42",
+      "helperSourceSha256": "444d6178d3b22b744463bbdcefffeaff6ca7974b70afe9440b1fd1fd7baf2401",
+      "fixtureSourceSha256": "4a604a41aea9506d0d241de12143a24f27689efa814554a4c7414c0fa2338bdd",
+      "generatedHelperSha256": "b8aaf07e4cf1d6cfefb222825461003f43d7895468a824684fba57832e7f816f"
+    },
+    "cases": [
+      {
+        "name": "runtime_assets_manager_identity",
+        "status": "passed"
+      },
+      {
+        "name": "runtime_assets_first_install_and_metadata_hit",
+        "status": "passed"
+      },
+      {
+        "name": "runtime_assets_missing_file",
+        "status": "passed"
+      },
+      {
+        "name": "runtime_assets_same_size_edit_restored_mtime",
+        "status": "passed"
+      },
+      {
+        "name": "runtime_assets_changed_permissions",
+        "status": "passed"
+      },
+      {
+        "name": "runtime_assets_missing_and_corrupt_receipt",
+        "status": "passed"
+      },
+      {
+        "name": "runtime_assets_interrupted_deployment_retry",
+        "status": "passed"
+      },
+      {
+        "name": "runtime_assets_same_versioncode_new_manifest",
+        "status": "passed"
+      },
+      {
+        "name": "runtime_assets_bad_payload_rejected",
+        "status": "passed"
+      },
+      {
+        "name": "runtime_assets_invalid_manifests_rejected",
+        "status": "passed"
+      },
+      {
+        "name": "runtime_assets_leaf_symlink_rejected",
+        "status": "passed"
+      },
+      {
+        "name": "runtime_assets_parent_symlink_rejected",
+        "status": "passed"
+      },
+      {
+        "name": "runtime_assets_active_environment_guard",
+        "status": "passed"
+      },
+      {
+        "name": "runtime_assets_receipt_symlink_does_not_escape",
+        "status": "passed"
+      },
+      {
+        "name": "execution_prune_age_count_grace_and_running",
+        "status": "passed"
+      },
+      {
+        "name": "execution_prune_preserves_invalid_record",
+        "status": "passed"
+      }
+    ],
+    "prune": {
+      "ageCountGraceRunning": {
+        "scanned": 11,
+        "deleted": 7,
+        "retainedTerminal": 3,
+        "running": 1,
+        "protected": 2,
+        "repeatDeleted": 0,
+        "otherWorkspaceBytesPreserved": true,
+        "retainedRecordBytesPreserved": true
+      },
+      "invalidRecord": {
+        "skippedInvalid": 1,
+        "deleted": 1,
+        "runningPreserved": 1,
+        "corruptRecordBytesPreserved": true
+      },
+      "policyUnderTest": {
+        "maxAgeDays": 7,
+        "maxRecords": 3,
+        "minAgeHours": 1
+      },
+      "productionPolicyDifference": "Production maxRecords=500; isolated fixture intentionally uses 3 to exercise count pruning with ten terminal records."
+    },
+    "cleanup": {
+      "fixtureRemoved": true,
+      "method": "Canonical exact filesDir parent + unique prefix verified; walkFileTree without FOLLOW_LINKS",
+      "temporaryBuildFilesRestored": true,
+      "restoredItemCount": 5,
+      "buildRestorationSha256": "137f0b302a2562eab8d6ac9601d11c58ab298ab983897868abb973c1c4ac945e"
+    },
+    "limits": [
+      "Interruption uses an injected exception at the seventh ensure call, not physical power loss or process kill.",
+      "Running execution is a persisted synthetic ordinary record; exec.create does not start a worker or model.",
+      "This validates the installer and management API behavior, not Android worker lifecycle or the delayed real-app cleanup scheduling.",
+      "Same-versionCode coverage changes manifest/body under the same installed fixture APK; it does not emulate an APK replacement transaction.",
+      "Symlink cases use sentinels wholly inside the fixture root; hostile concurrent same-UID tampering is not covered."
+    ]
+  },
+  "sourceSha256": {
+    "E:/project/DSH-Sugar/gradle/runtime-assets.gradle": "17328ae22484984fee2b444419cc707184eacd0d32820caa4539ff2f2df6c29e",
+    "E:/project/DSH-Sugar/app/src/main/kotlin/app/dsh/sugar/runtime/RuntimeAssets.kt": "1c165308b500117cc18c2873c5b9c9a11841153413b03b20ef9c6c1bfb65bd42",
+    "E:/project/DSH-Sugar/app/src/main/kotlin/app/dsh/sugar/runtime/ExecutionHistoryMaintenance.kt": "22e381e00d67aec4122125446b7fe5508b4e65fdb1bcbd6c73ca1ac60970c5b4",
+    "E:/project/DSH-Sugar/app/src/main/kotlin/app/dsh/sugar/runtime/RuntimeForegroundService.kt": "99d38831695b9df6c7ef9c81a4fbeb21130075ae986e2cd875b577616ba8254f",
+    "E:/project/DSH-Sugar/app/src/main/kotlin/app/dsh/sugar/runtime/SugarRuntime.kt": "c2cce4b27d4a5e7e3d6f4605d03ca56684c66d82ad7da0a74287ca1d8e663289",
+    "E:/project/Sucrune/internal/runtimecore/execution_prune.go": "11deff3fa0b6b5d85232f9033fecd2d32509638cd675029d84d8f0a9ae471eb5",
+    "E:/project/Sucrune/internal/runtimecore/execution_prune_test.go": "a77e81368c25b93acf8671a00078773fb8e6d414c129faf2ca09fd51f847992c",
+    "E:/project/Sucrune/internal/runtimecore/service.go": "b4e9582cc64f161b384feabf98704198935e3857b993a89b80e9d0eb290f830c",
+    "E:/project/Sucrune/android/probeapp/src/main/kotlin/com/sucrune/probe/RuntimeClient.kt": "efcabbbd6faa4305e43b16b376e88876625ef6ef0345aade16f40a9042407c06"
+  },
+  "builds": {
+    "sucruneAndroidValidation": "passed",
+    "sugarDebugUnitTestsAndLint": "passed",
+    "goTestCore": "passed",
+    "logsSha256": {
+      "build-runtime.log": "97f4612ce0b18533ea63b901e993ba26f3e3a7b36cfb45333cf01a7ce863f38a",
+      "build-sugar-final.log": "ae6b26089612888906abc84b23e51790ded54c0296a3c422f3067061d74a7163",
+      "build-probe-fixture-fixed.log": "c6ca704eca9118cf8d570813d2bb312859d30f8bcf3f0b91ac3200bb045ca360",
+      "device-fixtures.log": "9537032a482d8b438634cc981b6117ee58018bfa0ee6af2d8e66b84bab14d1e4"
+    }
+  },
+  "limits": [
+    "Before/after, not ABBA: pruning permanently changes the history dataset. Four formal launches per block on one phone; no statistical significance claim.",
+    "Warmup samples retained separately; no slow or thermal samples discarded. First deployment and first cleanup excluded from steady-state startup.",
+    "Normal APK and diagnostic metrics are separate. Native first draw means Canvas submission, not physical screen visibility.",
+    "Usable means CDP sees an interactive fresh document/editor; not proof all asynchronous plugin tasks have completed.",
+    "NetworkTools increased after earlier history initialization. Overlap with WebView initialization is observed, but the specific CPU/lock/I/O cause remains unproven.",
+    "Receipt hits still stat live files. Metadata receipts detect ordinary edits, not hostile same-UID tampering.",
+    "Prune is an explicit Sugar policy, not automatic behavior added to every Sucrune consumer. Running records and the latest hour are protected; cap is a maintenance target.",
+    "Fixture interruption is an injected exception, not power-loss testing; synthetic running record is not a resumed worker.",
+    "Pre-existing working-tree changes retained; no commit, push or release in this batch."
+  ]
+}

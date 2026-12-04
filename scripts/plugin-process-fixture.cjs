@@ -18,7 +18,7 @@ const server=http.createServer(async(req,res)=>{
    const {id,spec}=input; audit.push({kind:'start',spec});
    const argv=[...spec.argv];let command=argv.shift();
    if(command==='/bin/sh'&&process.platform==='win32'){command='powershell.exe';argv.splice(0,1,'-NoProfile','-Command');}
-   const c=cp.spawn(command,argv,{cwd:root,env:{...process.env,...spec.env},stdio:'pipe',windowsHide:true});
+   const c=cp.spawn(command,argv,{cwd:root,env:{...process.env,...spec.env},stdio:[spec.stdio.stdin,'pipe','pipe'],windowsHide:true});
    live.set(id,c);let ended=false;
    res.on('close',()=>{if(!ended)c.kill();});
    const frame=x=>{if(!res.destroyed)res.write(JSON.stringify(x)+'\n');};

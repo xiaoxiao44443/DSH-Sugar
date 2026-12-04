@@ -1,0 +1,1667 @@
+{
+  "schema": 1,
+  "date": "2026-12-04",
+  "status": "completed_candidate_retained",
+  "decision": {
+    "retained": true,
+    "scope": "Sugar manager receipt reuse only; no DSH, Node, guest, isolation, plugin or native-library changes",
+    "reason": "Full receipt parsing CPU work eliminated on exact-byte validated reuse; diagnostic preparation gain confirmed and normal APK crossover recorded separately."
+  },
+  "design": {
+    "indexBytes": 40,
+    "indexName": "sugar-network-tools-check-v1",
+    "binding": [
+      "full current receipt bytes",
+      "expected tools/base-image version",
+      "Android build fingerprint",
+      "versioned length-prefixed domain"
+    ],
+    "authoritativeReceipt": "Original JSON schema, version hash and installer behavior preserved",
+    "fallback": "Index missing, stale, corrupt or unwritable uses original JSON parse/install path; authoritative receipt errors still propagate.",
+    "invalidation": "Bump index/domain version whenever parser/acceptance contract changes. OTA fingerprint and full receipt content already invalidate.",
+    "boundary": "Trusted app manager metadata, not guest-visible filesystem or hostile same-UID/root protection. Does not revalidate installed tool contents.",
+    "firstUse": "First matching receipt without index still parses once and attempts to publish index; this is not represented by the steady-reuse startup medians."
+  },
+  "normalComparison": {
+    "order": [
+      "A1: warm+2",
+      "B: warm+4",
+      "A2: warm+2"
+    ],
+    "baseline": {
+      "intentToNavigationMs": {
+        "values": [
+          7445,
+          7308.5,
+          7209.5,
+          7308.300048828125
+        ],
+        "count": 4,
+        "median": 7308.4000244140625,
+        "min": 7209.5,
+        "max": 7445
+      },
+      "intentToUsableMs": {
+        "values": [
+          8779.800048828125,
+          8639.89990234375,
+          8739.800048828125,
+          8658
+        ],
+        "count": 4,
+        "median": 8698.900024414062,
+        "min": 8639.89990234375,
+        "max": 8779.800048828125
+      },
+      "navigationToUsableMs": {
+        "values": [
+          1334.800048828125,
+          1331.39990234375,
+          1530.300048828125,
+          1349.699951171875
+        ],
+        "count": 4,
+        "median": 1342.25,
+        "min": 1331.39990234375,
+        "max": 1530.300048828125
+      }
+    },
+    "candidate": {
+      "intentToNavigationMs": {
+        "values": [
+          7127.60009765625,
+          7071.10009765625,
+          7046.699951171875,
+          6982
+        ],
+        "count": 4,
+        "median": 7058.9000244140625,
+        "min": 6982,
+        "max": 7127.60009765625
+      },
+      "intentToUsableMs": {
+        "values": [
+          8430.900146484375,
+          8401.2001953125,
+          8359.89990234375,
+          8291.699951171875
+        ],
+        "count": 4,
+        "median": 8380.550048828125,
+        "min": 8291.699951171875,
+        "max": 8430.900146484375
+      },
+      "navigationToUsableMs": {
+        "values": [
+          1303.300048828125,
+          1330.10009765625,
+          1313.199951171875,
+          1309.699951171875
+        ],
+        "count": 4,
+        "median": 1311.449951171875,
+        "min": 1303.300048828125,
+        "max": 1330.10009765625
+      }
+    },
+    "baselineBlocks": {
+      "normal-A1": {
+        "intentToNavigationMs": {
+          "values": [
+            7445,
+            7308.5
+          ],
+          "count": 2,
+          "median": 7376.75,
+          "min": 7308.5,
+          "max": 7445
+        },
+        "intentToUsableMs": {
+          "values": [
+            8779.800048828125,
+            8639.89990234375
+          ],
+          "count": 2,
+          "median": 8709.849975585938,
+          "min": 8639.89990234375,
+          "max": 8779.800048828125
+        },
+        "navigationToUsableMs": {
+          "values": [
+            1334.800048828125,
+            1331.39990234375
+          ],
+          "count": 2,
+          "median": 1333.0999755859375,
+          "min": 1331.39990234375,
+          "max": 1334.800048828125
+        }
+      },
+      "normal-A2": {
+        "intentToNavigationMs": {
+          "values": [
+            7209.5,
+            7308.300048828125
+          ],
+          "count": 2,
+          "median": 7258.9000244140625,
+          "min": 7209.5,
+          "max": 7308.300048828125
+        },
+        "intentToUsableMs": {
+          "values": [
+            8739.800048828125,
+            8658
+          ],
+          "count": 2,
+          "median": 8698.900024414062,
+          "min": 8658,
+          "max": 8739.800048828125
+        },
+        "navigationToUsableMs": {
+          "values": [
+            1530.300048828125,
+            1349.699951171875
+          ],
+          "count": 2,
+          "median": 1440.0,
+          "min": 1349.699951171875,
+          "max": 1530.300048828125
+        }
+      }
+    },
+    "medianReductionMs": {
+      "intentToNavigationMs": 249.5,
+      "intentToUsableMs": 318.3499755859375,
+      "navigationToUsableMs": 30.800048828125
+    }
+  },
+  "diagnosticComparison": {
+    "baseline": {
+      "formal": {
+        "intentToNavigationMs": {
+          "values": [
+            7339.10009765625,
+            7271.5
+          ],
+          "count": 2,
+          "median": 7305.300048828125,
+          "min": 7271.5,
+          "max": 7339.10009765625
+        },
+        "intentToUsableMs": {
+          "values": [
+            8662.60009765625,
+            8605.10009765625
+          ],
+          "count": 2,
+          "median": 8633.85009765625,
+          "min": 8605.10009765625,
+          "max": 8662.60009765625
+        },
+        "navigationToUsableMs": {
+          "values": [
+            1323.5,
+            1333.60009765625
+          ],
+          "count": 2,
+          "median": 1328.550048828125,
+          "min": 1323.5,
+          "max": 1333.60009765625
+        },
+        "intentToActivityMs": {
+          "values": [
+            151,
+            148
+          ],
+          "count": 2,
+          "median": 149.5,
+          "min": 148,
+          "max": 151
+        },
+        "intentToNativeDrawSubmittedMs": {
+          "values": [
+            238,
+            231
+          ],
+          "count": 2,
+          "median": 234.5,
+          "min": 231,
+          "max": 238
+        },
+        "activityToDshStatusMs": {
+          "values": [
+            380.074375,
+            367.078437
+          ],
+          "count": 2,
+          "median": 373.576406,
+          "min": 367.078437,
+          "max": 380.074375
+        },
+        "nativeDrawToDshStatusMs": {
+          "values": [
+            293.614271,
+            283.530937
+          ],
+          "count": 2,
+          "median": 288.57260399999996,
+          "min": 283.530937,
+          "max": 293.614271
+        },
+        "checkLinuxToStartDshMs": {
+          "values": [
+            219.299687,
+            233.308125
+          ],
+          "count": 2,
+          "median": 226.30390599999998,
+          "min": 219.299687,
+          "max": 233.308125
+        },
+        "runtimeEntryToStartDshMs": {
+          "values": [
+            303.29901,
+            293.030521
+          ],
+          "count": 2,
+          "median": 298.16476550000004,
+          "min": 293.030521,
+          "max": 303.29901
+        },
+        "startDshToReadyDispatchMs": {
+          "values": [
+            6802.718331,
+            6751.312809
+          ],
+          "count": 2,
+          "median": 6777.01557,
+          "min": 6751.312809,
+          "max": 6802.718331
+        }
+      },
+      "networkTools": {
+        "samples": [
+          {
+            "index": 1,
+            "phases": [
+              {
+                "phase": "entry",
+                "wallMs": 0.000573,
+                "threadCpuMs": null
+              },
+              {
+                "phase": "asset_open",
+                "wallMs": 1.121927,
+                "threadCpuMs": 0.215
+              },
+              {
+                "phase": "manifest_read",
+                "wallMs": 8.018437,
+                "threadCpuMs": 1.076618
+              },
+              {
+                "phase": "manifest_digest",
+                "wallMs": 0.349219,
+                "threadCpuMs": 0.33969
+              },
+              {
+                "phase": "manifest_hex",
+                "wallMs": 3.516406,
+                "threadCpuMs": 1.048589
+              },
+              {
+                "phase": "bundle_ready",
+                "wallMs": 0.23875,
+                "threadCpuMs": 0.166774
+              },
+              {
+                "phase": "receipt_stat",
+                "wallMs": 0.240313,
+                "threadCpuMs": 0.173905
+              },
+              {
+                "phase": "receipt_read",
+                "wallMs": 2.086719,
+                "threadCpuMs": 1.560106
+              },
+              {
+                "phase": "receipt_parse",
+                "wallMs": 145.992812,
+                "threadCpuMs": 106.305415
+              },
+              {
+                "phase": "receipt_hit",
+                "wallMs": 0.252969,
+                "threadCpuMs": 0.234843
+              },
+              {
+                "phase": "finish",
+                "wallMs": 0.1725,
+                "threadCpuMs": 0.148283
+              }
+            ],
+            "totalWallMs": 161.990625,
+            "totalCpuMs": 111.269223
+          },
+          {
+            "index": 2,
+            "phases": [
+              {
+                "phase": "entry",
+                "wallMs": 0.000833,
+                "threadCpuMs": null
+              },
+              {
+                "phase": "asset_open",
+                "wallMs": 0.199948,
+                "threadCpuMs": 0.190572
+              },
+              {
+                "phase": "manifest_read",
+                "wallMs": 0.859115,
+                "threadCpuMs": 0.846247
+              },
+              {
+                "phase": "manifest_digest",
+                "wallMs": 0.315312,
+                "threadCpuMs": 0.312241
+              },
+              {
+                "phase": "manifest_hex",
+                "wallMs": 2.221406,
+                "threadCpuMs": 1.357862
+              },
+              {
+                "phase": "bundle_ready",
+                "wallMs": 0.273438,
+                "threadCpuMs": 0.265157
+              },
+              {
+                "phase": "receipt_stat",
+                "wallMs": 0.198542,
+                "threadCpuMs": 0.193749
+              },
+              {
+                "phase": "receipt_read",
+                "wallMs": 22.440833,
+                "threadCpuMs": 12.392562
+              },
+              {
+                "phase": "receipt_parse",
+                "wallMs": 152.05151,
+                "threadCpuMs": 142.211211
+              },
+              {
+                "phase": "receipt_hit",
+                "wallMs": 0.117552,
+                "threadCpuMs": 0.106509
+              },
+              {
+                "phase": "finish",
+                "wallMs": 0.056875,
+                "threadCpuMs": 0.056302
+              }
+            ],
+            "totalWallMs": 178.735364,
+            "totalCpuMs": 157.932412
+          }
+        ],
+        "totalWallMs": {
+          "values": [
+            161.990625,
+            178.735364
+          ],
+          "count": 2,
+          "median": 170.3629945,
+          "min": 161.990625,
+          "max": 178.735364
+        },
+        "totalCpuMs": {
+          "values": [
+            111.269223,
+            157.932412
+          ],
+          "count": 2,
+          "median": 134.6008175,
+          "min": 111.269223,
+          "max": 157.932412
+        },
+        "phases": {
+          "entry": {
+            "wallMs": {
+              "values": [
+                0.000573,
+                0.000833
+              ],
+              "count": 2,
+              "median": 0.0007030000000000001,
+              "min": 0.000573,
+              "max": 0.000833
+            },
+            "threadCpuMs": null
+          },
+          "asset_open": {
+            "wallMs": {
+              "values": [
+                1.121927,
+                0.199948
+              ],
+              "count": 2,
+              "median": 0.6609375,
+              "min": 0.199948,
+              "max": 1.121927
+            },
+            "threadCpuMs": {
+              "values": [
+                0.215,
+                0.190572
+              ],
+              "count": 2,
+              "median": 0.202786,
+              "min": 0.190572,
+              "max": 0.215
+            }
+          },
+          "manifest_read": {
+            "wallMs": {
+              "values": [
+                8.018437,
+                0.859115
+              ],
+              "count": 2,
+              "median": 4.438776,
+              "min": 0.859115,
+              "max": 8.018437
+            },
+            "threadCpuMs": {
+              "values": [
+                1.076618,
+                0.846247
+              ],
+              "count": 2,
+              "median": 0.9614325,
+              "min": 0.846247,
+              "max": 1.076618
+            }
+          },
+          "manifest_digest": {
+            "wallMs": {
+              "values": [
+                0.349219,
+                0.315312
+              ],
+              "count": 2,
+              "median": 0.3322655,
+              "min": 0.315312,
+              "max": 0.349219
+            },
+            "threadCpuMs": {
+              "values": [
+                0.33969,
+                0.312241
+              ],
+              "count": 2,
+              "median": 0.3259655,
+              "min": 0.312241,
+              "max": 0.33969
+            }
+          },
+          "manifest_hex": {
+            "wallMs": {
+              "values": [
+                3.516406,
+                2.221406
+              ],
+              "count": 2,
+              "median": 2.868906,
+              "min": 2.221406,
+              "max": 3.516406
+            },
+            "threadCpuMs": {
+              "values": [
+                1.048589,
+                1.357862
+              ],
+              "count": 2,
+              "median": 1.2032254999999998,
+              "min": 1.048589,
+              "max": 1.357862
+            }
+          },
+          "bundle_ready": {
+            "wallMs": {
+              "values": [
+                0.23875,
+                0.273438
+              ],
+              "count": 2,
+              "median": 0.256094,
+              "min": 0.23875,
+              "max": 0.273438
+            },
+            "threadCpuMs": {
+              "values": [
+                0.166774,
+                0.265157
+              ],
+              "count": 2,
+              "median": 0.21596549999999998,
+              "min": 0.166774,
+              "max": 0.265157
+            }
+          },
+          "receipt_stat": {
+            "wallMs": {
+              "values": [
+                0.240313,
+                0.198542
+              ],
+              "count": 2,
+              "median": 0.2194275,
+              "min": 0.198542,
+              "max": 0.240313
+            },
+            "threadCpuMs": {
+              "values": [
+                0.173905,
+                0.193749
+              ],
+              "count": 2,
+              "median": 0.18382700000000002,
+              "min": 0.173905,
+              "max": 0.193749
+            }
+          },
+          "receipt_read": {
+            "wallMs": {
+              "values": [
+                2.086719,
+                22.440833
+              ],
+              "count": 2,
+              "median": 12.263776,
+              "min": 2.086719,
+              "max": 22.440833
+            },
+            "threadCpuMs": {
+              "values": [
+                1.560106,
+                12.392562
+              ],
+              "count": 2,
+              "median": 6.976334,
+              "min": 1.560106,
+              "max": 12.392562
+            }
+          },
+          "receipt_parse": {
+            "wallMs": {
+              "values": [
+                145.992812,
+                152.05151
+              ],
+              "count": 2,
+              "median": 149.02216099999998,
+              "min": 145.992812,
+              "max": 152.05151
+            },
+            "threadCpuMs": {
+              "values": [
+                106.305415,
+                142.211211
+              ],
+              "count": 2,
+              "median": 124.25831299999999,
+              "min": 106.305415,
+              "max": 142.211211
+            }
+          },
+          "receipt_hit": {
+            "wallMs": {
+              "values": [
+                0.252969,
+                0.117552
+              ],
+              "count": 2,
+              "median": 0.1852605,
+              "min": 0.117552,
+              "max": 0.252969
+            },
+            "threadCpuMs": {
+              "values": [
+                0.234843,
+                0.106509
+              ],
+              "count": 2,
+              "median": 0.170676,
+              "min": 0.106509,
+              "max": 0.234843
+            }
+          },
+          "finish": {
+            "wallMs": {
+              "values": [
+                0.1725,
+                0.056875
+              ],
+              "count": 2,
+              "median": 0.1146875,
+              "min": 0.056875,
+              "max": 0.1725
+            },
+            "threadCpuMs": {
+              "values": [
+                0.148283,
+                0.056302
+              ],
+              "count": 2,
+              "median": 0.1022925,
+              "min": 0.056302,
+              "max": 0.148283
+            }
+          }
+        }
+      }
+    },
+    "candidate": {
+      "formal": {
+        "intentToNavigationMs": {
+          "values": [
+            7113.39990234375,
+            7023
+          ],
+          "count": 2,
+          "median": 7068.199951171875,
+          "min": 7023,
+          "max": 7113.39990234375
+        },
+        "intentToUsableMs": {
+          "values": [
+            8453.699951171875,
+            8343
+          ],
+          "count": 2,
+          "median": 8398.349975585938,
+          "min": 8343,
+          "max": 8453.699951171875
+        },
+        "navigationToUsableMs": {
+          "values": [
+            1340.300048828125,
+            1320
+          ],
+          "count": 2,
+          "median": 1330.1500244140625,
+          "min": 1320,
+          "max": 1340.300048828125
+        },
+        "intentToActivityMs": {
+          "values": [
+            144,
+            139
+          ],
+          "count": 2,
+          "median": 141.5,
+          "min": 139,
+          "max": 144
+        },
+        "intentToNativeDrawSubmittedMs": {
+          "values": [
+            225,
+            219
+          ],
+          "count": 2,
+          "median": 222.0,
+          "min": 219,
+          "max": 225
+        },
+        "activityToDshStatusMs": {
+          "values": [
+            259.823907,
+            260.800469
+          ],
+          "count": 2,
+          "median": 260.312188,
+          "min": 259.823907,
+          "max": 260.800469
+        },
+        "nativeDrawToDshStatusMs": {
+          "values": [
+            178.879063,
+            180.95625
+          ],
+          "count": 2,
+          "median": 179.91765650000002,
+          "min": 178.879063,
+          "max": 180.95625
+        },
+        "checkLinuxToStartDshMs": {
+          "values": [
+            127.541667,
+            104.025833
+          ],
+          "count": 2,
+          "median": 115.78375,
+          "min": 104.025833,
+          "max": 127.541667
+        },
+        "runtimeEntryToStartDshMs": {
+          "values": [
+            186.72323,
+            157.65125
+          ],
+          "count": 2,
+          "median": 172.18724,
+          "min": 157.65125,
+          "max": 186.72323
+        },
+        "startDshToReadyDispatchMs": {
+          "values": [
+            6706.406403,
+            6649.541091
+          ],
+          "count": 2,
+          "median": 6677.973747,
+          "min": 6649.541091,
+          "max": 6706.406403
+        }
+      },
+      "networkTools": {
+        "samples": [
+          {
+            "index": 1,
+            "phases": [
+              {
+                "phase": "entry",
+                "wallMs": 0.000938,
+                "threadCpuMs": null
+              },
+              {
+                "phase": "asset_open",
+                "wallMs": 0.380885,
+                "threadCpuMs": 0.368803
+              },
+              {
+                "phase": "manifest_read",
+                "wallMs": 1.630834,
+                "threadCpuMs": 1.54172
+              },
+              {
+                "phase": "manifest_digest",
+                "wallMs": 0.64276,
+                "threadCpuMs": 0.621665
+              },
+              {
+                "phase": "manifest_hex",
+                "wallMs": 2.832552,
+                "threadCpuMs": 2.682707
+              },
+              {
+                "phase": "bundle_ready",
+                "wallMs": 0.294375,
+                "threadCpuMs": 0.276667
+              },
+              {
+                "phase": "receipt_stat",
+                "wallMs": 0.323854,
+                "threadCpuMs": 0.318333
+              },
+              {
+                "phase": "receipt_read",
+                "wallMs": 0.574375,
+                "threadCpuMs": 0.548125
+              },
+              {
+                "phase": "receipt_index",
+                "wallMs": 0.580677,
+                "threadCpuMs": 0.571823
+              },
+              {
+                "phase": "receipt_hit",
+                "wallMs": 0.11625,
+                "threadCpuMs": 0.114427
+              },
+              {
+                "phase": "finish",
+                "wallMs": 0.103438,
+                "threadCpuMs": 0.102604
+              }
+            ],
+            "totalWallMs": 7.480938,
+            "totalCpuMs": 7.146874
+          },
+          {
+            "index": 2,
+            "phases": [
+              {
+                "phase": "entry",
+                "wallMs": 0.000469,
+                "threadCpuMs": null
+              },
+              {
+                "phase": "asset_open",
+                "wallMs": 0.192969,
+                "threadCpuMs": 0.188021
+              },
+              {
+                "phase": "manifest_read",
+                "wallMs": 0.840156,
+                "threadCpuMs": 0.827343
+              },
+              {
+                "phase": "manifest_digest",
+                "wallMs": 0.339062,
+                "threadCpuMs": 0.307238
+              },
+              {
+                "phase": "manifest_hex",
+                "wallMs": 0.966355,
+                "threadCpuMs": 0.95641
+              },
+              {
+                "phase": "bundle_ready",
+                "wallMs": 0.134427,
+                "threadCpuMs": 0.130937
+              },
+              {
+                "phase": "receipt_stat",
+                "wallMs": 0.159218,
+                "threadCpuMs": 0.158177
+              },
+              {
+                "phase": "receipt_read",
+                "wallMs": 0.32375,
+                "threadCpuMs": 0.319896
+              },
+              {
+                "phase": "receipt_index",
+                "wallMs": 0.445,
+                "threadCpuMs": 0.44203
+              },
+              {
+                "phase": "receipt_hit",
+                "wallMs": 0.112032,
+                "threadCpuMs": 0.10974
+              },
+              {
+                "phase": "finish",
+                "wallMs": 0.102604,
+                "threadCpuMs": 0.101926
+              }
+            ],
+            "totalWallMs": 3.616042,
+            "totalCpuMs": 3.541718
+          }
+        ],
+        "totalWallMs": {
+          "values": [
+            7.480938,
+            3.616042
+          ],
+          "count": 2,
+          "median": 5.54849,
+          "min": 3.616042,
+          "max": 7.480938
+        },
+        "totalCpuMs": {
+          "values": [
+            7.146874,
+            3.541718
+          ],
+          "count": 2,
+          "median": 5.344296,
+          "min": 3.541718,
+          "max": 7.146874
+        },
+        "phases": {
+          "entry": {
+            "wallMs": {
+              "values": [
+                0.000938,
+                0.000469
+              ],
+              "count": 2,
+              "median": 0.0007035,
+              "min": 0.000469,
+              "max": 0.000938
+            },
+            "threadCpuMs": null
+          },
+          "asset_open": {
+            "wallMs": {
+              "values": [
+                0.380885,
+                0.192969
+              ],
+              "count": 2,
+              "median": 0.286927,
+              "min": 0.192969,
+              "max": 0.380885
+            },
+            "threadCpuMs": {
+              "values": [
+                0.368803,
+                0.188021
+              ],
+              "count": 2,
+              "median": 0.278412,
+              "min": 0.188021,
+              "max": 0.368803
+            }
+          },
+          "manifest_read": {
+            "wallMs": {
+              "values": [
+                1.630834,
+                0.840156
+              ],
+              "count": 2,
+              "median": 1.235495,
+              "min": 0.840156,
+              "max": 1.630834
+            },
+            "threadCpuMs": {
+              "values": [
+                1.54172,
+                0.827343
+              ],
+              "count": 2,
+              "median": 1.1845315,
+              "min": 0.827343,
+              "max": 1.54172
+            }
+          },
+          "manifest_digest": {
+            "wallMs": {
+              "values": [
+                0.64276,
+                0.339062
+              ],
+              "count": 2,
+              "median": 0.490911,
+              "min": 0.339062,
+              "max": 0.64276
+            },
+            "threadCpuMs": {
+              "values": [
+                0.621665,
+                0.307238
+              ],
+              "count": 2,
+              "median": 0.4644515,
+              "min": 0.307238,
+              "max": 0.621665
+            }
+          },
+          "manifest_hex": {
+            "wallMs": {
+              "values": [
+                2.832552,
+                0.966355
+              ],
+              "count": 2,
+              "median": 1.8994535000000001,
+              "min": 0.966355,
+              "max": 2.832552
+            },
+            "threadCpuMs": {
+              "values": [
+                2.682707,
+                0.95641
+              ],
+              "count": 2,
+              "median": 1.8195585,
+              "min": 0.95641,
+              "max": 2.682707
+            }
+          },
+          "bundle_ready": {
+            "wallMs": {
+              "values": [
+                0.294375,
+                0.134427
+              ],
+              "count": 2,
+              "median": 0.214401,
+              "min": 0.134427,
+              "max": 0.294375
+            },
+            "threadCpuMs": {
+              "values": [
+                0.276667,
+                0.130937
+              ],
+              "count": 2,
+              "median": 0.20380199999999998,
+              "min": 0.130937,
+              "max": 0.276667
+            }
+          },
+          "receipt_stat": {
+            "wallMs": {
+              "values": [
+                0.323854,
+                0.159218
+              ],
+              "count": 2,
+              "median": 0.24153599999999997,
+              "min": 0.159218,
+              "max": 0.323854
+            },
+            "threadCpuMs": {
+              "values": [
+                0.318333,
+                0.158177
+              ],
+              "count": 2,
+              "median": 0.238255,
+              "min": 0.158177,
+              "max": 0.318333
+            }
+          },
+          "receipt_read": {
+            "wallMs": {
+              "values": [
+                0.574375,
+                0.32375
+              ],
+              "count": 2,
+              "median": 0.4490625,
+              "min": 0.32375,
+              "max": 0.574375
+            },
+            "threadCpuMs": {
+              "values": [
+                0.548125,
+                0.319896
+              ],
+              "count": 2,
+              "median": 0.43401049999999997,
+              "min": 0.319896,
+              "max": 0.548125
+            }
+          },
+          "receipt_index": {
+            "wallMs": {
+              "values": [
+                0.580677,
+                0.445
+              ],
+              "count": 2,
+              "median": 0.5128385,
+              "min": 0.445,
+              "max": 0.580677
+            },
+            "threadCpuMs": {
+              "values": [
+                0.571823,
+                0.44203
+              ],
+              "count": 2,
+              "median": 0.5069265,
+              "min": 0.44203,
+              "max": 0.571823
+            }
+          },
+          "receipt_hit": {
+            "wallMs": {
+              "values": [
+                0.11625,
+                0.112032
+              ],
+              "count": 2,
+              "median": 0.114141,
+              "min": 0.112032,
+              "max": 0.11625
+            },
+            "threadCpuMs": {
+              "values": [
+                0.114427,
+                0.10974
+              ],
+              "count": 2,
+              "median": 0.1120835,
+              "min": 0.10974,
+              "max": 0.114427
+            }
+          },
+          "finish": {
+            "wallMs": {
+              "values": [
+                0.103438,
+                0.102604
+              ],
+              "count": 2,
+              "median": 0.103021,
+              "min": 0.102604,
+              "max": 0.103438
+            },
+            "threadCpuMs": {
+              "values": [
+                0.102604,
+                0.101926
+              ],
+              "count": 2,
+              "median": 0.102265,
+              "min": 0.101926,
+              "max": 0.102604
+            }
+          }
+        }
+      }
+    }
+  },
+  "conditions": {
+    "device": "Android 15 ColorOS, serial 97af8db1",
+    "process": "Ordinary app manager, process-cold launches, warm filesystem cache",
+    "cooldownMs": 20000,
+    "plugins": 222,
+    "voiceEntriesActive": 5,
+    "noModelCalls": true,
+    "withinBatchCpuCeilings": {
+      "formalSnapshots": 24,
+      "beforeAndAfterConsistent": true,
+      "policy0Cpus": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "policy0MaxKHz": 2400000,
+      "policy6Cpus": [
+        6,
+        7
+      ],
+      "policy6MaxKHz": 1689600,
+      "governor": "walt",
+      "thermalStatus": 0
+    },
+    "previousBatchNotComparable": "Same old APK previously median 6.614s, current first baseline 8.710s. Startup-before cpufreq limits changed: policy0 3072000->2400000, policy6 3513600->1689600. Cause not established; do not extrapolate current delta onto earlier totals.",
+    "limits": [
+      "One phone, small sample; no formal statistical significance claim",
+      "Nested trace scopes must not be added together",
+      "Native first-draw timestamp is draw submission, not physical screen scanout",
+      "Normal APK crossover separated from diagnostic timings",
+      "CPU ceilings do not prove per-thread placement, CPU residency or absence of other load"
+    ]
+  },
+  "validation": {
+    "normalBuild": "build-android.ps1 succeeded; shared jvmTest up-to-date, app testDebugUnitTest and lintDebug succeeded",
+    "normalApk": {
+      "sha256": "393a85325dcc5122f1fe5865776f49bfb731c192a4760c9cc114bac99993445d",
+      "baselineSha256": "dd683525a85d2231b3bc9dca88b50b4d2eaca7c43bd615fb07042466b157a32e",
+      "payloadEntriesUnchanged": 335,
+      "noDiagnosticClasses": true
+    },
+    "installerFixture": {
+      "at": "2026-12-04T12:28:28.657Z",
+      "pid": 23440,
+      "apkSha256": "d8915da0be847338895f31df6e1fe2d6b36472e70fe8af92dd2e8c268676e952",
+      "events": [
+        {
+          "event": "created",
+          "environment": "env_28e2a8f0dc318d87a3d9370e169248e5"
+        },
+        {
+          "event": "cleanup",
+          "environment": "env_28e2a8f0dc318d87a3d9370e169248e5",
+          "removed": true
+        },
+        {
+          "environment": "env_28e2a8f0dc318d87a3d9370e169248e5",
+          "reuseWithoutManifestDecode": true,
+          "freshInstall": true,
+          "ownedFileUpdated": true,
+          "userEditPreserved": true,
+          "receiptIndexCases": [
+            "fresh",
+            "reuse",
+            "migration",
+            "corrupt",
+            "stale",
+            "sameMetadata",
+            "malformed",
+            "upgrade",
+            "blockedReuse",
+            "blockedUpgrade",
+            "blockedRecovery"
+          ],
+          "checks": 72,
+          "passed": [
+            "fresh.receiptAbsent",
+            "fresh.indexAbsent",
+            "fresh.manifestDecoded",
+            "fresh.version",
+            "fresh.multipleInstalledFiles",
+            "fresh.indexMatches",
+            "fresh.twoSmallOwnedFiles",
+            "fresh.owned.anchoredRegularFile",
+            "fresh.edited.anchoredRegularFile",
+            "fresh.ownedDigest",
+            "fresh.editedDigest",
+            "reuse.manifestNotDecoded",
+            "reuse.receiptBytesUnchanged",
+            "reuse.receiptTimeUnchanged",
+            "reuse.indexMatches",
+            "migration.manifestNotDecoded",
+            "migration.receiptBytesUnchanged",
+            "migration.receiptTimeUnchanged",
+            "migration.indexRebuilt",
+            "corrupt.indexMiss",
+            "corrupt.receiptBytesUnchanged",
+            "corrupt.receiptTimeUnchanged",
+            "corrupt.indexRebuilt",
+            "stale.fixtureWritten",
+            "stale.indexMiss",
+            "stale.receiptBytesUnchanged",
+            "stale.receiptTimeUnchanged",
+            "stale.indexRebuilt",
+            "sameMetadata.sameSize",
+            "sameMetadata.stillValidSameVersion",
+            "sameMetadata.sameTime",
+            "sameMetadata.indexMiss",
+            "sameMetadata.manifestNotDecoded",
+            "sameMetadata.receiptBytesUnchanged",
+            "sameMetadata.receiptTimeUnchanged",
+            "sameMetadata.indexRebuilt",
+            "sameMetadata.oldBytesNoLongerMatch",
+            "malformed.indexMiss",
+            "malformed.parserStillRejects",
+            "malformed.receiptUnchanged",
+            "malformed.noNewProof",
+            "malformed.stillNoMatch",
+            "malformed.noPendingIndex",
+            "malformed.recoveredWithValidJson",
+            "upgrade.indexMiss",
+            "upgrade.manifestDecoded",
+            "upgrade.ownedFileUpdated",
+            "upgrade.userEditPreserved",
+            "upgrade.version",
+            "upgrade.ownedReceiptUpdated",
+            "upgrade.userEditOwnershipReleased",
+            "upgrade.noPendingReceipt",
+            "upgrade.indexMatches",
+            "blocked.reuseManifestNotDecoded",
+            "blocked.reuse.receiptBytesUnchanged",
+            "blocked.reuse.receiptTimeUnchanged",
+            "blocked.noFalseIndexHit",
+            "blocked.directoryPreserved",
+            "blocked.sentinelPreserved",
+            "blocked.reuseNoPendingIndex",
+            "blocked.upgradeManifestDecoded",
+            "blocked.upgradeOwnedFileUpdated",
+            "blocked.upgradeUserEditPreserved",
+            "blocked.upgradeVersion",
+            "blocked.upgradeUserOwnershipReleased",
+            "blocked.upgradeSentinelPreserved",
+            "blocked.upgradeNoPendingIndex",
+            "blocked.upgradeNoPendingReceipt",
+            "blocked.recoveredIndex",
+            "blocked.recovered.receiptBytesUnchanged",
+            "blocked.recovered.receiptTimeUnchanged",
+            "final.noPendingIndex"
+          ],
+          "cleanup": true,
+          "ok": true,
+          "event": "complete"
+        }
+      ]
+    },
+    "indexBoundaryFixture": {
+      "schema": 1,
+      "recordedAt": "2026-12-04T12:28:08.954854+00:00",
+      "status": "passed_with_coverage_blocked",
+      "passed": 24,
+      "failed": 0,
+      "blocked": 1,
+      "expected": 25,
+      "parserCalls": 44,
+      "caseCountMethod": "Unique case names; live instrumentation stream and final summary describe the same run.",
+      "identity": {
+        "androidSdk": 35,
+        "uid": 10422,
+        "process": "com.sucrune.probe",
+        "ordinaryAppManager": true
+      },
+      "evidence": {
+        "deviceLog": {
+          "path": "E:\\project\\some-idea\\.tmp\\network-tools-receipt-index-20261204\\probe-results.log",
+          "bytes": 9471,
+          "sha256": "ad4cc54995b156fb02a6e65853f839a56ece606b9b93ce46dc51ad39ff5adeec"
+        },
+        "buildReport": {
+          "path": "E:\\project\\some-idea\\.tmp\\network-tools-receipt-index-20261204\\receipt-index-probe-build-report.json",
+          "bytes": 3451,
+          "sha256": "e47e15f3a4df794f4b6cd1ee998893cb637c39d8c455dfab34cf9e2f8dc9d158"
+        },
+        "testApk": {
+          "path": "E:\\project\\some-idea\\.tmp\\network-tools-receipt-index-20261204\\artifacts\\probeapp-network-receipt-index-validation-androidTest.apk",
+          "bytes": 712870528,
+          "sha256": "536a1f8cc3f09754a576d7d10089b84b9d1e57f729fd85a4ec6e34a6be139052"
+        },
+        "availableTargetApkAtBuild": {
+          "path": "E:\\project\\Sucrune\\android\\probeapp\\build\\outputs\\apk\\validation\\probeapp-validation.apk",
+          "sha256": "4f17758cba4afff059627582b445a3fc85ee1e5f4ef18c697a590a44beb3270e"
+        },
+        "apkHashReverified": true
+      },
+      "source": {
+        "productionHelper": {
+          "path": "E:\\project\\DSH-Sugar\\app\\src\\main\\kotlin\\app\\dsh\\sugar\\runtime\\NetworkToolsReceiptIndex.kt",
+          "bytes": 5613,
+          "sha256": "080df1c762a38d24a30c09946b562836e2800f0ed1f98dc9606525cd2860cbf5"
+        },
+        "checks": {
+          "path": "E:\\project\\some-idea\\.tmp\\network-tools-receipt-index-20261204\\NetworkReceiptIndexChecks.kt",
+          "bytes": 24544,
+          "sha256": "0a3df252b9344e5780fda91e6e71320f52d55d8a4e2700d5881cb1f914d4c921"
+        },
+        "helperCopiedVerbatim": true,
+        "packagedSourceAssetsReverified": true,
+        "buildInjectedSourceHashesMatchRuntimeProvenance": true
+      },
+      "scope": "Production NetworkToolsReceiptIndex helper, actual synthetic files under a unique private filesDir child, Android Os/Files/JSONObject. Fixture mirrors only the narrow read/parse/remember caller decision; no real guest environment or tool installation.",
+      "cases": [
+        {
+          "name": "receipt_index_manager_identity",
+          "status": "pass"
+        },
+        {
+          "name": "receipt_index_exact_source_provenance",
+          "status": "pass"
+        },
+        {
+          "name": "receipt_index_first_parse_then_reuse",
+          "status": "pass"
+        },
+        {
+          "name": "receipt_index_version_miss_keeps_installed_map",
+          "status": "pass"
+        },
+        {
+          "name": "receipt_index_same_size_same_mtime_mutation",
+          "status": "pass"
+        },
+        {
+          "name": "receipt_index_invalid_receipt_still_errors",
+          "status": "pass"
+        },
+        {
+          "name": "receipt_index_legacy_parser_acceptance_cached",
+          "status": "pass"
+        },
+        {
+          "name": "receipt_index_missing_and_corrupt_cache_rebuild",
+          "status": "pass"
+        },
+        {
+          "name": "receipt_index_wrong_modes_fall_back_and_repair",
+          "status": "pass"
+        },
+        {
+          "name": "receipt_index_leaf_symlink_never_followed",
+          "status": "pass"
+        },
+        {
+          "name": "receipt_index_directory_preserved_cache_failure_optional",
+          "status": "pass"
+        },
+        {
+          "name": "receipt_index_fifo_read_nonblocking",
+          "status": "pass"
+        },
+        {
+          "name": "receipt_index_parent_symlink_rejected",
+          "status": "pass"
+        },
+        {
+          "name": "receipt_index_unsafe_and_readonly_parent",
+          "status": "pass"
+        },
+        {
+          "name": "receipt_index_stale_and_interrupted_temp_ignored",
+          "status": "pass"
+        },
+        {
+          "name": "receipt_index_concurrent_atomic_replacements",
+          "status": "pass"
+        },
+        {
+          "name": "receipt_index_physical_hardlink_rejected_and_split",
+          "status": "blocked",
+          "detail": "Android denied physical hardlink creation; branch not exercised errno=13"
+        },
+        {
+          "name": "receipt_index_platform_and_field_boundaries",
+          "status": "pass"
+        },
+        {
+          "name": "receipt_index_2052_entry_real_file",
+          "status": "pass"
+        },
+        {
+          "name": "receipt_index_missing_receipt_never_trusts_cache",
+          "status": "pass"
+        },
+        {
+          "name": "receipt_index_same_parsed_snapshot_only",
+          "status": "pass"
+        },
+        {
+          "name": "receipt_index_rollback_receipt_changes_miss",
+          "status": "pass"
+        },
+        {
+          "name": "receipt_index_unsupported_large_version_is_optional",
+          "status": "pass"
+        },
+        {
+          "name": "receipt_index_invalid_utf8_uses_original_decode",
+          "status": "pass"
+        },
+        {
+          "name": "receipt_index_exact_fixture_cleanup",
+          "status": "pass"
+        }
+      ],
+      "keyFindings": [
+        "First validated snapshot populates a 40-byte index; subsequent matching snapshots skip the fixture JSONObject call.",
+        "Same-size content edit with the original mtime restored misses and reparses, proving this candidate does not rely on stat-only caching.",
+        "Malformed receipts preserve the original parser error, including non-finite numeric conversion; supported legacy syntax remains accepted.",
+        "Missing, corrupt, oversized or incorrectly permissioned index files take fallback; a readonly parent does not make an otherwise valid receipt fail.",
+        "Leaf and parent symlinks, FIFO and existing-directory cases behaved as designed; sentinels and directories were preserved.",
+        "Snapshot pairing, old-version replacement, fingerprint invalidation and concurrent atomic replacement checks passed.",
+        "The 2052-entry synthetic receipt was 214506 bytes; index size was 40 bytes. This is functional evidence, not a timing result."
+      ],
+      "cleanup": {
+        "fixtureRemoved": true,
+        "noFollowLinks": true,
+        "temporaryBuildItemsRestored": 6,
+        "buildConflicts": []
+      },
+      "limits": [
+        "Physical hardlink creation returned EACCES (errno 13); nlink>1 rejection/splitting was not exercised. Do not report 25/25 passed.",
+        "Cross-UID ownership changes and hostile same-UID/root forgery are not tested.",
+        "Leftover partial temporary data simulates an interrupted publication; no real process kill or power loss occurred.",
+        "The fingerprint test constructs an old-platform index; no actual operating-system update or APK rollback was performed.",
+        "This fixture does not execute the complete NetworkTools installer, fresh Linux environment deployment, user-edited installed-binary protection or recovery image transfer.",
+        "The separate complete installer regression has not been established by this report. Its first invocation was blocked by launcher extra routing before the test ran, not a candidate failure.",
+        "This report makes no startup-performance claim."
+      ],
+      "summaryActions": {
+        "sourceWrites": 0,
+        "builds": 0,
+        "deviceActions": 0,
+        "note": "This summarizer only consumes previously built and parent-executed evidence; output is scratch JSON."
+      }
+    },
+    "coverageLimits": [
+      "Physical hardlink creation blocked by Android EACCES, not tested",
+      "Different UID ownership mutation and actual power-loss interruption not tested",
+      "Partial temporary publication is simulated; not an actual killed writer"
+    ],
+    "diagnosticSourceRestoration": {
+      "schema": 1,
+      "repository": "E:\\project\\DSH-Sugar",
+      "buildReturnCode": 0,
+      "restored": [
+        {
+          "path": "app/src/main/kotlin/app/dsh/sugar/runtime/NetworkToolsRegression.kt",
+          "ok": true,
+          "sha256": null
+        },
+        {
+          "path": "app/src/main/kotlin/app/dsh/sugar/runtime/NetworkTools.kt",
+          "ok": true,
+          "sha256": "8bbc656472ff9192787926feb9b72875e558c1b940759c61cc9968005af471a5"
+        },
+        {
+          "path": "app/src/main/kotlin/app/dsh/sugar/runtime/SugarPreparePerf.kt",
+          "ok": true,
+          "sha256": null
+        },
+        {
+          "path": "app/src/main/kotlin/app/dsh/sugar/LaunchScreen.kt",
+          "ok": true,
+          "sha256": "13e037ea9538d910c3fff6a1a4fc6fe25139fb9f0dd05f1a72f9a03e939c80be"
+        },
+        {
+          "path": "app/src/main/kotlin/app/dsh/sugar/NativeSplashCover.kt",
+          "ok": true,
+          "sha256": "351345ef2307bd67d11b51254c4570300be39b84d687a4b2b533db80e677dccc"
+        },
+        {
+          "path": "app/src/main/kotlin/app/dsh/sugar/WorkspaceActivity.kt",
+          "ok": true,
+          "sha256": "54b02057e3f5f100e821ebecaf8fab340165ed2b7973dad865fe45c52767d0e2"
+        },
+        {
+          "path": "app/src/main/kotlin/app/dsh/sugar/runtime/RuntimeForegroundService.kt",
+          "ok": true,
+          "sha256": "99d38831695b9df6c7ef9c81a4fbeb21130075ae986e2cd875b577616ba8254f"
+        },
+        {
+          "path": "app/src/main/kotlin/app/dsh/sugar/runtime/GuestImage.kt",
+          "ok": true,
+          "sha256": "6e47f7cec037d128caa56630c6454a6ff69e59d32775d706e3408d4f078a4d43"
+        },
+        {
+          "path": "app/src/main/kotlin/app/dsh/sugar/runtime/SugarRuntime.kt",
+          "ok": true,
+          "sha256": "c2cce4b27d4a5e7e3d6f4605d03ca56684c66d82ad7da0a74287ca1d8e663289"
+        }
+      ],
+      "conflicts": []
+    },
+    "finalInstalledNormal": {
+      "at": "2026-12-04T12:38:02.283Z",
+      "normalApkSha256": "393a85325dcc5122f1fe5865776f49bfb731c192a4760c9cc114bac99993445d",
+      "pid": 16892,
+      "uiReady": true,
+      "pluginCount": 222,
+      "inventoryRestored": true,
+      "voiceActive": true,
+      "temporaryProbeDirectoriesRemaining": 0
+    }
+  },
+  "sourceHashes": {
+    "beforeSourceSha256": "17758f1a76a12e08e9b2e1fe473d51aa95c0aeef6d18533d5964767350375a5b",
+    "candidateSourceSha256": "8bbc656472ff9192787926feb9b72875e558c1b940759c61cc9968005af471a5",
+    "helperSha256": "080df1c762a38d24a30c09946b562836e2800f0ed1f98dc9606525cd2860cbf5",
+    "baselineApkSha256": "dd683525a85d2231b3bc9dca88b50b4d2eaca7c43bd615fb07042466b157a32e",
+    "scope": "Disposable manager-side validation index bound to current full receipt bytes, requested version and Android build; original receipt schema and installation/update logic retained."
+  },
+  "evidence": {
+    "build-normal-fixed.log": {
+      "path": "E:\\project\\some-idea\\.tmp\\network-tools-receipt-index-20261204\\build-normal-fixed.log",
+      "sha256": "e23f8e3471cc9f985bcedec8cf6611f9a5716e9ad668e45f6e508f41bc62c301"
+    },
+    "build-diagnostic-action.log": {
+      "path": "E:\\project\\some-idea\\.tmp\\network-tools-receipt-index-20261204\\build-diagnostic-action.log",
+      "sha256": "61bbecfff7a1637e9ac106a1141f0155feec6a4c87a004d65e432a9475379ec6"
+    },
+    "fixture-validation.json": {
+      "path": "E:\\project\\some-idea\\.tmp\\network-tools-receipt-index-20261204\\fixture-validation.json",
+      "sha256": "719a9c82800d76ae5fdd0f489e845cb4d73a35cd3978c908a9df135f27b19023"
+    },
+    "installer-fixture-action-results.json": {
+      "path": "E:\\project\\some-idea\\.tmp\\network-tools-receipt-index-20261204\\installer-fixture-action-results.json",
+      "sha256": "c796154601c2802c31aa748a2f5e7b843c0274b4cc6809a12395c08f760ebf65"
+    },
+    "probe-results.log": {
+      "path": "E:\\project\\some-idea\\.tmp\\network-tools-receipt-index-20261204\\probe-results.log",
+      "sha256": "ad4cc54995b156fb02a6e65853f839a56ece606b9b93ce46dc51ad39ff5adeec"
+    },
+    "normal-baseline-comparison.json": {
+      "path": "E:\\project\\some-idea\\.tmp\\network-tools-receipt-index-20261204\\normal-baseline-comparison.json",
+      "sha256": "a60307dc0da414641a9664b95cf1c6297defd2c57e74f813b78cd8c519c49695"
+    },
+    "archived-driver-normal-A1.cjs": {
+      "path": "E:\\project\\some-idea\\.tmp\\network-tools-receipt-index-20261204\\archived-driver-normal-A1.cjs",
+      "sha256": "0ae1f72d0a54013b73c9cac2424629a62168eb72cb7eeba12b76f8ed7e4cee50"
+    },
+    "archived-driver-normal-A1.provenance.json": {
+      "path": "E:\\project\\some-idea\\.tmp\\network-tools-receipt-index-20261204\\archived-driver-normal-A1.provenance.json",
+      "sha256": "b137b785e94b15fc7b54276f871066c270f716b961c92ce3aaaa6bcae1bbfb8b"
+    },
+    "normal-restored.json": {
+      "path": "E:\\project\\some-idea\\.tmp\\network-tools-receipt-index-20261204\\normal-restored.json",
+      "sha256": "9ac169649c518546ca884ac1330fa40150f0082a97d812501678ef6e687e28f9"
+    },
+    "diagnostic/manifest.json": {
+      "path": "E:\\project\\some-idea\\.tmp\\network-tools-receipt-index-20261204\\diagnostic\\manifest.json",
+      "sha256": "d464ca861999ed442b257f14e2de7349695503f616744d1c3d96bf105403e39e"
+    },
+    "diagnostic/last-build-restoration.json": {
+      "path": "E:\\project\\some-idea\\.tmp\\network-tools-receipt-index-20261204\\diagnostic\\last-build-restoration.json",
+      "sha256": "a1a155c06eecaac762c67cea3ab8117bb2be84cf295ae36425d9b20fd0ab1921"
+    },
+    "fixture-routing-attempt.json": {
+      "path": "E:\\project\\some-idea\\.tmp\\network-tools-receipt-index-20261204\\fixture-routing-attempt.json",
+      "sha256": "5eac1b27419216a516fc3d2fe605ed0570b7233e3d8eff7d6cb0f2507b8bb182"
+    },
+    "measurement/normal-A1/plan.json": {
+      "path": "E:\\project\\some-idea\\.tmp\\network-tools-receipt-index-20261204\\measurement\\normal-A1\\plan.json",
+      "sha256": "911fa39dc5803906b2d18bfda0fe3a6dda57fa427eaa5c96768d716b3acc94f2"
+    },
+    "measurement/normal-A1/results.jsonl": {
+      "path": "E:\\project\\some-idea\\.tmp\\network-tools-receipt-index-20261204\\measurement\\normal-A1\\results.jsonl",
+      "sha256": "b9c60f25253c4abf678ea393754429f3f9476369cd47c0a593db9b7b8bde7133"
+    },
+    "measurement/normal-B/plan.json": {
+      "path": "E:\\project\\some-idea\\.tmp\\network-tools-receipt-index-20261204\\measurement\\normal-B\\plan.json",
+      "sha256": "934c6ae0f920e529fa2fc90179f86246a511ee881de46e47113f1fec948f9cca"
+    },
+    "measurement/normal-B/results.jsonl": {
+      "path": "E:\\project\\some-idea\\.tmp\\network-tools-receipt-index-20261204\\measurement\\normal-B\\results.jsonl",
+      "sha256": "6ff5b830c78c9b4d4ab4693646411f57a4cb9e67c260ddcb68e4e8c4de50d1c1"
+    },
+    "measurement/normal-A2/plan.json": {
+      "path": "E:\\project\\some-idea\\.tmp\\network-tools-receipt-index-20261204\\measurement\\normal-A2\\plan.json",
+      "sha256": "7de39783bb83bf006c420dd55f4f8ab0651624f8a0f969168e9cc181790084b2"
+    },
+    "measurement/normal-A2/results.jsonl": {
+      "path": "E:\\project\\some-idea\\.tmp\\network-tools-receipt-index-20261204\\measurement\\normal-A2\\results.jsonl",
+      "sha256": "8ca4820cd5ba08638ecb904e29d0ca8824c3b7df6a9b002a2d9d68958de6f3f7"
+    },
+    "measurement/detail-A1-retry/plan.json": {
+      "path": "E:\\project\\some-idea\\.tmp\\network-tools-receipt-index-20261204\\measurement\\detail-A1-retry\\plan.json",
+      "sha256": "5f2e8f21de68acdcfee29216bdf537dd43767f66c288456c6e4ea1c0bec4c5c3"
+    },
+    "measurement/detail-A1-retry/results.jsonl": {
+      "path": "E:\\project\\some-idea\\.tmp\\network-tools-receipt-index-20261204\\measurement\\detail-A1-retry\\results.jsonl",
+      "sha256": "f09ec50b9823805895881e7e9f5ffe6e7492a43fcb687752591d4dd608143275"
+    },
+    "measurement/detail-B/plan.json": {
+      "path": "E:\\project\\some-idea\\.tmp\\network-tools-receipt-index-20261204\\measurement\\detail-B\\plan.json",
+      "sha256": "61bdc53b974f0569bc83471313842b0668213814bf1eb042bc4a98dd0eaef763"
+    },
+    "measurement/detail-B/results.jsonl": {
+      "path": "E:\\project\\some-idea\\.tmp\\network-tools-receipt-index-20261204\\measurement\\detail-B\\results.jsonl",
+      "sha256": "24b7d885d183a5daa6f64facb21468076e32f28cf438adba9c7e55f0af11db78"
+    }
+  }
+}

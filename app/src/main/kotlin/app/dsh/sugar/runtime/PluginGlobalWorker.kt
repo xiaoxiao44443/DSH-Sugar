@@ -27,7 +27,7 @@ internal class PluginGlobalWorker(
         check(!closed) { "插件后台进程服务已关闭。" }
         val timeZone = GuestTimeZone.prepare(app, client, controlId)
         val previous = worker
-        if (previous != null && client.getExecution(previous.execution).optString("state") == "running") {
+        if (previous != null && client.getExecutionState(previous.execution) == "running") {
             return describe(previous, timeZone)
         }
         worker = null

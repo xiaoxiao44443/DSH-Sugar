@@ -275,7 +275,7 @@ function createBackend({ root = VIRTUAL_ROOT, maxHandles = 128, idleMs = 60000 }
       for (const entry of await fsp.readdir(start)) await inspectTree(path.join(start, entry), dereference, visited);
     } finally { visited.delete(key); }
   }
-  async function execute(request) {
+  async function executeResponse(request) {
     if (closed) throw failure('EBADF', 'Plugin file backend is closed');
     if (!request || typeof request !== 'object' || Array.isArray(request) ||
       typeof request.method !== 'string' || !Array.isArray(request.args))
@@ -380,8 +380,20 @@ function createBackend({ root = VIRTUAL_ROOT, maxHandles = 128, idleMs = 60000 }
         }
       }
     }
-    if (serialize({ result }).byteLength > MAX_BYTES) throw failure('EFBIG', 'Plugin file result exceeds the 32 MiB limit');
-    return result;
+    try {
+      // Check and send the same encoding; do not serialize a large file twice.
+      const bytes = serialize({ result });
+      if (bytes.byteLength > MAX_BYTES) throw failure('EFBIG', 'Plugin file result exceeds the 32 MiB limit');
+      return { result, bytes };
+    } catch (error) {
+      // A new handle has not reached its caller yet. Encoding failure must not
+      // leave it owned only by the idle sweeper, for either entry point.
+      if (request.handle === undefined && (method === 'open' || method === 'opendir')) await discardOpen(result);
+      throw error;
+    }
+  }
+  async function execute(request) {
+    return (await executeResponse(request)).result;
   }
   async function close() {
     if (closed) return;
@@ -414,10 +426,9 @@ function createBackend({ root = VIRTUAL_ROOT, maxHandles = 128, idleMs = 60000 }
         req.once('aborted', () => reject(failure('ECANCELED', 'Plugin file request was canceled')));
       });
       const request = deserialize(body);
-      const result = await execute(request);
+      const { result, bytes } = await executeResponse(request);
       if (['open','opendir'].includes(request.method) && request.handle === undefined) opened = result;
       if (req.aborted || res.destroyed) { await discardOpen(opened); return; }
-      const bytes = serialize({ result });
       res.writeHead(200, { 'Content-Type': 'application/octet-stream', 'Content-Length': bytes.length, 'Cache-Control': 'no-store' });
       res.end(bytes, error => {
         if (error) void discardOpen(opened);

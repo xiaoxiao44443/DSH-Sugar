@@ -218,3 +218,5 @@ tasks.named('preBuild').configure {
 }
 
 apply from: rootProject.file('gradle/project-filesystem.gradle')
+
+apply from: rootProject.file('gradle/runtime-assets.gradle')

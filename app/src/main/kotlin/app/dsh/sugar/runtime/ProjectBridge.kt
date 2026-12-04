@@ -335,11 +335,11 @@ internal class ProjectBridge(val context: Context, private val client: RuntimeCl
         val timeZone = GuestTimeZone.prepare(context, client, project.envId)
         val mount = LocalFolderWorkspaces.bindingFor(context, id, project.root)
         val previous = workers[id]
-        if (previous != null && previous.mount != mount && client.getExecution(previous.execution).optString("state") == "running") {
+        if (previous != null && previous.mount != mount && client.getExecutionState(previous.execution) == "running") {
             client.cancel(previous.execution)
             client.waitFor(previous.execution, 20_000)
         }
-        val worker = if (previous != null && previous.mount == mount && client.getExecution(previous.execution).optString("state") == "running") previous else {
+        val worker = if (previous != null && previous.mount == mount && client.getExecutionState(previous.execution) == "running") previous else {
             SharedDshHome.prepareProject(project.workspace.toPath().parent)
             val password = token()
             val secret = password.toCharArray()

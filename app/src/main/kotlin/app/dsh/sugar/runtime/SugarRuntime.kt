@@ -46,7 +46,8 @@ object SugarRuntime {
 
     internal fun webCommand(context: Context, client: RuntimeClient, id: String, patch: String, recovery: Boolean): List<String> {
         val launcher = "/opt/sugar/web-host.cjs"
-        context.assets.open("guest/web-host.cjs").use { client.writeFile(id, launcher, it.readBytes()) }
+        // Recovery has an independent image and intentionally installs only its launcher.
+        if (recovery) context.assets.open("guest/web-host.cjs").use { client.ensureFile(id, launcher, it.readBytes()) }
         return listOf(launcher, if (recovery) "recovery" else "main", "web",
             "--patch", patch, "--no-open", "--host", "127.0.0.1", "--port", "0")
     }
@@ -83,41 +84,13 @@ object SugarRuntime {
         for (dir in listOf("/home/sugar/.dsh", "/home/sugar/.cache/native", "/workspace", "/tmp")) {
             client.makeDirectory(id, dir)
         }
-        SharedDshHome.prepareControl(GuestImage.root(app, id))
-        // Refresh the built-in plugins when starting an already provisioned guest.
-        for ((plugin, clientScripts) in mapOf(
-            "dsh-sugar-workspace" to listOf("picker.js", "workspace-ui.js", "client.js"),
-            "dsh-sugar-file-actions" to listOf("client.js"),
-            "dsh-sugar-navigation" to listOf("client.js"),
-            "dsh-sugar-notifications" to emptyList(),
-            "dsh-sugar-adb" to emptyList(),
-            "dsh-sugar-mobile-use" to listOf("client.js")
-        )) {
-            val pluginDir = "/opt/sugar/$plugin"
-            client.makeDirectory(id, pluginDir)
-            val hostFiles = if (plugin == "dsh-sugar-notifications")
-                listOf("package.json", "index.js", "pet-replies.js", "pet-voice.js")
-            else if (plugin == "dsh-sugar-adb") listOf("package.json", "index.js", "root-permissions.js")
-            else listOf("package.json", "index.js")
-            for (name in hostFiles) {
-                app.assets.open("guest/$plugin/$name").use { client.writeFile(id, "$pluginDir/$name", it.readBytes()) }
-            }
-            if (plugin == "dsh-sugar-mobile-use") {
-                app.assets.open("guest/mobile-use-guide.md").use { client.writeFile(id, "$pluginDir/guide.md", it.readBytes()) }
-            }
-            if (clientScripts.isEmpty()) continue
-            val module = clientScripts.joinToString("\n", prefix = "(() => {\n", postfix = "\n})();\n") { name ->
-                app.assets.open("guest/$plugin/$name").bufferedReader().use { it.readText() }
-            }
-            client.writeFile(id, "$pluginDir/client.js", module.toByteArray(Charsets.UTF_8))
-        }
+        val runtimeRoot = GuestImage.root(app, id)
+        SharedDshHome.prepareControl(runtimeRoot)
+        RuntimeAssets.prepare(app, client, id, runtimeRoot)
         // Sugar-owned UI preferences only. The same boot identity is reused across normal HTML reloads.
         client.writeFile(id, "/opt/sugar/page-restore.js",
             PageRestore.prepareHostSnapshot(app).toByteArray(Charsets.UTF_8))
         val workspacePatch = "/opt/sugar/android-workspace.patch.yml"
-        app.assets.open("guest/android-workspace.patch.yml").use {
-            client.writeFile(id, workspacePatch, it.readBytes())
-        }
         val handoff = "/tmp/sugar-auth-" + UUID.randomUUID().toString().replace("-", "") + ".url"
         val env = listOf(
             "TZ=$timeZone", "PATH=/usr/bin:/bin", "HOME=/home/sugar", "DSH_HOME=/home/sugar/.dsh",
@@ -126,9 +99,6 @@ object SugarRuntime {
             "LD_LIBRARY_PATH=/lib/aarch64-linux-gnu:/usr/lib/aarch64-linux-gnu",
             "SUCRUNE_MEMORY_POLICY=linux-jit", "SUCRUNE_NETWORK_POLICY=outbound", "SUCRUNE_NETWORK_ROUTE=system", "SUGAR_HANDOFF=$handoff"
         )
-        for (name in listOf("project-routing.cjs", "workspace-root.cjs", "adb-cli-sessions.cjs", "sugar-user-turn.cjs", "root-agents.mjs", "project-hooks.json", "project-creator-hooks.json", "project-process.cjs", "picker-folders.cjs", "workspace-directory-picker.mjs", "session-storage.cjs", "session-images.cjs", "plugin-module-view.cjs", "plugin-files.cjs", "plugin-directories.cjs", "plugin-glob.cjs", "plugin-glob-engine.cjs", "plugin-minimatch.cjs", "plugin-glob-LICENSE.txt", "plugin-file-transport.cjs", "plugin-process.cjs", "plugin-child.cjs", "plugin-global-worker.cjs", "project-process-worker.cjs")) {
-            app.assets.open("guest/$name").use { client.writeFile(id, "/opt/sugar/$name", it.readBytes()) }
-        }
         val argv = webCommand(app, client, id, workspacePatch, recovery = false)
         onProgress(context.sugarString(R.string.splash_start_dsh))
         val bridge = ProjectBridge(app, client, id)
