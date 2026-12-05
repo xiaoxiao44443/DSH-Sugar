@@ -1,9 +1,11 @@
 const assert = require('node:assert/strict');
 const {createServer} = require('node:http');
+const {readFileSync} = require('node:fs');
+const {join} = require('node:path');
 
 // Called by the real cross-origin preview regression. Keep delayed media and
 // queued messages under test control instead of guessing network/frame delays.
-module.exports = async function checkPreviewState({send,evaluate,child,paint,wait}) {
+module.exports = async function checkPreviewState({assets,send,evaluate,child,paint,wait}) {
   await child(`window.previewConfigurations=[];window.recordPreviewConfiguration=event=>{
     if(event.source===parent&&event.data?.type==='sugar-preview-configure')previewConfigurations.push(event.data);
   };addEventListener('message',recordPreviewConfiguration);`);
@@ -112,15 +114,57 @@ module.exports = async function checkPreviewState({send,evaluate,child,paint,wai
   });
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   const origin='http://127.0.0.1:'+server.address().port;
+  const animation=readFileSync(join(assets,'sugar-splash/default.png'));
   try {
-    await evaluate(`(()=>{
-      const host=document.body.appendChild(document.createElement('div'));host.style.cssText='position:fixed;inset:0';
-      const layout=SugarSplashLayout.create(host);layout.configure({...testPreview.state,portraitLayout:'illustration',portraitFit:'contain'});
+    await evaluate(`(async()=>{
+      const host=document.body.appendChild(document.createElement('div'));host.style.cssText='position:fixed;inset:0;z-index:2147483647';
+      const layout=SugarSplashLayout.create(host);layout.configure({...testPreview.state,portraitLayout:'illustration',portraitFit:'contain',
+        portraitPercent:65,portraitImagePosition:{x:50,y:40,space:'canvas'},showProgress:false,loadingText:'',reducedMotion:false},'portrait');
       window.delayedPreview={host,layout,ready:0,errors:0};
       layout.art.addEventListener('mediaready',()=>delayedPreview.ready++);layout.art.addEventListener('mediaerror',()=>delayedPreview.errors++);
-      layout.setMedia(${JSON.stringify(origin+'/first')});
+      const first=new Image();first.src=${JSON.stringify('data:image/png;base64,'+animation.toString('base64'))};await first.decode();
+      const canvas=document.createElement('canvas');canvas.width=first.naturalWidth;canvas.height=first.naturalHeight;
+      canvas.getContext('2d').drawImage(first,0,0);
+      delayedPreview.poster=canvas.toDataURL('image/png');
+      layout.setActive(false);layout.setMedia(${JSON.stringify(origin+'/slow-animation')},'image',delayedPreview.poster);
     })()`);
     await wait(()=>evaluate('delayedPreview.layout.isReady()'));
+    const poster=await evaluate("(()=>{const l=delayedPreview.layout,r=l.art.getBoundingClientRect();return {naturalWidth:l.image.naturalWidth,clip:{x:Math.floor(r.x),y:Math.floor(r.y),width:Math.ceil(r.right)-Math.floor(r.x),height:Math.ceil(r.bottom)-Math.floor(r.y),scale:1}};})()");
+    const before=(await send('Page.captureScreenshot',{clip:poster.clip})).data;
+    await evaluate('delayedPreview.posterNode=delayedPreview.layout.image;delayedPreview.layout.setActive(true)');await wait(()=>pending.has('/slow-animation'));await paint();
+    assert.deepEqual(await evaluate("[getComputedStyle(delayedPreview.layout.image).visibility,delayedPreview.layout.image.naturalWidth]"),['visible',poster.naturalWidth],'starting the same animation keeps its decoded poster and dimensions visible');
+    assert.equal((await send('Page.captureScreenshot',{clip:poster.clip})).data===before,true,'the actual poster pixels stay painted while the animation request is delayed');
+    pending.get('/slow-animation').writeHead(200,{'Content-Type':'image/png'}).end(animation);
+    await wait(()=>evaluate('delayedPreview.layout.image.complete&&delayedPreview.ready>=2'));
+    assert.equal(await evaluate('delayedPreview.layout.image.naturalWidth'),poster.naturalWidth,'the decoded animation takes over at the same size');
+    assert.equal(await evaluate('delayedPreview.layout.image!==delayedPreview.posterNode&&delayedPreview.layout.image.isConnected'),true,'the public image follows the decoded replacement');
+    const afterSwap=await evaluate('[delayedPreview.ready,delayedPreview.errors]');
+    await evaluate("delayedPreview.posterNode.dispatchEvent(new Event('load'));delayedPreview.posterNode.dispatchEvent(new Event('error'))");
+    assert.deepEqual(await evaluate('[delayedPreview.ready,delayedPreview.errors]'),afterSwap,'detached image events cannot change the current state');
+    // Hold a real successful decode just before the replacement is committed.
+    // Both pause (same generation) and source changes must invalidate that commit.
+    for(const action of ['pause','replace']) {
+      const url=origin+'/slow-decode-'+action;
+      await evaluate(`delayedPreview.layout.setActive(false);delayedPreview.layout.setMedia(${JSON.stringify(url)},'image',delayedPreview.poster)`);
+      await wait(()=>evaluate('delayedPreview.layout.isReady()'));
+      await evaluate(`(()=>{const q=delayedPreview;q.decode=HTMLImageElement.prototype.decode;
+        HTMLImageElement.prototype.decode=function(...args){const decoded=q.decode.apply(this,args);
+          return this.src===${JSON.stringify(url)}?decoded.then(()=>new Promise(resolve=>{q.finishDecode=resolve;})):decoded;};
+        q.layout.setActive(true);
+      })()`);
+      await wait(()=>pending.has('/slow-decode-'+action));
+      pending.get('/slow-decode-'+action).writeHead(200,{'Content-Type':'image/png'}).end(animation);
+      await wait(()=>evaluate("typeof delayedPreview.finishDecode==='function'"));
+      if(action==='pause')await evaluate('delayedPreview.layout.setActive(false)');
+      else {
+        await evaluate(`delayedPreview.layout.setMedia(${JSON.stringify(origin+'/third')})`);
+        await wait(()=>evaluate('delayedPreview.layout.image.naturalWidth===128&&delayedPreview.layout.isReady()'));
+      }
+      const kept=await evaluate('[delayedPreview.ready,delayedPreview.errors,delayedPreview.layout.image.src,delayedPreview.layout.image.naturalWidth]');
+      await evaluate('HTMLImageElement.prototype.decode=delayedPreview.decode;delete delayedPreview.decode;delayedPreview.finishDecode();delete delayedPreview.finishDecode');
+      await paint();
+      assert.deepEqual(await evaluate('[delayedPreview.ready,delayedPreview.errors,delayedPreview.layout.image.src,delayedPreview.layout.image.naturalWidth]'),kept,'a late decoded replacement cannot undo '+action);
+    }
     await evaluate(`delayedPreview.layout.setMedia(${JSON.stringify(origin+'/slow-second')});delayedPreview.ready=0;delayedPreview.errors=0;`);
     await wait(()=>pending.has('/slow-second'));
     assert.equal(await evaluate("getComputedStyle(delayedPreview.layout.image).visibility"),'hidden','loading a new source never paints old pixels');
@@ -143,7 +187,7 @@ module.exports = async function checkPreviewState({send,evaluate,child,paint,wai
     })()`);
     assert.deepEqual(playback,{stale:{pauses:0,blocked:0},current:{pauses:1,blocked:1}},'a superseded play promise cannot pause the new media; a current failure still reports');
   } finally {
-    await evaluate('delayedPreview.layout.dispose();delayedPreview.host.remove();delete window.delayedPreview');
+    await evaluate('if(delayedPreview.decode)HTMLImageElement.prototype.decode=delayedPreview.decode;delayedPreview.layout.dispose();delayedPreview.host.remove();delete window.delayedPreview');
     await new Promise(resolve=>{server.close(resolve);server.closeAllConnections();});
   }
 };

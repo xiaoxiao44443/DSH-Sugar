@@ -85,7 +85,7 @@ async function checkAnimatedPoster({send,evaluate,assetsFor,prefs,wait}) {
     const canvas=document.createElement('canvas');canvas.width=first.naturalWidth;canvas.height=first.naturalHeight;
     canvas.getContext('2d').drawImage(first,0,0);const poster=canvas.toDataURL('image/png');
     layout.configure(options);layout.setMedia(original,'image',poster);
-    window.testAnimatedPoster={host,layout,options,original,poster,read(){const r=layout.art.getBoundingClientRect();return {width:r.width,height:r.height,src:layout.image.getAttribute('src'),loaded:layout.image.complete&&layout.image.naturalWidth>0};}};
+    window.testAnimatedPoster={host,layout,options,original,poster,read(){const r=layout.art.getBoundingClientRect();return {width:r.width,height:r.height,src:layout.image.getAttribute('src'),loaded:layout.image.complete&&layout.image.naturalWidth>0&&layout.image.currentSrc===layout.image.src};}};
   })()`);
   const read=()=>evaluate('testAnimatedPoster.read()');
   await wait(async()=>(await read()).loaded);
@@ -97,7 +97,7 @@ async function checkAnimatedPoster({send,evaluate,assetsFor,prefs,wait}) {
     assert(Math.abs(state.width-initial.width)<1&&Math.abs(state.height-initial.height)<1,'poster and animation keep the same layout dimensions');
   }
   await stable('testAnimatedPoster.layout.setActive(false)',true);
-  const clip=await evaluate('(()=>{const r=testAnimatedPoster.layout.art.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height,scale:1};})()');
+  const clip=await evaluate('(()=>{const r=testAnimatedPoster.layout.art.getBoundingClientRect();return {x:Math.floor(r.x),y:Math.floor(r.y),width:Math.ceil(r.right)-Math.floor(r.x),height:Math.ceil(r.bottom)-Math.floor(r.y),scale:1};})()');
   const paused=[];
   for(let n=0;n<3;n++){await new Promise(r=>setTimeout(r,90));paused.push((await send('Page.captureScreenshot',{clip})).data);}
   assert.equal(new Set(paused).size,1,'inactive animated media is an actually motionless poster');
