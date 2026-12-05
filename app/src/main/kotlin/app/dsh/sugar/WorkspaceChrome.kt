@@ -37,6 +37,7 @@ internal class WorkspaceChrome(
     private var landscape = activity.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
     private var browser: WebView? = null
     private var channel: WebMessagePort? = null
+    private var samplingEnabled = false
     private var generation = 0L
     private val sample = Runnable { sampleIconBackgrounds() }
 
@@ -128,6 +129,7 @@ internal class WorkspaceChrome(
 
     fun detach() {
         generation++
+        samplingEnabled = false
         root.removeCallbacks(sample)
         browser = null
         channel?.close()
@@ -135,10 +137,12 @@ internal class WorkspaceChrome(
         splashIcons()
     }
 
-    fun attach(view: WebView, origin: String) {
+    fun attach(view: WebView, origin: String, covered: Boolean = false, onPrepared: () -> Unit = {}) {
         val endpoint = WorkspaceEndpoint.parse(origin) ?: return
         if (!endpoint.owns(view.url.orEmpty())) return
         browser = view
+        samplingEnabled = !covered
+        root.removeCallbacks(sample)
         val id = ++generation
         channel?.close()
         channel = null
@@ -154,19 +158,27 @@ internal class WorkspaceChrome(
             })
             view.postWebMessage(WebMessage(ATTACH, arrayOf(page)), android.net.Uri.parse(endpoint.origin))
             host.postMessage(WebMessage(insetMessage()))
+            onPrepared()
             scheduleSample()
         }
     }
 
+    /** The prepared page is now exposed; its safe-area stylesheet stays installed. */
+    fun reveal(view: WebView) {
+        if (browser !== view || channel == null || activity.isDestroyed) return
+        samplingEnabled = true
+        scheduleSample()
+    }
+
     private fun scheduleSample() {
-        if (browser == null) return
+        if (browser == null || !samplingEnabled) return
         root.removeCallbacks(sample)
         root.postDelayed(sample, 40)
     }
 
     private fun sampleIconBackgrounds() {
         val view = browser ?: return
-        if (!view.isShown || view.width < 1 || view.height < 1 || activity.isDestroyed) return
+        if (!samplingEnabled || !view.isShown || view.width < 1 || view.height < 1 || activity.isDestroyed) return
         val id = generation
         val location = IntArray(2)
         view.getLocationInWindow(location)
@@ -176,7 +188,7 @@ internal class WorkspaceChrome(
             val pixel = Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888)
             try {
                 PixelCopy.request(window, Rect(x, row, x + 1, row + 1), pixel, { result ->
-                    if (id == generation && result == PixelCopy.SUCCESS && !activity.isDestroyed) {
+                    if (id == generation && samplingEnabled && result == PixelCopy.SUCCESS && !activity.isDestroyed) {
                         setIcons(status, Color.luminance(pixel.getPixel(0, 0)) > 0.179f)
                     }
                     pixel.recycle()

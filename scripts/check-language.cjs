@@ -12,7 +12,7 @@ module.exports = async function checkLanguage({assets, send, evaluate, paint}) {
   const read = name => readFileSync(join(assets,name),'utf8');
   const texts = {zh:['通用','界面语言','任务时常亮'], en:['General','Display language','Screen on during tasks'],
     ja:['一般','表示言語','タスク中は常時点灯']};
-  const routes = ['adb','appearance','back','forward','gestures','home','overview','pet','splash'];
+  const routes = ['adb','appearance','back','effects','forward','gestures','home','overview','pet'];
   const storage = 'dsh.language';
   async function load(language, round, dimScreenDuringTasks) {
     const target = url + '/?load=' + round;
@@ -21,7 +21,7 @@ module.exports = async function checkLanguage({assets, send, evaluate, paint}) {
       if(location.href===${JSON.stringify(target)} && document.querySelector('main'))return ok();
       if(performance.now()>until)return fail(Error('Missing DSH fixture'));setTimeout(next,10)}next()})`);
     if (round === 1) await evaluate(`localStorage.setItem(${JSON.stringify(storage)},'fr')`);
-    for (const file of ['sugar-i18n.js','sugar-edge-nav.js','sugar-page-motion.js','sugar-pane-deck.js','sugar-splash-preview.js','sugar-splash-settings.js','sugar-mobile-controls.js','sugar-pets.js','sugar-storage.js','sugar-session-storage.js','sugar-workspace-files.js','sugar-recovery-page.js','sugar-shell.js']) await evaluate(read(file));
+    for (const file of ['sugar-i18n.js','sugar-edge-nav.js','sugar-page-motion.js','sugar-pane-deck.js','sugar-splash-preview.js','sugar-splash-settings.js','sugar-icon-settings.js','sugar-appearance-settings.js','sugar-mobile-controls.js','sugar-pets.js','sugar-storage.js','sugar-session-storage.js','sugar-workspace-files.js','sugar-recovery-page.js','sugar-shell.js']) await evaluate(read(file));
     const prefs = {language,dimScreenDuringTasks,reducedMotion:true,appInfo:{name:'DSH Sugar',version:'9.8.7-test',icon:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Wl6C1sAAAAASUVORK5CYII='},splash:{showProgress:true,loadingText:'Custom 🐋',backgroundColor:'#FFFFFF'}};
     await evaluate(`SugarShell.mount(${JSON.stringify(prefs)},${JSON.stringify([read('sugar-settings.css'),read('sugar-pets.css'),read('sugar-workspace-files.css')].join('\n'))});
       window.rail=document.querySelector('#sugar-edge-navigation').shadowRoot;

@@ -17,14 +17,14 @@
     <string name="splash_custom_image">自定义图片</string>
     <string name="splash_invalid">启动页设置无效。</string>
     <string name="splash_image_picker_missing">未找到系统文件选择器。</string>
-    <string name="splash_image_unreadable">无法读取所选图片。</string>
-    <string name="splash_image_import_error">无法读取或保存图片，请重新选择。</string>
+    <string name="splash_image_unreadable">无法读取所选媒体。</string>
+    <string name="splash_image_import_error">无法读取或保存媒体，请重新选择。</string>
     <string name="splash_image_too_large">图片超过 32 MB，请选择较小的文件。</string>
-    <string name="splash_image_types">请选择 PNG、APNG 或 GIF 图片。</string>
+    <string name="splash_image_types">请选择 PNG、APNG、GIF、JPG、WebP 图片，或 MP4、WebM 视频。</string>
     <string name="splash_image_corrupt">图片数据损坏，无法读取。</string>
     <string name="splash_custom_gif">自定义 GIF</string>
     <string name="splash_custom_png">自定义 PNG</string>
-    <string name="splash_resolution">图片分辨率过大，请缩小后再导入。</string>
+    <string name="splash_resolution">媒体分辨率过大，请缩小后再导入。</string>
     <string name="splash_ready">工作区已就绪</string>
     <string name="splash_connecting">正在连接 DSH</string>
     <string name="splash_check_linux">正在检查 Linux 环境</string>
@@ -91,4 +91,9 @@
     <string name="adb_canceled">已取消本机无线调试连接</string>
     <string name="adb_pair_invalid">配对失败，请核对配对端口和六位配对码</string>
     <string name="adb_connect_failed">连接失败，请确认使用无线调试主页的连接端口，必要时重新配对</string>
+    <string name="splash_video_too_large">视频超过 256 MB，请选择较小的文件。</string>
+    <string name="splash_preset_joy">轻盈时光</string>
+    <string name="splash_video_unsupported">视频已损坏，或系统不支持此视频的编码，请选择其他 MP4 或 WebM 视频。</string>
+    <string name="splash_preset_classic">经典</string>
+    <string name="splash_custom_video">自定义视频</string>
 </resources>

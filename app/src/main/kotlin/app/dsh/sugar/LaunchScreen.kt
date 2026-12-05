@@ -27,14 +27,17 @@ internal class LaunchScreen(
     private val onOpened: () -> Unit,
 ) : FrameLayout(activity) {
     private var settings = SplashSettings.read(context)
+    private var mediaSource: SplashMediaSource? = null
     val paper get() = Color.parseColor(settings.backgroundColor)
     private val ink get() = if (Color.luminance(paper) > .179f) Color.BLACK else Color.WHITE
     private var safe = Insets.NONE
     private val fallback = NativeSplashCover(context)
     private var failureView: LaunchFailureView? = null
     private var foregroundActive = true
+    private var mediaForeground = false
     private var document: WebView? = null
     private var painted = false
+    private var documentPresented = false
     private var ended = true
     private var ending = false
     private var ready = false
@@ -57,7 +60,13 @@ internal class LaunchScreen(
     fun begin() {
         dispose()
         ++paintTicket
-        settings = SplashSettings.read(context)
+        // Another workspace may change its selection during startup. This cover's
+        // config, native poster, animation and every video range must use one source.
+        val source = synchronized(SplashSettings.selectionLock) {
+            settings = SplashSettings.read(context)
+            SplashMedia.read(context)
+        }
+        mediaSource = source
         ended = false
         ready = false
         failed = false
@@ -65,12 +74,22 @@ internal class LaunchScreen(
         message = context.sugarString(R.string.sugar_launching)
         percent = null
         visibility = VISIBLE
-        fallback.configure(settings)
+        fallback.configure(settings, source)
+        fallback.setMediaActive(mediaForeground)
         renderFallback()
     }
 
     override fun dispatchDraw(canvas: Canvas) {
         super.dispatchDraw(canvas)
+        val cover = document
+        if (painted && !documentPresented && cover != null) {
+            // Start playback only after Android has drawn the revealed WebView, not just after Chromium decoded it.
+            documentPresented = true
+            post {
+                if (document === cover && painted && !ending && !ended)
+                    cover.evaluateJavascript("setSplashActive($mediaForeground)", null)
+            }
+        }
         if (!ended && awaitingFirstFrame) {
             awaitingFirstFrame = false
             if (settings.durationMs > 0) postDelayed(deadline, settings.durationMs.toLong())
@@ -87,6 +106,16 @@ internal class LaunchScreen(
         fallback.updateInsets(safe)
         failureView?.setPadding(dp(16) + safe.left, safe.top, dp(16) + safe.right, safe.bottom)
         if (painted) applyInsets()
+    }
+
+    fun setForeground(value: Boolean) {
+        mediaForeground = value
+        fallback.setMediaActive(value && !ending && !ended)
+        document?.let { cover ->
+            if (value) cover.onResume()
+            cover.evaluateJavascript("window.setSplashActive?.(${value && painted && documentPresented && !ending && !ended})", null)
+            if (!value) cover.onPause()
+        }
     }
 
     private fun insetScript(): String {
@@ -154,34 +183,42 @@ internal class LaunchScreen(
 
     private fun animateExit() = settings.randomExit && !reducedMotion()
 
+    fun invalidateWorkspacePaint() { ++paintTicket }
+
     fun whenWorkspacePainted(view: WebView, present: () -> Unit) {
         val ticket = ++paintTicket
-        if (visibility != VISIBLE || !animateExit()) { present(); return }
+        if (visibility != VISIBLE) { present(); return }
         // onPageCommitVisible can represent an empty HTML shell. Wait for actual
         // workspace content and its compositor submission before revealing it.
         fun current() = ticket == paintTicket && view.isAttachedToWindow && !activity.isDestroyed
         val finish = Runnable { if (current()) { ++paintTicket; present() } }
+        fun awaitVisualState() {
+            if (!current()) return
+            view.postVisualStateCallback(ticket, object : WebView.VisualStateCallback() {
+                override fun onComplete(requestId: Long) {
+                    removeCallbacks(finish)
+                    finish.run()
+                }
+            })
+        }
         fun probe() {
             if (!current()) return
             view.evaluateJavascript("performance.getEntriesByName('first-contentful-paint','paint').length > 0") { ink ->
                 if (!current()) return@evaluateJavascript
-                if (ink == "true") {
-                    view.postVisualStateCallback(ticket, object : WebView.VisualStateCallback() {
-                        override fun onComplete(requestId: Long) {
-                            removeCallbacks(finish)
-                            finish.run()
-                        }
-                    })
-                } else postDelayed(::probe, 64)
+                if (ink == "true") awaitVisualState() else postDelayed(::probe, 64)
             }
         }
         postDelayed(finish, 1200) // Paint Timing may be suppressed on some WebViews.
-        probe()
+        // Reduced motion and immediate exits still need the prepared CSS to reach
+        // Chromium's compositor before the native cover is removed.
+        if (animateExit()) probe() else awaitVisualState()
     }
 
     private fun exitCover() {
         if (ended || ending) return
         ending = true
+        fallback.setMediaActive(false)
+        document?.evaluateJavascript("window.setSplashActive?.(false)", null)
         removeCallbacks(deadline)
         renderFallback()
         if (painted && animateExit()) {
@@ -212,10 +249,13 @@ internal class LaunchScreen(
         ended = true
         ending = false
         painted = false
+        documentPresented = false
         removeCallbacks(deadline)
         removeCallbacks(guard)
         removeCallbacks(readyExit)
         removeCallbacks(imageTimeout)
+        fallback.releaseMedia()
+        mediaSource = null
         fallback.animate().cancel()
         fallback.alpha = 1f
         document?.let { document = null; removeView(it); it.destroy() }
@@ -226,6 +266,7 @@ internal class LaunchScreen(
         removeCallbacks(imageTimeout)
         document?.let { document = null; removeView(it); it.destroy() }
         painted = false
+        documentPresented = false
         renderFallback()
         invalidate()
     }
@@ -261,6 +302,7 @@ internal class LaunchScreen(
 
     @SuppressLint("SetJavaScriptEnabled")
     private fun createDocument() {
+        val source = mediaSource ?: return
         val cover = try { WebView(activity) } catch (_: RuntimeException) { useNativeCover(); return }
         document = cover
         postDelayed(imageTimeout, 6_000)
@@ -273,15 +315,16 @@ internal class LaunchScreen(
             allowContentAccess = false
             allowFileAccess = false
             blockNetworkLoads = true
+            mediaPlaybackRequiresUserGesture = false
         }
-        val image = SplashSettings.customImage(context)
-        val config = settings.json().put("language", SugarLanguage.read(context)).put("custom", image != null).put("reducedMotion", reducedMotion())
+        val config = settings.json().put("language", SugarLanguage.read(context)).put("reducedMotion", reducedMotion())
         cover.addJavascriptInterface(object {
             @JavascriptInterface fun painted() { post { commitDocument(cover) } }
             @JavascriptInterface fun dismissed() { post { if (document === cover) finishExit() } }
         }, "SugarLaunch")
         // All resources, including custom media, are served as typed streams at fixed URLs.
         // The document has no access to the DSH origin, file://, content://, or the network.
+        var configured = false
         cover.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest) = true
             override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse {
@@ -293,15 +336,18 @@ internal class LaunchScreen(
                         "$ORIGIN/layout.js" -> return local("application/javascript", resources.assets.open("sugar-splash-layout.js"))
                         "$ORIGIN/motion.js" -> return local("application/javascript", resources.assets.open("sugar-page-motion.js"))
                         "$ORIGIN/default.png" -> return local("image/png", resources.assets.open("sugar-splash/default.png"))
-                        "$ORIGIN/image" -> if (image != null) {
-                            SplashSettings.imageMime(image)?.let { return local(it, image.inputStream()) }
-                        }
+                        "$ORIGIN/image" -> return SplashMediaResponse.response(context, source,
+                            request.requestHeaders.entries.firstOrNull { it.key.equals("Range", true) }?.value)
+                        "$ORIGIN/poster" -> return SplashMediaResponse.response(context, source, poster = true)
                     }
                 } catch (_: IOException) { /* A replaced or unreadable image falls back in the page. */ }
                 return WebResourceResponse("text/plain", "utf-8", 404, "Not Found", emptyMap(), null)
             }
             override fun onPageFinished(view: WebView, url: String) {
-                if (document === view && url == "$ORIGIN/index.html") view.evaluateJavascript("configure($config)", null)
+                if (!configured && document === view && url == "$ORIGIN/index.html") {
+                    configured = true
+                    view.evaluateJavascript("configure($config)", null)
+                }
             }
             override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
                 if (document === view) useNativeCover()
@@ -309,6 +355,7 @@ internal class LaunchScreen(
             }
         }
         addView(cover, LayoutParams(-1, -1))
+        if (!mediaForeground) cover.onPause()
         cover.loadUrl("$ORIGIN/index.html")
     }
 

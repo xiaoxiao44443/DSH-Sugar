@@ -6,6 +6,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.SharedPreferences
 import android.content.res.Configuration
 import android.content.res.ColorStateList
 import android.graphics.PixelFormat
@@ -307,9 +308,25 @@ internal class VirtualTakeoverOverlay(private val context: Context) {
             ellipsize = TextUtils.TruncateAt.END
             accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
         }
+        private val appearancePrefs = AppearanceSettings.preferences(context)
+        private var mascotResource = AppearanceSettings.drawable(context, "peek")
+        private var appearanceListening = false
+        private val appearanceUpdate = Runnable {
+            if (!disposed && appearanceListening) {
+                val resource = AppearanceSettings.drawable(context, "peek")
+                if (resource != mascotResource) {
+                    mascotResource = resource
+                    mascot.setImageResource(resource)
+                }
+            }
+        }
+        private val appearanceListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
+            main.removeCallbacks(appearanceUpdate)
+            main.post(appearanceUpdate)
+        }
         private val mascot = ImageView(ui).apply {
-            setImageResource(R.drawable.mobile_mascot_peek)
-            scaleType = ImageView.ScaleType.FIT_CENTER
+            setImageResource(mascotResource)
+            scaleType = ImageView.ScaleType.FIT_END
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         }
         private val collapseGlyph = MobileControlIcon(MobileIcon.FOLD, context.getColor(R.color.sugar_ink))
@@ -369,6 +386,17 @@ internal class VirtualTakeoverOverlay(private val context: Context) {
         }
 
         init {
+            root.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+                override fun onViewAttachedToWindow(view: View) {
+                    if (disposed || appearanceListening) return
+                    appearanceListening = true
+                    appearancePrefs.registerOnSharedPreferenceChangeListener(appearanceListener)
+                    appearanceUpdate.run()
+                }
+                override fun onViewDetachedFromWindow(view: View) {
+                    stopAppearanceListening()
+                }
+            })
             val labels = LinearLayout(ui).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER_VERTICAL
@@ -664,8 +692,15 @@ internal class VirtualTakeoverOverlay(private val context: Context) {
             } else if (resized) panelWindow.attributes = params
         }
 
+        private fun stopAppearanceListening() {
+            if (appearanceListening) appearancePrefs.unregisterOnSharedPreferenceChangeListener(appearanceListener)
+            appearanceListening = false
+            main.removeCallbacks(appearanceUpdate)
+        }
+
         fun remove() {
             disposed = true
+            stopAppearanceListening()
             tracking = false
             dragging = false
             moveQueued = false

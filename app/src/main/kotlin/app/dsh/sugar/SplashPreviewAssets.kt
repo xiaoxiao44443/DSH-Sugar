@@ -32,7 +32,7 @@ internal class SplashPreviewAssets(context: Context) {
         return try {
             if (raw == current.document) {
                 val policy = "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; " +
-                    "img-src 'self'; base-uri 'self'; form-action 'none'; frame-ancestors ${current.parentOrigin}"
+                    "img-src 'self'; media-src 'self'; base-uri 'self'; form-action 'none'; frame-ancestors ${current.parentOrigin}"
                 val markup = app.assets.open("sugar-splash/preview.html").bufferedReader().use { it.readText() }
                     .replaceFirst("<head>", "<head><base href=\"${current.resources}\">")
                 respond("text/html", markup.byteInputStream(), mapOf("Content-Security-Policy" to policy))
@@ -42,20 +42,13 @@ internal class SplashPreviewAssets(context: Context) {
                 when {
                     path == "layout.js" -> respond("application/javascript", app.assets.open("sugar-splash-layout.js"))
                     path == "default.png" -> defaultImage()
-                    path == "image" || revision.matches(path) -> selectedImage()
+                    path == "image" || revision.matches(path) -> SplashMediaResponse.selected(app,
+                        request.requestHeaders.entries.firstOrNull { it.key.equals("Range", true) }?.value)
+                    path == "poster" || Regex("poster\\?v=[0-9]{1,16}").matches(path) -> SplashMediaResponse.selected(app, poster = true)
                     else -> missing()
                 }
             }
         } catch (_: IOException) { missing() }
-    }
-
-    private fun selectedImage(): WebResourceResponse {
-        try {
-            SplashSettings.customImage(app)?.let { file ->
-                SplashSettings.imageMime(file)?.let { return respond(it, file.inputStream()) }
-            }
-        } catch (_: IOException) { /* A replaced image may already have been retired. */ }
-        return defaultImage()
     }
 
     private fun defaultImage() = respond("image/png", app.assets.open("sugar-splash/default.png"))

@@ -35,7 +35,7 @@ module.exports = async function checkLicenses({assets, send, evaluate, paint, sc
     await send('Page.navigate',{url:target});
     await wait(`location.href===${JSON.stringify(target)} && document.querySelector('main')`);
     for (const file of ['sugar-i18n.js','sugar-edge-nav.js','sugar-page-motion.js','sugar-pane-deck.js','sugar-splash-preview.js',
-      'sugar-splash-settings.js','sugar-mobile-controls.js','sugar-pets.js','sugar-storage.js','sugar-workspace-files.js',
+      'sugar-splash-settings.js','sugar-icon-settings.js','sugar-appearance-settings.js','sugar-mobile-controls.js','sugar-pets.js','sugar-storage.js','sugar-workspace-files.js',
       'sugar-session-storage.js','sugar-recovery-page.js','sugar-shell.js']) await evaluate(read(file));
     const styles = ['sugar-settings.css','sugar-pets.css','sugar-workspace-files.css'].map(read).join('\n');
     await evaluate(`SugarShell.mount({language:'zh',reducedMotion:true,appInfo:{name:'DSH Sugar',version:'9.8.7-test'},

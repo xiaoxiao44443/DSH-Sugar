@@ -22,7 +22,7 @@ class NotificationEntryActivity : Activity() {
             it.taskInfo?.baseActivity?.className == WorkspaceActivity::class.java.name
         }
         val launcher = intent.action == Intent.ACTION_MAIN ||
-            (intent.action == null && intent.component?.className == "$packageName.MainActivity")
+            (intent.action == null && AppIcons.isLauncher(this, intent.component))
         if (RecoveryController.working || launcher && workspace != null) {
             // A launcher tap restores the whole task, including a diagnostic viewer or a file picker.
             if (session != null) prefs.edit().putString(SESSION, session).apply()

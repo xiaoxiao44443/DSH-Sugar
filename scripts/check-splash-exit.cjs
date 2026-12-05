@@ -64,7 +64,8 @@ module.exports = async function checkSplashExit({assets, send, evaluate, paint})
       })()`);
     }
     for (const name of ['iris','split','diagonal','focus','slide']) {
-      await evaluate(`selected=${JSON.stringify(name)};page.style.display='';dismissals=0;
+      await evaluate(`configure({portraitPercent:50,landscapePercent:50,backgroundColor:'#ffffff',loadingText:'',showProgress:false});
+        selected=${JSON.stringify(name)};page.style.display='';dismissals=0;
         for(const a of document.getAnimations())a.cancel();`);
       await paint();
       assert((await pixels())[0]>.98,name+' starts with the launch paper');
@@ -80,7 +81,7 @@ module.exports = async function checkSplashExit({assets, send, evaluate, paint})
       assert((await pixels())[1]>.98,name+' hands off the whole destination');
     }
     await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
-    await evaluate("page.style.display='';dismissals=0;exitSplash()");
+    await evaluate("configure({portraitPercent:50,landscapePercent:50,backgroundColor:'#ffffff',loadingText:'',showProgress:false});page.style.display='';dismissals=0;exitSplash()");
     assert.equal(await evaluate('dismissals'),1,'reduced motion dismisses immediately');
   } finally {
     await send('Emulation.setEmulatedMedia',{features:[]});

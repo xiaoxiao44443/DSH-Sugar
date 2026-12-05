@@ -24,6 +24,8 @@ internal class PetNoteTheme private constructor(
             R.drawable.note_sugar_mark, R.drawable.note_sugar_clip, R.drawable.note_sugar_mic, R.drawable.note_sugar_confirm)
         private val themes = listOf(
             sugar,
+            PetNoteTheme("sugar_joy", 0xff41364f.toInt(), 0xff624781.toInt(), 0xff9974bd.toInt(),
+                R.drawable.note_sugar_joy_mark, R.drawable.note_sugar_joy_clip, R.drawable.note_sugar_joy_mic, R.drawable.note_sugar_joy_confirm),
             PetNoteTheme("paopao01_tea", 0xff304952.toInt(), 0xff355f79.toInt(), 0xffb67f70.toInt(),
                 R.drawable.note_paopao01_tea_mark, R.drawable.note_paopao01_tea_clip, R.drawable.note_paopao01_tea_mic, R.drawable.note_paopao01_tea_confirm),
             PetNoteTheme("paopao02_winter", 0xff374956.toInt(), 0xff435977.toInt(), 0xff5191a1.toInt(),

@@ -8,7 +8,8 @@
     [data-sugar-pane-deck] { display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr);
       overflow:hidden; isolation:isolate; }
     [data-sugar-pane-deck] > [data-pane] { grid-area:1/1; min-height:0; min-width:0;
-      overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain; scrollbar-width:thin; }
+      overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain; scrollbar-width:none; }
+    [data-sugar-pane-deck] > [data-pane]::-webkit-scrollbar { display:none; }
     [data-sugar-pane-deck] > [data-pane][hidden] { display:var(--sugar-pane-display,block)!important; visibility:hidden; pointer-events:none; }
     [data-sugar-pane-deck] > [data-pane][data-deck-layer] { visibility:visible; pointer-events:none;
       background-color:var(--paper,Canvas); will-change:transform,opacity; }

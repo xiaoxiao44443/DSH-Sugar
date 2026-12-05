@@ -35,12 +35,12 @@ internal class EdgeNavigationHost(private val activity: Activity, private val hi
     private val prefs = activity.getSharedPreferences("edge-navigation", Context.MODE_PRIVATE)
     private val notificationPrefs = AgentNotificationPreferences(activity)
     private val splashPreview = SplashPreviewAssets(activity)
-    private val splashPicker = SplashImagePicker(activity, ::reportSplash)
+    private val splashPicker = SplashImagePicker(activity) { error, operation -> reportSplash(error, operation) }
     private val splashChanges = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-        if (key == "imageFile") reportSplash(null)
+        if (key == "imageFile" || key == "presetId" || key == "mediaRevision" || key == "mediaSource") reportSplash(null)
     }
     private val script by lazy {
-        listOf("sugar-i18n.js", "sugar-edge-nav.js", "sugar-page-motion.js", "sugar-pane-deck.js", "sugar-splash-preview.js", "sugar-splash-settings.js", "sugar-mobile-controls.js", "sugar-pets.js", "sugar-storage.js", "sugar-workspace-files.js", "sugar-session-storage.js", "sugar-recovery-page.js", "sugar-task-mirror.js", "sugar-task-glass.js", "sugar-shell.js").joinToString("\n;\n") { name ->
+        listOf("sugar-i18n.js", "sugar-edge-nav.js", "sugar-page-motion.js", "sugar-pane-deck.js", "sugar-splash-preview.js", "sugar-splash-settings.js", "sugar-icon-settings.js", "sugar-appearance-settings.js", "sugar-mobile-controls.js", "sugar-pets.js", "sugar-storage.js", "sugar-workspace-files.js", "sugar-session-storage.js", "sugar-recovery-page.js", "sugar-task-mirror.js", "sugar-task-glass.js", "sugar-shell.js").joinToString("\n;\n") { name ->
             activity.assets.open(name).bufferedReader().use { it.readText() }
         }
     }
@@ -69,6 +69,19 @@ internal class EdgeNavigationHost(private val activity: Activity, private val hi
         if (petVisible) channel?.postMessage(WebMessage(payload.toString()))
     }
     private var settingsVisible = false
+    private var appearanceVisible = false
+    private var ownedOrigin: String? = null
+    private val appearanceRefresh = Runnable { if (appearanceVisible) reportAppearance() }
+    private val iconRefresh = Runnable { queueReply("appIconState") { context ->
+        JSONObject().put("type", "appIconState").put("appIcons", AppIcons.read(context)).put("appInfo", AboutApp.read(context))
+    } }
+    private val appearanceChanges = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        if (key == "selected") { main.removeCallbacks(iconRefresh); main.post(iconRefresh) }
+        if (key == null || key == "selected" || key in AppearanceSelection.mobileSlots || key in AppearanceSelection.splashKeys) {
+            main.removeCallbacks(appearanceRefresh)
+            main.post(appearanceRefresh)
+        }
+    }
     private var connectionSettingsVisible = false
     private var licenseSettingsVisible = false
     private var recoveryVisible = false
@@ -101,16 +114,16 @@ internal class EdgeNavigationHost(private val activity: Activity, private val hi
         }
     }
 
-    private val appInfo by lazy { AboutApp.read(activity) }
+    private fun splashState() = SplashSettings.read(activity).json().put("presets", SplashPresets.json(activity))
 
     private fun settings(previewUrl: String) = JSONObject()
-        .put("appInfo", appInfo)
+        .put("appInfo", AboutApp.read(activity))
         .put("recoveryLabels", RecoveryController.labels(activity))
         .put("language", SugarLanguage.read(activity))
         .put("notifications", notificationPrefs.read())
         .put("systemNotificationsEnabled", notificationsEnabled())
         .put("splashPreviewUrl", previewUrl)
-        .put("splash", SplashSettings.read(activity).json())
+        .put("splash", splashState())
         .put("side", prefs.getString("side", "right"))
         .put("colorMode", prefs.getString("colorMode", "adaptive"))
         .put("accent", prefs.getString("accent", firstAccent))
@@ -123,6 +136,7 @@ internal class EdgeNavigationHost(private val activity: Activity, private val hi
     fun attach(view: WebView, endpoint: WorkspaceEndpoint) {
         if (browser === view || !endpoint.owns(view.url.orEmpty()) || Uri.parse(view.url).path !in listOf("", "/")) return
         browser = view
+        ownedOrigin = endpoint.origin
         val epoch = ++generation
         val origin = JSONObject.quote(endpoint.origin)
         val settings = settings(splashPreview.attach(view, endpoint.origin))
@@ -248,6 +262,41 @@ internal class EdgeNavigationHost(private val activity: Activity, private val hi
                         }
                         "splashPick" -> splashPicker.open()
                         "splashResetImage" -> splashPicker.reset()
+                        "splashPreset" -> splashPicker.selectPreset(data.optString("id"))
+                        "splashSource" -> splashPicker.selectSource(data.optString("source"))
+                        "appIconGet" -> queueReply("appIconState") { context ->
+                            JSONObject().put("type", "appIconState").put("appIcons", AppIcons.read(context))
+                        }
+                        "appIconSelect" -> {
+                            val id = data.optString("id")
+                            queueReply("appIconState", mutation = true) { context ->
+                                val changed = AppIcons.select(context, id)
+                                JSONObject().put("type", "appIconState").put("appIcons", AppIcons.read(context))
+                                    .put("appInfo", AboutApp.read(context)).also {
+                                        if (!changed) it.put("error", "更换图标失败，请重试。")
+                                    }
+                            }
+                        }
+                        "appearanceGet", "appearanceApply", "appearanceUndo" -> {
+                            val type = data.optString("type")
+                            val request = data.opt("requestId")
+                            val requestId = (request as? String)?.takeIf { it.isNotEmpty() && it.length <= 80 && it.none(Char::isISOControl) }
+                            val allowed = type == "appearanceGet" || (appearanceVisible && settingsVisible && view.isShown && view.hasWindowFocus())
+                            val validRequest = (type == "appearanceGet" && request == null) || requestId != null
+                            if (!allowed || !validRequest) {
+                                queueReply("appearanceState", requestId) { context -> AppearanceSettings.reply(context,
+                                    if (!allowed) "请在个性装扮页面进行操作。" else "装扮请求无效，请重试。") }
+                            } else {
+                                val selection = data.optJSONObject("selection")
+                                queueReply("appearanceState", requestId, related = type != "appearanceGet", mutation = type != "appearanceGet") { context ->
+                                    when (type) {
+                                        "appearanceApply" -> AppearanceSettings.apply(context, selection)
+                                        "appearanceUndo" -> AppearanceSettings.undo(context)
+                                        else -> AppearanceSettings.reply(context)
+                                    }
+                                }
+                            }
+                        }
                         "state" -> {
                             val previous = canHandleBack
                             val wasExpanded = expanded
@@ -255,6 +304,7 @@ internal class EdgeNavigationHost(private val activity: Activity, private val hi
                             directoryPickerOpen = data.optBoolean("picker")
                             expanded = data.optBoolean("expanded")
                             val nowSettings = data.optBoolean("settings")
+                            view.settings.mediaPlaybackRequiresUserGesture = !(nowSettings && data.optBoolean("splashPreview"))
                             val showStorage = nowSettings && data.optBoolean("storage")
                             // A gesture between the list and its detail keeps the active request until the route settles.
                             val showSessions = nowSettings && data.optBoolean("sessionStorage", sessionStorageVisible)
@@ -278,6 +328,9 @@ internal class EdgeNavigationHost(private val activity: Activity, private val hi
                             if (previous != canHandleBack || wasExpanded != expanded) historyChanged()
                             // A scrub can stage the neighbour and then cancel. Only act on a settled route.
                             val route = data.optString("settingsRoute")
+                            val wasAppearanceVisible = appearanceVisible
+                            appearanceVisible = nowSettings && route in APPEARANCE_ROUTES
+                            if (appearanceVisible && !wasAppearanceVisible) reportAppearance()
                             connectionSettingsVisible = nowSettings && route == "adb"
                             licenseSettingsVisible = nowSettings && (route == "licenses" || route == "license-detail")
                             if (route.isNotEmpty() && route.length <= 40) {
@@ -307,6 +360,9 @@ internal class EdgeNavigationHost(private val activity: Activity, private val hi
             deliverRecoveryRoute()
             // A picker import started by a previous Activity may have finished while this page mounted.
             SplashSettings.preferences(activity).registerOnSharedPreferenceChangeListener(splashChanges)
+            SplashSettings.preferences(activity).registerOnSharedPreferenceChangeListener(appearanceChanges)
+            AppIcons.preferences(activity).registerOnSharedPreferenceChangeListener(appearanceChanges)
+            AppearanceSettings.preferences(activity).registerOnSharedPreferenceChangeListener(appearanceChanges)
             reportSplash(null)
         }
     }
@@ -317,11 +373,43 @@ internal class EdgeNavigationHost(private val activity: Activity, private val hi
     fun splashResult(requestCode: Int, resultCode: Int, data: Intent?) =
         splashPicker.result(requestCode, resultCode, data)
 
-    private fun reportSplash(error: String?) {
-        val reply = JSONObject().put("type", "splashState").put("splash", SplashSettings.read(activity).json())
+    private fun reportSplash(error: String?, operation: String? = null) {
+        val reply = JSONObject().put("type", "splashState").put("splash", splashState())
+        if (operation != null) reply.put("operation", operation)
         if (error != null) reply.put("error", error)
         channel?.postMessage(WebMessage(reply.toString()))
     }
+
+    /** Persistence and icon rendering stay off the UI thread; stale documents never receive callbacks. */
+    private fun queueReply(type: String, requestId: String? = null, related: Boolean = false, mutation: Boolean = false,
+                           work: (Context) -> JSONObject) {
+        val host = channel ?: return
+        val view = browser ?: return
+        val endpoint = ownedOrigin?.let(WorkspaceEndpoint::parse) ?: return
+        val epoch = generation
+        val context = activity.applicationContext
+        val executor = if (mutation) AppearanceMutation.executor else AppearanceMutation.readExecutor
+        executor.execute {
+            synchronized(AppearanceMutation.lock) {
+                val result = try {
+                    work(context).also { reply ->
+                        if (related) reply.put("appInfo", AboutApp.read(context)).put("appIcons", AppIcons.read(context))
+                            .put("splash", SplashSettings.read(context).json().put("presets", SplashPresets.json(context)))
+                    }
+                } catch (_: Exception) {
+                    JSONObject().put("type", type).put("error", "无法读取或保存当前设置，请重试。")
+                }
+                if (requestId != null) result.put("requestId", requestId)
+                // Capture and enqueue under the same lock: an older read cannot overtake a newer apply receipt.
+                main.post {
+                    if (epoch == generation && channel === host && browser === view && !activity.isDestroyed &&
+                        endpoint.owns(view.url.orEmpty())) host.postMessage(WebMessage(result.toString()))
+                }
+            }
+        }
+    }
+
+    private fun reportAppearance() { queueReply("appearanceState") { AppearanceSettings.reply(it) } }
 
     private fun rectangle(coords: JSONArray?): RectF? {
         if (coords == null || coords.length() != 4) return null
@@ -543,6 +631,13 @@ internal class EdgeNavigationHost(private val activity: Activity, private val hi
         mobileUi.detach()
         splashPreview.detach()
         SplashSettings.preferences(activity).unregisterOnSharedPreferenceChangeListener(splashChanges)
+        SplashSettings.preferences(activity).unregisterOnSharedPreferenceChangeListener(appearanceChanges)
+        AppIcons.preferences(activity).unregisterOnSharedPreferenceChangeListener(appearanceChanges)
+        AppearanceSettings.preferences(activity).unregisterOnSharedPreferenceChangeListener(appearanceChanges)
+        main.removeCallbacks(appearanceRefresh)
+        main.removeCallbacks(iconRefresh)
+        appearanceVisible = false
+        ownedOrigin = null
         lastBounds = null
         SugarDialog.updateDock(activity, false, 0)
         useFullEdges(false)
@@ -552,6 +647,7 @@ internal class EdgeNavigationHost(private val activity: Activity, private val hi
         embeddedPanelOpen = false
         invalidateSample()
         browser?.systemGestureExclusionRects = emptyList()
+        browser?.settings?.mediaPlaybackRequiresUserGesture = true
         browser = null
         adbSettings.detach()
         channel?.close()
@@ -575,5 +671,9 @@ internal class EdgeNavigationHost(private val activity: Activity, private val hi
         historyChanged()
     }
 
-    private companion object { val HEX = Regex("#[0-9a-fA-F]{6}") }
+    private companion object {
+        val HEX = Regex("#[0-9a-fA-F]{6}")
+        val APPEARANCE_ROUTES = setOf("appearance", "appearance-current", "appearance-joy", "appearance-classic",
+            "appearance-badge", "appearance-panel", "appearance-peek")
+    }
 }

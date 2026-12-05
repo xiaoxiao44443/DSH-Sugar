@@ -6,6 +6,7 @@ import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.ImageDecoder
 import android.util.LruCache
+import android.util.Base64
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import app.dsh.sugar.shared.WorkspaceEndpoint
@@ -21,16 +22,16 @@ internal class WebUiAssets(private val context: Context) {
         override fun sizeOf(key: String, value: ByteArray): Int = value.size
     }
     private val petFrames = LruCache<Int, ByteArray>(12)
-    // Render the manifest icon with Android's adaptive mask, once on the WebView resource thread.
-    private val railIcon by lazy {
-        val icon = requireNotNull(context.getDrawable(context.applicationInfo.icon))
-        val bitmap = Bitmap.createBitmap(128, 128, Bitmap.Config.ARGB_8888)
-        icon.setBounds(0, 0, bitmap.width, bitmap.height)
-        icon.draw(Canvas(bitmap))
-        val output = ByteArrayOutputStream()
-        bitmap.compress(Bitmap.CompressFormat.PNG, 100, output)
-        bitmap.recycle()
-        output.toByteArray()
+    private val appearanceIcons = LruCache<String, ByteArray>(2)
+    private var railIconSource: String? = null
+    private var railIconBytes = byteArrayOf()
+    @Synchronized private fun railIcon(): ByteArray {
+        val source = AppIcons.icon(context)
+        if (source != railIconSource) {
+            railIconBytes = Base64.decode(source.substringAfter(','), Base64.DEFAULT)
+            railIconSource = source
+        }
+        return railIconBytes
     }
 
     private val bundle by lazy {
@@ -50,15 +51,60 @@ internal class WebUiAssets(private val context: Context) {
         if (OpenSourcePolicy.matchesRequest(url, authenticatedOrigin, request.method, request.isForMainFrame))
             return OpenSourceNotices.response(context)
         if (!url.startsWith("$authenticatedOrigin/assets/")) return null
+        val customPoster = "$authenticatedOrigin/assets/sugar/appearance-custom/splash?v="
+        if (url.startsWith(customPoster)) {
+            // Exact endpoint and matching revision: no file paths or arbitrary asset lookup from JS.
+            return try {
+                val source = synchronized(SplashSettings.selectionLock) {
+                    val selected = SplashMedia.custom(context) ?: return missingPet()
+                    if (url != customPoster + android.net.Uri.encode(selected.revision)) return missingPet()
+                    selected
+                }
+                // Legacy animation may need a first frame; decode after releasing the selection lock.
+                SplashMediaResponse.response(context, source, poster = true)
+            } catch (_: IOException) { missingPet() }
+        }
+        val appearance = "$authenticatedOrigin/assets/sugar/appearance/"
+        if (url.startsWith(appearance)) return appearanceAsset(url.removePrefix(appearance))
         val pets = "$authenticatedOrigin/assets/sugar/pets/"
         if (url.startsWith(pets)) return petAsset(url.removePrefix(pets))
+        val presets = "$authenticatedOrigin/assets/sugar/splash-presets/"
+        if (url.startsWith(presets)) {
+            val preset = SplashPresets.items.find { it.id == url.removePrefix(presets) } ?: return missingPet()
+            return WebResourceResponse(preset.mime, null, 200, "OK", petHeaders, context.assets.open(preset.assetPath))
+        }
         if (request.requestHeaders.keys.any { it.equals("Range", true) }) return null
         if (url == "$authenticatedOrigin/assets/sugar/launcher-icon.png") {
             return WebResourceResponse("image/png", null, 200, "OK",
-                assetHeaders + ("Cache-Control" to "no-store"), railIcon.inputStream())
+                assetHeaders + ("Cache-Control" to "no-store"), railIcon().inputStream())
         }
         val found = bundle?.lookup(url, authenticatedOrigin) ?: return null
         return WebResourceResponse(found.mime, "utf-8", 200, "OK", assetHeaders, found.stream())
+    }
+
+    private fun appearanceAsset(path: String): WebResourceResponse {
+        val (theme, slot) = AppearanceSelection.asset(path) ?: return missingPet()
+        return try {
+            when (slot) {
+                "cover" -> petImage("image/webp", context.assets.open("sugar-appearance/$theme-cover.webp"))
+                "splash" -> SplashPresets.find(theme).let { petImage(it.mime, context.assets.open(it.assetPath)) }
+                "icon" -> {
+                    val bytes = synchronized(appearanceIcons) {
+                        appearanceIcons.get(theme) ?: run {
+                            val resource = if (theme == "joy") R.mipmap.ic_launcher_hug else R.mipmap.ic_launcher
+                            val drawable = requireNotNull(context.getDrawable(resource))
+                            val bitmap = Bitmap.createBitmap(192, 192, Bitmap.Config.ARGB_8888)
+                            drawable.setBounds(0, 0, 192, 192)
+                            drawable.draw(Canvas(bitmap))
+                            bitmap.pngBytes().also { appearanceIcons.put(theme, it) }
+                        }
+                    }
+                    petImage("image/png", bytes.inputStream())
+                }
+                else -> petImage("image/webp", context.resources.openRawResource(AppearanceSettings.drawable(slot, theme)))
+            }
+        } catch (_: IOException) { missingPet() }
+          catch (_: RuntimeException) { missingPet() }
     }
 
     private fun petAsset(path: String): WebResourceResponse {

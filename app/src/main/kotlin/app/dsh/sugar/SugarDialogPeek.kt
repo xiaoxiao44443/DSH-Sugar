@@ -1,12 +1,15 @@
 package app.dsh.sugar
 
 import android.app.Activity
+import android.content.SharedPreferences
 import android.graphics.Canvas
 import android.graphics.ColorFilter
 import android.graphics.Outline
 import android.graphics.PixelFormat
 import android.graphics.Rect
 import android.graphics.drawable.Drawable
+import android.os.Handler
+import android.os.Looper
 import android.view.View
 import android.view.ViewTreeObserver
 import android.view.Window
@@ -17,7 +20,17 @@ internal class SugarDialogPeek(private val activity: Activity, private val windo
     View.OnAttachStateChangeListener, ViewTreeObserver.OnPreDrawListener {
     private val owner = activity.window.decorView
     private val decor = window.decorView
-    private val figure = activity.getDrawable(R.drawable.mobile_mascot_peek)!!.mutate()
+    private var figureResource = AppearanceSettings.drawable(activity, "peek")
+    private var figure = activity.getDrawable(figureResource)!!.mutate()
+    private var figureArea: DialogPeekBounds? = null
+    private val appearancePrefs = AppearanceSettings.preferences(activity)
+    private val main = Handler(Looper.getMainLooper())
+    private var appearanceListening = false
+    private val appearanceUpdate = Runnable { if (appearanceListening) refreshFigure() }
+    private val appearanceListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
+        main.removeCallbacks(appearanceUpdate)
+        main.post(appearanceUpdate)
+    }
     private val density = activity.resources.displayMetrics.density
     private val radius = 17f * density
     private val card = Rect()
@@ -40,6 +53,11 @@ internal class SugarDialogPeek(private val activity: Activity, private val windo
     }
 
     override fun onViewAttachedToWindow(view: View) {
+        if (!appearanceListening) {
+            appearanceListening = true
+            appearancePrefs.registerOnSharedPreferenceChangeListener(appearanceListener)
+        }
+        refreshFigure()
         backdrop = DialogGlassBackdrop(activity, decor) { invalidateSelf() }
         backdrop?.setSamplingPaused(draggingPreview)
         decor.clipToOutline = false
@@ -47,9 +65,13 @@ internal class SugarDialogPeek(private val activity: Activity, private val windo
     }
 
     override fun onViewDetachedFromWindow(view: View) {
+        appearancePrefs.unregisterOnSharedPreferenceChangeListener(appearanceListener)
+        appearanceListening = false
+        main.removeCallbacks(appearanceUpdate)
         if (decor.viewTreeObserver.isAlive) decor.viewTreeObserver.removeOnPreDrawListener(this)
         if (figureShown) decor.overlay.remove(figure)
         figureShown = false
+        figureArea = null
         backdrop?.dispose()
         backdrop = null
     }
@@ -90,14 +112,41 @@ internal class SugarDialogPeek(private val activity: Activity, private val windo
         }
         val area = dialogPeekBounds(card.left, card.top, card.right, bounds.left, bounds.top, bounds.right,
             density, compact, preview = requestedCardHeight > 0)
+        figureArea = area
         if (area != null) {
-            if (figure.bounds.run { left != area.left || top != area.top || right != area.right || bottom != area.bottom })
-                figure.setBounds(area.left, area.top, area.right, area.bottom)
+            placeFigure(area)
             if (!figureShown) decor.overlay.add(figure)
         } else if (figureShown) decor.overlay.remove(figure)
         figureShown = area != null
         backdrop?.update(card, radius, blur)
         return true
+    }
+
+    private fun refreshFigure() {
+        val resource = AppearanceSettings.drawable(activity, "peek")
+        if (resource == figureResource) return
+        val replacement = activity.getDrawable(resource)!!.mutate().also { it.alpha = figure.alpha }
+        if (figureShown) decor.overlay.remove(figure)
+        figure = replacement
+        figureResource = resource
+        figureArea?.let(::placeFigure)
+        if (figureShown) decor.overlay.add(figure)
+        decor.invalidate()
+    }
+
+    private fun placeFigure(area: DialogPeekBounds) {
+        // Keep the existing reserved headroom and card placement; only fit the artwork inside it.
+        val width = area.right - area.left
+        val height = area.bottom - area.top
+        val intrinsicWidth = figure.intrinsicWidth.coerceAtLeast(1)
+        val intrinsicHeight = figure.intrinsicHeight.coerceAtLeast(1)
+        val scale = minOf(width.toFloat() / intrinsicWidth, height.toFloat() / intrinsicHeight)
+        val fittedWidth = (intrinsicWidth * scale).roundToInt().coerceAtMost(width)
+        val fittedHeight = (intrinsicHeight * scale).roundToInt().coerceAtMost(height)
+        val fittedLeft = area.left + (width - fittedWidth) / 2
+        val fittedTop = area.bottom - fittedHeight
+        if (figure.bounds.run { left != fittedLeft || top != fittedTop || right != fittedLeft + fittedWidth || bottom != area.bottom })
+            figure.setBounds(fittedLeft, fittedTop, fittedLeft + fittedWidth, area.bottom)
     }
 
     fun setPreviewDragging(dragging: Boolean) {

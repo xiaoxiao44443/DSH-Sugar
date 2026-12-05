@@ -1,0 +1,92 @@
+Joy sleeping splash — shared body follow revision
+
+Artwork archive:
+  splash-sleeping/cute-motion/whole-body-follow/
+Previous 96-frame version remains unchanged in the parent cute-motion archive.
+The same approved sleeping-static.png and six imagegen layers are reused.
+No new image generation, painted-pixel editing, alpha repair, masks or morph.
+
+Output:
+  640 x 640 RGBA WebP q92 method4, exact alpha, loop0
+  96 distinct body and decoded frames, 32fps, exactly3000ms
+  durations [31,32,31,31] repeated24 times
+  joy-loop.webp17857078 bytes; joy-poster.webp520736 bytes
+  loop SHA256310d038b4bd46f466d694fc28ae166db262a0b5b0a49257fe523b0233ec92723
+  poster SHA25693e63c5a13b6d2035726124da67d289c6d9d640ddc5d6c79fd9dacca3cbb2d5c
+  Poster losslessly reproduces the decoded loop's visible frame0 RGB and alpha.
+
+Layer hierarchy:
+  backplate: fixed title and external ornaments, outside the body transform.
+  body parent: stable seated contact pivot(650,1225), shared by all five
+    character parts. No parent x/y translation or animated scale.
+    hair: rear hair follows this parent plus a small local secondary motion.
+    fixed: historical filename for skirt, waist bow, folded legs and shoes;
+      it NOW follows the parent and is no longer visually fixed.
+    bust: head/chest and upper sleeve have reduced local breathing.
+      shark: plush plus far hand follows the bust, plus small relative motion.
+      forearm: near arm/hand follows the bust, plus a small hugging rotation.
+All layers are transparent1254-square authored canvases, drawn whole.
+
+Static registration:
+  backplate/fixed/hair/bust/shark: x0,y0,scale1.
+  forearm:x94,y76,scale0.9 around gripping-hand anchor(940,760).
+  This correction is identical in every frame; no animated body-part scaling.
+  Constant14px source inset and1226/1254 fitting scale keep tips within canvas.
+  Render at768 square, then one uniform Lanczos resize to640 for packaging.
+
+For frame i, theta=2*pi*i/96, breath=(1-cos(theta))/2:
+  common body pivot(650,1225), angle0.9*breath degrees
+  relative chest/head pivot(600,875)
+    angle0.4*breath degrees; y=-6*breath; x=0.5*sin(theta)
+  near arm pivot(595,875), angle=-1.6*breath+0.24*sin(theta) degrees
+  shark relative x=-2.5*breath, y=-3*breath
+  rear hair pivot(610,650)
+    angle0.3*(sin(theta-0.4)+sin(0.4)) degrees; y=-0.75*breath
+Compared with the prior96-frame version, chest relative rise falls15->6px
+and tilt0.875->0.4 degrees. Movement is distributed across the shared body
+rather than adding lower-body movement to the previous large chest motion.
+Skirt/legs follow the same parent while the seated contact point is fixed.
+The approved face remains one rigid painted part, with no new expression,
+eyelid animation, face morph, image-wide floating or scaling.
+
+Independent zZ, unchanged768-render-canvas coordinates:
+  common period3000ms and phase offset150ms
+  z:start0/life2300ms, start(573,292), drift(+26,-77), scale0.68..1.10
+  Z:start650/life2350ms, start(604,259), drift(+41,-90), scale0.85..1.30
+  rounded#B286DE strokes with#FCF9FF outlines, smooth fade in/out.
+Only the glyphs scale over time.
+
+Single authoritative timing:
+  Renderer writes durationMs as Math.round((i+1)*3000/96)
+  minus Math.round(i*3000/96).
+  Encoder reads those exact values from timeline.json, validates all mode,
+  consecutive indices0..95 and sum3000. No separate Python rounding.
+  Production JSON has640 dimensions, renderWidth/renderHeight768,
+  full geometry configuration and the actual frame timeline.
+
+Validation:
+  96 unique body-only frames without zZ; all body canvas edge alpha values0.
+  Loop seam visible difference338781; largest ordinary step1087040,
+  seam/largest ratio0.311655.
+  libwebp/Pillow checks96 decoded frames,loop0,640 square,exact timing and alpha.
+  q92 RGB intentionally lossy; poster exactly matches decoded first frame.
+  Five keys0/24/48/72/95 reviewed on light/dark backgrounds: continuous waist,
+  upper-skirt/sleeve seams and hand/shark contacts, unchanged approved face.
+  Skirt and folded legs follow together; contact-area displacement is small
+  rather than the character moving vertically as a single floating image.
+  Chromium300px/600px light/dark playback:112 distinct captured paints across
+  3443.598ms, median changed-paint interval31.243ms.
+  Multiple displayed images can start asynchronously; paint count is not
+  used to infer the encoded frame count.
+
+Reproduction:
+  node docs/design/generate-joy-character-motion.cjs keys ART_DIR 96 3000
+  Review keys, then run the same command with all.
+  Set JOY_ART_DIR=ART_DIR.
+  python docs/design/encode-joy-character-motion.py 640 92 4
+  Optional motion-config.json overrides geometry. Defaults in the renderer
+  reproduce this whole-body-follow revision.
+  Encoder rejects keys-mode timelines, avoiding stale-frame mixing.
+
+Runtime assets remain only sugar-splash/joy-loop.webp and joy-poster.webp.
+No runtime Kotlin/JavaScript, startup lifecycle or user settings are changed.

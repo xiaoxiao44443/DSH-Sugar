@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="only light">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; media-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
   <style>
     html,body { margin:0; width:100%; height:100%; overflow:hidden; background:transparent }
     #cover,#page { position:absolute; inset:0 }
@@ -19,17 +19,33 @@
     const page = document.getElementById('page');
     const layout = SugarSplashLayout.create(page);
     const art = layout.art;
+    layout.setActive(false);
+    let hostActive = false, exiting = false;
     function configure(s) {
+      exiting = false;
+      hostActive = false;
+      layout.setActive(false);
       layout.configure(s);
-      art.onload = () => SugarLaunch.painted();
-      art.onerror = () => {
-        if (art.getAttribute('src') !== '/default.png') layout.setImage('/default.png');
-        else { art.hidden = true; SugarLaunch.painted(); }
-      };
-      layout.setImage(s.custom ? '/image' : '/default.png');
+      let fallback = false;
+      art.onmediaready = null;
+      art.addEventListener('mediaready', () => SugarLaunch.painted(), {once:true});
+      art.addEventListener('mediaerror', () => {
+        if (s.mediaKind === 'video' && layout.image.naturalWidth) { SugarLaunch.painted(); return; }
+        if (!fallback) { fallback=true; layout.setImage('/default.png'); }
+        else { art.hidden=true; SugarLaunch.painted(); }
+      });
+      layout.setMedia(s.mediaRevision ? '/image' : s.custom ? '/image' : '/default.png', s.mediaKind || 'image', '/poster');
     }
+    function applyActivity() { layout.setActive(hostActive && !exiting && !document.hidden); }
+    function setSplashActive(active) { hostActive = Boolean(active); applyActivity(); }
+    addEventListener('visibilitychange',applyActivity);
+    addEventListener('pagehide',()=>{ exiting=true;hostActive=false;layout.dispose(); });
     function updateStage(message, percent) { layout.setStage(message, percent); }
     function exitSplash() {
+      if (exiting) return;
+      exiting = true;
+      hostActive = false;
+      layout.setActive(false);
       const finish = () => { page.style.display = 'none'; SugarLaunch.dismissed(); };
       if (!window.SugarPageMotion?.play({target:page,direction:'back',navigationTap:true,exiting:true,onFinish:finish})) {
         finish();

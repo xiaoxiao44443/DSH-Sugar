@@ -16,17 +16,26 @@
   ];
   const pages = {
     dsh: {actions:[{id:'settings', label:'设置'}, {id:'forward', label:'前进'}]},
-    settings: {actions:[{id:'forward', label:'前进'}, {id:'overview', label:'概览'}, {id:'appearance', label:'外观'}, {id:'gestures', label:'手势'}, {id:'splash', label:'启动页'}, {id:'pet', label:'桌宠'}, {id:'adb', label:'手机连接'}]},
+    settings: {actions:[{id:'forward', label:'前进'}, {id:'overview', label:'概览'}, {id:'effects', label:'外观'}, {id:'gestures', label:'手势'}, {id:'appearance', label:'个性装扮'}, {id:'pet', label:'桌宠'}, {id:'adb', label:'手机连接'}]},
     overview: {parent:'settings', title:'设置'},
     general: {parent:'overview', title:'通用'},
+    icons: {parent:'appearance', title:'应用图标'},
     about: {parent:'general', title:'关于'},
     licenses: {parent:'about', title:'开源许可证'},
     'license-detail': {parent:'licenses', title:'许可详情'},
     pet: {parent:'settings', title:'桌宠'},
     'pet-preview': {parent:'pet', title:'动作预览'},
-    appearance: {parent:'settings', title:'外观'},
+    appearance: {parent:'settings', title:'个性装扮'},
+    'appearance-current': {parent:'appearance', title:'当前装扮'},
+    'appearance-joy': {parent:'appearance', title:'轻盈时光'},
+    'appearance-classic': {parent:'appearance', title:'经典陪伴'},
+    'appearance-badge': {parent:'appearance', title:'手机操作图标'},
+    'appearance-panel': {parent:'appearance', title:'弹窗插画'},
+    'appearance-peek': {parent:'appearance', title:'顶部挂件'},
+    effects: {parent:'settings', title:'外观'},
     gestures: {parent:'settings', title:'手势'},
-    splash: {parent:'settings', title:'启动页'},
+    splash: {parent:'appearance', title:'启动画面'},
+    'splash-gallery': {parent:'splash', title:'内置画面'},
     adb: {parent:'settings', title:'手机连接'},
     mobile: {parent:'settings', slide:true, actions:[{id:'mobile-main',label:'主屏操作'}, {id:'mobile-virtual',label:'虚拟屏操作'}]},
     'mobile-main': {parent:'mobile', title:'主屏操作'},
@@ -39,7 +48,7 @@
     'storage-session-detail': {parent:'storage-sessions', title:'会话详情'},
     notifications: {parent:'overview', title:'消息通知'},
     'splash-preview': {parent:'splash', title:'预览与摆放'},
-    palette: {parent:'appearance', slide:true,
+    palette: {parent:'effects', slide:true,
       actions:tones.map(tone => ({id:'tone-' + tone.id, label:tone.name, color:tone.color}))}
   };
   for (const tone of tones) pages['tone-' + tone.id] = {parent:'palette', title:tone.name, tone};
@@ -72,7 +81,7 @@
   let workspaceFilesPage, workspaceId, workspacePath = '';
   let recoveryPage, recoveryState = {};
   let profilePanel, adbState, adbPending, adbTimer, adbResumeTimer;
-  let deviceRootState, appInfo;
+  let deviceRootState, appInfo, appIcons, iconSettings, iconLoading = false, dressing, initialAppearance;
   let licenseData, licenseLoading = false, licenseError = false, licenseRequest, licenseId;
   let adbAwaitingSince = 0, adbStale = false, adbTriedConnect = false;
   let nearStyles, nearNodes = new Set(), lastSampleAt = -Infinity;
@@ -173,6 +182,11 @@
   }
   function state() {
     if (disposed) return;
+    if (tab === 'icons' && port && !appIcons && !iconLoading) {
+      iconLoading = true;
+      post({type:'appIconGet'});
+    }
+    dressing?.show(tab);
     const nav = window.SugarNavigation?.state() || {};
     if (!travelling && !nav.busy) record(capture(), !tab && nav.canForward);
     if (visit?.key !== lastVisitKey) {
@@ -187,7 +201,7 @@
       Boolean(document.querySelector('[data-sidebar-right-panel][data-sidebar-right-open]:not([data-sidebar-right-open="false"])')));
     rail.setNavigation({...available, rightPanelOpen});
     const picker = !tab && Boolean(document.querySelector('[data-sugar-picker-header]'));
-    post({type: 'state', back: Boolean(picker || rail.isExpanded() || available.canBack), picker, expanded: rail.isExpanded(), settings: Boolean(tab),
+    post({type: 'state', back: Boolean(picker || rail.isExpanded() || available.canBack), picker, expanded: rail.isExpanded(), settings: Boolean(tab), splashPreview: tab === 'splash-preview',
       embedded: rightPanelOpen, storage: window.SugarStorage.isStoragePage(tab) || isSessionPage(tab), pet: tab === 'pet' || tab === 'pet-preview',
       sessionStorage: isSessionPage(tab) ? (travelling || scrub ? undefined : true) : false,
       sessionStorageDetail: !travelling && !scrub ? (tab === 'storage-session-detail' ? sessionDetailId : '') : undefined,
@@ -623,6 +637,9 @@
     refreshPlatformStatus();
     if (page.tone) lastTonePage = tab;
     const pane = root.querySelector('[data-pane="' + tab + '"]');
+    dressing?.show(tab);
+    if (['appearance','appearance-current'].includes(tab) && before &&
+        (window.SugarAppearanceSettings.isPage(before) || ['icons','splash'].includes(before))) pane.dataset.keepScrollFrom = before;
     if (deck) deck.activate(tab, tapTransition ? 'random-' + turn : slide ? vertical : null);
     else root.querySelectorAll('[data-pane]').forEach(p => { p.hidden = p !== pane; });
     host.dataset.tab = tab;
@@ -1109,14 +1126,14 @@
     main.innerHTML = `<div class="viewport">
       ${settingsPane('overview', `<h2>侧边导航</h2>
           <div class="links">
-            <button type="button" data-go="appearance"><span class="swatch" aria-hidden="true"></span><span>外观<small>导航配色与磨砂背景</small></span><i aria-hidden="true">›</i></button>
+            <button type="button" data-go="effects"><span class="swatch" aria-hidden="true"></span><span>外观<small>导航配色与磨砂背景</small></span><i aria-hidden="true">›</i></button>
             <button type="button" data-go="gestures"><span class="gesture-mark" aria-hidden="true">⇄</span><span>手势<small>停靠位置与切换动效</small></span><i aria-hidden="true">›</i></button>
           </div>
           <h2 class="splash-section">应用</h2>
           <div class="links"><button type="button" data-go="general"><span class="notice-mark" aria-hidden="true">${rail.icon('settings')}</span>
               <span>通用<small>界面语言与任务时常亮</small></span><i aria-hidden="true">›</i></button>
-            <button type="button" data-go="splash"><span class="splash-mark" aria-hidden="true"></span>
-            <span>启动页<small>启动图片、加载文字与退出转场</small></span><i aria-hidden="true">›</i></button>
+            <button type="button" data-go="appearance"><span class="notice-mark" aria-hidden="true">${rail.icon('appearance')}</span>
+            <span>个性装扮<small>主题、图标与启动画面</small></span><i aria-hidden="true">›</i></button>
             <button type="button" data-go="pet"><span class="notice-mark" aria-hidden="true">${rail.icon('pet')}</span>
             <span>桌宠<small>选择宠物、预览动作与调整大小</small></span><i aria-hidden="true">›</i></button>
             <button type="button" data-go="notifications"><span class="notice-mark" aria-hidden="true">${rail.icon('notifications')}</span>
@@ -1144,6 +1161,7 @@
           <h2 class="splash-section">应用信息</h2>
           <div class="links general-about"><button type="button" data-go="about"><span class="notice-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v.5"/></svg></span>
             <span>关于</span><i aria-hidden="true">›</i></button></div>`)}
+      ${settingsPane('icons', window.SugarIconSettings.controls)}
       ${settingsPane('about', `<div class="about-identity">
           <img class="about-icon" alt="" width="96" height="96" hidden>
           <div class="about-name" translate="no"></div>
@@ -1172,7 +1190,8 @@
       ${settingsPane('pet', window.SugarPets.controls.pet)}
       ${settingsPane('pet-preview', window.SugarPets.controls.preview, window.SugarPets.controls.previewBack)}
       ${settingsPane('mobile-virtual', window.SugarMobileControls.controls.virtual)}
-      ${settingsPane('appearance', `
+      ${Object.entries(window.SugarAppearanceSettings.controls).map(([id,content]) => settingsPane(id,content)).join('')}
+      ${settingsPane('effects', `
           <div class="preview" aria-hidden="true"><div class="mini-page"><i></i><i></i><i></i></div><div class="mini-rail"><span></span><i></i><b></b></div></div>
           <div class="group"><div class="row"><span id="colors">导航配色</span><div class="choices" role="group" aria-labelledby="colors"><button type="button" data-choice="colorMode" value="adaptive">随背景</button><button type="button" data-choice="colorMode" value="random">随机色</button></div></div>
           <button type="button" class="row shuffle"><span class="ink-dot"></span><span>换一个颜色</span><i aria-hidden="true">↻</i></button>
@@ -1244,15 +1263,21 @@
             <button type="button" data-notice="muteWhilePetVisible" role="switch" aria-labelledby="notice-pet"></button></div></div>
         </fieldset>`)}
       ${settingsPane('splash', window.SugarSplashSettings.controls)}
+      ${settingsPane('splash-gallery', window.SugarSplashSettings.galleryControls)}
       ${settingsPane('splash-preview', window.SugarSplashPreview.controls)}
       </div>`;
-    const about = main.querySelector('[data-pane=about]');
-    about.querySelector('.about-name').textContent = appInfo?.name || 'DSH Sugar';
-    about.querySelector('[data-app-version]').textContent = appInfo?.version || '—';
-    if (typeof appInfo?.icon === 'string' && appInfo.icon.startsWith('data:image/png;base64,')) {
-      const icon = about.querySelector('.about-icon');
-      icon.src = appInfo.icon; icon.hidden = false;
+    function paintAppInfo() {
+      const about = main.querySelector('[data-pane=about]');
+      about.querySelector('.about-name').textContent = appInfo?.name || 'DSH Sugar';
+      about.querySelector('[data-app-version]').textContent = appInfo?.version || '—';
+      if (typeof appInfo?.icon === 'string' && appInfo.icon.startsWith('data:image/png;base64,')) {
+        const icon = about.querySelector('.about-icon');
+        icon.src = appInfo.icon; icon.hidden = false;
+        rail.configure({appIcon:appInfo.icon});
+      }
     }
+    paintAppInfo();
+    listen(window, 'sugar-app-icon-changed', paintAppInfo);
     main.querySelector('[data-pane=license-detail] h1').translate = false;
     main.querySelector('[data-pane=licenses]').dataset.keepScrollFrom = 'license-detail';
     cleanups.push(i18n.bindStatic(main));
@@ -1274,7 +1299,10 @@
     paintLanguage();
     document.body.append(host);
     splashSettings = window.SugarSplashSettings.mount(main.querySelector('[data-pane=splash]'), initialSplash, post, Boolean(port),
-      main.querySelector('[data-pane=splash-preview]'), splashPreviewUrl);
+      main.querySelector('[data-pane=splash-preview]'), splashPreviewUrl, main.querySelector('[data-pane=splash-gallery]'));
+    main.querySelector('[data-pane=splash]').dataset.keepScrollFrom = 'splash-gallery';
+    iconSettings = window.SugarIconSettings.mount(main.querySelector('[data-pane=icons]'), appIcons, post, Boolean(port));
+    dressing = window.SugarAppearanceSettings.mount(main, initialAppearance, post, Boolean(port), navigate);
     rootObserver = new MutationObserver(records => records.forEach(record => record.addedNodes.forEach(suspendPage)));
     mountNoticePicker(main);
     mountAdb(main.querySelector('[data-pane=adb]'));
@@ -1338,8 +1366,10 @@
     }, {passive:true});
   }
   function mount(initial, styles) {
-    const {language = 'zh', appInfo:application, splash, splashPreviewUrl:previewUrl, notifications, recoveryLabels, systemNotificationsEnabled:enabled, ...edgeSettings} = initial;
+    const {language = 'zh', appInfo:application, appIcons:icons, appearance:look, splash, splashPreviewUrl:previewUrl, notifications, recoveryLabels, systemNotificationsEnabled:enabled, ...edgeSettings} = initial;
     appInfo = application;
+    appIcons = icons;
+    initialAppearance = look;
     recoveryState = {labels:recoveryLabels};
     i18n.setLanguage(language);
     listenForEditing();
@@ -1432,12 +1462,21 @@
     }
     cleanups.push(() => { observer.disconnect(); pageStyles.disconnect(); });
     listen(window, 'message', e => {
-      if (e.data !== 'dsh-sugar/edge-shell' || e.ports?.length !== 1 || port || (e.source && e.source !== window)) return;
+      if (e.data !== 'dsh-sugar/edge-shell' || e.ports?.length !== 1 || (e.source && e.source !== window)) return;
+      port?.close(); dressing?.disconnect(); iconLoading = false;
       port = e.ports[0];
       mobileControls.sendConversation();
       if (requestedLanguage) post({type:'setLanguage', language:requestedLanguage});
       sendPopupPalette();
       splashSettings?.connect();
+      iconSettings?.connect();
+      dressing?.connect();
+      const connectedPort = port;
+      port.onmessageerror = () => {
+        if (port !== connectedPort) return;
+        port.close(); port = null; iconLoading = false; dressing?.disconnect();
+        paintNotifications(); paintAdb();
+      };
       paintNotifications(); paintAdb(); refreshPlatformStatus();
       port.onmessage = ({data}) => {
         if (typeof data === 'string' && /^#[0-9a-f]{6}$/i.test(data)) {
@@ -1482,9 +1521,25 @@
           } else if (message.type === 'rootState' && typeof message.enabled === 'boolean') {
             deviceRootState = message;
             paintAdb();
+          } else if (message.type === 'appearanceState') {
+            if (message.appearance) initialAppearance = message.appearance;
+            dressing?.receive(message);
+            if (message.appIcons) { appIcons = message.appIcons; iconLoading = false; iconSettings?.receive({appIcons}); }
+            if (message.splash) { initialSplash = message.splash; splashSettings?.receive({splash:initialSplash}); }
+            if (message.appInfo) { appInfo = message.appInfo; window.dispatchEvent(new Event('sugar-app-icon-changed')); }
+          } else if (message.type === 'appIconState' && message.appIcons) {
+            iconLoading = false;
+            appIcons = message.appIcons;
+            iconSettings?.receive(message);
+            if (message.appInfo) {
+              appInfo = message.appInfo;
+              dressing?.invalidate();
+              window.dispatchEvent(new Event('sugar-app-icon-changed'));
+            }
           } else if (message.type === 'splashState' && message.splash) {
             initialSplash = message.splash;
             splashSettings?.receive(message);
+            if (message.operation === 'pick' || message.operation === 'preset') dressing?.invalidate();
           }
         }
       };
@@ -1511,7 +1566,7 @@
     clearTimeout(idleTimer);
     rootObserver?.disconnect();
     for (const node of inerted) node.inert = false;
-    finishLeaving?.(); splashSettings?.dispose(); deck?.dispose(); host?.remove(); port?.close(); motion?.cancel(); reportSurface(null);
+    finishLeaving?.(); splashSettings?.dispose(); iconSettings?.dispose(); dressing?.dispose(); deck?.dispose(); host?.remove(); port?.close(); motion?.cancel(); reportSurface(null);
     delete window.SugarShell;
   }
   window.SugarShell = {mount, back, dispose, closeForNotification: () => leaveSettings(false)};

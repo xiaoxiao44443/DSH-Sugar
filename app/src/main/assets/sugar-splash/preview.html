@@ -16,17 +16,79 @@
     const page = document.querySelector('#preview-page');
     const surface = window.SugarSplashLayout.create(page);
     const parentOrigin = location.ancestorOrigins?.[0];
-    let orientation, state, imageRevision, drag;
+    let orientation, state, mediaKey, drag, active = false, configurationId = 0, renderedFrame = 0;
+    surface.setActive(false);
     function send(message) { if (parentOrigin) parent.postMessage(message,parentOrigin); }
-    const bounded = value => Math.max(0,Math.min(100,Math.round(value * 1000) / 1000));
+    function reportRendered() {
+      cancelAnimationFrame(renderedFrame);
+      renderedFrame=requestAnimationFrame(()=>send({type:'sugar-preview-rendered',configurationId,
+        imagePosition:orientation&&!currentLayout()&&surface.isReady()?surface.position('image'):null}));
+    }
+    const bounded = (value,low=0,high=100) => Math.max(low,Math.min(high,Math.round(value * 1000) / 1000));
+    const currentLayout = () => state?.[orientation+'Layout'] === 'background';
+    function release(element,id) {
+      if (element.hasPointerCapture(id)) element.releasePointerCapture(id);
+    }
     function stop(keep) {
       if (!drag) return;
-      const {part,id,element,pos,moved} = drag;
+      const d = drag;
       drag = null;
-      if (element.hasPointerCapture(id)) element.releasePointerCapture(id);
-      if (keep && moved) send({type:'sugar-preview-position',part,orientation,...pos});
-      else if (moved) surface.configure(state,orientation);
-      element.style.cursor = 'grab';
+      for (const id of d.points.keys()) release(d.element,id);
+      d.element.style.cursor = 'grab';
+      if (keep && d.moved) {
+        const key = orientation+(d.crop?'Crop':d.part==='image'?'ImagePosition':'TextPosition');
+        state = {...state,[key]:d.pos};
+        if(d.image)state[orientation+'Percent']=d.percent;
+        surface.configure(state,orientation);
+        send(d.image ? {type:'sugar-preview-transform',orientation,configurationId,percent:d.percent,...d.pos} :
+          d.crop ? {type:'sugar-preview-crop',orientation,configurationId,...d.pos} :
+          {type:'sugar-preview-position',part:d.part,orientation,configurationId,...d.pos});
+      } else surface.configure(state,orientation);
+    }
+    function midpoint(points) {
+      const list = [...points.values()];
+      return {x:list.reduce((n,p)=>n+p.x,0)/list.length,y:list.reduce((n,p)=>n+p.y,0)/list.length,
+        distance:list.length>1?Math.hypot(list[1].x-list[0].x,list[1].y-list[0].y):0};
+    }
+    function rebaseCrop() {
+      const rect = surface.art.getBoundingClientRect();
+      drag.base = {crop:surface.crop(),box:{...surface.cropGeometry()},point:midpoint(drag.points),
+        left:rect.left,top:rect.top,width:rect.width,height:rect.height};
+    }
+    function rebaseImage() {
+      drag.base={position:surface.position('image'),percent:surface.imageScale(),point:midpoint(drag.points),bounds:surface.bounds('image')};
+    }
+    function move(event) {
+      const d = drag;
+      if (!d?.points.has(event.pointerId)) return;
+      d.points.set(event.pointerId,{x:event.clientX,y:event.clientY});
+      if (d.image) {
+        const b=d.base,p=midpoint(d.points),dx=p.x-b.point.x,dy=p.y-b.point.y;
+        const percent=Math.round(bounded(b.percent*(b.point.distance>0?p.distance/b.point.distance:1),10,300));
+        if(!d.moved&&Math.abs(dx)+Math.abs(dy)<1&&percent===b.percent)return;
+        const ratio=percent/b.percent,cx=b.position.x*b.bounds.width/100,cy=b.position.y*b.bounds.height/100;
+        d.pos={x:bounded((p.x-(b.point.x-cx)*ratio)/b.bounds.width*100,-200,300),
+          y:bounded((p.y-(b.point.y-cy)*ratio)/b.bounds.height*100,-200,300),space:'canvas'};
+        d.percent=percent;d.moved=true;surface.moveImage(d.pos,percent);
+      } else if (d.crop) {
+        const b=d.base,p=midpoint(d.points),dx=p.x-b.point.x,dy=p.y-b.point.y;
+        const zoom=bounded(b.crop.zoom*(b.point.distance>0?p.distance/b.point.distance:1),1,4);
+        if (!d.moved && Math.abs(dx)+Math.abs(dy)<1 && Math.abs(zoom-b.crop.zoom)<.005) return;
+        const ratio=zoom/b.crop.zoom,w=b.box.width*ratio,h=b.box.height*ratio;
+        const left=p.x-b.left-(b.point.x-b.left-b.box.x)*ratio;
+        const top=p.y-b.top-(b.point.y-b.top-b.box.y)*ratio;
+        d.pos={x:Math.abs(b.width-w)>.01?bounded(left/(b.width-w)*100):b.crop.x,
+          y:Math.abs(b.height-h)>.01?bounded(top/(b.height-h)*100):b.crop.y,zoom};
+        d.moved=true;
+        surface.moveCrop(d.pos);
+      } else {
+        const dx=event.clientX-d.x,dy=event.clientY-d.y;
+        if (!d.moved && Math.abs(dx)+Math.abs(dy)<1) return;
+        d.moved=true;
+        d.pos={x:bounded(d.from.x+(Math.abs(d.spanX)>=1&&Math.abs(dx)>=1?100*dx/d.spanX:0)),
+          y:bounded(d.from.y+(Math.abs(d.spanY)>=1&&Math.abs(dy)>=1?100*dy/d.spanY:0)),space:'viewport'};
+        surface.move(d.part,d.pos.x,d.pos.y);
+      }
     }
     function bind(element,part) {
       element.setAttribute('data-preview-part',part);
@@ -34,59 +96,96 @@
       element.draggable=false;
       Object.assign(element.style,{touchAction:'none',userSelect:'none',webkitUserSelect:'none',cursor:'grab',pointerEvents:'auto'});
       element.addEventListener('pointerdown',event => {
-        if (drag || !orientation || !event.isPrimary || event.button !== 0) return;
+        if (!orientation || !active || event.button !== 0) return;
+        const isCrop=part==='image'&&currentLayout();
+        if (drag) {
+          if ((!drag.crop&&!drag.image) || drag.points.size>=2 || drag.points.has(event.pointerId)) return;
+          event.preventDefault();
+          drag.points.set(event.pointerId,{x:event.clientX,y:event.clientY});
+          drag.element.setPointerCapture(event.pointerId);
+          if(drag.crop)rebaseCrop();else rebaseImage();
+          return;
+        }
+        if (!event.isPrimary) return;
         event.preventDefault();
         element.focus({preventScroll:true});
-        const bounds=surface.area.getBoundingClientRect(), rect=element.getBoundingClientRect();
-        const from=surface.position(part);
-        drag={id:event.pointerId,element,part,from,pos:from,moved:false,x:event.clientX,y:event.clientY,
-          spanX:Math.max(0,bounds.width-rect.width),spanY:Math.max(0,bounds.height-rect.height)};
+        const bounds=surface.bounds(part),rect=element.getBoundingClientRect(),from=surface.position(part);
+        drag={element,part,crop:isCrop,image:part==='image'&&!isCrop,percent:surface.imageScale(),from,pos:isCrop?surface.crop():from,moved:false,
+          points:new Map([[event.pointerId,{x:event.clientX,y:event.clientY}]]),x:event.clientX,y:event.clientY,
+          spanX:bounds.width-rect.width,spanY:bounds.height-rect.height};
+        if (isCrop) rebaseCrop();
+        else if(drag.image)rebaseImage();
         element.setPointerCapture(event.pointerId);
         element.style.cursor='grabbing';
       });
-      function move(event) {
-        if (drag?.id !== event.pointerId) return;
-        const d=drag, dx=event.clientX-d.x, dy=event.clientY-d.y;
-        if (!d.moved && Math.abs(dx)+Math.abs(dy)<1) return;
-        d.moved=true;
-        d.pos={x:bounded(d.from.x+(d.spanX ? 100*dx/d.spanX : 0)),
-          y:bounded(d.from.y+(d.spanY ? 100*dy/d.spanY : 0))};
-        surface.move(part,d.pos.x,d.pos.y);
-      }
       element.addEventListener('pointermove',move);
-      element.addEventListener('pointerup',event => { if (drag?.id === event.pointerId) { move(event); stop(true); } });
+      element.addEventListener('pointerup',event => {
+        if (!drag?.points.has(event.pointerId)) return;
+        move(event);
+        if ((drag.crop||drag.image) && drag.points.size>1) {
+          drag.points.delete(event.pointerId);
+          release(element,event.pointerId);
+          if(drag.crop)rebaseCrop();else rebaseImage();
+        } else stop(true);
+      });
       for (const type of ['pointercancel','lostpointercapture']) element.addEventListener(type,event => {
-        if (drag?.id === event.pointerId) stop(false);
+        if (drag?.points.has(event.pointerId)) stop(false);
       });
       element.addEventListener('keydown',event => {
+        if (event.key==='Escape' && drag) {event.preventDefault();stop(false);return;}
         const shifts={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
-        if (!orientation || drag || !Object.hasOwn(shifts,event.key)) return;
+        if (!orientation || !active || drag || !Object.hasOwn(shifts,event.key)) return;
         event.preventDefault();
-        const delta=shifts[event.key], step=event.shiftKey?5:1, from=surface.position(part);
-        const x=bounded(from.x+delta[0]*step), y=bounded(from.y+delta[1]*step);
-        surface.move(part,x,y);
-        send({type:'sugar-preview-position',part,orientation,x,y});
+        const delta=shifts[event.key],step=event.shiftKey?5:1,isCrop=part==='image'&&currentLayout();
+        const isImage=part==='image'&&!isCrop,from=isCrop?surface.crop():surface.position(part);
+        const low=isImage?-200:0,high=isImage?300:100;
+        const pos={...from,x:bounded(from.x+delta[0]*step,low,high),y:bounded(from.y+delta[1]*step,low,high)};
+        if (isCrop) surface.moveCrop(pos); else surface.move(part,pos.x,pos.y);
+        const key=orientation+(isCrop?'Crop':part==='image'?'ImagePosition':'TextPosition');
+        state={...state,[key]:pos};
+        send(isImage?{type:'sugar-preview-transform',orientation,configurationId,percent:surface.imageScale(),...pos}:
+          isCrop?{type:'sugar-preview-crop',orientation,configurationId,...pos}:
+          {type:'sugar-preview-position',part,orientation,configurationId,...pos});
       });
     }
     bind(surface.art,'image');
     bind(surface.text,'text');
+    function setActive(value) {
+      active=value;
+      if (!active) stop(false);
+      surface.setActive(active && !document.hidden);
+    }
     window.addEventListener('message',event => {
       if (event.source !== parent || event.origin !== parentOrigin) return;
       const m=event.data;
+      if (m?.type==='sugar-preview-active' && typeof m.active==='boolean') {setActive(m.active);return;}
+      const revision=m?.mediaRevision??m?.imageRevision;
+      const validRevision=typeof revision==='string'?revision.length>0&&revision.length<=256:
+        Number.isSafeInteger(revision)&&revision>=0;
       if (m?.type !== 'sugar-preview-configure' || !['portrait','landscape'].includes(m.orientation) ||
-          !m.state || !Number.isSafeInteger(m.imageRevision) || m.imageRevision < 0 ||
-          !Array.isArray(m.safe) || m.safe.length !== 4 || !m.safe.every(Number.isFinite)) return;
-      if (orientation !== m.orientation) stop(false);
+          !Number.isSafeInteger(m.configurationId) || m.configurationId<configurationId ||
+          !m.state || !validRevision || !Number.isSafeInteger(m.imageRevision) || m.imageRevision<0 || !Array.isArray(m.safe) || m.safe.length !== 4 ||
+          !m.safe.every(Number.isFinite)) return;
+      const kind=(m.mediaKind??m.state.mediaKind)==='video'?'video':'image';
+      const nextKey=kind+':'+revision+':'+m.imageRevision;
+      if (configurationId!==m.configurationId)stop(false);
+      configurationId=m.configurationId;
       orientation=m.orientation; state=m.state;
       page.style.setProperty('--safe',m.safe.map(v=>Math.max(0,v)+'px').join(' '));
       if (!drag) surface.configure(state,orientation);
-      if (m.imageRevision !== imageRevision) {
-        imageRevision=m.imageRevision;
-        surface.setImage('./image?v='+imageRevision);
+      if (mediaKey!==nextKey) {
+        mediaKey=nextKey;
+        const query='?v='+m.imageRevision;
+        surface.setMedia('./image'+query,kind,'./poster'+query);
       }
+      reportRendered();
     });
+    surface.art.addEventListener('mediaready',reportRendered);
     addEventListener('blur',()=>stop(false));
-    addEventListener('pagehide',()=>{stop(false);surface.dispose();});
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)stop(false);surface.setActive(active&&!document.hidden);});
+    addEventListener('sugar-host-paused',()=>setActive(false));
+    addEventListener('sugar-host-resumed',()=>setActive(true));
+    addEventListener('pagehide',()=>{cancelAnimationFrame(renderedFrame);stop(false);surface.dispose();});
     send({type:'sugar-preview-ready'});
   </script>
 </body>

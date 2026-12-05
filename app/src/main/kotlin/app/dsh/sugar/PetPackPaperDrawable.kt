@@ -16,6 +16,7 @@ import kotlin.math.min
 internal class PetPackPaperDrawable(context: Context, private val packId: String) : Drawable() {
     private enum class Paper(val light: Int, val shade: Int, val edge: Int, val trim: Int, val accent: Int) {
         LETTER(0xFFFCFDFF.toInt(), 0xFFE3ECF9.toInt(), 0xFF8B9EBB.toInt(), 0xFFB7CCE8.toInt(), 0xFF5976A5.toInt()),
+        JOY(0xFFFCFAFF.toInt(), 0xFFF0E8F8.toInt(), 0xFFAD96C6.toInt(), 0xFFDBCBEA.toInt(), 0xFF9271B2.toInt()),
         MENU(0xFFFFFCF2.toInt(), 0xFFF5EEDC.toInt(), 0xFFABA38A.toInt(), 0xFFD7CCAE.toInt(), 0xFF628FA0.toInt()),
         KNIT(0xFFFFFDF8.toInt(), 0xFFE6EEF2.toInt(), 0xFF94A9B6.toInt(), 0xFFC8DAE4.toInt(), 0xFF7299B0.toInt()),
         CHART(0xFF303D57.toInt(), 0xFF232E44.toInt(), 0xFF8391A5.toInt(), 0xFF687891.toInt(), 0xFFE4C98F.toInt()),
@@ -27,6 +28,7 @@ internal class PetPackPaperDrawable(context: Context, private val packId: String
     }
 
     private val paper = when (packId) {
+        "sugar_joy" -> Paper.JOY
         "paopao01_tea" -> Paper.MENU
         "paopao02_winter" -> Paper.KNIT
         "paopao04_starlit" -> Paper.CHART
@@ -62,8 +64,8 @@ internal class PetPackPaperDrawable(context: Context, private val packId: String
         val b = h - 1.65f
         val cut = min(6f, min(r - l, b - t) / 5)
         when (paper) {
-            Paper.MENU, Paper.CHART, Paper.GEM -> {
-                val bevel = if (paper == Paper.GEM) cut else cut * .65f
+            Paper.MENU, Paper.CHART, Paper.GEM, Paper.JOY -> {
+                val bevel = when (paper) { Paper.GEM -> cut; Paper.JOY -> cut * .8f; else -> cut * .65f }
                 sheet.moveTo(l + bevel, t); sheet.lineTo(r - bevel, t); sheet.lineTo(r, t + bevel)
                 sheet.lineTo(r, b - bevel); sheet.lineTo(r - bevel, b); sheet.lineTo(l + bevel, b)
                 sheet.lineTo(l, b - bevel); sheet.lineTo(l, t + bevel); sheet.close()
@@ -111,6 +113,7 @@ internal class PetPackPaperDrawable(context: Context, private val packId: String
         canvas.clipPath(sheet)
         if (w > 24 && h > 20) when (paper) {
             Paper.LETTER -> letter(canvas)
+            Paper.JOY -> joy(canvas)
             Paper.MENU -> menu(canvas)
             Paper.KNIT -> knit(canvas)
             Paper.CHART -> chart(canvas)
@@ -121,7 +124,7 @@ internal class PetPackPaperDrawable(context: Context, private val packId: String
             Paper.PRESS -> newspaper(canvas)
         }
         canvas.restoreToCount(decor)
-        canvas.drawPath(sheet, stroke(paper.edge, .75f))
+        canvas.drawPath(sheet, stroke(paper.edge, if (paper == Paper.JOY) .65f else .75f))
         canvas.restoreToCount(outer)
     }
 
@@ -142,6 +145,40 @@ internal class PetPackPaperDrawable(context: Context, private val packId: String
         ornament.quadTo(23.4f, cy - 5.5f, 22.7f, cy + 1.4f); ornament.quadTo(22f, cy + 4f, 17f, cy)
         c.drawPath(ornament, stroke(paper.accent, .85f))
         c.drawCircle(17f, cy, 1.1f, fill(0xFFCDAE72.toInt()))
+    }
+
+    private fun joy(c: Canvas) {
+        // Ribbon threaded through two paper slots, with folded corners and a whale-tail tab.
+        val fold = min(6f, min(w - 1.65f, h - 2.45f) / 5) * .8f
+        ornament.rewind(); ornament.moveTo(w - fold - .85f, .8f)
+        ornament.lineTo(w - fold - 1.2f, fold + 1.1f); ornament.lineTo(w - .85f, fold + .8f)
+        ornament.close(); c.drawPath(ornament, fill(paper.trim))
+        c.drawPath(ornament, stroke(paper.edge, .45f))
+        ornament.rewind(); ornament.moveTo(.8f, h - fold - 1.65f)
+        ornament.lineTo(fold + 1f, h - fold - 1.9f); ornament.lineTo(fold + .8f, h - 1.65f)
+        ornament.close(); c.drawPath(ornament, fill(paper.trim))
+        c.drawPath(ornament, stroke(paper.edge, .4f))
+        if (h > 27f) {
+            c.drawRoundRect(2.1f, 6f, 7.1f, 8f, .7f, .7f, fill(paper.light))
+            c.drawRoundRect(2.1f, 6f, 7.1f, 8f, .7f, .7f, stroke(paper.edge, .45f))
+            c.drawRoundRect(2.1f, h - 13f, 7.1f, h - 11f, .7f, .7f, fill(paper.light))
+            c.drawRoundRect(2.1f, h - 13f, 7.1f, h - 11f, .7f, .7f, stroke(paper.edge, .45f))
+            c.drawRect(3.4f, 7f, 5.8f, h - 12f, fill(paper.trim))
+            c.drawLine(3.4f, 7f, 3.4f, h - 12f, stroke(paper.accent, .4f))
+            c.drawLine(5.8f, 7f, 5.8f, h - 12f, stroke(paper.accent, .4f))
+        }
+        if (w < 80) return
+        val cy = h - 7f
+        ornament.rewind(); ornament.moveTo(17f, cy - .1f)
+        ornament.cubicTo(15.8f, cy - 3.4f, 12.7f, cy - 4.4f, 10.9f, cy - 3.8f)
+        ornament.cubicTo(10.4f, cy, 13.1f, cy + 1.9f, 15.6f, cy + 2f)
+        ornament.lineTo(15.3f, h - 1.7f); ornament.lineTo(18.8f, h - 1.7f)
+        ornament.lineTo(18.4f, cy + 2f)
+        ornament.cubicTo(21.5f, cy + 1.9f, 24f, cy - .3f, 23.1f, cy - 3.8f)
+        ornament.cubicTo(20.6f, cy - 4.3f, 18.1f, cy - 2.7f, 17f, cy - .1f); ornament.close()
+        c.drawPath(ornament, fill(paper.trim)); c.drawPath(ornament, stroke(paper.accent, .6f))
+        c.drawCircle(w - fold - 4f, 4f, .8f, fill(0xFFD5B986.toInt()))
+        c.drawCircle(w - fold - 6.3f, 4f, .65f, fill(paper.light))
     }
 
     private fun menu(c: Canvas) {

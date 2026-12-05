@@ -172,7 +172,8 @@
     end: 'm6 6 12 12M18 6 6 18',
     settings: 'M4 6.5h8m4 0h4M4 17.5h3m4 0h9M14 4v5m-5 6v5',
     overview: 'M3.5 4.5h17v15h-17zM3.5 9h17m-11 0v10',
-    appearance: 'M12 3a9 9 0 1 0 0 18 2 2 0 0 0 1.6-3.2c-1.2-1.4-.3-3.5 1.6-3.5H17A4 4 0 0 0 21 10c-.5-4-4.2-7-9-7Zm-5 8h.1m2.6-3.8h.1m4.5-.3h.1m3 3h.1',
+    effects: 'M12 3a9 9 0 1 0 0 18 2 2 0 0 0 1.6-3.2c-1.2-1.4-.3-3.5 1.6-3.5H17A4 4 0 0 0 21 10c-.5-4-4.2-7-9-7Zm-5 8h.1m2.6-3.8h.1m4.5-.3h.1m3 3h.1',
+    appearance: 'M8 3.5 2.5 6.5 5 11l1.5-.8V20h11v-9.8l1.5.8 2.5-4.5L16 3.5a4 4 0 0 1-8 0Z',
     'mobile-main': 'M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm3 16h4',
     'mobile-virtual': 'M3 4h18v13H3zM9 21h6m-3-4v4',
     adb: 'M4 8a12 12 0 0 1 16 0M7 11a7.8 7.8 0 0 1 10 0M9 14h6v7H9z',
@@ -195,7 +196,7 @@
   // Context actions grow upwards. Home and Back keep their physical positions across pages.
   const legacyContext = {
     dsh: [{id:'settings',label:'设置'}, {id:'forward',label:'前进'}],
-    settings: [{id:'forward',label:'前进'}, {id:'overview',label:'概览'}, {id:'appearance',label:'外观'}, {id:'gestures',label:'手势'}, {id:'splash',label:'启动页'}, {id:'pet',label:'桌宠'}, {id:'adb',label:'无线 ADB'}]
+    settings: [{id:'forward',label:'前进'}, {id:'overview',label:'概览'}, {id:'effects',label:'外观'}, {id:'gestures',label:'手势'}, {id:'appearance',label:'个性装扮'}, {id:'pet',label:'桌宠'}, {id:'adb',label:'手机连接'}]
   };
   function actionButton({id,label,icon:iconName = id,color}, index) {
     const button = document.createElement('button');
@@ -445,7 +446,7 @@
       fixed[0].dataset.label = homeLabel;
       localizeAction(fixed[0]);
     }
-    if (!actions && next === 'settings' && !['appearance','gestures','splash','pet','adb'].includes(active)) active='overview';
+    if (!actions && next === 'settings' && !['effects','gestures','appearance','pet','adb'].includes(active)) active='overview';
     let fromY, lostFocus = false;
     if (list !== contextActions) {
       const same = contextActions && list.length === contextActions.length && list.every((item,i) => {
@@ -604,6 +605,7 @@
   }
   const validHex = value => typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value);
   function configure(value = {}) {
+    if (typeof value.appIcon === 'string' && value.appIcon.startsWith('data:image/png;base64,')) root.querySelector('.seal').src = value.appIcon;
     if (['left','right'].includes(value.side) && value.side !== prefs.side) {
       cancelDrag();
       prefs.side = value.side;

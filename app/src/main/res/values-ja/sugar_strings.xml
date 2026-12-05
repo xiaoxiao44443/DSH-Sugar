@@ -17,14 +17,14 @@
     <string name="splash_custom_image">カスタム画像</string>
     <string name="splash_invalid">起動画面の設定が無効です。</string>
     <string name="splash_image_picker_missing">システムのファイル選択画面を開けません。</string>
-    <string name="splash_image_unreadable">選択した画像を読み込めません。</string>
-    <string name="splash_image_import_error">画像を読み込みまたは保存できません。選択し直してください。</string>
+    <string name="splash_image_unreadable">選択したメディアを読み込めません。</string>
+    <string name="splash_image_import_error">メディアを読み込みまたは保存できません。選択し直してください。</string>
     <string name="splash_image_too_large">画像が 32 MB を超えています。小さいファイルを選んでください。</string>
-    <string name="splash_image_types">PNG、APNG、GIF のいずれかを選んでください。</string>
+    <string name="splash_image_types">PNG、APNG、GIF、JPG、WebP 画像、または MP4、WebM 動画を選んでください。</string>
     <string name="splash_image_corrupt">画像が破損しているため読み込めません。</string>
     <string name="splash_custom_gif">カスタム GIF</string>
     <string name="splash_custom_png">カスタム PNG</string>
-    <string name="splash_resolution">画像の解像度が高すぎます。縮小してから読み込んでください。</string>
+    <string name="splash_resolution">メディアの解像度が高すぎます。縮小してから読み込んでください。</string>
     <string name="splash_ready">ワークスペースの準備ができました</string>
     <string name="splash_connecting">DSH に接続中</string>
     <string name="splash_check_linux">Linux 環境を確認中</string>
@@ -91,4 +91,9 @@
     <string name="adb_canceled">ワイヤレス デバッグの接続をキャンセルしました</string>
     <string name="adb_pair_invalid">ペア設定に失敗しました。ポートと 6 桁のコードを確認してください。</string>
     <string name="adb_connect_failed">接続できませんでした。ワイヤレス デバッグ画面の接続ポートを確認し、必要に応じてペア設定をやり直してください。</string>
+    <string name="splash_video_too_large">動画が 256 MB を超えています。小さいファイルを選んでください。</string>
+    <string name="splash_preset_joy">軽やかな時間</string>
+    <string name="splash_video_unsupported">動画が破損しているか、端末がこの動画のコーデックに対応していません。別の MP4 または WebM 動画を選んでください。</string>
+    <string name="splash_preset_classic">クラシック</string>
+    <string name="splash_custom_video">カスタム動画</string>
 </resources>

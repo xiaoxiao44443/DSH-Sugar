@@ -17,14 +17,14 @@
     <string name="splash_custom_image">Custom image</string>
     <string name="splash_invalid">Invalid startup screen settings.</string>
     <string name="splash_image_picker_missing">No system file picker is available.</string>
-    <string name="splash_image_unreadable">Cannot read the selected image.</string>
-    <string name="splash_image_import_error">Cannot read or save the image. Select it again.</string>
+    <string name="splash_image_unreadable">Cannot read the selected media.</string>
+    <string name="splash_image_import_error">Cannot read or save the media. Select it again.</string>
     <string name="splash_image_too_large">Image exceeds 32 MB. Choose a smaller file.</string>
-    <string name="splash_image_types">Choose a PNG, APNG or GIF image.</string>
+    <string name="splash_image_types">Choose a PNG, APNG, GIF, JPG or WebP image, or an MP4 or WebM video.</string>
     <string name="splash_image_corrupt">The image is damaged and cannot be read.</string>
     <string name="splash_custom_gif">Custom GIF</string>
     <string name="splash_custom_png">Custom PNG</string>
-    <string name="splash_resolution">Image resolution is too high. Resize it before importing.</string>
+    <string name="splash_resolution">Media resolution is too high. Resize it before importing.</string>
     <string name="splash_ready">Workspace ready</string>
     <string name="splash_connecting">Connecting to DSH</string>
     <string name="splash_check_linux">Checking the Linux environment</string>
@@ -91,4 +91,9 @@
     <string name="adb_canceled">Wireless debugging connection canceled</string>
     <string name="adb_pair_invalid">Pairing failed. Check the pairing port and six-digit code.</string>
     <string name="adb_connect_failed">Connection failed. Check the port on the wireless debugging page and pair again if needed.</string>
+    <string name="splash_video_too_large">Video exceeds 256 MB. Choose a smaller file.</string>
+    <string name="splash_preset_joy">Joy</string>
+    <string name="splash_video_unsupported">This video is damaged or its codec is unsupported by your device. Choose another MP4 or WebM video.</string>
+    <string name="splash_preset_classic">Classic</string>
+    <string name="splash_custom_video">Custom video</string>
 </resources>

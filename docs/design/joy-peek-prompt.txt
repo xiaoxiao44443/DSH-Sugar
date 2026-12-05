@@ -1,0 +1,21 @@
+DSH Sugar joy dialog peek — v2
+Generated with the built-in image_gen tool on 2026-12-05.
+
+Use case: identity-preserve / precise-object-edit.
+Asset type: a transparent anime mascot peeking over the top of an app dialog, delivered as ONE standalone wide 2:1 illustration, no panel or collage.
+
+Inputs: image 1 (classic blue-haired mascot) is the POSE / TILT / COMPOSITION reference only. Image 2 (silver-lavender-haired mascot) is the EDIT TARGET. Image 3 is the definitive character identity and color reference.
+Redraw the silver-lavender character from image 2 to have the lively, gently cocked-head peeking gesture from image 1. Do not merely rotate the existing picture: redraw face perspective, eyes, hair silhouette, hands and accessories coherently in the changed pose. The head and eye line should be visibly tilted about 10 degrees clockwise, gently lower on the viewer's right, as in the classic reference. Curious responsive expression, wide bright purple eyes glancing toward the viewer/left as though noticing a new message; subtle small open smile. Keep a soft exquisite anime illustration, with dimensional hair strands and delicate lace, not flat sticker vector art.
+
+Identity invariants: long wavy silver-white hair with pale lavender cool shadows, violet irises, cool porcelain pink-white skin with restrained blush (no tan/yellow/peach cast). Keep the large violet head bow with a circular whale emblem, frilly white lace maid headpiece, small star-and-pearl chain, crossed hair pins, little blue-lilac whale hair clip and infinity accessory. Preserve the current refined purple/white aesthetic and recognizable face. Only head, side hair curls and TWO small hands are visible: no torso, shoulders, dress, legs or whole body.
+
+Composition: horizontal 2:1 canvas. Head occupies center-right, with an intentionally airy small region on the left. On the left of the head, add EXACTLY THREE short rounded-tip purple attention strokes, arranged in a small outward fan like the classic reference. They should be clear at thumbnail scale, separate from the hair, softly painted, not text. Both hands rest near the very bottom edge, as if hanging over an invisible horizontal rim; same lower-edge anchor as image 2. The fingertips/knuckles and a few low hair curls meet the shared bottom contact line. Do not draw the rim, a frame, border, dialog or any UI. Keep all important bow/head/hair detail inside the canvas with only a tiny amount of transparent padding (around 1-2 percent); the hands must not float up or be hidden behind anything.
+
+Background: genuinely TRANSPARENT alpha, including all space around and between curls and attention marks. Clean softly antialiased painted edges that composite on dark and light UI without a white matte, white outline, glow, fog, grain or stray pixels. No background color, no checkerboard printed into the pixels, no white aura, no text, watermark, speech bubble, frame or extra objects. Return one polished replacement illustration.
+
+Packaging and validation:
+- Generated source: joy-peek-v2-generated.png, 1774 x 887 RGBA, preserved unchanged.
+- Uniform premultiplied-alpha Lanczos downscale only; no cutout, rotation, recoloring, pose manipulation or manual repainting.
+- App asset: 512 x 256, lossless WebP with preserved alpha.
+- Reviewed against #15121d and #faf8ff at 512 x 256, 256 x 128 and 128 x 64.
+- Both hands remain at the lower contact line. The frame itself is supplied by the existing dialog UI and is not drawn into this image.

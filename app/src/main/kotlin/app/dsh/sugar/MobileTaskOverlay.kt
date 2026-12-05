@@ -4,6 +4,7 @@ import android.animation.ValueAnimator
 import android.animation.AnimatorInflater
 import android.app.Activity
 import android.content.Context
+import android.content.SharedPreferences
 import android.content.res.ColorStateList
 import android.graphics.Bitmap
 import android.graphics.BlurMaskFilter
@@ -20,6 +21,8 @@ import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.InsetDrawable
 import android.graphics.drawable.RippleDrawable
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.text.SpannableString
 import android.text.Spanned
 import android.text.style.ReplacementSpan
@@ -90,17 +93,45 @@ internal class MobileTaskOverlay(
         clipToPadding = false
     }
     private val softwareArt = mutableMapOf<Int, Bitmap>()
-    private fun picture(resource: Int) = ImageView(activity).apply {
-        // Both the hardware window and the mirror's transparent bitmap draw these static assets.
-        setImageBitmap(softwareArt.getOrPut(resource) {
-            ImageDecoder.decodeBitmap(ImageDecoder.createSource(resources, resource)) { decoder, _, _ ->
+    private data class Artwork(val view: ImageView, val slot: String, var resource: Int = 0)
+    private val artwork = mutableListOf<Artwork>()
+    private val appearancePrefs = AppearanceSettings.preferences(activity)
+    private val main = Handler(Looper.getMainLooper())
+    private val appearanceUpdate = Runnable { refreshArtwork() }
+    private val appearanceListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
+        main.removeCallbacks(appearanceUpdate)
+        main.post(appearanceUpdate)
+    }
+
+    private fun applyArtwork(item: Artwork): Boolean {
+        val resource = AppearanceSettings.drawable(activity, item.slot)
+        if (item.resource == resource) return false
+        // The window and the mirror both need software-readable pixels. Decode only on demand.
+        item.view.setImageBitmap(softwareArt.getOrPut(resource) {
+            ImageDecoder.decodeBitmap(ImageDecoder.createSource(activity.resources, resource)) { decoder, _, _ ->
                 decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
             }
         })
+        item.resource = resource
+        return true
+    }
+
+    private fun refreshArtwork() {
+        if (disposed) return
+        var changed = false
+        artwork.forEach { if (applyArtwork(it)) changed = true }
+        if (changed) {
+            root.invalidate()
+            if (task != null) mirror.changed()
+        }
+    }
+
+    private fun picture(slot: String) = ImageView(activity).apply {
+        applyArtwork(Artwork(this, slot).also(artwork::add))
         scaleType = ImageView.ScaleType.FIT_CENTER
         importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
     }
-    private val peek = picture(R.drawable.mobile_mascot_peek).apply {
+    private val peek = picture("peek").apply {
         scaleType = ImageView.ScaleType.FIT_END
         translationZ = dp(5).toFloat()
     }
@@ -150,6 +181,7 @@ internal class MobileTaskOverlay(
         root.addView(peek)
         container.addView(root, FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.TOP or Gravity.LEFT))
         container.viewTreeObserver.addOnGlobalLayoutListener(layoutListener)
+        appearancePrefs.registerOnSharedPreferenceChangeListener(appearanceListener)
     }
 
     fun render(conversation: String, state: JSONObject?) {
@@ -181,15 +213,20 @@ internal class MobileTaskOverlay(
         root.visibility = View.GONE
         geometry = null
         styleUpdates.clear()
+        artwork.removeAll { it.view !== peek }
         content.removeAllViews()
     }
 
     fun dispose() {
         if (disposed) return
         disposed = true
+        appearancePrefs.unregisterOnSharedPreferenceChangeListener(appearanceListener)
+        main.removeCallbacks(appearanceUpdate)
         clear()
         if (container.viewTreeObserver.isAlive) container.viewTreeObserver.removeOnGlobalLayoutListener(layoutListener)
         container.removeView(root)
+        artwork.clear()
+        softwareArt.clear()
     }
 
     fun updateNavigation(visible: List<TaskRailRegion>, touch: List<TaskRailRegion>) {
@@ -263,13 +300,15 @@ internal class MobileTaskOverlay(
             else -> words.ready
         }
         val title = if (state.phase == "choosing") words.phone else if (state.virtual) words.virtual else words.main
+        artwork.removeAll { it.view !== peek }
+        refreshArtwork()
         content.removeAllViews()
         styleUpdates.clear()
         card.scrollTo(0, 0)
         peek.visibility = if (folded) View.GONE else View.VISIBLE
         if (folded) {
             val badge = FrameLayout(activity).apply { contentDescription = "${words.expand} · $title · $status" }
-            val portrait = picture(R.drawable.mobile_mascot_badge)
+            val portrait = picture("badge")
             badge.addView(portrait, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT).apply {
                 setMargins(dp(5), dp(4), dp(5), dp(4))
             })
@@ -301,11 +340,17 @@ internal class MobileTaskOverlay(
             styleUpdates += {
                 label.setTextColor(textInk)
                 label.compoundDrawablePadding = dp(8)
-                val icon = MobileControlIcon(if (state.virtual) MobileIcon.DISPLAYS else MobileIcon.PHONE, material.accent(state.virtual))
-                icon.setBounds(0, 0, dp(19), dp(19))
+                val icon = if (state.virtual) MobileControlIcon(MobileIcon.DISPLAYS, material.accent(true)).apply {
+                    setBounds(0, 0, dp(19), dp(19))
+                } else null
                 label.setCompoundDrawablesRelative(icon, null, null, null)
             }
             asHandle(label)
+            if (!state.virtual) {
+                val badge = picture("badge")
+                asHandle(badge)
+                header.addView(badge, LinearLayout.LayoutParams(dp(27), dp(27)).apply { marginEnd = dp(8) })
+            }
             header.addView(label, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
             val fold = ImageView(activity).apply {
                 contentDescription = words.collapse
@@ -326,7 +371,7 @@ internal class MobileTaskOverlay(
                 minimumHeight = size.bodyHeight
                 clipChildren = false
             }
-            val mascot = picture(R.drawable.mobile_mascot_phone).apply {
+            val mascot = picture("panel").apply {
                 scaleType = ImageView.ScaleType.FIT_END
                 // The faded hem can extend into the footer's padding. The button paints above it.
                 translationY = size.artOffset.toFloat()

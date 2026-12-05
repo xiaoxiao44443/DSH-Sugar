@@ -277,7 +277,8 @@ class WorkspaceActivity : Activity() {
         val view = web ?: return
         val endpoint = (session.state as? LaunchState.Ready)?.endpoint ?: return
         view.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
-        workspaceChrome.attach(view, endpoint.origin)
+        workspaceChrome.reveal(view)
+        publishMediaForeground(view)
         edgeNavigation.attach(view, endpoint)
         openNotificationSession()
         updateBack()
@@ -346,6 +347,7 @@ class WorkspaceActivity : Activity() {
 
             override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
                 if (web === view) {
+                    splash.invalidateWorkspacePaint()
                     pageRestore.close()
                     localFolders.detach()
                     workspaceMenus.detach()
@@ -374,11 +376,15 @@ class WorkspaceActivity : Activity() {
             override fun onPageCommitVisible(view: WebView, url: String) {
                 val endpoint = activeEndpoint ?: return
                 if (web !== view || !endpoint.owns(url)) return
-                splash.whenWorkspacePainted(view) {
-                    if (web !== view || !endpoint.owns(view.url.orEmpty()) || activeEndpoint !== endpoint) return@whenWorkspacePainted
-                    session.pageVisible(id, url)
-                    if (session.state is LaunchState.Ready) {
-                        if (splash.visibility == View.GONE) workspaceUncovered() else render()
+                // Apply the page's safe-area layout while the launch cover still hides it.
+                workspaceChrome.attach(view, endpoint.origin, covered = splash.visibility != View.GONE) {
+                    if (web !== view || !endpoint.owns(view.url.orEmpty()) || activeEndpoint !== endpoint) return@attach
+                    splash.whenWorkspacePainted(view) {
+                        if (web !== view || !endpoint.owns(view.url.orEmpty()) || activeEndpoint !== endpoint) return@whenWorkspacePainted
+                        session.pageVisible(id, url)
+                        if (session.state is LaunchState.Ready) {
+                            if (splash.visibility == View.GONE) workspaceUncovered() else render()
+                        }
                     }
                 }
             }
@@ -388,6 +394,7 @@ class WorkspaceActivity : Activity() {
             override fun onPageFinished(view: WebView, url: String) {
                 val endpoint = activeEndpoint ?: return
                 if (web === view && endpoint.owns(url)) {
+                    publishMediaForeground(view)
                     if (resumed) pageRestore.bind(view, endpoint)
                     if (splash.visibility == View.GONE) edgeNavigation.attach(view, endpoint)
                     settingsEditor.attach(view, endpoint.origin)
@@ -570,9 +577,17 @@ class WorkspaceActivity : Activity() {
         if (!hasFocus && web != null) edgeNavigation.cancelEmbeddedGesture()
     }
 
+    /** Only the local splash preview listens to these events; background DSH work keeps running. */
+    private fun publishMediaForeground(view: WebView) {
+        val event = if (resumed) "sugar-host-resumed" else "sugar-host-paused"
+        view.evaluateJavascript("window.__sugarHostPaused=${!resumed};window.dispatchEvent(new Event('$event'))", null)
+    }
+
     override fun onResume() {
         super.onResume()
         resumed = true
+        splash.setForeground(true)
+        web?.let(::publishMediaForeground)
         val restoreView = web
         val restoreEndpoint = (session.state as? LaunchState.Ready)?.endpoint
         if (restoreView != null && restoreEndpoint != null && restoreEndpoint.owns(restoreView.url.orEmpty()))
@@ -586,9 +601,11 @@ class WorkspaceActivity : Activity() {
     }
 
     override fun onPause() {
+        resumed = false
+        splash.setForeground(false)
+        web?.let(::publishMediaForeground)
         pageRestore.captureNow()
         pageRestore.close()
-        resumed = false
         DesktopPetActivity.removeListener(turnChanged)
         taskScreen.pause()
         recovery?.pause(this)

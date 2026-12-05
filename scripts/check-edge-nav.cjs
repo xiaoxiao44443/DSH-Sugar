@@ -1,4 +1,4 @@
-// node scripts/check-edge-nav.cjs [--licenses|--language|--shell-history|--notification-glass|--pane-deck|--splash-preview]. Set CHROME_BIN to select a Chromium executable.
+// node scripts/check-edge-nav.cjs [--licenses|--language|--shell-history|--notification-glass|--pane-deck|--splash-preview|--splash-settings]. Set CHROME_BIN to select a Chromium executable.
 const { spawn } = require('node:child_process');
 const { existsSync, mkdtempSync, readFileSync } = require('node:fs');
 const { rm } = require('node:fs/promises');
@@ -16,7 +16,8 @@ assert(executable, 'Set CHROME_BIN to an installed Chromium executable');
 const assets = resolve(__dirname, '../app/src/main/assets');
 const noticeMode = process.argv[2] === '--notification-glass';
 const recoverySettingsMode = process.argv[2] === '--recovery-settings';
-const historyMode = process.argv[2] === '--shell-history' || noticeMode || recoverySettingsMode;
+const splashSettingsMode = process.argv[2] === '--splash-settings';
+const historyMode = process.argv[2] === '--shell-history' || noticeMode || recoverySettingsMode || splashSettingsMode;
 const languageMode = process.argv[2] === '--language';
 const licensesMode = process.argv[2] === '--licenses';
 const recoveryMode = process.argv[2] === '--recovery';
@@ -121,6 +122,8 @@ async function checkShellHistory({evaluate, touch, tap, swipeAt, paint, screen, 
   await evaluate(readFileSync(join(assets, 'sugar-pane-deck.js'), 'utf8'));
   await evaluate(readFileSync(join(assets, 'sugar-splash-preview.js'), 'utf8'));
   await evaluate(readFileSync(join(assets, 'sugar-splash-settings.js'), 'utf8'));
+  await evaluate(readFileSync(join(assets, 'sugar-icon-settings.js'), 'utf8'));
+  await evaluate(readFileSync(join(assets, 'sugar-appearance-settings.js'), 'utf8'));
   await evaluate(readFileSync(join(assets, 'sugar-mobile-controls.js'), 'utf8'));
   await evaluate(readFileSync(join(assets, 'sugar-pets.js'), 'utf8'));
   await evaluate(readFileSync(join(assets, 'sugar-storage.js'), 'utf8'));
@@ -129,10 +132,21 @@ async function checkShellHistory({evaluate, touch, tap, swipeAt, paint, screen, 
   await evaluate(readFileSync(join(assets, 'sugar-recovery-page.js'), 'utf8'));
   await evaluate(readFileSync(shell, 'utf8'));
   const splash = {portraitPercent:65,landscapePercent:55,portraitFit:'contain',landscapeFit:'contain',
-    loadingText:'正在加载 DSH Sugar…',showProgress:true,durationMs:0,randomExit:false,imageName:null,backgroundColor:'#FFFFFF'};
+    loadingText:'正在加载 DSH Sugar…',showProgress:true,durationMs:0,randomExit:false,imageName:null,backgroundColor:'#FFFFFF',
+    presetId:'joy',mediaSource:'preset',customMedia:null,mediaKind:'image',mediaRevision:'preset-joy-v1',animation:'joy',
+    portraitLayout:'illustration',landscapeLayout:'illustration',portraitCrop:{x:50,y:50,zoom:1},landscapeCrop:{x:50,y:50,zoom:1},
+    textColorMode:'auto',textColor:'#FFFFFF',videoMuted:true,videoVolume:50,
+    presets:[{id:'joy',name:'轻盈时光'},{id:'classic',name:'经典'}]};
+  const appIcons = await evaluate(`(() => {
+    const canvas=document.createElement('canvas');canvas.width=canvas.height=4;const ctx=canvas.getContext('2d');
+    return {selected:'default',options:[['default','抱抱糖','#c7b3f0'],['classic','经典糖','#668be8']].map(([id,name,color])=>{
+      ctx.fillStyle=color;ctx.fillRect(0,0,4,4);return {id,name,icon:canvas.toDataURL('image/png')};
+    })};
+  })()`);
+  const appInfo = {name:'DSH Sugar',version:'test',icon:appIcons.options[0].icon};
   async function mount(saved = {}) {
-    const prefs = {side:'right',colorMode:'adaptive',accent:'#88beb7',transparency:16,blur:true,reducedMotion:true,splash,...saved};
-    await evaluate(`window.testSplash=${JSON.stringify(splash)};SugarShell.mount(${JSON.stringify(prefs)},${JSON.stringify(css)});
+    const prefs = {side:'right',colorMode:'adaptive',accent:'#88beb7',transparency:16,blur:true,reducedMotion:true,splash,appInfo,...saved};
+    await evaluate(`window.testSplash=${JSON.stringify(splash)};window.testIcons=${JSON.stringify(appIcons)};SugarShell.mount(${JSON.stringify(prefs)},${JSON.stringify(css)});
       window.railRoot = document.getElementById('sugar-edge-navigation').shadowRoot;
       window.paneRoot = () => document.getElementById('sugar-shell-settings').shadowRoot;`);
   }
@@ -160,6 +174,16 @@ async function checkShellHistory({evaluate, touch, tap, swipeAt, paint, screen, 
   async function fromEdge(side, destination) {
     await swipeAt(side==='right'?382:8,111,side==='right'?-259:259);
     await waitPage(destination,true);
+  }
+  if (splashSettingsMode) {
+    await evaluate(`new Promise(ready => {
+      const channel=new MessageChannel();window.palettePort=channel.port1;
+      palettePort.onmessage=({data})=>{if(JSON.parse(data).type==='state')ready();};
+      postMessage('dsh-sugar/edge-shell','*',[channel.port2]);
+    })`);
+    await checkSplashSettings({evaluate,click,waitPage,paint});
+    await evaluate('SugarShell.dispose(); SugarPaneDeck.dispose(); SugarPageMotion.dispose(); SugarEdgeNav.dispose()');
+    return;
   }
   if (recoverySettingsMode) {
     await click('settings','overview');
@@ -348,7 +372,7 @@ async function checkShellHistory({evaluate, touch, tap, swipeAt, paint, screen, 
   await click('settings','overview'); await click('gestures','gestures');
   const reducedSwitch = "paneRoot().querySelector('button[name=reducedMotion]')";
   if(await evaluate(reducedSwitch + ".getAttribute('aria-checked')") === 'true') await point(reducedSwitch);
-  await click('appearance','appearance');
+  await click('effects','effects');
   await evaluate("Promise.all(paneRoot().getAnimations().filter(a=>a.id.startsWith('sugar-pane-')).map(a=>a.finished.catch(()=>{})))");
   await paint();
   await evaluate(`window.pairedFrames=[];
@@ -384,7 +408,9 @@ async function checkShellHistory({evaluate, touch, tap, swipeAt, paint, screen, 
   await checkHomeBackdrop({evaluate,click,point,waitPage,paint});
   await checkNotificationSettings({evaluate,click,point,tap,paint,send});
   await checkAdbSettings({evaluate,click});
-  await checkSplashSettings({evaluate,click,paint});
+  await require('./check-appearance-settings.cjs')({assets,evaluate,click,waitPage,paint,screen,send});
+  await checkIconSettings({evaluate,click,waitPage,paint});
+  await checkSplashSettings({evaluate,click,waitPage,paint});
   await evaluate('SugarShell.dispose(); SugarPaneDeck.dispose(); SugarPageMotion.dispose(); SugarEdgeNav.dispose()');
 }
 async function checkNotificationGlass({evaluate,send,paint}) {
@@ -532,6 +558,8 @@ async function checkNotificationSettings({evaluate,click,point,tap,paint,send}) 
   const trigger = "paneRoot().querySelector('#notice-completion')";
   const picker = "paneRoot().querySelector('#notice-options')";
   await evaluate(trigger + '.scrollIntoView({block:"nearest"})'); await paint();
+  // Finish the incoming page motion before sampling the real touch target's coordinates.
+  await evaluate('Promise.all(paneRoot().getAnimations().map(animation=>animation.finished.catch(()=>{})))');
   await point(trigger);
   assert.deepEqual(await evaluate(`(()=>{
     const d=${picker}, r=d.getBoundingClientRect();
@@ -639,72 +667,245 @@ async function checkAdbSettings({evaluate,click}) {
   ]);
   await click('back','overview'); await click('back','dsh/home');
 }
-async function checkSplashSettings({evaluate,click,paint}) {
+async function checkIconSettings({evaluate,click,waitPage,paint}) {
+  await evaluate(`window.iconHost={gets:0,writes:[],icons:structuredClone(testIcons)};
+    iconHost.handle=({data})=>{const m=JSON.parse(data);if(m.type==='appIconGet')iconHost.gets++;
+      if(m.type==='appIconSelect')iconHost.writes.push(m);};
+    palettePort.addEventListener('message',iconHost.handle);`);
+  try {
+    await click('settings','overview');
+    await click('appearance','appearance');
+    await evaluate("paneRoot().querySelector('[data-pane=appearance] [data-dress-action=tab][data-id=parts]').click()");
+    assert.deepEqual(await evaluate("[iconHost.gets,paneRoot().querySelectorAll('[data-pane=icons] [data-app-icon]').length]"),[0,0],
+      'personalization does not request or render the launcher catalog');
+    await evaluate("paneRoot().querySelector('[data-pane=appearance] [data-dress-action=item][data-id=icon]').click()"); await waitPage('icons');
+    assert.deepEqual(await evaluate("[iconHost.gets,paneRoot().querySelector('[data-pane=icons] fieldset').disabled]"),[1,true],
+      'opening icons requests the catalog once and waits for the host before enabling choices');
+    const result=await evaluate(`(async()=>{
+      const pane=paneRoot().querySelector('[data-pane=icons]'),field=s=>pane.querySelector(s),press=s=>field(s).click();
+      const tick=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+      const {icons,writes}=iconHost;
+      // Catalog responses need no appInfo; only actual selection responses update app identity.
+      palettePort.postMessage(JSON.stringify({type:'appIconState',appIcons:icons}));await tick();
+      const deliver=async(selected,error)=>{
+        icons.selected=selected;const icon=icons.options.find(option=>option.id===selected).icon;
+        palettePort.postMessage(JSON.stringify({type:'appIconState',appIcons:icons,error,appInfo:{name:'DSH Sugar',version:'test',icon}}));
+        await tick();
+      };
+      const reflected=id=>{
+        const expected=icons.options.find(option=>option.id===id).icon;
+        return paneRoot().querySelector('.about-icon').src===expected&&railRoot.querySelector('.seal').src===expected;
+      };
+      const initial=field('.app-icon-apply').disabled&&!field('fieldset').disabled&&
+        field('[data-app-icon=default]').getAttribute('aria-pressed')==='true'&&reflected('default');
+      const supported=[...pane.querySelectorAll('[data-app-icon]')].map(button=>button.dataset.appIcon).join(',')==='default,classic';
+      const twoColumns=getComputedStyle(field('.app-icon-grid')).gridTemplateColumns.split(' ').length===2;
+      press('[data-app-icon=classic]');await tick();
+      const previewOnly=writes.length===0&&field('[data-icon-name]').textContent==='经典糖'&&reflected('default');
+      press('.app-icon-apply');press('.app-icon-apply');await tick();
+      const busy=field('fieldset').disabled&&writes.length===1;
+      await deliver('classic');
+      const applied=field('.app-icon-apply').disabled&&field('.app-icon-status').textContent==='图标已更换'&&reflected('classic');
+      press('[data-app-icon=default]');press('.app-icon-apply');await tick();
+      await deliver('classic','更换图标失败，请重试。');
+      const failed=!field('.app-icon-apply').disabled&&field('[data-app-icon=classic] small').textContent==='正在使用'&&
+        field('[data-icon-name]').textContent==='抱抱糖'&&field('.app-icon-status').textContent==='更换图标失败，请重试。'&&reflected('classic');
+      press('.app-icon-apply');await tick();await deliver('default');
+      const retried=reflected('default')&&field('.app-icon-apply').disabled;
+      return {supported,twoColumns,initial,previewOnly,busy,applied,failed,retried,restored:reflected('default'),writes};
+    })()`);
+    for(const [key,value] of Object.entries(result))if(key!=='writes')assert.equal(value,true,'app icon '+key);
+    assert.deepEqual(result.writes,['classic','default','default'].map(id=>({type:'appIconSelect',id})),
+      'only Apply requests an icon change; a failed change can be retried and the default restored');
+    await click('back','appearance');
+    await evaluate("paneRoot().querySelector('[data-pane=appearance] [data-dress-action=item][data-id=icon]').click()"); await waitPage('icons');await paint();
+    assert.equal(await evaluate('iconHost.gets'),1,'returning to icons reuses the already loaded catalog');
+    await click('back','appearance');
+    await click('back','overview');
+    await evaluate("paneRoot().querySelector('[data-go=general]').click()"); await waitPage('general');
+    await evaluate("paneRoot().querySelector('[data-go=about]').click()"); await waitPage('about');
+    assert.equal(await evaluate("paneRoot().querySelector('.about-icon').src===testIcons.options[0].icon"),true,
+      'About keeps the final icon when opened after a change');
+    await click('back','general');await click('back','overview');await click('back','dsh/home');await paint();
+  } finally {
+    await evaluate('palettePort.removeEventListener("message",iconHost.handle);delete window.iconHost');
+  }
+}
+async function checkSplashSettings({evaluate,click,waitPage,paint}) {
   await click('settings','overview');
-  await click('splash','splash');
+  await click('appearance','appearance');
+  await evaluate("paneRoot().querySelector('[data-pane=appearance] [data-go=splash]').click()"); await waitPage('splash');
+  // Measure the entry after the incoming pane's scale transition has settled.
+  await paint();await evaluate("Promise.all(paneRoot().getAnimations().map(animation=>animation.finished.catch(()=>{})))");await paint();
   const result = await evaluate(`(async () => {
-    const pane = paneRoot().querySelector('[data-pane=splash]');
-    const field = selector => pane.querySelector(selector);
-    const press = selector => field(selector).click();
-    const input = (selector,value,type) => {
-      field(selector).value=value; field(selector).dispatchEvent(new Event(type,{bubbles:true}));
+    const pane=paneRoot().querySelector('[data-pane=splash]'),gallery=paneRoot().querySelector('[data-pane=splash-gallery]');
+    const field=s=>pane.querySelector(s),preset=id=>gallery.querySelector('[data-preset='+id+']'),press=s=>field(s).click();
+    const input=(selector,value,type='change')=>{field(selector).value=value;field(selector).dispatchEvent(new Event(type,{bubbles:true}));};
+    const tick=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+    const until=async(predicate,label)=>{
+      const deadline=performance.now()+3000;
+      while(!predicate()){
+        if(performance.now()>deadline)throw Error('Timed out waiting for startup '+label);
+        await new Promise(r=>setTimeout(r,10));
+      }
     };
-    const nextFrame = () => new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
-    const writes=[], native={...window.testSplash};
-    const deliver=error=>palettePort.postMessage(JSON.stringify({type:'splashState',splash:native,error}));
-    const handle=({data})=>{
-      const m=JSON.parse(data);
-      if(!m.type.startsWith('splash')) return;
-      writes.push(m);
-      if(m.type==='splashSettings') Object.assign(native,m.changes);
-      if(m.type==='splashPick') native.imageName='蓝色 <02>.apng';
-      if(m.type==='splashResetImage') native.imageName=null;
-      deliver();
+    const choosePreset=async(id,retryFailure=false)=>{
+      press('[data-go=splash-gallery]');await until(()=>pageNow()==='splash-gallery','gallery navigation');
+      await tick();await Promise.all(paneRoot().getAnimations().map(animation=>animation.finished.catch(()=>{})));await tick();
+      preset(id).click();
+      if(retryFailure){
+        await until(()=>gallery.querySelector('.splash-gallery-error').textContent==='内置画面切换失败。','preset failure');
+        presetFailureRetained=preset('joy').getAttribute('aria-pressed')==='true'&&!preset(id).disabled&&
+          !gallery.querySelector('.splash-gallery-error').hidden&&gallery.querySelector('.splash-gallery-status').hidden;
+        preset(id).click();
+      }
+      await until(()=>preset(id).getAttribute('aria-pressed')==='true','preset '+id+' reply');
+      SugarShell.back();await until(()=>pageNow()==='splash','gallery return');
+    };
+    const writes=[],native=structuredClone(window.testSplash);
+    let picks=0,pickBusySurvived=true,presetBusyStable=true,presetFailureRetained=false,sourceBusySurvived=true,failSource=false,failPreset=true;
+    const sourceShown=source=>field('[data-source='+source+']').getAttribute('aria-pressed')==='true'&&
+      [...pane.querySelectorAll('[data-source-content]')].every(row=>row.hidden===(row.dataset.sourceContent!==source));
+    const activate=source=>Object.assign(native,source==='custom'?{
+      mediaSource:source,imageName:native.customMedia.name,mediaKind:native.customMedia.kind,
+      mediaRevision:native.customMedia.revision,animation:'none'
+    }:{mediaSource:source,imageName:null,mediaKind:'image',mediaRevision:'preset-'+native.presetId+'-v1',animation:native.presetId==='joy'?'joy':'none'});
+    const deliver=(error,operation)=>palettePort.postMessage(JSON.stringify({type:'splashState',splash:native,error,operation}));
+    const handle=async({data})=>{
+      const m=JSON.parse(data);if(!m.type.startsWith('splash'))return;writes.push(m);
+      if(m.type==='splashSettings')Object.assign(native,m.changes);
+      if(m.type==='splashPick'){
+        // A queued settings response must not clear the in-flight native picker state.
+        deliver();await tick();
+        pickBusySurvived=pickBusySurvived&&field('[data-image=pick]').disabled&&field('.splash-media-status').textContent==='正在读取…';
+        picks++;
+        if(picks===2||picks===3){
+          native.customMedia=picks===2?{name:'蓝色 <02>.apng',kind:'image',revision:'image-1'}:{name:'海边.mp4',kind:'video',revision:'video-2'};
+          activate('custom');
+        }
+        deliver(undefined,'pick');return;
+      }
+      if(m.type==='splashSource'){
+        const current=native.mediaSource;
+        deliver();await tick();
+        sourceBusySurvived=sourceBusySurvived&&field('[data-source='+m.source+']').disabled&&sourceShown(current)&&field('.splash-media-status').hidden;
+        if(failSource){failSource=false;deliver('切换失败，请重试。','source');return;}
+        activate(m.source);deliver(undefined,'source');return;
+      }
+      if(m.type==='splashPreset'){
+        const height=gallery.querySelector('fieldset').getBoundingClientRect().height;
+        deliver();await tick();
+        presetBusyStable=presetBusyStable&&preset(m.id).disabled&&gallery.querySelector('fieldset').getAttribute('aria-busy')==='true'&&
+          gallery.querySelector('.splash-gallery-status').hidden&&field('.splash-media-status').hidden&&
+          !gallery.textContent.includes('正在切换')&&!pane.textContent.includes('正在切换')&&
+          gallery.querySelector('fieldset').getBoundingClientRect().height===height;
+        if(failPreset){failPreset=false;deliver('内置画面切换失败。','preset');return;}
+        native.presetId=m.id;activate('preset');
+      }
+      deliver(undefined,m.type==='splashPreset'?'preset':undefined);
     };
     palettePort.addEventListener('message',handle);
-    try {
-      const original=[field('#splash-scale').value,field('#splash-color').value,field('#splash-text').value];
-      input('#splash-scale','84','change');
-      press('[data-fit=cover]');
+    try{
+      const original=[native.portraitPercent,native.landscapePercent,field('#splash-color').value,field('#splash-text').value,
+        preset('joy').getAttribute('aria-pressed'),field('.splash-video-settings').hidden];
+      const previewLink=field('[data-go=splash-preview]'),previewStyle=getComputedStyle(previewLink);
+      const compactPreview=Boolean(previewLink.compareDocumentPosition(field('.splash-layout-heading'))&Node.DOCUMENT_POSITION_FOLLOWING)&&
+        previewStyle.backgroundColor==='rgba(0, 0, 0, 0)'&&previewStyle.borderTopWidth==='0px'&&previewLink.getBoundingClientRect().height<=54;
+      const initialSource=sourceShown('preset')&&field('[data-preset-name]').textContent==='轻盈时光';
+      const noFitControls=pane.querySelectorAll('[data-fit]').length===0;
+      const noSizeControls=!pane.querySelector('#splash-scale,.splash-illustration-options')&&!pane.textContent.includes('素材大小');
+      const layoutShown=layout=>field('[data-layout='+layout+']').getAttribute('aria-pressed')==='true';
+      press('[data-source=custom]');await until(()=>!field('[data-source=custom]').disabled,'first picker cancellation');
+      const cancelledFirstPick=sourceShown('preset')&&native.customMedia===null&&field('.splash-media-status').hidden;
       press('[data-orientation=landscape]');
-      const landscape=field('#splash-scale').value;
-      input('#splash-scale','38','change');
+      const landscapeInitiallyIllustration=layoutShown('illustration');
+      press('[data-layout=background]');await until(()=>native.landscapeLayout==='background'&&layoutShown('background'),'landscape background layout');
+      const background=field('[data-preview-title]').textContent==='预览与取景';
       press('[data-orientation=portrait]');
-      input('#splash-text','','input');
-      press('[data-toggle=showProgress]');
-      press('[data-timing=fixed]');
-      input('#splash-seconds','2.5','change');
-      press('[data-toggle=randomExit]');
-      input('#splash-color','#789abc','change');
-      input('#splash-hex','123Z','change');
-      if(field('.color-error').hidden) throw Error('Invalid hex input needs a visible error');
-      input('#splash-hex','654321','change');
-      press('[data-image=pick]');
-      await nextFrame();
-      const custom=[field('.image-name').textContent,field('#splash-scale').value,field('[data-fit=cover]').getAttribute('aria-pressed'),
-        field('#splash-hex').value,field('#splash-text').value,field('.splash-timer').hidden];
-      press('[data-image=reset]');
-      press('[data-white]');
-      press('[data-timing=ready]');
-      await nextFrame();
-      deliver('图片不可用'); await nextFrame();
-      return {original,landscape,custom,native,writes,final:[field('.image-name').textContent,
-        field('.image-error').textContent,field('[data-image=reset]').hidden,field('.splash-timer').hidden]};
-    } finally {palettePort.removeEventListener('message',handle);palettePort.close();}
+      const separateLayouts=layoutShown('illustration')&&native.portraitLayout==='illustration'&&native.landscapeLayout==='background';
+      press('[data-layout=background]');await until(()=>native.portraitLayout==='background'&&layoutShown('background'),'portrait background layout');
+      press('[data-layout=illustration]');await until(()=>native.portraitLayout==='illustration'&&layoutShown('illustration'),'portrait illustration restore');
+      press('[data-orientation=landscape]');const retainedLandscape=layoutShown('background');press('[data-orientation=portrait]');
+      const retainedLayouts=retainedLandscape&&layoutShown('illustration');
+      input('#splash-text','','input');press('[data-toggle=showProgress]');press('[data-timing=fixed]');
+      input('#splash-seconds','2.5');press('[data-toggle=randomExit]');input('#splash-color','#789abc');
+      input('#splash-hex','123Z');const invalidBackground=!field('#splash-hex-error').hidden;
+      input('#splash-hex','654321');press('[data-source=custom]');await until(()=>field('.image-name').textContent==='蓝色 <02>.apng','image import reply');
+      const custom=[field('.image-name').textContent,field('.image-name').children.length,
+        field('#splash-hex').value,field('#splash-text').value,field('.splash-timer').hidden,
+        native.portraitLayout,native.landscapeLayout,native.portraitPercent,native.landscapePercent];
+      const importedSource=sourceShown('custom');
+      press('[data-source=preset]');await until(()=>sourceShown('preset'),'preset source reply');
+      await choosePreset('classic',true);
+      const classic=preset('classic').getAttribute('aria-pressed')==='true'&&native.imageName===null&&native.customMedia.name==='蓝色 <02>.apng';
+      press('[data-source=custom]');await until(()=>sourceShown('custom'),'cached custom source reply');
+      const reusedCustom=picks===2&&field('.image-name').textContent==='蓝色 <02>.apng'&&native.presetId==='classic';
+      press('[data-text-mode=custom]');press('[data-text-swatch="#000000"]');await until(()=>native.textColor==='#000000','black text save');
+      const black=native.textColorMode==='custom'&&native.textColor==='#000000'&&!field('.splash-custom-ink').hidden;
+      input('#splash-text-hex','invalid');await tick();
+      const invalidText=!field('#splash-text-hex-error').hidden&&native.textColor==='#000000';
+      input('#splash-text-hex','b8d8ea');await until(()=>native.textColor==='#B8D8EA','custom text save');
+      const customText=native.textColor==='#B8D8EA'&&field('#splash-text-hex').value==='#B8D8EA';
+      press('[data-text-mode=auto]');await until(()=>native.textColorMode==='auto','auto text save');
+      const autoText=field('.splash-custom-ink').hidden&&!field('.splash-auto-ink').hidden&&native.textColorMode==='auto';
+      press('[data-image=pick]');await until(()=>!field('.splash-video-settings').hidden,'video import reply');
+      const mutedVideo=!field('.splash-video-settings').hidden&&field('#splash-volume').disabled&&
+        field('[data-toggle=videoMuted]').getAttribute('aria-checked')==='true';
+      press('[data-toggle=videoMuted]');input('#splash-volume','0');await until(()=>native.videoMuted===false&&native.videoVolume===0,'zero volume save');
+      const zeroVolume=native.videoMuted===false&&native.videoVolume===0&&!field('#splash-volume').disabled;
+      input('#splash-volume','100');press('[data-toggle=videoMuted]');await until(()=>native.videoVolume===100&&native.videoMuted===true,'muted volume save');
+      const fullVolume=native.videoVolume===100&&native.videoMuted===true&&field('#splash-volume').disabled;
+      press('[data-image=pick]');await until(()=>!field('[data-image=pick]').disabled,'picker cancellation');
+      const cancelledPick=field('.image-name').textContent==='海边.mp4'&&field('.splash-media-status').hidden;
+      failSource=true;press('[data-source=preset]');await until(()=>field('.image-error').textContent==='切换失败，请重试。','source failure');
+      const failedSource=sourceShown('custom')&&!field('[data-source=preset]').disabled&&native.imageName==='海边.mp4';
+      press('[data-source=preset]');await until(()=>sourceShown('preset'),'source retry');
+      const reusedPreset=native.presetId==='classic'&&field('[data-preset-name]').textContent==='经典'&&native.customMedia.name==='海边.mp4';
+      input('#splash-seconds','60');await until(()=>native.durationMs===60000,'duration save');input('#splash-seconds','61');await tick();
+      const boundedTime=native.durationMs===60000&&field('#splash-seconds').value==='60';
+      field('#splash-text').dispatchEvent(new CompositionEvent('compositionstart'));
+      input('#splash-text','你好','input');await tick();
+      const compositionHeld=native.loadingText==='';
+      field('#splash-text').dispatchEvent(new CompositionEvent('compositionend'));await until(()=>native.loadingText==='你好','composed text save');
+      const compositionSaved=native.loadingText==='你好';
+      input('#splash-text','','input');await choosePreset('joy');press('[data-white]');press('[data-timing=ready]');await until(()=>preset('joy').getAttribute('aria-pressed')==='true'&&native.durationMs===0&&native.backgroundColor==='#FFFFFF','default restore reply');
+      deliver('图片不可用');await until(()=>field('.image-error').textContent==='图片不可用','native error reply');
+      return {presetIds:[...gallery.querySelectorAll('[data-preset]')].map(button=>button.dataset.preset),inlinePresetCount:pane.querySelectorAll('[data-preset]').length,original,custom,native,writes,checks:{background,landscapeInitiallyIllustration,separateLayouts,retainedLayouts,invalidBackground,
+        compactPreview,initialSource,noFitControls,noSizeControls,cancelledFirstPick,importedSource,classic,reusedCustom,reusedPreset,failedSource,sourceBusySurvived,presetBusyStable,presetFailureRetained,
+        pickBusySurvived,cancelledPick,black,invalidText,customText,autoText,mutedVideo,zeroVolume,fullVolume,boundedTime,compositionHeld,compositionSaved},
+        final:[preset('joy').getAttribute('aria-pressed'),field('.image-error').textContent,
+          field('.splash-video-settings').hidden,field('.splash-timer').hidden]};
+    }finally{palettePort.removeEventListener('message',handle);palettePort.close();}
   })()`);
-  assert.deepEqual(result.original,['65','#ffffff','正在加载 DSH Sugar…']);
-  assert.equal(result.landscape,'55');
-  assert.deepEqual(result.custom,['蓝色 <02>.apng','84','true','#654321','',false]);
-  assert.deepEqual(result.native,{portraitPercent:84,landscapePercent:38,portraitFit:'cover',landscapeFit:'contain',
-    loadingText:'',showProgress:false,durationMs:0,randomExit:true,imageName:null,backgroundColor:'#FFFFFF'});
-  assert.deepEqual(result.final,['默认动画','图片不可用',true,true]);
-  assert(result.writes.some(m=>m.changes?.durationMs===2500));
-  assert(result.writes.every(m=>!m.changes||Object.keys(m.changes).length===1),'changes only write the corresponding startup field');
-  await click('back','overview'); await paint();
+  assert.equal(result.inlinePresetCount,0,'the settings page links to the gallery instead of embedding its grid');
+  assert.deepEqual(result.presetIds,['joy','classic'],'the gallery offers exactly the two supported presets');
+  assert.deepEqual(result.original,[65,55,'#ffffff','正在加载 DSH Sugar…','true',true]);
+  assert.deepEqual(result.custom,['蓝色 <02>.apng',0,'#654321','',false,'illustration','background',65,55],
+    'import keeps independent layouts and preview sizes and renders the filename as text');
+  for(const [key,value] of Object.entries(result.checks))assert.equal(value,true,'startup '+key);
+  const expected={portraitPercent:65,landscapePercent:55,portraitFit:'contain',landscapeFit:'contain',
+    portraitLayout:'illustration',landscapeLayout:'background',loadingText:'',showProgress:false,durationMs:0,randomExit:true,
+    imageName:null,backgroundColor:'#FFFFFF',presetId:'joy',mediaSource:'preset',customMedia:{name:'海边.mp4',kind:'video',revision:'video-2'},
+    mediaKind:'image',mediaRevision:'preset-joy-v1',animation:'joy',
+    textColorMode:'auto',textColor:'#B8D8EA',videoMuted:true,videoVolume:100};
+  for(const [key,value] of Object.entries(expected))assert.deepEqual(result.native[key],value,'persisted startup '+key);
+  assert.deepEqual(result.final,['true','图片不可用',true,true]);
+  assert.deepEqual(result.writes.filter(m=>m.type==='splashPreset').map(m=>m.id),['classic','classic','joy'],
+    'failed preset changes preserve the active screen and can be retried');
+  assert.equal(result.writes.filter(m=>m.type==='splashPick').length,4,'initial cancellation, image, video, and replacement cancellation use the same native picker protocol');
+  assert.deepEqual(result.writes.filter(m=>m.type==='splashSource').map(m=>m.source),['preset','custom','preset','preset'],
+    'source switching reuses saved choices and permits a failed switch to be retried without picking again');
+  assert(result.writes.some(m=>m.changes?.durationMs===2500),'fractional seconds remain supported');
+  assert(!result.writes.some(m=>m.changes?.durationMs>60000),'invalid durations are not sent');
+  assert(!result.writes.some(m=>m.changes&&['portraitPercent','landscapePercent','portraitFit','landscapeFit'].some(key=>key in m.changes)),
+    'settings and media operations leave preview sizes and legacy fit preferences unchanged');
+  assert(result.writes.every(m=>!m.changes||Object.keys(m.changes).length===1||
+    Object.keys(m.changes).sort().join(',')==='textColor,textColorMode'),
+    'startup edits write only their own field, except the paired custom text-color update');
+  await click('back','appearance');await click('back','overview');await paint();
 }
-
 async function checkColorPage({evaluate, click, point, waitPage, paint, screen, fromEdge}) {
-  await click('appearance','appearance');
+  await click('effects','effects');
   await evaluate(`new Promise(ready => {
     const c=new MessageChannel();window.palettePort=c.port1;window.paletteWrites=[];
     palettePort.onmessage=({data})=>{const message=JSON.parse(data);
@@ -738,8 +939,8 @@ async function checkColorPage({evaluate, click, point, waitPage, paint, screen, 
     assert.deepEqual(actual.actions,[...actions,'home','back'].sort(),'the rail uses exactly the nearest page menu and fixed controls');
     assert.deepEqual(actual.selected,[selected]);
   }
-  const settingsActions = ['overview','appearance','gestures','splash','pet','adb'];
-  await checkMenu(settingsActions,'appearance');
+  const settingsActions = ['overview','effects','gestures','appearance','pet','adb'];
+  await checkMenu(settingsActions,'effects');
 
   async function readTone(id) {
     const state = await evaluate(`(() => {
@@ -805,8 +1006,8 @@ async function checkColorPage({evaluate, click, point, waitPage, paint, screen, 
   for(const id of ids.slice(0,-1).reverse()) {
     await click('back',route(id)); await readTone(id);
   }
-  await click('back','appearance');
-  await checkMenu(settingsActions,'appearance');
+  await click('back','effects');
+  await checkMenu(settingsActions,'effects');
   assert.equal(await evaluate('paletteWrites.length'),dockWrites,'subsequent color and history buttons do not edit user preferences');
 
   await tapControl('[data-choice=colorMode][value=random]');
@@ -828,7 +1029,7 @@ async function checkColorPage({evaluate, click, point, waitPage, paint, screen, 
     }
     await click('back',route('paper'));
     if(first!=='paper')await click('back',route(first));
-    await click('back','appearance');
+    await click('back','effects');
     assert.equal(await evaluate("paneRoot().querySelector('[data-choice=colorMode][value=random]').getAttribute('aria-pressed')"),'true');
     assert.equal(await evaluate("paneRoot().querySelector('[name=transparency]').value"),String(t));
     assert.equal(await evaluate('paletteWrites.length'),count,'switching pages leaves preferences intact');
@@ -918,12 +1119,12 @@ async function checkHomeBackdrop({evaluate,click,point,waitPage,paint}) {
       }};
   })()`);
   async function finishPageMotion() {
-    await evaluate("Promise.all([...paneRoot().getAnimations(),...document.querySelector('#sugar-shell-settings').getAnimations()].filter(a=>a.id.startsWith('sugar-pane-')).map(a=>a.finished.catch(()=>{})))");
+    await evaluate("Promise.all([...paneRoot().getAnimations(),...document.querySelector('#sugar-shell-settings').getAnimations()].map(a=>a.finished.catch(()=>{})))");
     await paint();
   }
   try {
     for(const [mode,homeColor] of [['adaptive','#182433'],['random','#202f46']]) {
-      await click('settings','overview');await click('appearance','appearance');await finishPageMotion();
+      await click('settings','overview');await click('effects','effects');await finishPageMotion();
       const modeControl="paneRoot().querySelector('[data-choice=colorMode][value="+mode+"]')";
       await point(modeControl);
       const entry="paneRoot().querySelector('[data-go=palette]')";
@@ -2159,7 +2360,7 @@ async function run() {
   await evaluate("SugarEdgeNav.setPage('settings')");
   assert.equal(await evaluate("el('[aria-current=page]').dataset.action"), 'overview');
   await evaluate("SugarEdgeNav.setPage('settings','appearance')");
-  assert.deepEqual(await visibleActions(), ['overview','appearance','gestures','splash','pet','adb','home','back']);
+  assert.deepEqual(await visibleActions(), ['overview','effects','gestures','appearance','pet','adb','home','back']);
   assert.deepEqual(await Promise.all(['home','back'].map(name => center('[data-action='+name+']'))), fixedBefore,
     'Home and Back stay at the same coordinates across pages');
   assert.equal(await evaluate("el('[aria-current=page]').dataset.action"), 'appearance');
@@ -2216,7 +2417,7 @@ async function run() {
     assert(first.left >= 45 && bar.left > first.left && bar.left >= hit.left && bar.right <= hit.right,
       'visible grip and items clear the left cutout; hit area contains painted grip');
     assert.equal(await evaluate("getComputedStyle(el('.clock')).display"), 'none');
-    for (const item of ['overview','appearance','gestures','splash','pet','adb','home','back']) {
+    for (const item of ['overview','effects','gestures','appearance','pet','adb','home','back']) {
       // On short displays the contextual list scrolls while the Home and Back slots stay fixed.
       if (height < 400) await evaluate(`el('[data-action=${item}]').scrollIntoView({block:'nearest'})`);
       const [x, y] = await center('[data-action='+item+']');
@@ -2235,7 +2436,7 @@ async function run() {
   }
   await screen(800, 245);
   await evaluate("SugarEdgeNav.setPage('settings','gestures'); document.documentElement.style.setProperty('--sugar-safe-top','36px'); document.documentElement.style.setProperty('--sugar-safe-bottom','24px')");
-  for (const item of ['overview','appearance','gestures','splash','pet','adb','home','back']) {
+  for (const item of ['overview','effects','gestures','appearance','pet','adb','home','back']) {
     await evaluate(`el('[data-action=${item}]').scrollIntoView({block:'nearest'})`);
     const [x, y] = await center('[data-action='+item+']');
     assert.equal(await evaluate(`hostNav.shadowRoot.elementFromPoint(${x},${y}).closest('button')?.dataset.action`), item, 'short screen ' + item);
@@ -2475,6 +2676,7 @@ async function run() {
     console.log(licensesMode ? 'PASS open-source licenses: local assets, detail pages, history and scroll, translations, themes, narrow screens, safe text and retry' :
       recoveryManagerMode ? 'PASS offline recovery manager: docking gestures, limited actions and back handling' :
       recoverySettingsMode ? 'PASS recovery settings: shared surface and rail, inherited controls and bidirectional history' :
+      splashSettingsMode ? 'PASS startup settings: explicit sources, saved media reuse, quiet preset changes, errors, video and independent layout controls' :
       recoveryMode ? 'PASS recovery rail: drag, glass, isolated history, four controls and explicit end request' :
       noticeMode ? 'PASS notification glass: text contrast, surfaces, shadows and filter fallback on plain and mixed backdrops' : languageMode ? 'PASS Sugar language: live controls, navigation, native preference restore and DSH isolation' : exitMode ? 'PASS splash exit: five composited reveals and reduced motion' : previewMode ? 'PASS splash preview: cross-origin layout, scaled drags, rotation, cancel and reset' :
       deckMode ? 'PASS pane deck: prelayout, overlap pixels, reverse path, rollback, once-only commit, reduced motion':

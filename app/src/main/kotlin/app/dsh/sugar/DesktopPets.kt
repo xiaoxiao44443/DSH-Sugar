@@ -12,7 +12,7 @@ import java.io.IOException
 internal object DesktopPets {
     val states = listOf("idle", "phone", "coding", "thinking", "asking", "working")
     val sizesRange = 64..192
-    private const val defaultPack = "sugar"
+    private const val defaultPack = "sugar_joy"
     private val packId = Regex("[a-z0-9][a-z0-9_-]*")
     private var catalog: List<Pack>? = null
 

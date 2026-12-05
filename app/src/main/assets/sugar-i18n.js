@@ -42,6 +42,7 @@
   }
   window.SugarI18n = {text, add, bindStatic, setLanguage, get language() { return language; }};
   add({
+    '图片与视频、画面布局和加载文字': ['Images, videos, layout and loading text', '画像・動画、レイアウトと読み込みテキスト'],
     '手机文件传输尚未就绪': ['Phone file transfer is not ready yet.', '端末とのファイル転送の準備ができていません。'],
     '等待手机写入文件超时': ['Timed out waiting for the phone to write the file.', '端末への書き込みがタイムアウトしました。'],
     '无法获取产物大小或内容': ['Could not read the file size or contents.', 'ファイルのサイズまたは内容を読み取れません。'],
