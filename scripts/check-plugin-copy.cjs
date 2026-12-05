@@ -3,7 +3,10 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const {AsyncLocalStorage}=require('node:async_hooks'),{Worker}=require('node:worker_threads'),{once}=require('node:events');
 const assets=process.env.SUGAR_PLUGIN_TEST_ASSETS||path.resolve(__dirname,'../app/src/main/assets/guest');
 (async()=>{
-  const base=path.resolve(os.tmpdir()),root=fs.mkdtempSync(path.join(base,'sugar-plugin-copy-'));
+  // Windows CI TEMP can be an 8.3 name or junction. Internal fixture links
+  // must use the same native realpath as the backend's workspace root.
+  const base=await fs.promises.realpath(os.tmpdir());
+  const root=await fs.promises.realpath(fs.mkdtempSync(path.join(base,'sugar-plugin-copy-')));
   const workspace=path.join(root,'workspace'),host=path.join(root,'host'),native=path.join(root,'native');
   for(const name of [workspace,host,native])fs.mkdirSync(name);
   const scope=new AsyncLocalStorage(),ep={id:'a',envId:'a',writable:true,token:'fixture'};
