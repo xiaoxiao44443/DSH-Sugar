@@ -10,9 +10,15 @@ exports.create = function create({ current, request, requestSync, hostFs = requi
   const promises = Object.create(null);
   const facade = Object.create(null);
   const handles = new Map();
+  const pendingOpens=new Set();
+  let disposed=false,disposing;
+  const finalizer = new FinalizationRegistry(fd=>{
+    const entry=handles.get(fd);if(!entry)return;
+    handles.delete(fd);
+    void remote(entry.ep,'close',[],false,entry.handle).catch(()=>{});
+  });
   let nextFd = 0x40000000;
   const constants = fs.constants;
-  const chunkSize = 64 * 1024;
   const mutations = new Set(['writeFile','appendFile','mkdir','mkdtemp','rm','rmdir','unlink','rename','copyFile','cp','chmod','chown','utimes','truncate','symlink','link','write','writev','sync','datasync']);
   const supported = ['readFile','writeFile','appendFile','stat','lstat','readdir','realpath','access','mkdir','mkdtemp','rm','rmdir','unlink','rename','copyFile','cp','chmod','chown','utimes','truncate','readlink','symlink','link'];
   for (const name of Reflect.ownKeys(fs)) {
@@ -71,6 +77,7 @@ exports.create = function create({ current, request, requestSync, hostFs = requi
     throw error('ELOOP',method,name);
   }
   function endpoint(method, name, writable) {
+    if(disposed)throw error('EBADF',method,name,'plugin file view is closed');
     const ep = current();
     if (!ep) throw error(writable ? 'EACCES' : 'ENOENT',method,name);
     if (writable && ep.writable === false) throw error('EACCES',method,name,'this conversation has read-only file access');
@@ -113,8 +120,8 @@ exports.create = function create({ current, request, requestSync, hostFs = requi
     }
     return value;
   }
-  async function remote(ep, method, args, writable, handle) {
-    return restore(await request(ep,{method,args,writable:ep.writable !== false,...handle === undefined ? {} : {handle}}));
+  async function remote(ep, method, args, writable, handle, options) {
+    return restore(await request(ep,{method,args,writable:ep.writable !== false,...handle === undefined ? {} : {handle}},options));
   }
   function remoteSync(ep, method, args, writable, handle) {
     return restore(requestSync(ep,{method,args,writable:ep.writable !== false,...handle === undefined ? {} : {handle}}));
@@ -138,7 +145,7 @@ exports.create = function create({ current, request, requestSync, hostFs = requi
     const name = args[index];
     const first = inWorkspace(name);
     if (method === 'readdir' && name === '/' && args[1]?.recursive) throw error('ENOTSUP',method,name,'recursive enumeration of the host root is not supported');
-    if (['rename','link','copyFile','cp'].includes(method)) {
+    if (['rename','link','copyFile'].includes(method)) {
       args[1] = filename(args[1]);
       const second = inWorkspace(args[1]);
       if(!second) hostPath(args[1],method);
@@ -148,7 +155,6 @@ exports.create = function create({ current, request, requestSync, hostFs = requi
       }
     }
     if(!first) hostPath(name,method);
-    if(method==='cp' && name==='/') throw error('ENOTSUP',method,name,'copying the host root is not supported');
     if (method === 'symlink') {
       const target = Buffer.isBuffer(args[0]) ? args[0].toString() : args[0];
       if (typeof target !== 'string') throw Object.assign(new TypeError('The symlink target must be a string or Buffer'),{code:'ERR_INVALID_ARG_TYPE'});
@@ -165,7 +171,26 @@ exports.create = function create({ current, request, requestSync, hostFs = requi
       return name !== 'workspace' && !name.startsWith('workspace/');
     });
   }
+  let fileIO,copy;
+  function copier(){return copy??=require('./plugin-copy.cjs').create({fs:facade,filename,inWorkspace,current,sameEndpoint,endpoint,hostPath,error});}
+  function wholeFile(method,args,synchronous) {
+    if(!['readFile','writeFile','appendFile'].includes(method))return undefined;
+    const target=args[0];
+    if(typeof target==='number') {if(!descriptor(target,method,method!=='readFile'))return undefined;}
+    else if(!inWorkspace(filename(target)))return undefined;
+    fileIO??=require('./plugin-file-io.cjs').create({open,openSync,readStart,readStartSync,
+      writeFileOnce:(method,name,data,options)=>writeFileOnce(method,name,data,options,false),
+      writeFileOnceSync:(method,name,data,options)=>writeFileOnce(method,name,data,options,true),
+      read:(fd,buffer,signal)=>readOperation(fd,readOptions(buffer),signal).then(value=>value.bytesRead),
+      readSync:(fd,buffer)=>readSync(fd,buffer),
+      write:(fd,buffer,signal)=>writeOperation(fd,writeOptions(buffer),signal).then(value=>value.bytesWritten),
+      writeSync:(fd,buffer)=>writeSync(fd,buffer),close:fd=>fdCall('close',fd),closeSync:fd=>fdCallSync('close',fd),
+      sync:fd=>fdCall('sync',fd,[],true),syncSync:fd=>fdCallSync('sync',fd,[],true)});
+    return ()=>fileIO[method+(synchronous?'Sync':'')](...args);
+  }
   async function call(method, originalArgs) {
+    if(method==='cp')return copier().cp(...originalArgs);
+    const whole=wholeFile(method,originalArgs,false);if(whole)return whole();
     const p = plan(method,originalArgs);
     if (p.crossCopy) return copyAcross(...p.args);
     if (p.entry) return remote(p.entry.ep,method,p.args,mutations.has(method),p.entry.handle);
@@ -174,6 +199,8 @@ exports.create = function create({ current, request, requestSync, hostFs = requi
     return filterRoot(method,p.name,result);
   }
   function callSync(method, originalArgs) {
+    if(method==='cp')return copier().cpSync(...originalArgs);
+    const whole=wholeFile(method,originalArgs,true);if(whole)return whole();
     const p = plan(method,originalArgs);
     if (p.crossCopy) return copyAcrossSync(...p.args);
     if (p.entry) return remoteSync(p.entry.ep,method,p.args,mutations.has(method),p.entry.handle);
@@ -191,11 +218,46 @@ exports.create = function create({ current, request, requestSync, hostFs = requi
     handles.set(fd,{ep,handle:result.handle,writable});
     return fd;
   }
-  async function open(name,flags='r',mode) {
+  function open(name,flags='r',mode) {
+    return trackOpen(openFile(name,flags,mode));
+  }
+  function trackOpen(task){
+    pendingOpens.add(task);
+    task.then(()=>pendingOpens.delete(task),()=>pendingOpens.delete(task));return task;
+  }
+  function claimStart(ep,result,writable){
+    if(!Buffer.isBuffer(result?.buffer))throw error('EIO','readFile',undefined,'invalid workspace first-read result');
+    return {buffer:result.buffer,fd:result.handle===undefined?undefined:localFd(ep,result,writable)};
+  }
+  function readStart(name,options){
+    return trackOpen((async()=>{
+      name=filename(name);const writable=writes(options.flag),ep=endpoint('readFile',name,writable);
+      const result=await remote(ep,'readFileStart',[name,options.flag],writable);
+      if(disposed){
+        if(typeof result?.handle==='string')await remote(ep,'close',[],false,result.handle);
+        throw error('EBADF','readFile',name,'plugin file view is closed');
+      }
+      return claimStart(ep,result,writable);
+    })());
+  }
+  function readStartSync(name,options){
+    name=filename(name);const writable=writes(options.flag),ep=endpoint('readFile',name,writable);
+    return claimStart(ep,remoteSync(ep,'readFileStart',[name,options.flag],writable),writable);
+  }
+  function writeFileOnce(method,name,data,options,synchronous){
+    name=filename(name);const ep=endpoint(method,name,true),{signal,...wireOptions}=options;
+    return synchronous?remoteSync(ep,method,[name,data,wireOptions],true):remote(ep,method,[name,data,wireOptions],true,undefined,{signal});
+  }
+  async function openFile(name,flags,mode) {
     name=filename(name);
     if (!inWorkspace(name)) return new Promise((resolve,reject)=>fs.open(hostPath(name,'open'),flags,mode,(err,fd)=>err ? reject(err) : resolve(fd)));
     const writable=writes(flags), ep=endpoint('open',name,writable);
-    return localFd(ep,await remote(ep,'open',[name,flags,mode],writable),writable);
+    const result=await remote(ep,'open',[name,flags,mode],writable);
+    if(disposed){
+      if(typeof result?.handle==='string')await remote(ep,'close',[],false,result.handle);
+      throw error('EBADF','open',name,'plugin file view is closed');
+    }
+    return localFd(ep,result,writable);
   }
   function openSync(name,flags='r',mode) {
     name=filename(name);
@@ -245,9 +307,12 @@ exports.create = function create({ current, request, requestSync, hostFs = requi
     return {bytesRead:result.bytesRead,buffer:options.buffer};
   }
   async function read(fd,...args) {
-    const options=readOptions(...args),entry=descriptor(fd,'read',false);
+    return readOperation(fd,readOptions(...args));
+  }
+  async function readOperation(fd,options,signal) {
+    const entry=descriptor(fd,'read',false);
     if (!entry) return new Promise((resolve,reject)=>fs.read(fd,options.buffer,options.offset,options.length,options.position,(err,n)=>err?reject(err):resolve({bytesRead:n,buffer:options.buffer})));
-    return copyRead(await remote(entry.ep,'read',[options.length,options.position],false,entry.handle),options);
+    return copyRead(await remote(entry.ep,'read',[options.length,options.position],false,entry.handle,{signal}),options);
   }
   function readSync(fd,...args) {
     const options=readOptions(...args),entry=descriptor(fd,'read',false);
@@ -263,9 +328,12 @@ exports.create = function create({ current, request, requestSync, hostFs = requi
     return {buffer:Buffer.from(data.buffer,data.byteOffset+offset,length),position,original:data};
   }
   async function write(fd,...args) {
-    const options=writeOptions(...args),entry=descriptor(fd,'write',true);
+    return writeOperation(fd,writeOptions(...args));
+  }
+  async function writeOperation(fd,options,signal) {
+    const entry=descriptor(fd,'write',true);
     if (!entry) return new Promise((resolve,reject)=>fs.write(fd,options.buffer,0,options.buffer.length,options.position,(err,n)=>err?reject(err):resolve({bytesWritten:n,buffer:options.original})));
-    const result=await remote(entry.ep,'write',[options.buffer,options.position],true,entry.handle);
+    const result=await remote(entry.ep,'write',[options.buffer,options.position],true,entry.handle,{signal});
     return {bytesWritten:result.bytesWritten,buffer:options.original};
   }
   function writeSync(fd,...args) {
@@ -312,54 +380,33 @@ exports.create = function create({ current, request, requestSync, hostFs = requi
   facade.realpath.native=facade.realpath;
   facade.realpathSync.native=facade.realpathSync;
 
-  async function copyAcross(source,destination,flags=0) {
-    if(flags & constants.COPYFILE_FICLONE_FORCE) throw error('ENOTSUP','copyFile',source);
-    // Opening the source first avoids creating a destination for a missing source.
-    const sourceFd=await open(source,'r');
-    let targetFd;
-    try {
-      const info=await fdCall('stat',sourceFd);
-      if(!info.isFile()) throw error('EISDIR','copyFile',source);
-      targetFd=await open(destination,flags & constants.COPYFILE_EXCL?'wx':'w',info.mode);
-      const bytes=Buffer.allocUnsafe(chunkSize);
-      for(;;) {
-        const result=await read(sourceFd,bytes,0,bytes.length,null);
-        if(!result.bytesRead) break;
-        for(let offset=0;offset<result.bytesRead;) {
-          const written=await write(targetFd,bytes,offset,result.bytesRead-offset,null);
-          if(!written.bytesWritten) throw error('EIO','copyFile',destination);
-          offset+=written.bytesWritten;
-        }
-      }
-    } finally {
-      try {if(targetFd!==undefined) await fdCall('close',targetFd);} finally {await fdCall('close',sourceFd);}
-    }
+  let fileCopier;
+  function copying(){
+    return fileCopier??=require('./plugin-copy.cjs').createFileCopier({constants,io:{
+      open,openSync,
+      fstat:fd=>fdCall('stat',fd,[{bigint:true}]),fstatSync:fd=>fdCallSync('stat',fd,[{bigint:true}]),
+      truncate:(fd,length)=>fdCall('truncate',fd,[length],true),truncateSync:(fd,length)=>fdCallSync('truncate',fd,[length],true),
+      chmod:(fd,mode)=>fdCall('chmod',fd,[mode],true),chmodSync:(fd,mode)=>fdCallSync('chmod',fd,[mode],true),
+      read:async(fd,buffer)=>(await read(fd,buffer,0,buffer.length,null)).bytesRead,readSync:(fd,buffer)=>readSync(fd,buffer),
+      write:async(fd,buffer)=>(await write(fd,buffer,0,buffer.length,null)).bytesWritten,writeSync:(fd,buffer)=>writeSync(fd,buffer),
+      close:fd=>fdCall('close',fd),closeSync:fd=>fdCallSync('close',fd),
+      stat:name=>call('stat',[name,{bigint:true}]),statSync:name=>callSync('stat',[name,{bigint:true}]),
+      unlink:name=>call('unlink',[name]),unlinkSync:name=>callSync('unlink',[name])
+    }});
   }
-  function copyAcrossSync(source,destination,flags=0) {
-    if(flags & constants.COPYFILE_FICLONE_FORCE) throw error('ENOTSUP','copyFile',source);
-    const sourceFd=openSync(source,'r');let targetFd;
-    try {
-      const info=fdCallSync('stat',sourceFd);
-      if(!info.isFile()) throw error('EISDIR','copyFile',source);
-      targetFd=openSync(destination,flags & constants.COPYFILE_EXCL?'wx':'w',info.mode);
-      const bytes=Buffer.allocUnsafe(chunkSize);
-      for(;;) {
-        const count=readSync(sourceFd,bytes,0,bytes.length,null);if(!count)break;
-        for(let offset=0;offset<count;) {const written=writeSync(targetFd,bytes,offset,count-offset,null);if(!written)throw error('EIO','copyFile',destination);offset+=written;}
-      }
-    } finally {try{if(targetFd!==undefined)fdCallSync('close',targetFd);}finally{fdCallSync('close',sourceFd);}}
-  }
+  const copyAcross=(...args)=>copying().copyFile(...args);
+  const copyAcrossSync=(...args)=>copying().copyFileSync(...args);
 
   class FileHandle extends EventEmitter {
-    constructor(fd) {super();this.fd=fd;}
-    async close() {if(this.fd===-1)return;await fdCall('close',this.fd);this.fd=-1;this.emit('close');}
+    constructor(fd) {super();this.fd=fd;finalizer.register(this,fd,this);}
+    async close() {if(this.fd===-1)return;await fdCall('close',this.fd);finalizer.unregister(this);this.fd=-1;this.emit('close');}
     read(...args) {return read(this.fd,...args);}
     write(...args) {return write(this.fd,...args);}
     readv(...args) {return vector('readv',this.fd,...args);}
     writev(...args) {return vector('writev',this.fd,...args);}
-    readFile(...args) {return fdCall('readFile',this.fd,args);}
-    writeFile(...args) {return fdCall('writeFile',this.fd,args,true);}
-    appendFile(...args) {return fdCall('appendFile',this.fd,args,true);}
+    readFile(...args) {return call('readFile',[this.fd,...args]);}
+    writeFile(...args) {return call('writeFile',[this.fd,...args]);}
+    appendFile(...args) {return call('appendFile',[this.fd,...args]);}
     stat(...args) {return fdCall('stat',this.fd,args);}
     chmod(...args) {return fdCall('chmod',this.fd,args,true);}
     chown(...args) {return fdCall('chown',this.fd,args,true);}
@@ -367,8 +414,8 @@ exports.create = function create({ current, request, requestSync, hostFs = requi
     truncate(...args) {return fdCall('truncate',this.fd,args,true);}
     sync() {return fdCall('sync',this.fd,[],true);}
     datasync() {return fdCall('datasync',this.fd,[],true);}
-    createReadStream(options={}) {const stream=facade.createReadStream('/workspace',{...options,fd:this.fd});if(options.autoClose!==false)stream.once('close',()=>{this.fd=-1;this.emit('close');});return stream;}
-    createWriteStream(options={}) {const stream=facade.createWriteStream('/workspace',{...options,fd:this.fd});if(options.autoClose!==false)stream.once('close',()=>{this.fd=-1;this.emit('close');});return stream;}
+    createReadStream(options={}) {const stream=facade.createReadStream('/workspace',{...options,fd:this.fd});if(options.autoClose!==false)stream.once('close',()=>{finalizer.unregister(this);this.fd=-1;this.emit('close');});return stream;}
+    createWriteStream(options={}) {const stream=facade.createWriteStream('/workspace',{...options,fd:this.fd});if(options.autoClose!==false)stream.once('close',()=>{finalizer.unregister(this);this.fd=-1;this.emit('close');});return stream;}
     [Symbol.asyncDispose]() {return this.close();}
   }
   set(promises,'open',async(name,flags='r',mode)=>{
@@ -416,5 +463,19 @@ exports.create = function create({ current, request, requestSync, hostFs = requi
   set(facade,'glob',glob.glob);
   set(facade,'globSync',glob.globSync);
   set(promises,'glob',glob.promisesGlob);
+  let watches;
+  function watchView(){if(disposed)throw error('EBADF','watch',undefined,'plugin file view is closed');return watches??=require('./plugin-watch.cjs').create({
+    fs,current,filename,inWorkspace,hostPath,endpoint,sameEndpoint,remote,remoteSync,restore,error});}
+  for(const method of ['watch','watchFile','unwatchFile'])set(facade,method,(...args)=>watchView()[method](...args));
+  set(promises,'watch',(...args)=>watchView().promisesWatch(...args));
+  Object.defineProperty(facade,Symbol.asyncDispose,{value:()=>{
+    if(disposing)return disposing;
+    disposed=true;
+    return disposing=(async()=>{
+      watches?.close?.();await Promise.all([directories.close?.(),Promise.allSettled([...pendingOpens])]);
+      const owned=[...handles.values()];handles.clear();
+      await Promise.allSettled(owned.map(entry=>remote(entry.ep,'close',[],false,entry.handle)));
+    })();
+  }});
   return facade;
 };

@@ -10,6 +10,7 @@ module.exports = async function checkResponseEncoding({ root, filename }) {
   const source = await fs.promises.readFile(filename, 'utf8');
   const payload = Buffer.from([0, 128, 255, 13, 10]);
   await fs.promises.writeFile(path.join(root, 'response-encoding.bin'), payload);
+  await fs.promises.writeFile(path.join(root, 'response-first-read.bin'), Buffer.alloc(1024*1024+1,7));
   await fs.promises.mkdir(path.join(root, 'response-encoding-dir'), {recursive:true});
   const checks = [];
   async function fixture(run) {
@@ -110,8 +111,8 @@ module.exports = async function checkResponseEncoding({ root, filename }) {
   });
   checks.push('encoded request/result boundaries, including request re-serialization');
 
-  for (const method of ['open','opendir']) {
-    const request={method,args:[method==='open'?'/workspace/response-encoding.bin':'/workspace/response-encoding-dir']};
+  for (const method of ['open','opendir','readFileStart']) {
+    const request={method,args:[method==='open'?'/workspace/response-encoding.bin':method==='readFileStart'?'/workspace/response-first-read.bin':'/workspace/response-encoding-dir']};
     for (const entry of ['direct','http']) for (const fault of ['throw','oversize']) await fixture(async ({backend,state,http,sentinel}) => {
       state.fault=fault; state.failClose=true;
       if (entry==='direct') {
@@ -124,7 +125,7 @@ module.exports = async function checkResponseEncoding({ root, filename }) {
     await fixture(async ({backend,state,http}) => {
       const opened=await http(request); assert.equal(backend.handleCount,1,'successful delivery retains its handle after response close');
       state.fault='throw';
-      const followup={method:method==='open'?'stat':'readDir',args:[],handle:opened.envelope.result.handle};
+      const followup={method:method==='opendir'?'readDir':'stat',args:[],handle:opened.envelope.result.handle};
       await assert.rejects(backend.execute(followup),{code:'TEST_ENCODE'});
       assert.equal(backend.handleCount,1); assert.equal(state.openFiles,1);
       state.fault=null;

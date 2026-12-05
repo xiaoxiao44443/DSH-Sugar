@@ -1,0 +1,715 @@
+{
+  "schema": 1,
+  "date": "2026-12-05",
+  "status": "passed_diagnostic_and_build_main_apk_not_installed",
+  "baseCommit": "02ba3beb94a1f592523c24476191c4afe4498634",
+  "scope": "Sugar-owned plugin compatibility modules; DSH and Sucrune source unchanged.",
+  "changes": [
+    "Small whole-file operations stay one RPC; large files use bounded chunks with cancellation and descriptor ownership handoff.",
+    "Shared scalar file copy and checked recursive traversal; caller-side filters, path containment and read-only policy retained.",
+    "Passive watch snapshots and native unsupported fallback; no idle worker wakeup or startup scan.",
+    "Real Node Workers with separate parent authorization, native transferable objects and termination cleanup.",
+    "Extra ordinary stdio pipes plus conditionally enabled native IPC; detached marketplace installer and cancellation compatibility retained.",
+    "Runtime resource recipes and per-project helper deployment include all new modules.",
+    "Generated data: modules inherit plugin context and participate in two-way host/plugin cache isolation.",
+    "Async watch disposal removes the iterator listener from external long-lived AbortSignals."
+  ],
+  "localValidation": {
+    "wholeFileIO": "10 groups passed",
+    "fileBackend": "15 checks passed",
+    "copy": "8 groups passed",
+    "routing": "passed",
+    "directories": "passed",
+    "glob": "26 native differential cases passed",
+    "watch": "passed",
+    "workers": "passed",
+    "process": "28 checks plus 5 transport checks passed",
+    "processIPC": "12 passed; one Windows native fd3-duplex baseline skip, independently passed on Android",
+    "projectWorker": "passed including passive watch idle behavior",
+    "gradle": [
+      ":shared:jvmTest",
+      ":app:testDebugUnitTest",
+      ":app:assembleDebug",
+      ":app:lintDebug"
+    ],
+    "gitDiffCheck": "passed"
+  },
+  "builtApk": {
+    "bytes": 400109878,
+    "runtimeInventory": 56,
+    "apk": "E:\\project\\DSH-Sugar\\app\\build\\outputs\\apk\\debug\\app-debug.apk",
+    "testReports": [
+      {
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "suite": "shared/build/test-results/jvmTest",
+        "tests": 2
+      },
+      {
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "suite": "app/build/test-results/testDebugUnitTest",
+        "tests": 197
+      }
+    ],
+    "verifiedGuestAssets": [
+      {
+        "sha256": "ae09f2fb3a20d7f7474063fbe44e55f37a9b97831ecda25c7c203ca1895d5466",
+        "path": "app/src/main/assets/guest/plugin-child.cjs"
+      },
+      {
+        "sha256": "a4f5e6c63807145ca340c235aedee0119dd3d520d414e97207c8aa6d528ecf24",
+        "path": "app/src/main/assets/guest/plugin-copy.cjs"
+      },
+      {
+        "sha256": "603cf323266b12d3fcc9a3b02e6f4cd31604e0e0f87b7d4e20748806f1fa2850",
+        "path": "app/src/main/assets/guest/plugin-directories.cjs"
+      },
+      {
+        "sha256": "a0bc2a06fc59e66a172a8a4cb7f5de567c23160b55ba3f9143698ce4c3b7d087",
+        "path": "app/src/main/assets/guest/plugin-file-io.cjs"
+      },
+      {
+        "sha256": "f40b712193fbca086731d1bf83d4b2163c6905b3467effac8cca4fd42fd5bb60",
+        "path": "app/src/main/assets/guest/plugin-file-transport.cjs"
+      },
+      {
+        "sha256": "d345dd12cbdd9718acb7a6d06dc60c2ab77dd3f5aa6c6d712d6615070d71d30b",
+        "path": "app/src/main/assets/guest/plugin-files-worker.cjs"
+      },
+      {
+        "sha256": "e3b4a9ef8b1cb4453a9635202b5fcdd31caecb7daae918bcc8dc3a2077efcaec",
+        "path": "app/src/main/assets/guest/plugin-files.cjs"
+      },
+      {
+        "sha256": "47aaa63e2b8cdfaaae356b8522d1b861e7d150ecc06e54a16add9536039e3ef0",
+        "path": "app/src/main/assets/guest/plugin-ipc-probe.cjs"
+      },
+      {
+        "sha256": "311be0ddb4462eb6c9437b2cf0bdb0fc65f57cc6e03a03abd9485fd61ccabab7",
+        "path": "app/src/main/assets/guest/plugin-module-view.cjs"
+      },
+      {
+        "sha256": "2851964b26426039e984d95e315159955292524b03c98d355d69c58f5ae2d628",
+        "path": "app/src/main/assets/guest/plugin-process-wire.cjs"
+      },
+      {
+        "sha256": "9d55ebee587853fe021c8f4117cba9564af163353c2877c500dda41aa23c48c2",
+        "path": "app/src/main/assets/guest/plugin-process.cjs"
+      },
+      {
+        "sha256": "5275138ba0b05965f56e199477a32a014408d53a06f5461cef5f2947d6705724",
+        "path": "app/src/main/assets/guest/plugin-watch-transport.cjs"
+      },
+      {
+        "sha256": "6fced90c1300f46f2550acfaa4dd67ae364d1b7fc41f4839ee37fbcb30fb8bf1",
+        "path": "app/src/main/assets/guest/plugin-watch-worker.cjs"
+      },
+      {
+        "sha256": "0eeb8b740a91a455b5566df22a11e3d7bd56c2903b1b82621bebeadf39493e32",
+        "path": "app/src/main/assets/guest/plugin-watch.cjs"
+      },
+      {
+        "sha256": "23d6b2e361404535e9b13657eeb855bf80708258d131e5f95843069c6d851df3",
+        "path": "app/src/main/assets/guest/plugin-worker-bootstrap.cjs"
+      },
+      {
+        "sha256": "17969aa93f63bac4e9a5ed9094f53301ccad7d7f6aa1ce688792f3099ad09b6b",
+        "path": "app/src/main/assets/guest/plugin-worker-channel.cjs"
+      },
+      {
+        "sha256": "a63910961504b6bb14a55d8c41e8b881ddb0ac30f88b73b6ee93a16fbc94b5f7",
+        "path": "app/src/main/assets/guest/plugin-worker.cjs"
+      },
+      {
+        "sha256": "0c81fa0418ee194e6edb66b96fcecf2d13a011e0ceb3a0dcee696cb35d4fa98d",
+        "path": "app/src/main/assets/guest/project-process-worker.cjs"
+      },
+      {
+        "sha256": "cc48e243bd1ca944d9f6e635e2a21782f8edc462c09b6a5c18b16907c1f9fd21",
+        "path": "app/src/main/assets/guest/project-worker.cjs"
+      }
+    ],
+    "sha256": "0a65664d453690c4f509686a9b2d078c601f4f8b89e13c8cdd69bf6675f05a19"
+  },
+  "diagnostic": {
+    "android": "15",
+    "deviceModel": "PKR110",
+    "fixtureApkSha256": "cf2673e775b43a5e4b2f99c9d7f55546d7a633357029487fb776badc16ac41f9",
+    "finalCompatibility": {
+      "log": "v4/device-final-2.txt",
+      "logSha256": "4642aec49ccfe253b7d807900bcb354d660811e0b6cbf216d9e3a57ec979e14a",
+      "metadata": {
+        "active_before_fixture": "2",
+        "application_uid": "10427",
+        "backend_entry": "foreground-service-without-webview",
+        "elapsed_ms": "38758",
+        "failed": "0",
+        "fixture_execution": "exec_391046e2f91fd47781f45417ca8d0649",
+        "fixture_exit_code": "0",
+        "fixture_last_progress": "owned-cleanup",
+        "fixture_progress_count": "13",
+        "fixture_scope_mode": "project",
+        "fixture_state": "exited",
+        "fixture_stderr_chars": "0",
+        "fixture_stdout_chars": "10350",
+        "last_phase": "validating-guest-and-cleanup",
+        "passed": "1",
+        "resident_survived": "true",
+        "workspace_registry_unchanged": "true"
+      },
+      "receipt": {
+        "schema": 1,
+        "revision": 4,
+        "kind": "sugar-market-process-acceptance",
+        "checks": 12,
+        "ok": true,
+        "rows": [
+          {
+            "name": "unsupported-native-ipc-is-explicit",
+            "ok": true,
+            "capability": false,
+            "guardBeforeCarrier": true
+          },
+          {
+            "name": "native-extra-fd3",
+            "ok": true,
+            "duplex": true
+          },
+          {
+            "name": "production-extra-pipe",
+            "ok": true,
+            "pinnedRunner": true,
+            "duplex": true
+          },
+          {
+            "name": "check-plugin-workers.cjs",
+            "ok": true,
+            "code": 0,
+            "signal": null,
+            "stdout": "Plugin Workers passed: native transfer/SAB, private workerData, eval/ESM, scoped sync/async files, live read-only, nested Worker, termination cleanup, no global workspace.\n",
+            "stderr": ""
+          },
+          {
+            "name": "check-plugin-routing.cjs",
+            "ok": true,
+            "code": 0,
+            "signal": null,
+            "stdout": "Plugin routing passed: real ESM/CJS imports, direct/nested data modules and data Worker, raw PNG, sync/async/stream/handles, concurrent workspaces, background identity, no workspace, read-only, Host fs unchanged; shared file/data cache rejected in both directions without logging source, private/fresh helpers and SDK allowed.\n",
+            "stderr": ""
+          },
+          {
+            "name": "check-plugin-files-worker.cjs",
+            "ok": true,
+            "code": 0,
+            "signal": null,
+            "stdout": "PASS plugin file worker: 15 checks\n  default handles have no idle expiry or background sweep\n  scalar vectors preserve short I/O, positions, cursor, zero buffers and partial errors without native vector calls\n  one owned result encoding per HTTP response\n  encoded request/result boundaries, including request re-serialization\n  new handle cleanup preserves encoding errors and existing handles\n  asynchronous response completion, cancellation and idempotent cleanup\n  binary image and separate workspaces\n  Stats, Dirent and virtual path results\n  FileHandle byte I/O, vectors, metadata and explicit close\n  read-only, traversal and managed-root protection\n  symlink targets and recursive-copy containment\n  file descriptor cap and idle cleanup\n  bounded request and file-result size\n  passive snapshot route cannot execute a mutation\n  v8 HTTP transport and canceled-open cleanup\n",
+            "stderr": ""
+          },
+          {
+            "name": "check-plugin-files.cjs",
+            "ok": true,
+            "code": 0,
+            "signal": null,
+            "stdout": "plugin fs: callbacks/promises/sync, images, streams, handles, concurrent workspaces, no-context denial and cross-copy passed\nplugin fs: integrated project worker passed binary images, bigint stats, streams, FileHandle lifecycle, copy exclusivity, mutations and read-only policy\n",
+            "stderr": ""
+          },
+          {
+            "name": "check-plugin-file-io.cjs",
+            "ok": true,
+            "code": 0,
+            "signal": null,
+            "stdout": "PASS small read/write/append each use exactly one RPC and retain no handle\nPASS empty and exact 1 MiB reads stay single-RPC; the next byte continues the original descriptor\nPASS read/write/append beyond 32 MiB use bounded requests\nPASS pre-abort has no side effects; mid-I/O abort stops chunks and closes owned handles\nPASS iterable input and cancellation while waiting for its next chunk\nPASS FileHandle offset, context policy and explicit view disposal\nPASS real HTTP sync and async whole-file transfer beyond 32 MiB\nPASS disposing a view reclaims open and first-read results that arrive after disposal starts\nPASS cancellation during first-read delivery receives ownership and closes without continuing\nPASS in-flight HTTP cancellation preserves AbortError, closes handles and never retries a write\n",
+            "stderr": ""
+          },
+          {
+            "name": "check-plugin-copy.cjs",
+            "ok": true,
+            "code": 0,
+            "signal": null,
+            "stdout": "PASS Promise/callback/sync recursive copies across the workspace boundary and local filters\nPASS scalar same-workspace copy stays one RPC, supports sync/async, same inode no-op and exclusive/clone errors\nPASS overwrite, timestamps, permission-only modes and recursive/error semantics\nPASS existing-directory errorOnExist matches Node async rejection and sync merge without overwriting existing files\nPASS read-only policy, filter rejection and real EXDEV for rename/hard links\nPASS symlink containment and destination-alias cycle rejection before mutation\nPASS symbolic-link target hierarchy matches native errors without removing the destination\nPASS short-write copying closes both descriptors on errors and removes only a newly created destination\n",
+            "stderr": ""
+          },
+          {
+            "name": "check-plugin-directories.cjs",
+            "ok": true,
+            "code": 0,
+            "signal": null,
+            "stdout": "PASS plugin directories: callback/Promise/sync/iterators, native streaming, recursive traversal, contexts, root filtering, symlinks, read-only, lifecycle/caps/idle/cancellation\n",
+            "stderr": ""
+          },
+          {
+            "name": "check-plugin-glob.cjs",
+            "ok": true,
+            "code": 0,
+            "signal": null,
+            "stdout": "Plugin glob passed:\n- 26 native-glob differential cases across sync/callback/async iterator\n- native argument-error timing for sync, callback and async iterator APIs\n- concurrent workspaces, read-only reads, absent context and iterator identity including cache\n- absolute Host patterns and string/URL cwd without a workspace\n- Host aliases cannot reveal the coordinator workspace\n- explicit symlinks, globstar defaults and followSymlinks cycle handling\n- RPC errors from lstat/readdir/stat/realpath propagate instead of becoming empty matches\n- escaping workspace symlinks fail explicitly\n",
+            "stderr": ""
+          },
+          {
+            "name": "check-plugin-watch.cjs",
+            "ok": true,
+            "code": 0,
+            "signal": null,
+            "stdout": "PASS plugin watches: passive snapshots, recursive changes, context/read-only binding, stat/bigint/missing, close/abort/iterator return, overflow/errors, symlink isolation, limits, unref and disposal\n",
+            "stderr": ""
+          }
+        ],
+        "fixtureRemoved": true,
+        "recoveredFixtures": 0,
+        "uid": 99206,
+        "pid": 32448,
+        "elapsedMs": 30049,
+        "sourceHashes": {
+          "assets/plugin-child.cjs": "ae09f2fb3a20d7f7474063fbe44e55f37a9b97831ecda25c7c203ca1895d5466",
+          "assets/plugin-copy.cjs": "a4f5e6c63807145ca340c235aedee0119dd3d520d414e97207c8aa6d528ecf24",
+          "assets/plugin-directories.cjs": "603cf323266b12d3fcc9a3b02e6f4cd31604e0e0f87b7d4e20748806f1fa2850",
+          "assets/plugin-file-io.cjs": "a0bc2a06fc59e66a172a8a4cb7f5de567c23160b55ba3f9143698ce4c3b7d087",
+          "assets/plugin-file-transport.cjs": "f40b712193fbca086731d1bf83d4b2163c6905b3467effac8cca4fd42fd5bb60",
+          "assets/plugin-files-worker.cjs": "d345dd12cbdd9718acb7a6d06dc60c2ab77dd3f5aa6c6d712d6615070d71d30b",
+          "assets/plugin-files.cjs": "e3b4a9ef8b1cb4453a9635202b5fcdd31caecb7daae918bcc8dc3a2077efcaec",
+          "assets/plugin-glob-engine.cjs": "827ba5d5b722dde3605cba72b7fd69434733914312196e0a33c5a9be2afc5d73",
+          "assets/plugin-glob.cjs": "4310bf1531361d62be43d32bd2073a0a7606d8e004d424e60e9197b7708eb235",
+          "assets/plugin-global-worker.cjs": "e512e63a08fe1f9a0c6b90b55d32d53c071745ae3d1ad9e9f78968e7dd45a9d4",
+          "assets/plugin-ipc-probe.cjs": "47aaa63e2b8cdfaaae356b8522d1b861e7d150ecc06e54a16add9536039e3ef0",
+          "assets/plugin-minimatch.cjs": "cc81999df1c14592cf6e319a6bc780f7e2e86fb86ded0fe9298bd990e2ee48e2",
+          "assets/plugin-module-view.cjs": "311be0ddb4462eb6c9437b2cf0bdb0fc65f57cc6e03a03abd9485fd61ccabab7",
+          "assets/plugin-process-wire.cjs": "2851964b26426039e984d95e315159955292524b03c98d355d69c58f5ae2d628",
+          "assets/plugin-process.cjs": "9d55ebee587853fe021c8f4117cba9564af163353c2877c500dda41aa23c48c2",
+          "assets/plugin-watch-transport.cjs": "5275138ba0b05965f56e199477a32a014408d53a06f5461cef5f2947d6705724",
+          "assets/plugin-watch-worker.cjs": "6fced90c1300f46f2550acfaa4dd67ae364d1b7fc41f4839ee37fbcb30fb8bf1",
+          "assets/plugin-watch.cjs": "0eeb8b740a91a455b5566df22a11e3d7bd56c2903b1b82621bebeadf39493e32",
+          "assets/plugin-worker-bootstrap.cjs": "23d6b2e361404535e9b13657eeb855bf80708258d131e5f95843069c6d851df3",
+          "assets/plugin-worker-channel.cjs": "17969aa93f63bac4e9a5ed9094f53301ccad7d7f6aa1ce688792f3099ad09b6b",
+          "assets/plugin-worker.cjs": "a63910961504b6bb14a55d8c41e8b881ddb0ac30f88b73b6ee93a16fbc94b5f7",
+          "assets/project-process-worker.cjs": "0c81fa0418ee194e6edb66b96fcecf2d13a011e0ceb3a0dcee696cb35d4fa98d",
+          "scripts/check-plugin-copy.cjs": "667fd176dac6e5015787416bd95a354d418d02d351ef627441fcceab52277ec0",
+          "scripts/check-plugin-directories.cjs": "e9b8a6b22183fdd7b5f5689ec6ad087d23ebe65675215471d057fa22a4b7f1bf",
+          "scripts/check-plugin-file-io.cjs": "86645863462938c6bb1694cb6073c3e1451aaebda2893ca13bc0c5711fd4a891",
+          "scripts/check-plugin-file-transport.cjs": "83400ddf8276194958f601ed27e1fd3a0519c2ec3cb6b5959a5bbb8f9271a0ce",
+          "scripts/check-plugin-files-worker.cjs": "70cfb2f448fb6064021fcd8bcd4ada96b326e79984b766ec8ba2c53190b5a748",
+          "scripts/check-plugin-files.cjs": "3ee3121bcdc68c5863a8ef884242d7eda7b01039f9d8015189c0d6695607431a",
+          "scripts/check-plugin-glob.cjs": "ba035d5c30be3d48f33f05c31c968046413801f34a1c2b744a45d14343cc6d02",
+          "scripts/check-plugin-process-ipc.cjs": "bdae5baf63da14ae6dc56e865a5af3f8d1b528361cf52939296c3b5671075c55",
+          "scripts/check-plugin-process.cjs": "e9df13cdb10225a9a730aa0f69c7125ba8d8810b97bf76cdd5773e6417c98e36",
+          "scripts/check-plugin-routing.cjs": "22d825c02862935bce6d27be75f71989d60e3f0eef5359880e38e7e1afdbfcbf",
+          "scripts/check-plugin-watch.cjs": "dfc25f8a8b9c8ba813346d7e9c4a6bfd8d7f3a0e2ca33b64e22d0d867df759fa",
+          "scripts/check-plugin-workers.cjs": "75abc5d58a7023f2b6b5c18c1fbe33e55de13e730972ec55d2a3554de7060b28",
+          "scripts/plugin-file-server-fixture.cjs": "cb59f973f17b81a4f81a9a95d092f214a599a024071cb062dc77a614fc058422",
+          "scripts/plugin-files-response-fixture.cjs": "6217b94e7546a63a6a76b9dfcbe37dd4e8bf04f60f5097cdc0b506710e831fbb",
+          "scripts/plugin-process-fixture.cjs": "0ab81c3d17096c16d7d2031cab197ec81e47894c501c5277293c86e4953a72d7"
+        }
+      }
+    },
+    "finalMarketplace": {
+      "log": "v5/device-market-2.txt",
+      "logSha256": "cb753b4159ae10fa6b81910622f303c5d2ab68d6d690c0918d95172b2af86c17",
+      "metadata": {
+        "active_before_fixture": "2",
+        "application_uid": "10427",
+        "backend_entry": "foreground-service-without-webview",
+        "elapsed_ms": "84448",
+        "failed": "0",
+        "fixture_execution": "exec_5ae716f69319fe370e40332302862afc",
+        "fixture_exit_code": "0",
+        "fixture_last_progress": "owned-cleanup",
+        "fixture_progress_count": "19",
+        "fixture_scope_mode": "project",
+        "fixture_state": "exited",
+        "fixture_stderr_chars": "0",
+        "fixture_stdout_chars": "5916",
+        "last_phase": "validating-guest-and-cleanup",
+        "passed": "1",
+        "resident_survived": "true",
+        "workspace_registry_unchanged": "true"
+      },
+      "receipt": {
+        "schema": 1,
+        "revision": 3,
+        "kind": "sugar-market-process-acceptance",
+        "ok": true,
+        "allChecksOk": true,
+        "marketAcceptanceOk": true,
+        "capabilityProbesOk": true,
+        "checks": 17,
+        "rows": [
+          {
+            "name": "baseline-market-rejection",
+            "category": "acceptance",
+            "ok": true
+          },
+          {
+            "name": "market-detached-install-options",
+            "category": "acceptance",
+            "ok": true
+          },
+          {
+            "name": "offline-pnpm-local-install",
+            "category": "acceptance",
+            "ok": true,
+            "installedLocalPackage": true,
+            "networkRequired": false
+          },
+          {
+            "name": "global-child-and-grandchild-isolation",
+            "category": "acceptance",
+            "ok": true,
+            "exitCode": 0,
+            "stdoutBytes": 130,
+            "stderrBytes": 0,
+            "probes": {
+              "direct": {
+                "read": "ENOENT",
+                "write": "ENOENT",
+                "readAfter": "ENOENT"
+              },
+              "child": {
+                "read": "ENOENT",
+                "write": "ENOENT",
+                "readAfter": "ENOENT"
+              }
+            }
+          },
+          {
+            "name": "global-workspace-cwd-denied",
+            "category": "acceptance",
+            "ok": true
+          },
+          {
+            "name": "readonly-endpoint-never-falls-back",
+            "category": "acceptance",
+            "ok": true
+          },
+          {
+            "name": "detached-sync-result",
+            "category": "acceptance",
+            "ok": true
+          },
+          {
+            "name": "nonzero-exit-and-channel-reuse",
+            "category": "acceptance",
+            "ok": true
+          },
+          {
+            "name": "group-soft-cancel",
+            "category": "capability",
+            "ok": true,
+            "childErrors": [],
+            "closeElapsedMs": 4734,
+            "stopObservedMs": 7038,
+            "signal": null,
+            "exitCode": 1,
+            "heartbeatStopped": true,
+            "reused": true
+          },
+          {
+            "name": "group-hard-cancel",
+            "category": "capability",
+            "ok": true,
+            "childErrors": [],
+            "closeElapsedMs": 33,
+            "stopObservedMs": 2337,
+            "signal": "SIGKILL",
+            "exitCode": null,
+            "heartbeatStopped": true,
+            "reused": true
+          },
+          {
+            "name": "timeout-cancel-and-reuse",
+            "category": "acceptance",
+            "ok": true,
+            "childErrors": [],
+            "closeElapsedMs": 5535,
+            "stopObservedMs": 7840,
+            "signal": "SIGKILL",
+            "exitCode": null,
+            "heartbeatStopped": true,
+            "reused": true
+          },
+          {
+            "name": "market-signal-tree-cancel",
+            "category": "acceptance",
+            "ok": true,
+            "signalAttempts": [
+              {
+                "signal": "SIGTERM",
+                "route": "group",
+                "ok": true,
+                "elapsedMs": 1
+              }
+            ],
+            "cancelRequested": true,
+            "closeElapsedMs": 4720,
+            "closeSignal": null,
+            "closeCode": 1,
+            "childErrors": [],
+            "marketErrorHandlerTriggered": false,
+            "marketCloseResult": {
+              "exitCode": 1,
+              "cancelled": true,
+              "timedOut": false
+            },
+            "heartbeatStopped": true,
+            "stopObservedMs": 7026,
+            "reused": true
+          },
+          {
+            "name": "dsh-lock-live-owner-and-stale-recovery",
+            "category": "acceptance",
+            "ok": true,
+            "livingHolderProtected": true,
+            "holderPidDiffersFromCarrier": true,
+            "signalAttempts": [
+              {
+                "signal": "SIGTERM",
+                "route": "group",
+                "ok": true,
+                "elapsedMs": 0
+              }
+            ],
+            "cancelRequested": true,
+            "closeElapsedMs": 3540,
+            "closeSignal": null,
+            "closeCode": 1,
+            "childErrors": [],
+            "marketErrorHandlerTriggered": false,
+            "marketCloseResult": {
+              "exitCode": 1,
+              "cancelled": true,
+              "timedOut": false
+            },
+            "heartbeatStopped": true,
+            "stopObservedMs": 5842,
+            "staleLockReacquired": true
+          },
+          {
+            "name": "default-sigterm-async-timeout",
+            "category": "acceptance",
+            "ok": true,
+            "timeoutMs": 4000,
+            "closeElapsedMs": 5369,
+            "closeSignal": null,
+            "closeCode": 1,
+            "childErrors": [],
+            "stopObservedMs": 7673,
+            "heartbeatStopped": true,
+            "reused": true
+          },
+          {
+            "name": "default-sigterm-sync-timeout",
+            "category": "acceptance",
+            "ok": true,
+            "timeoutMs": 4000,
+            "closeElapsedMs": 5357,
+            "closeSignal": null,
+            "closeCode": 1,
+            "syncError": {
+              "errorType": "Error",
+              "errorCode": "ETIMEDOUT"
+            },
+            "stopObservedMs": 7661,
+            "heartbeatStopped": true,
+            "reused": true
+          },
+          {
+            "name": "default-sigterm-abort-signal",
+            "category": "acceptance",
+            "ok": true,
+            "closeElapsedMs": 5394,
+            "closeSignal": null,
+            "closeCode": 1,
+            "childErrors": [
+              {
+                "errorType": "AbortError",
+                "errorCode": "ABORT_ERR",
+                "requestedSignal": "SIGTERM",
+                "elapsedMs": 555
+              }
+            ],
+            "stopObservedMs": 7697,
+            "heartbeatStopped": true,
+            "reused": true
+          },
+          {
+            "name": "concurrent-cancel-keeps-other-carrier-and-worker",
+            "category": "acceptance",
+            "ok": true,
+            "aCloseSignal": null,
+            "aCloseCode": 1,
+            "aCloseElapsedMs": 4149,
+            "aErrors": [],
+            "stopObservedMs": 6453,
+            "heartbeatStopped": true,
+            "bSurvived": true,
+            "workerReusedWithBAlive": true,
+            "bCleanup": {
+              "stopObservedMs": 2327,
+              "heartbeatStopped": true
+            },
+            "bErrors": []
+          }
+        ],
+        "fixtureRemoved": true,
+        "uid": 99198,
+        "pid": 26232,
+        "elapsedMs": 75988,
+        "sourceHashes": {
+          "baseline-plugin-process.cjs": "2c23604cdda595965dc8bed877ec0f7f6923b0a9800a167da96d96cc441c56bf",
+          "candidate-plugin-process.cjs": "9d55ebee587853fe021c8f4117cba9564af163353c2877c500dda41aa23c48c2",
+          "plugin-child.cjs": "ae09f2fb3a20d7f7474063fbe44e55f37a9b97831ecda25c7c203ca1895d5466",
+          "plugin-process-wire.cjs": "2851964b26426039e984d95e315159955292524b03c98d355d69c58f5ae2d628",
+          "plugin-ipc-probe.cjs": "47aaa63e2b8cdfaaae356b8522d1b861e7d150ecc06e54a16add9536039e3ef0"
+        }
+      }
+    },
+    "earlierAttempts": [
+      {
+        "log": "v4/device-native.txt",
+        "logSha256": "2886d745c941204d72bf688b46a41874586361f13f3cc37cc345bd2ccb527697",
+        "explanation": "Early diagnostic exited before a receipt; bounded IPC probe and diagnostic lifetime were corrected.",
+        "passed": false,
+        "checks": null,
+        "failures": [],
+        "fixtureRemoved": null,
+        "recoveredFixtures": 0
+      },
+      {
+        "log": "v4/device-native-2.txt",
+        "logSha256": "00795601d636218d5ab8e89c9ce9a25c88d10f97ea2eb22a3f4ab794850fa203",
+        "explanation": "Progress label rejected fd3 digits; diagnostic label validation corrected.",
+        "passed": false,
+        "checks": null,
+        "failures": [],
+        "fixtureRemoved": null,
+        "recoveredFixtures": 0
+      },
+      {
+        "log": "v4/device-native-3.txt",
+        "logSha256": "d335aca9f29c33356e448b382d9182c280c4839dff3e9ce59360959f54cfb899",
+        "explanation": "Native IPC capability failed; native extra pipe and Worker passed. Diagnostic routing path needed the private .dsh home.",
+        "passed": false,
+        "checks": 5,
+        "failures": [
+          {
+            "name": "native-json-fork",
+            "code": "ERR_ASSERTION",
+            "message": "{\"code\":0,\"signal\":null,\"stdout\":\"{\\\"send\\\":\\\"function\\\",\\\"connected\\\":true}\\n\",\"stderr\":\"\"}\n+ actual - expected\n\n+ undefined\n- {\n-   text: 'ipc'\n- }\n"
+          },
+          {
+            "name": "native-advanced-fork",
+            "code": "ERR_ASSERTION",
+            "message": "{\"code\":0,\"signal\":null,\"stdout\":\"{\\\"send\\\":\\\"function\\\",\\\"connected\\\":true}\\n\",\"stderr\":\"\"}\n+ actual - expected\n\n+ undefined\n- {\n-   map: Map(1) {\n-     'a' => Buffer(3) [Uint8Array] [\n-       1,\n-       2,\n-       3\n-     ]\n-   },\n-   num: 123n\n- }\n"
+          },
+          {
+            "name": "check-plugin-routing.cjs",
+            "code": "ERR_ASSERTION",
+            "message": "{\"code\":1,\"signal\":null,\"stdout\":\"\",\"stderr\":\"isposable: [AsyncFunction: mkdtempDisposable],\\n-     open: [AsyncFunction: open],\\n-     opendir: [Function: opendir],\\n-     readFile: [AsyncFunction: readFile],\\n-     readdir: [AsyncFunction: readdir],\\n-     readlink: [AsyncFunction: readlink],\\n-     realpath: [AsyncFunction: realpath],\\n-     rename: [AsyncFunction: rename],\\n-     rm: [AsyncFunction: rm],\\n-     rmdir: [AsyncFunction: rmdir],\\n-     stat: [AsyncFunction: stat],\\n-     statfs: [AsyncFunction: statfs],\\n-     symlink: [AsyncFunction: symlink],\\n-     truncate: [AsyncFunction: truncate],\\n-     unlink: [AsyncFunction: unlink],\\n-     utimes: [AsyncFunction: utimes],\\n-     watch: [AsyncGeneratorFunction: _watch],\\n-     writeFile: [AsyncFunction: writeFile]\\n    },\\n+   read: [Function (anonymous)],\\n+   readFile: [Function (anonymous)],\\n+   readFileSync: [Function (anonymous)],\\n-   read: [Function: read],\\n-   readFile: [Function: readFile],\\n-   readFileSync: [Function: readFileSync],\\n    readSync: [Function: readSync],\\n+   readdir: [Function (anonymous)],\\n+   readdirSync: [Function (anonymous)],\\n+   readlink: [Function (anonymous)],\\n+   readlinkSync: [Function (anonymous)],\\n+   readv: [Function (anonymous)],\\n+   readvSync: [Function (anonymous)],\\n+   realpath: <ref *1> [Function (anonymous)] {\\n+     native: [Circular *1]\\n-   readdir: [Function: readdir],\\n-   readdirSync: [Function: readdirSync],\\n-   readlink: [Function: readlink],\\n-   readlinkSync: [Function: readlinkSync],\\n-   readv: [Function: readv],\\n-   readvSync: [Function: readvSync],\\n-   realpath: [Function: realpath] {\\n-     native: [Function (anonymous)]\\n    },\\n+   realpathSync: <ref *2> [Function (anonymous)] {\\n+     native: [Circular *2]\\n-   realpathSync: [Function: realpathSync] {\\n-     native: [Function (anonymous)]\\n    },\\n+   rename: [Function (anonymous)],\\n+   renameSync: [Function (anonymous)],\\n+   rm: [Function (anonymous)],\\n+   rmSync: [Function (ano"
+          }
+        ],
+        "fixtureRemoved": true,
+        "recoveredFixtures": 0
+      },
+      {
+        "log": "v4/device-native-4.txt",
+        "logSha256": "b37c2f4b8210428a55acd4f8a8a3077f9f95b58befef034659bd916fb5a2209c",
+        "explanation": "Native JSON/advanced IPC failed again; extra pipe, Worker and routing passed. Runtime recvmsg limitation confirmed; added fail-closed lazy capability guard.",
+        "passed": false,
+        "checks": 5,
+        "failures": [
+          {
+            "name": "native-json-fork",
+            "code": "ERR_ASSERTION",
+            "message": "{\"code\":0,\"signal\":null,\"stdout\":\"{\\\"send\\\":\\\"function\\\",\\\"connected\\\":true}\\n\",\"stderr\":\"\"}\n+ actual - expected\n\n+ undefined\n- {\n-   text: 'ipc'\n- }\n"
+          },
+          {
+            "name": "native-advanced-fork",
+            "code": "ERR_ASSERTION",
+            "message": "{\"code\":0,\"signal\":null,\"stdout\":\"{\\\"send\\\":\\\"function\\\",\\\"connected\\\":true}\\n\",\"stderr\":\"\"}\n+ actual - expected\n\n+ undefined\n- {\n-   map: Map(1) {\n-     'a' => Buffer(3) [Uint8Array] [\n-       1,\n-       2,\n-       3\n-     ]\n-   },\n-   num: 123n\n- }\n"
+          }
+        ],
+        "fixtureRemoved": true,
+        "recoveredFixtures": 0
+      },
+      {
+        "log": "v4/device-integrated.txt",
+        "logSha256": "3c8f1f299ee9bf11f3bfa5b359c0157d96a58c2292332866542b06944adedfe4",
+        "explanation": "Real Android exposed unavailable native vector I/O/watch and copy permission modes. Replaced vector calls with scalar handle operations, used the shared watcher snapshot fallback, masked permission modes. PC launcher timeout timing assertions were not treated as Android production results; v5 validates real process cleanup.",
+        "passed": false,
+        "checks": 13,
+        "failures": [
+          {
+            "name": "check-plugin-files-worker.cjs",
+            "code": "ERR_ASSERTION",
+            "message": "{\"code\":1,\"signal\":null,\"stdout\":\"\",\"stderr\":\"Error: ENOSYS: function not implemented, read\\n    at async readv (node:internal/fs/promises:1418:22)\\n    at async fsCall (node:internal/fs/promises:1118:12)\\n    at async /home/sugar/.dsh/market-process-qa-5a11e5c38462494dbfacb3c06f686342/assets/plugin-files-worker.cjs:241:33 {\\n  errno: -38,\\n  code: 'ENOSYS',\\n  syscall: 'read'\\n}\\n\"}\n\n1 !== 0\n"
+          },
+          {
+            "name": "check-plugin-files.cjs",
+            "code": "ERR_ASSERTION",
+            "message": "{\"code\":1,\"signal\":null,\"stdout\":\"\",\"stderr\":\"Error: ENOSYS: function not implemented, write\\n    at Object.writevSync (node:fs:1042:18)\\n    at requestSync (/home/sugar/.dsh/market-process-qa-5a11e5c38462494dbfacb3c06f686342/scripts/check-plugin-files.cjs:33:49)\\n    at remoteSync (/home/sugar/.dsh/market-process-qa-5a11e5c38462494dbfacb3c06f686342/assets/plugin-files.cjs:128:20)\\n    at vectorSync (/home/sugar/.dsh/market-process-qa-5a11e5c38462494dbfacb3c06f686342/assets/plugin-files.cjs:332:18)\\n    at Object.writevSync (/home/sugar/.dsh/market-process-qa-5a11e5c38462494dbfacb3c06f686342/assets/plugin-files.cjs:347:41)\\n    at /home/sugar/.dsh/market-process-qa-5a11e5c38462494dbfacb3c06f686342/scripts/check-plugin-files.cjs:72:25\\n    at runNextTicks (node:internal/process/task_queues:65:5)\\n    at listOnTimeout (node:internal/timers:644:9)\\n    at process.processTimers (node:internal/timers:618:7)\\n    at async Promise.all (index 0) {\\n  errno: -38,\\n  code: 'ENOSYS',\\n  syscall: 'write'\\n}\\n\"}\n\n1 !== 0\n"
+          },
+          {
+            "name": "check-plugin-copy.cjs",
+            "code": "ERR_ASSERTION",
+            "message": "{\"code\":1,\"signal\":null,\"stdout\":\"\",\"stderr\":\"Error: EINVAL: invalid argument, chmod '/workspace/copied/a.txt'\\n    at raise (/home/sugar/.dsh/market-process-qa-5a11e5c38462494dbfacb3c06f686342/assets/plugin-file-transport.cjs:14:47)\\n    at request (/home/sugar/.dsh/market-process-qa-5a11e5c38462494dbfacb3c06f686342/assets/plugin-file-transport.cjs:40:27)\\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\\n    at async remote (/home/sugar/.dsh/market-process-qa-5a11e5c38462494dbfacb3c06f686342/assets/plugin-files.cjs:125:20)\\n    at async call (/home/sugar/.dsh/market-process-qa-5a11e5c38462494dbfacb3c06f686342/assets/plugin-files.cjs:197:27)\\n    at async Object.cp (/home/sugar/.dsh/market-process-qa-5a11e5c38462494dbfacb3c06f686342/assets/plugin-copy.cjs:101:84)\\n    at async /home/sugar/.dsh/market-process-qa-5a11e5c38462494dbfacb3c06f686342/scripts/check-plugin-copy.cjs:21:7\\n    at async /home/sugar/.dsh/market-process-qa-5a11e5c38462494dbfacb3c06f686342/scripts/check-plugin-copy.cjs:19:5 {\\n  code: 'EINVAL',\\n  syscall: 'chmod',\\n  path: '/workspace/copied/a.txt'\\n}\\n\"}\n\n1 !== 0\n"
+          },
+          {
+            "name": "check-plugin-watch.cjs",
+            "code": "ERR_ASSERTION",
+            "message": "{\"code\":1,\"signal\":null,\"stdout\":\"\",\"stderr\":\"Error: ENOSYS: function not implemented, watch '/home/sugar/.dsh/market-process-qa-5a11e5c38462494dbfacb3c06f686342/sugar-plugin-watch-QqqK6X/outside'\\n    at FSWatcher.<computed> (node:internal/fs/watchers:323:19)\\n    at Object.watch (node:fs:2608:36)\\n    at Object.watch (/home/sugar/.dsh/market-process-qa-5a11e5c38462494dbfacb3c06f686342/assets/plugin-watch.cjs:122:28)\\n    at Object.watch (/home/sugar/.dsh/market-process-qa-5a11e5c38462494dbfacb3c06f686342/assets/plugin-files.cjs:463:107)\\n    at main (/home/sugar/.dsh/market-process-qa-5a11e5c38462494dbfacb3c06f686342/scripts/check-plugin-watch.cjs:130:21)\\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {\\n  errno: -38,\\n  syscall: 'watch',\\n  code: 'ENOSYS',\\n  path: '/home/sugar/.dsh/market-process-qa-5a11e5c38462494dbfacb3c06f686342/sugar-plugin-watch-QqqK6X/outside',\\n  filename: '/home/sugar/.dsh/market-process-qa-5a11e5c38462494dbfacb3c06f686342/sugar-plugin-watch-QqqK6X/outside'\\n}\\n\"}\n\n1 !== 0\n"
+          },
+          {
+            "name": "check-plugin-process.cjs",
+            "code": "ERR_ASSERTION",
+            "message": "{\"code\":1,\"signal\":null,\"stdout\":\"PASS sync transport consumes an already queued packet without waiting\\nPASS sync transport consumes a notified packet without the 1 ms backoff\\nPASS sync transport retains backoff when notification precedes the packet\\nPASS sync transport preserves remote errors and reuses its worker after failure\\nPASS sync transport keeps its 35 s deadline and never retries an ambiguous write\\nplugin file transport: 5 deterministic publication, error and deadline checks passed\\nPASS transport async raw image bytes\\nPASS transport sync Worker returns bytes and errors\\nPASS spawn bootstrap and stdin separation\\nPASS execFile promisify preserves stdout stderr\\nPASS execFileSync output and exit status\\nPASS exec and execSync shell mode\\nPASS spawnSync combines input after bootstrap\\nFAIL async timeout terminates shim AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\\n\\n  assert(Date.now()-t<3500)\\n\\n    at /home/sugar/.dsh/market-process-qa-5a11e5c38462494dbfacb3c06f686342/scripts/check-plugin-process.cjs:34:197\\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\\n    at async check (/home/sugar/.dsh/market-process-qa-5a11e5c38462494dbfacb3c06f686342/scripts/check-plugin-process.cjs:12:36)\\n    at async main (/home/sugar/.dsh/market-process-qa-5a11e5c38462494dbfacb3c06f686342/scripts/check-plugin-process.cjs:34:3)\\nFAIL spawnSync timeout returns AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\\n\\n  assert(Date.now()-t<3500)\\n\\n    at /home/sugar/.dsh/market-process-qa-5a11e5c38462494dbfacb3c06f686342/scripts/check-plugin-process.cjs:35:206\\n    at check (/home/sugar/.dsh/market-process-qa-5a11e5c38462494dbfacb3c06f686342/scripts/check-plugin-process.cjs:12:42)\\n    at main (/home/sugar/.dsh/market-process-qa-5a11e5c38462494dbfacb3c06f686342/scripts/check-plugin-process.cjs:35:9)\\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\\nPASS Ab"
+          }
+        ],
+        "fixtureRemoved": true,
+        "recoveredFixtures": 0
+      },
+      {
+        "log": "v4/device-final.txt",
+        "logSha256": "d7545703cf83ddeb945861c4ad73cdf9ebb0940744603fe646ffed1b228b405e",
+        "explanation": "11/12 passed. Native same-workspace copyFile returned EINVAL; use shared checked scalar copying without retrying failed native copies. Two abandoned diagnostic-only directories were identified by exact markers and removed.",
+        "passed": false,
+        "checks": 12,
+        "failures": [
+          {
+            "name": "check-plugin-copy.cjs",
+            "code": "ERR_ASSERTION",
+            "message": "{\"code\":1,\"signal\":null,\"stdout\":\"\",\"stderr\":\"Error: EINVAL: invalid argument, copyfile '/workspace/copied/nested/b.txt' -> '/workspace/again/nested/b.txt'\\n    at raise (/home/sugar/.dsh/market-process-qa-705dc83959e44f1bb8714f364bb4d36d/assets/plugin-file-transport.cjs:14:47)\\n    at request (/home/sugar/.dsh/market-process-qa-705dc83959e44f1bb8714f364bb4d36d/assets/plugin-file-transport.cjs:40:27)\\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\\n    at async remote (/home/sugar/.dsh/market-process-qa-705dc83959e44f1bb8714f364bb4d36d/assets/plugin-files.cjs:125:20)\\n    at async call (/home/sugar/.dsh/market-process-qa-705dc83959e44f1bb8714f364bb4d36d/assets/plugin-files.cjs:199:27)\\n    at async Object.cp (/home/sugar/.dsh/market-process-qa-705dc83959e44f1bb8714f364bb4d36d/assets/plugin-copy.cjs:102:84) {\\n  code: 'EINVAL',\\n  syscall: 'copyfile',\\n  path: '/workspace/copied/nested/b.txt',\\n  dest: '/workspace/again/nested/b.txt'\\n}\\n\"}\n\n1 !== 0\n"
+          }
+        ],
+        "fixtureRemoved": true,
+        "recoveredFixtures": 2
+      },
+      {
+        "log": "v5/device-market.txt",
+        "logSha256": "c73e1eae7cf6a8de0a52121d72e2ebf10e1845c01f32612ef62561a99fc7df28",
+        "explanation": "Diagnostic asset allowlist needed the new process-wire/probe modules; fixed the closed fixture inventory before retry.",
+        "passed": false,
+        "checks": null,
+        "failures": [],
+        "fixtureRemoved": null,
+        "recoveredFixtures": 0
+      }
+    ]
+  },
+  "limits": [
+    "The normal Sugar APK was built but not cover-installed; phone tests used an independent diagnostic APK and isolated private fixture directories.",
+    "Native process IPC remains unavailable on this Sucrune build; explicit ENOTSUP before launching a bridge is the tested success condition, not successful fork messaging.",
+    "Socket/fd sendHandle and synchronous IPC remain unsupported.",
+    "Watch is bounded polling, not lossless inotify.",
+    "Node compatibility wrappers are not a security boundary for hostile JavaScript/native addons.",
+    "No startup performance claim is made; production cancellation latency is retained in the market receipt instead of applying PC-only fixture thresholds."
+  ],
+  "cleanup": {
+    "testPackage": "app.dsh.sugar.marketprocess.tests",
+    "fixtureDirectoriesRemoved": true,
+    "workspaceRegistryUnchanged": true,
+    "normalSugarResidentSurvived": true,
+    "testPackageUninstalled": true,
+    "normalSugarLastUpdateTime": "2026-12-04 22:20:20"
+  }
+}

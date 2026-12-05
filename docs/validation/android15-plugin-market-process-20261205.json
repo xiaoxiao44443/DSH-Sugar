@@ -1,0 +1,807 @@
+{
+  "schema": 1,
+  "date": "2026-12-05",
+  "status": "passed_diagnostic_and_build_main_apk_not_installed",
+  "baseCommit": "02ba3beb94a1f592523c24476191c4afe4498634",
+  "cause": {
+    "introducedCommit": "a6ac22b",
+    "introducedDate": "2026-11-19",
+    "marketVersion": "1.73.18",
+    "trigger": "Linux marketplace pnpm/dsh spawn options detached:true with ignored stdin",
+    "historyReplay": "a6ac22b, 69a8d58 and 02ba3be all reject before native launch; recent performance changes did not add this rejection"
+  },
+  "change": [
+    "Allow detached on the existing plugin process carrier; preserve worker selection and filesystem permissions",
+    "Enable the existing per-execution process scope on Sugar host startup so cancellation does not emit unsupported-signal errors",
+    "Report the actual unsupported option/API instead of incorrectly claiming a workspace is required"
+  ],
+  "localValidation": {
+    "pluginProcess": "28/28",
+    "pluginTransport": "5/5",
+    "pluginRouting": "passed",
+    "projectWorker": "passed",
+    "gradle": "shared:jvmTest, app:testDebugUnitTest, app:assembleDebug, app:lintDebug passed",
+    "packagedAssetHashVerified": true
+  },
+  "builtApk": {
+    "apk": "E:/project/DSH-Sugar/app/build/outputs/apk/debug/app-debug.apk",
+    "apkSha256": "e5ffe98645ed98d802c352e03a8a8cdbdd2483e6d96105e46d67b8dadd13c498",
+    "pluginProcessSha256": "c6492a0f3f15830bd8aefcca09e4349ebdb557a81b64c751eafc01037bd2e86b",
+    "bytes": 400107536
+  },
+  "diagnostic": {
+    "android": "15",
+    "deviceModel": "PKR110",
+    "fixtureApkSha256": "22dfabad719f6e02da1656899eea1a3438666f553024e746dd3444b8dee17833",
+    "fixturePlanSha256": "ae58077d83a674e9c26d9606ffb7bb9f6940671ebbdd6c25180bd1cd9eef800a",
+    "targetPackage": "app.dsh.sugar",
+    "fixturePackage": "app.dsh.sugar.marketprocess.tests",
+    "endpoint": "Actual global plugin worker",
+    "configuration": "Ordinary app UID launches isolated Linux fixture; final fixture uses SUCRUNE_PROCESS_SCOPE=project",
+    "install": "Real pnpm add of an offline local dependency under a unique fixture directory; no actual marketplace plugin/profile installation",
+    "cleanup": "Fixture directory removed, descendant heartbeats stopped before safety TTL, registry unchanged, backend survived"
+  },
+  "interpretation": [
+    "V1/V2 isolation assertion expected permission errno, but the absent /workspace mount rejects mkdir during path lookup with ENOENT. V3 accepts that documented refusal and re-stats to prove no directory was created.",
+    "V2 expected a signal field for cancelled carrier exit. The shim handles TERM and can exit normally with code 1; V3 follows the real marketplace cancelRequested/close handling while still rejecting error events.",
+    "V2 control really emits ENOTSUP and the marketplace error handler maps it to exit 127. Project scope removes this error. Original failed receipts remain included.",
+    "Cancellation deadlines include startup/timeout plus signal delivery and remain shorter than synthetic descendant TTL; stopped heartbeats and channel reuse are required."
+  ],
+  "runs": [
+    {
+      "name": "v1-control",
+      "receipt": {
+        "schema": 1,
+        "kind": "sugar-market-process-acceptance",
+        "ok": false,
+        "checks": 12,
+        "rows": [
+          {
+            "name": "baseline-market-rejection",
+            "ok": true
+          },
+          {
+            "name": "market-detached-install-options",
+            "ok": true
+          },
+          {
+            "name": "offline-pnpm-local-install",
+            "ok": true,
+            "installedLocalPackage": true,
+            "networkRequired": false
+          },
+          {
+            "name": "global-child-and-grandchild-isolation",
+            "ok": false,
+            "errorType": "AssertionError",
+            "errorCode": "ERR_ASSERTION"
+          },
+          {
+            "name": "global-workspace-cwd-denied",
+            "ok": true
+          },
+          {
+            "name": "readonly-endpoint-never-falls-back",
+            "ok": true
+          },
+          {
+            "name": "detached-sync-result",
+            "ok": true
+          },
+          {
+            "name": "nonzero-exit-and-channel-reuse",
+            "ok": true
+          },
+          {
+            "name": "group-soft-cancel",
+            "ok": false,
+            "errorType": "Error",
+            "errorCode": "ENOTSUP"
+          },
+          {
+            "name": "group-hard-cancel",
+            "ok": false,
+            "errorType": "Error",
+            "errorCode": "ENOTSUP"
+          },
+          {
+            "name": "timeout-cancel-and-reuse",
+            "ok": true,
+            "signal": "SIGKILL",
+            "exitCode": null,
+            "heartbeatStopped": true,
+            "reused": true
+          },
+          {
+            "name": "dsh-lock-live-owner-and-stale-recovery",
+            "ok": false,
+            "errorType": "Error",
+            "errorCode": "ENOTSUP"
+          }
+        ],
+        "fixtureRemoved": true,
+        "uid": 99158,
+        "pid": 8089,
+        "elapsedMs": 67191,
+        "sourceHashes": {
+          "baseline-plugin-process.cjs": "2c23604cdda595965dc8bed877ec0f7f6923b0a9800a167da96d96cc441c56bf",
+          "candidate-plugin-process.cjs": "c6492a0f3f15830bd8aefcca09e4349ebdb557a81b64c751eafc01037bd2e86b",
+          "plugin-child.cjs": "f8d1b3c384b3974f6822916f6460ea2b337c2c64f20e3ab7118bab2275242917"
+        }
+      },
+      "androidResult": [
+        "INSTRUMENTATION_RESULT: application_uid=10427",
+        "INSTRUMENTATION_RESULT: elapsed_ms=75737",
+        "INSTRUMENTATION_RESULT: failed=1",
+        "INSTRUMENTATION_RESULT: fixture_exit_code=0",
+        "INSTRUMENTATION_RESULT: passed=0",
+        "INSTRUMENTATION_RESULT: resident_survived=true",
+        "INSTRUMENTATION_RESULT: workspace_registry_unchanged=true"
+      ]
+    },
+    {
+      "name": "v2-control",
+      "receipt": {
+        "schema": 1,
+        "revision": 2,
+        "kind": "sugar-market-process-acceptance",
+        "ok": false,
+        "allChecksOk": false,
+        "marketAcceptanceOk": false,
+        "capabilityProbesOk": false,
+        "checks": 13,
+        "rows": [
+          {
+            "name": "baseline-market-rejection",
+            "category": "acceptance",
+            "ok": true
+          },
+          {
+            "name": "market-detached-install-options",
+            "category": "acceptance",
+            "ok": true
+          },
+          {
+            "name": "offline-pnpm-local-install",
+            "category": "acceptance",
+            "ok": true,
+            "installedLocalPackage": true,
+            "networkRequired": false
+          },
+          {
+            "name": "global-child-and-grandchild-isolation",
+            "category": "acceptance",
+            "ok": false,
+            "exitCode": 0,
+            "probes": {
+              "direct": {
+                "read": "ENOENT",
+                "write": "ENOENT"
+              },
+              "child": {
+                "read": "ENOENT",
+                "write": "ENOENT"
+              }
+            },
+            "errorType": "AssertionError",
+            "errorCode": "ERR_ASSERTION"
+          },
+          {
+            "name": "global-workspace-cwd-denied",
+            "category": "acceptance",
+            "ok": true
+          },
+          {
+            "name": "readonly-endpoint-never-falls-back",
+            "category": "acceptance",
+            "ok": true
+          },
+          {
+            "name": "detached-sync-result",
+            "category": "acceptance",
+            "ok": true
+          },
+          {
+            "name": "nonzero-exit-and-channel-reuse",
+            "category": "acceptance",
+            "ok": true
+          },
+          {
+            "name": "group-soft-cancel",
+            "category": "capability",
+            "ok": false,
+            "groupSignalError": {
+              "errorType": "Error",
+              "errorCode": "ENOTSUP"
+            },
+            "childErrors": [],
+            "closeElapsedMs": 38,
+            "errorType": "Error",
+            "errorCode": "ENOTSUP"
+          },
+          {
+            "name": "group-hard-cancel",
+            "category": "capability",
+            "ok": false,
+            "groupSignalError": {
+              "errorType": "Error",
+              "errorCode": "ENOTSUP"
+            },
+            "childErrors": [],
+            "closeElapsedMs": 33,
+            "errorType": "Error",
+            "errorCode": "ENOTSUP"
+          },
+          {
+            "name": "timeout-cancel-and-reuse",
+            "category": "acceptance",
+            "ok": true,
+            "childErrors": [],
+            "closeElapsedMs": 5542,
+            "signal": "SIGKILL",
+            "exitCode": null,
+            "heartbeatStopped": true,
+            "reused": true
+          },
+          {
+            "name": "market-signal-tree-cancel",
+            "category": "acceptance",
+            "ok": false,
+            "signalAttempts": [
+              {
+                "signal": "SIGTERM",
+                "route": "group",
+                "ok": false,
+                "errorType": "Error",
+                "errorCode": "ENOTSUP",
+                "elapsedMs": 1
+              },
+              {
+                "signal": "SIGTERM",
+                "route": "child",
+                "sent": false,
+                "elapsedMs": 1
+              },
+              {
+                "signal": "SIGKILL",
+                "route": "group",
+                "ok": false,
+                "errorType": "Error",
+                "errorCode": "ENOTSUP",
+                "elapsedMs": 5006
+              },
+              {
+                "signal": "SIGKILL",
+                "route": "child",
+                "sent": true,
+                "elapsedMs": 5007
+              }
+            ],
+            "closeElapsedMs": 5049,
+            "closeSignal": "SIGKILL",
+            "closeCode": null,
+            "childErrors": [
+              {
+                "errorType": "Error",
+                "errorCode": "ENOTSUP",
+                "requestedSignal": "SIGTERM",
+                "elapsedMs": 554
+              }
+            ],
+            "marketErrorHandlerTriggered": true,
+            "marketErrorResult": {
+              "exitCode": 127,
+              "cancelled": false,
+              "timedOut": false
+            },
+            "heartbeatStopped": true,
+            "stopObservedMs": 7354,
+            "reused": true,
+            "errorType": "AssertionError",
+            "errorCode": "ERR_ASSERTION"
+          },
+          {
+            "name": "dsh-lock-live-owner-and-stale-recovery",
+            "category": "acceptance",
+            "ok": false,
+            "livingHolderProtected": true,
+            "holderPidDiffersFromCarrier": true,
+            "signalAttempts": [
+              {
+                "signal": "SIGTERM",
+                "route": "group",
+                "ok": false,
+                "errorType": "Error",
+                "errorCode": "ENOTSUP",
+                "elapsedMs": 0
+              },
+              {
+                "signal": "SIGTERM",
+                "route": "child",
+                "sent": false,
+                "elapsedMs": 0
+              },
+              {
+                "signal": "SIGKILL",
+                "route": "group",
+                "ok": false,
+                "errorType": "Error",
+                "errorCode": "ENOTSUP",
+                "elapsedMs": 5006
+              },
+              {
+                "signal": "SIGKILL",
+                "route": "child",
+                "sent": true,
+                "elapsedMs": 5006
+              }
+            ],
+            "closeElapsedMs": 5048,
+            "closeSignal": "SIGKILL",
+            "closeCode": null,
+            "childErrors": [
+              {
+                "errorType": "Error",
+                "errorCode": "ENOTSUP",
+                "requestedSignal": "SIGTERM",
+                "elapsedMs": 1764
+              }
+            ],
+            "marketErrorHandlerTriggered": true,
+            "marketErrorResult": {
+              "exitCode": 127,
+              "cancelled": false,
+              "timedOut": false
+            },
+            "heartbeatStopped": true,
+            "stopObservedMs": 7353,
+            "staleLockReacquired": true,
+            "errorType": "AssertionError",
+            "errorCode": "ERR_ASSERTION"
+          }
+        ],
+        "fixtureRemoved": true,
+        "uid": 99162,
+        "pid": 10457,
+        "elapsedMs": 61178,
+        "sourceHashes": {
+          "baseline-plugin-process.cjs": "2c23604cdda595965dc8bed877ec0f7f6923b0a9800a167da96d96cc441c56bf",
+          "candidate-plugin-process.cjs": "c6492a0f3f15830bd8aefcca09e4349ebdb557a81b64c751eafc01037bd2e86b",
+          "plugin-child.cjs": "f8d1b3c384b3974f6822916f6460ea2b337c2c64f20e3ab7118bab2275242917"
+        }
+      },
+      "androidResult": [
+        "INSTRUMENTATION_RESULT: application_uid=10427",
+        "INSTRUMENTATION_RESULT: elapsed_ms=69801",
+        "INSTRUMENTATION_RESULT: failed=1",
+        "INSTRUMENTATION_RESULT: fixture_exit_code=0",
+        "INSTRUMENTATION_RESULT: fixture_scope_mode=control",
+        "INSTRUMENTATION_RESULT: passed=0",
+        "INSTRUMENTATION_RESULT: resident_survived=true",
+        "INSTRUMENTATION_RESULT: workspace_registry_unchanged=true"
+      ]
+    },
+    {
+      "name": "v2-project",
+      "receipt": {
+        "schema": 1,
+        "revision": 2,
+        "kind": "sugar-market-process-acceptance",
+        "ok": false,
+        "allChecksOk": false,
+        "marketAcceptanceOk": false,
+        "capabilityProbesOk": true,
+        "checks": 13,
+        "rows": [
+          {
+            "name": "baseline-market-rejection",
+            "category": "acceptance",
+            "ok": true
+          },
+          {
+            "name": "market-detached-install-options",
+            "category": "acceptance",
+            "ok": true
+          },
+          {
+            "name": "offline-pnpm-local-install",
+            "category": "acceptance",
+            "ok": true,
+            "installedLocalPackage": true,
+            "networkRequired": false
+          },
+          {
+            "name": "global-child-and-grandchild-isolation",
+            "category": "acceptance",
+            "ok": false,
+            "exitCode": 0,
+            "probes": {
+              "direct": {
+                "read": "ENOENT",
+                "write": "ENOENT"
+              },
+              "child": {
+                "read": "ENOENT",
+                "write": "ENOENT"
+              }
+            },
+            "errorType": "AssertionError",
+            "errorCode": "ERR_ASSERTION"
+          },
+          {
+            "name": "global-workspace-cwd-denied",
+            "category": "acceptance",
+            "ok": true
+          },
+          {
+            "name": "readonly-endpoint-never-falls-back",
+            "category": "acceptance",
+            "ok": true
+          },
+          {
+            "name": "detached-sync-result",
+            "category": "acceptance",
+            "ok": true
+          },
+          {
+            "name": "nonzero-exit-and-channel-reuse",
+            "category": "acceptance",
+            "ok": true
+          },
+          {
+            "name": "group-soft-cancel",
+            "category": "capability",
+            "ok": true,
+            "childErrors": [],
+            "closeElapsedMs": 4732,
+            "signal": null,
+            "exitCode": 1,
+            "heartbeatStopped": true,
+            "reused": true
+          },
+          {
+            "name": "group-hard-cancel",
+            "category": "capability",
+            "ok": true,
+            "childErrors": [],
+            "closeElapsedMs": 33,
+            "signal": "SIGKILL",
+            "exitCode": null,
+            "heartbeatStopped": true,
+            "reused": true
+          },
+          {
+            "name": "timeout-cancel-and-reuse",
+            "category": "acceptance",
+            "ok": true,
+            "childErrors": [],
+            "closeElapsedMs": 5535,
+            "signal": "SIGKILL",
+            "exitCode": null,
+            "heartbeatStopped": true,
+            "reused": true
+          },
+          {
+            "name": "market-signal-tree-cancel",
+            "category": "acceptance",
+            "ok": false,
+            "signalAttempts": [
+              {
+                "signal": "SIGTERM",
+                "route": "group",
+                "ok": true,
+                "elapsedMs": 0
+              }
+            ],
+            "closeElapsedMs": 4769,
+            "closeSignal": null,
+            "closeCode": 1,
+            "childErrors": [],
+            "marketErrorHandlerTriggered": false,
+            "heartbeatStopped": true,
+            "stopObservedMs": 7073,
+            "reused": true,
+            "errorType": "AssertionError",
+            "errorCode": "ERR_ASSERTION"
+          },
+          {
+            "name": "dsh-lock-live-owner-and-stale-recovery",
+            "category": "acceptance",
+            "ok": false,
+            "livingHolderProtected": true,
+            "holderPidDiffersFromCarrier": true,
+            "signalAttempts": [
+              {
+                "signal": "SIGTERM",
+                "route": "group",
+                "ok": true,
+                "elapsedMs": 0
+              }
+            ],
+            "closeElapsedMs": 3536,
+            "closeSignal": null,
+            "closeCode": 1,
+            "childErrors": [],
+            "marketErrorHandlerTriggered": false,
+            "errorType": "AssertionError",
+            "errorCode": "ERR_ASSERTION"
+          }
+        ],
+        "fixtureRemoved": true,
+        "uid": 99166,
+        "pid": 12018,
+        "elapsedMs": 60339,
+        "sourceHashes": {
+          "baseline-plugin-process.cjs": "2c23604cdda595965dc8bed877ec0f7f6923b0a9800a167da96d96cc441c56bf",
+          "candidate-plugin-process.cjs": "c6492a0f3f15830bd8aefcca09e4349ebdb557a81b64c751eafc01037bd2e86b",
+          "plugin-child.cjs": "f8d1b3c384b3974f6822916f6460ea2b337c2c64f20e3ab7118bab2275242917"
+        }
+      },
+      "androidResult": [
+        "INSTRUMENTATION_RESULT: application_uid=10427",
+        "INSTRUMENTATION_RESULT: elapsed_ms=69056",
+        "INSTRUMENTATION_RESULT: failed=1",
+        "INSTRUMENTATION_RESULT: fixture_exit_code=0",
+        "INSTRUMENTATION_RESULT: fixture_scope_mode=project",
+        "INSTRUMENTATION_RESULT: passed=0",
+        "INSTRUMENTATION_RESULT: resident_survived=true",
+        "INSTRUMENTATION_RESULT: workspace_registry_unchanged=true"
+      ]
+    },
+    {
+      "name": "v3-project-final",
+      "receipt": {
+        "schema": 1,
+        "revision": 3,
+        "kind": "sugar-market-process-acceptance",
+        "ok": true,
+        "allChecksOk": true,
+        "marketAcceptanceOk": true,
+        "capabilityProbesOk": true,
+        "checks": 17,
+        "rows": [
+          {
+            "name": "baseline-market-rejection",
+            "category": "acceptance",
+            "ok": true
+          },
+          {
+            "name": "market-detached-install-options",
+            "category": "acceptance",
+            "ok": true
+          },
+          {
+            "name": "offline-pnpm-local-install",
+            "category": "acceptance",
+            "ok": true,
+            "installedLocalPackage": true,
+            "networkRequired": false
+          },
+          {
+            "name": "global-child-and-grandchild-isolation",
+            "category": "acceptance",
+            "ok": true,
+            "exitCode": 0,
+            "stdoutBytes": 130,
+            "stderrBytes": 0,
+            "probes": {
+              "direct": {
+                "read": "ENOENT",
+                "write": "ENOENT",
+                "readAfter": "ENOENT"
+              },
+              "child": {
+                "read": "ENOENT",
+                "write": "ENOENT",
+                "readAfter": "ENOENT"
+              }
+            }
+          },
+          {
+            "name": "global-workspace-cwd-denied",
+            "category": "acceptance",
+            "ok": true
+          },
+          {
+            "name": "readonly-endpoint-never-falls-back",
+            "category": "acceptance",
+            "ok": true
+          },
+          {
+            "name": "detached-sync-result",
+            "category": "acceptance",
+            "ok": true
+          },
+          {
+            "name": "nonzero-exit-and-channel-reuse",
+            "category": "acceptance",
+            "ok": true
+          },
+          {
+            "name": "group-soft-cancel",
+            "category": "capability",
+            "ok": true,
+            "childErrors": [],
+            "closeElapsedMs": 4767,
+            "stopObservedMs": 7071,
+            "signal": null,
+            "exitCode": 1,
+            "heartbeatStopped": true,
+            "reused": true
+          },
+          {
+            "name": "group-hard-cancel",
+            "category": "capability",
+            "ok": true,
+            "childErrors": [],
+            "closeElapsedMs": 32,
+            "stopObservedMs": 2337,
+            "signal": "SIGKILL",
+            "exitCode": null,
+            "heartbeatStopped": true,
+            "reused": true
+          },
+          {
+            "name": "timeout-cancel-and-reuse",
+            "category": "acceptance",
+            "ok": true,
+            "childErrors": [],
+            "closeElapsedMs": 5537,
+            "stopObservedMs": 7842,
+            "signal": "SIGKILL",
+            "exitCode": null,
+            "heartbeatStopped": true,
+            "reused": true
+          },
+          {
+            "name": "market-signal-tree-cancel",
+            "category": "acceptance",
+            "ok": true,
+            "signalAttempts": [
+              {
+                "signal": "SIGTERM",
+                "route": "group",
+                "ok": true,
+                "elapsedMs": 0
+              }
+            ],
+            "cancelRequested": true,
+            "closeElapsedMs": 4793,
+            "closeSignal": null,
+            "closeCode": 1,
+            "childErrors": [],
+            "marketErrorHandlerTriggered": false,
+            "marketCloseResult": {
+              "exitCode": 1,
+              "cancelled": true,
+              "timedOut": false
+            },
+            "heartbeatStopped": true,
+            "stopObservedMs": 7099,
+            "reused": true
+          },
+          {
+            "name": "dsh-lock-live-owner-and-stale-recovery",
+            "category": "acceptance",
+            "ok": true,
+            "livingHolderProtected": true,
+            "holderPidDiffersFromCarrier": true,
+            "signalAttempts": [
+              {
+                "signal": "SIGTERM",
+                "route": "group",
+                "ok": true,
+                "elapsedMs": 1
+              }
+            ],
+            "cancelRequested": true,
+            "closeElapsedMs": 3617,
+            "closeSignal": null,
+            "closeCode": 1,
+            "childErrors": [],
+            "marketErrorHandlerTriggered": false,
+            "marketCloseResult": {
+              "exitCode": 1,
+              "cancelled": true,
+              "timedOut": false
+            },
+            "heartbeatStopped": true,
+            "stopObservedMs": 5921,
+            "staleLockReacquired": true
+          },
+          {
+            "name": "default-sigterm-async-timeout",
+            "category": "acceptance",
+            "ok": true,
+            "timeoutMs": 4000,
+            "closeElapsedMs": 5395,
+            "closeSignal": null,
+            "closeCode": 1,
+            "childErrors": [],
+            "stopObservedMs": 7698,
+            "heartbeatStopped": true,
+            "reused": true
+          },
+          {
+            "name": "default-sigterm-sync-timeout",
+            "category": "acceptance",
+            "ok": true,
+            "timeoutMs": 4000,
+            "closeElapsedMs": 5376,
+            "closeSignal": null,
+            "closeCode": 1,
+            "syncError": {
+              "errorType": "Error",
+              "errorCode": "ETIMEDOUT"
+            },
+            "stopObservedMs": 7681,
+            "heartbeatStopped": true,
+            "reused": true
+          },
+          {
+            "name": "default-sigterm-abort-signal",
+            "category": "acceptance",
+            "ok": true,
+            "closeElapsedMs": 5349,
+            "closeSignal": null,
+            "closeCode": 1,
+            "childErrors": [
+              {
+                "errorType": "AbortError",
+                "errorCode": "ABORT_ERR",
+                "requestedSignal": "SIGTERM",
+                "elapsedMs": 507
+              }
+            ],
+            "stopObservedMs": 7653,
+            "heartbeatStopped": true,
+            "reused": true
+          },
+          {
+            "name": "concurrent-cancel-keeps-other-carrier-and-worker",
+            "category": "acceptance",
+            "ok": true,
+            "aCloseSignal": null,
+            "aCloseCode": 1,
+            "aCloseElapsedMs": 4129,
+            "aErrors": [],
+            "stopObservedMs": 6433,
+            "heartbeatStopped": true,
+            "bSurvived": true,
+            "workerReusedWithBAlive": true,
+            "bCleanup": {
+              "stopObservedMs": 2343,
+              "heartbeatStopped": true
+            },
+            "bErrors": []
+          }
+        ],
+        "fixtureRemoved": true,
+        "uid": 99170,
+        "pid": 14305,
+        "elapsedMs": 75688,
+        "sourceHashes": {
+          "baseline-plugin-process.cjs": "2c23604cdda595965dc8bed877ec0f7f6923b0a9800a167da96d96cc441c56bf",
+          "candidate-plugin-process.cjs": "c6492a0f3f15830bd8aefcca09e4349ebdb557a81b64c751eafc01037bd2e86b",
+          "plugin-child.cjs": "f8d1b3c384b3974f6822916f6460ea2b337c2c64f20e3ab7118bab2275242917"
+        }
+      },
+      "androidResult": [
+        "INSTRUMENTATION_RESULT: application_uid=10427",
+        "INSTRUMENTATION_RESULT: elapsed_ms=84004",
+        "INSTRUMENTATION_RESULT: failed=0",
+        "INSTRUMENTATION_RESULT: fixture_exit_code=0",
+        "INSTRUMENTATION_RESULT: fixture_scope_mode=project",
+        "INSTRUMENTATION_RESULT: passed=1",
+        "INSTRUMENTATION_RESULT: resident_survived=true",
+        "INSTRUMENTATION_RESULT: workspace_registry_unchanged=true"
+      ]
+    }
+  ],
+  "limitations": [
+    "Normal candidate APK was built but not cover-installed or launched; the diagnostic uses the same candidate JavaScript and scope option on the installed runtime.",
+    "No live network marketplace/plugin registration or full-app startup benchmark was performed.",
+    "Process PID and arbitrary signal semantics are still bridged; fork/IPC/Worker and other documented compatibility gaps are not fixed by this change.",
+    "Filesystem audit reproductions and remaining limits are documented in docs/plugin-workspace-files.md; they were not claimed as fixed."
+  ]
+}

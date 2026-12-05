@@ -35,7 +35,7 @@ if(!isMainThread){
     const transport=require(path.join(assets,'plugin-file-transport.cjs')).create();
     const active=new AsyncLocalStorage();
     const pluginRoot=path.join(root,'plugins').replaceAll('\\','/');
-    const modules=require(path.join(assets,'plugin-module-view.cjs')).create({current:()=>active.getStore(),transport,pluginRoots:[pluginRoot]});
+    const modules=require(path.join(assets,'plugin-module-view.cjs')).create({current:()=>active.getStore(),transport,home:pluginRoot,pluginRoots:[pluginRoot]});
     const rawRead=fs.readFileSync;
     const hook=registerHooks({resolve:modules.resolve,load:modules.load});
     try{
@@ -59,6 +59,31 @@ if(!isMainThread){
       assert.equal(fs.readFileSync,rawRead,'Host fs must remain untouched');
       assert.notEqual(plugin.fs,fs);assert.equal(plugin.helper,plugin.fs);
       assert.equal(fresh.default,plugin.fs,'An uncached external dependency still receives the plugin view');
+      assert.throws(()=>require(path.join(root,'shared','fresh.cjs')),{code:'ENOTSUP'},'Host imports cannot reuse plugin-bound shared CJS exports');
+      await assert.rejects(import(pathToFileURL(path.join(root,'shared','fresh.cjs')).href+'?host-copy'),{code:'ENOTSUP'},'CJS query aliases must not reopen the shared plugin module');
+      const dataModule=source=>'data:text/javascript;charset=utf-8,'+encodeURIComponent(source);
+      const hostData=dataModule("import fs from 'node:fs';export default fs;export const fixture='HOST_DATA_SOURCE';");
+      const hostGenerated=await import(hostData);assert.equal(hostGenerated.default,fs);
+      const hostDataEntry=path.join(root,'plugins','host-data.mjs');
+      fs.writeFileSync(hostDataEntry,`export {default} from ${JSON.stringify(hostData)};`);
+      const privateDataError=(error,url,marker)=>{
+        assert.equal(error.code,'ENOTSUP');assert(error.message.includes('generated data: module'));
+        assert(!error.message.includes(url));assert(!error.message.includes(marker));return true;
+      };
+      await assert.rejects(import(pathToFileURL(hostDataEntry).href),error=>privateDataError(error,hostData,'HOST_DATA_SOURCE'));
+      const pluginData=dataModule("import fs from 'node:fs';import promises from 'node:fs/promises';import child from 'node:child_process';export {fs,promises,child};export const fixture='PLUGIN_DATA_SOURCE';");
+      const leafData=dataModule("import fs from 'node:fs';export default fs;export const fixture='NESTED_DATA_SOURCE';");
+      const nestedData=dataModule(`export {default} from ${JSON.stringify(leafData)};`);
+      const generatedEntry=path.join(root,'plugins','generated.mjs');
+      fs.writeFileSync(generatedEntry,`export {fs,promises,child} from ${JSON.stringify(pluginData)};export {default as nestedFs} from ${JSON.stringify(nestedData)};`);
+      const generated=await import(pathToFileURL(generatedEntry).href);
+      assert.equal(generated.fs,plugin.fs);assert.equal(generated.promises,plugin.fs.promises);assert.equal(generated.child,plugin.child);
+      assert.equal(generated.nestedFs,plugin.fs,'nested generated imports inherit plugin provenance');
+      await assert.rejects(import(pluginData),error=>privateDataError(error,pluginData,'PLUGIN_DATA_SOURCE'));
+      await assert.rejects(import(leafData),error=>privateDataError(error,leafData,'NESTED_DATA_SOURCE'));
+      const secondGenerated=path.join(root,'plugins','generated-again.mjs');
+      fs.writeFileSync(secondGenerated,`export {fs} from ${JSON.stringify(pluginData)};`);
+      assert.equal((await import(pathToFileURL(secondGenerated).href)).fs,plugin.fs,'plugins can reuse the same generated dependency');
       const sdk={url:pathToFileURL(path.join(root,'node_modules','cordis','index.js')).href};
       assert.equal(modules.resolve('cordis',{parentURL:pathToFileURL(path.join(root,'plugins','index.mjs')).href},()=>sdk),sdk,'Cordis SDK host services remain importable');
       assert.equal(plugin.fs.existsSync('/workspace'),false);
@@ -75,6 +100,9 @@ if(!isMainThread){
         await handle.write(image);await handle.close();
         const stream=plugin.fs.createWriteStream('/workspace/stream.png');stream.end(image);await once(stream,'finish');
         background=new Promise(resolve=>setTimeout(()=>{plugin.writeFileSync('/workspace/background.txt','a');resolve();},25));
+        const worker=new modules.views.worker_threads.Worker(new URL(dataModule("import {parentPort} from 'node:worker_threads';import fs from 'node:fs';parentPort.postMessage(fs.readFileSync('/workspace/image.png').toString('base64'));")));
+        const workerMessage=once(worker,'message'),workerExit=once(worker,'exit');
+        assert.deepEqual(await workerMessage,[image.toString('base64')]);await workerExit;
       });
       await Promise.all([
         active.run(a,()=>plugin.writeFile('/workspace/concurrent.txt','a')),
@@ -90,7 +118,7 @@ if(!isMainThread){
         assert.deepEqual(await plugin.readFile('/workspace/image.png'),image);
         assert.throws(()=>plugin.writeFileSync('/workspace/readonly.png',image),{code:'EACCES'});
       });
-      console.log('Plugin routing passed: real ESM/CJS imports, raw PNG, sync/async/stream/handles, concurrent workspaces, background identity, no workspace, read-only, Host fs unchanged; cached non-SDK shared helpers rejected, private/fresh helpers and SDK allowed.');
+      console.log('Plugin routing passed: real ESM/CJS imports, direct/nested data modules and data Worker, raw PNG, sync/async/stream/handles, concurrent workspaces, background identity, no workspace, read-only, Host fs unchanged; shared file/data cache rejected in both directions without logging source, private/fresh helpers and SDK allowed.');
     }finally{
       hook.deregister();await transport.close();server.postMessage('close');await once(server,'exit');
       const resolved=path.resolve(root);if(!resolved.startsWith(path.resolve(os.tmpdir())+path.sep+'sugar-plugin-routing-'))throw Error('Unsafe fixture cleanup');

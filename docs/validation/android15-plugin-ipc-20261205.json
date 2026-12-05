@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-05",
+  "scope": "Ordinary native Node fork IPC in Sucrune and the production Sugar process bridge. This extends the earlier compatibility receipt; it does not rewrite that earlier unsupported-IPC result.",
+  "device": {
+    "model": "PKR110",
+    "android_api": 35,
+    "abi": "arm64-v8a",
+    "node": "24.22.2",
+    "target": "com.sucrune.probe",
+    "debuggable": false,
+    "execution": "isolated_runtime",
+    "foreground": true,
+    "root_used": false
+  },
+  "android": {
+    "ipc": {
+      "passed": 11,
+      "failed": 0,
+      "includes": {
+        "native_and_node": 10,
+        "sugar_production_bridge": {
+          "passed": 8,
+          "cases": [
+            "json-ack-and-disconnect",
+            "advanced-types-and-large-message",
+            "concurrent-channels-stay-independent",
+            "child-disconnect-and-send-after-close",
+            "extra-pipe-and-ipc-coexist",
+            "disconnect-drains-earlier-sends",
+            "abort-cleans-command-and-allows-reuse",
+            "fork-options-and-explicit-boundaries"
+          ],
+          "pinned_dsh_launcher": "dsh-subprocess-local 0.2.2-rc.5 / runner-launch-CKTiL8M8.js",
+          "fake_launcher": false
+        }
+      },
+      "verified_removed_projects": 1
+    },
+    "process_and_terminal": {
+      "passed": 18,
+      "failed": 0
+    },
+    "file_io_and_isolation": {
+      "passed": 12,
+      "failed": 0
+    },
+    "instrumentation_code": -1
+  },
+  "commands": [
+    "adb -s SERIAL shell am instrument -w -r -e probe linux -e focus ipc -e node true -e ipc_extra sugar -e keep_foreground true -e expect_debuggable false com.sucrune.probe.test/com.sucrune.probe.tests.ProbeInstrumentation",
+    "adb -s SERIAL shell am instrument -w -r -e probe linux -e focus shell -e node true -e linux_processes true -e bash true -e node_pty 3 -e keep_foreground true -e expect_debuggable false com.sucrune.probe.test/com.sucrune.probe.tests.ProbeInstrumentation",
+    "adb -s SERIAL shell am instrument -w -r -e probe io -e keep_foreground true -e expect_debuggable false com.sucrune.probe.test/com.sucrune.probe.tests.ProbeInstrumentation"
+  ],
+  "host": {
+    "end_lifecycle_groups": 4,
+    "existing_process_cases": 28,
+    "existing_ipc_cases": {
+      "passed": 12,
+      "skipped": 1,
+      "reason": "Windows native fd3 duplex baseline; actual Android mixed fd3/IPC passed"
+    },
+    "jvm_and_android_units": {
+      "tests": 199,
+      "failures": 0,
+      "errors": 0
+    },
+    "sugar_lint_and_assemble": "passed",
+    "sucrune_lint_and_assemble": "passed"
+  },
+  "fix": "Repeated EOF is idempotent only for inputs owned by the command. Normal completion retains only pipe names for 30 seconds, capped at 128 commands and pruned lazily. No stream/FD/process is retained and no timer is added. Data writes, unknown inputs/commands and missing authorization still fail. Reused IDs clear old EOF ownership; cancelled commands receive no late-EOF grace.",
+  "diagnostic_history": [
+    "First extra fixture lacked a temp directory; added private HOME/tmp and TMPDIR. Production runtime was not changed for this fixture issue.",
+    "Four Sugar IPC groups passed, but extra pipe + IPC exited 1 after a successful message: carrier stderr was Project pipe is closed. Native/Node 10 groups remained passing. Fixed duplicate/late EOF lifecycle and added check-plugin-process-end.cjs to check-dsh-upgrade.py.",
+    "An existing proc test still expected /proc/uptime to be hidden although production has exposed it since 2026-11-11. Updated test separately; this phone returns Android EACCES. Private process paths and writes remain strictly rejected; no production proc change."
+  ],
+  "limitations": [
+    "SCM_RIGHTS/sendHandle/socket/FD transfer and synchronous IPC remain unsupported.",
+    "No named Unix socket or datagram message API support was added.",
+    "This validates compatibility, not startup speed, background scheduling, model behavior or marketplace UI end-to-end.",
+    "Main Sugar was not cover-installed; Probe and its test package remain installed with their existing signature and data."
+  ],
+  "artifacts": {
+    "sugar": {
+      "path": "E:\\project\\DSH-Sugar\\app\\build\\outputs\\apk\\debug\\app-debug.apk",
+      "bytes": 400586330,
+      "sha256": "0edd4c4974ed4936ebcc43e7a70300e18c7214bc588ce8cc25a174e65f35eef9"
+    },
+    "probe": {
+      "path": "E:\\project\\Sucrune\\android\\probeapp\\build\\outputs\\apk\\validation\\probeapp-validation.apk",
+      "bytes": 5712880,
+      "sha256": "3f479c143fa7ec512962602db2df26d219cfa53fcb4152d291142fbcf5eb2588"
+    },
+    "probe_test_final": {
+      "path": "E:\\project\\Sucrune\\android\\probeapp\\build\\outputs\\apk\\androidTest\\validation\\probeapp-validation-androidTest.apk",
+      "bytes": 713157526,
+      "sha256": "7d36327da7e03ffce36d0f30beea9918d314dd11b907472291bd70e79fd3007d"
+    }
+  },
+  "packaging": {
+    "runtime_libraries_identical_to_tested_probe": {
+      "libsucrune_runner.so": "de200a45a26541e30d571faeaad82549528942916f81f572d5727e1db8c5e7ab",
+      "libsucrune_probe.so": "acd6462c8f57088d3ead7ee0faf4cce504aa4970c370c4ac6cf687cae96d83b6",
+      "libsucrune_core.so": "67f9135af97c545af6ecfd270d40037e327afaebf3b2dcf5632b1110bafe20e3"
+    },
+    "validated_runtime_assets": 56,
+    "process_worker_both_locations_match_source": true
+  },
+  "source_sha256": {
+    "app/src/main/assets/guest/plugin-process.cjs": "9d55ebee587853fe021c8f4117cba9564af163353c2877c500dda41aa23c48c2",
+    "app/src/main/assets/guest/plugin-child.cjs": "ae09f2fb3a20d7f7474063fbe44e55f37a9b97831ecda25c7c203ca1895d5466",
+    "app/src/main/assets/guest/plugin-process-wire.cjs": "2851964b26426039e984d95e315159955292524b03c98d355d69c58f5ae2d628",
+    "app/src/main/assets/guest/plugin-ipc-probe.cjs": "47aaa63e2b8cdfaaae356b8522d1b861e7d150ecc06e54a16add9536039e3ef0",
+    "app/src/main/assets/guest/project-process-worker.cjs": "492e6ac3be6116f5bf82012b729edecd495c499885a3869f461f28028710ef86",
+    "scripts/check-plugin-process-ipc-runtime.cjs": "ff733b199bacf5385eb0d6b083bf75e124107ad1adc46273a7d260860a0535ab",
+    "scripts/check-plugin-process-end.cjs": "ce09cc40fb41ccacbe54c496a734efe7fa7b20a660851448ef46e462d9b0ac9d",
+    "scripts/check-dsh-upgrade.py": "d56282a97c8c2ea5e6d0b8984e5bc1cbac44e64487f4568a39988948cd0c723d",
+    "scripts/prepare-plugin-ipc-probe.cjs": "780882bd38c23d307b43405dc0358ff255c2fa5e8f88b42774bccba825932382"
+  },
+  "test_bundle": {
+    "files": 44,
+    "bytes": 953209,
+    "manifest_sha256": "abb4c896104d120a2e90c01baefb950b33d8d634865f31d7e45796fef721f3fc",
+    "reproduce": "node scripts/prepare-plugin-ipc-probe.cjs; copy its output contents into Sucrune .build/linux-test-assets/ipc-extra/sugar before building the test APK"
+  },
+  "evidence_logs": {
+    "device-ipc-first.log": "99eff14cb872a93f5e680778fd85216d0ca78e45d37efed58dfb2c0676580c8c",
+    "device-ipc-extra-retry.log": "b9ab0d3882522cc4b6f901dd4a4409d5fe9a7af073b0c5f59acc718fd9ae842c",
+    "device-ipc-combined.log": "8693d6705d755311e728f4c5d9ff7d6748465ef16e7c7f34e0c68cf60b56bcea",
+    "device-ipc-final.log": "aa60d1d25ec220d18c08299f4ec8022f34884bc85537d7e085510f412bab41be",
+    "device-process-regression.log": "14ac3db26c6f6d21fd07fd4b78c125bc5487ecfa594bb1c73a74d1c3ab2f2651",
+    "device-process-final.log": "3e58b1a9615197d9c0e474d8087e63ef6dfde63738aaf76f735413a2354cf60a",
+    "device-io-regression.log": "97b44e4116ef6041de9b6d8a46cf300bbacff68c4b990da1e4e44abd1d35b585",
+    "build-sugar-final.log": "5bc841bebafecde3ec455f8fcdfcb0fffd390336f0f8b4ff0abdf85d2531aa8c"
+  }
+}

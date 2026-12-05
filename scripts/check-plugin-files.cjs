@@ -7,6 +7,7 @@ const v8=require('node:v8');
 const {AsyncLocalStorage}=require('node:async_hooks');
 const {pipeline}=require('node:stream/promises');
 const {Readable}=require('node:stream');
+const {Worker}=require('node:worker_threads'),{once}=require('node:events');
 const assets=process.env.SUGAR_PLUGIN_TEST_ASSETS || path.resolve(__dirname,'../app/src/main/assets/guest');
 const {create}=require(path.join(assets,'plugin-files.cjs'));
 const {createBackend}=require(path.join(assets,'plugin-files-worker.cjs'));
@@ -15,35 +16,16 @@ const dirs={a:path.join(root,'a'),b:path.join(root,'b')};
 Object.values(dirs).forEach(dir=>fs.mkdirSync(dir));
 const context=new AsyncLocalStorage();
 const A={id:'a',envId:'env-a'},B={id:'b',envId:'env-b'};
-const descriptors=new Map();let next=1;
-function target(ep,name){assert(name==='/workspace'||name.startsWith('/workspace/'));return path.join(dirs[ep.id],name.slice('/workspace'.length));}
+let facade,transport;const servers=[];
 function serialize(value){return v8.deserialize(v8.serialize(value));}
-function typed(value){
-  if(value instanceof fs.Stats||value&&typeof value.isFile==='function') return {$type: value instanceof fs.Stats?'Stats':'Dirent',kind:value.isFile()?'file':value.isDirectory()?'directory':value.isSymbolicLink()?'symlink':'other',...Object.fromEntries(Object.keys(value).map(key=>[key,value[key]]))};
-  return Array.isArray(value)?value.map(typed):value;
-}
-function requestSync(ep,input){
-  input=serialize(input);
-  const {method,handle}=input;const args=input.args.slice();let result;
-  if(handle){
-    const record=descriptors.get(handle);assert(record);assert.equal(record.ep.id,ep.id);const fd=record.fd;
-    if(method==='read'){const buffer=Buffer.alloc(args[0]);const bytesRead=fs.readSync(fd,buffer,0,buffer.length,args[1]);return{bytesRead,buffer:buffer.subarray(0,bytesRead)};}
-    if(method==='write')return{bytesWritten:fs.writeSync(fd,args[0],0,args[0].length,args[1])};
-    if(method==='readv'){const buffers=args[0].map(size=>Buffer.alloc(size));return{bytesRead:fs.readvSync(fd,buffers,args[1]),buffers};}
-    if(method==='writev')return{bytesWritten:fs.writevSync(fd,args[0],args[1])};
-    const name=({stat:'fstat',chmod:'fchmod',chown:'fchown',utimes:'futimes',truncate:'ftruncate',sync:'fsync',datasync:'fdatasync'})[method]||method;
-    result=fs[name+'Sync'](fd,...args);if(method==='close')descriptors.delete(handle);
-  }else{
-    const index=method==='symlink'?1:0;args[index]=target(ep,args[index]);
-    if(['rename','link','copyFile','cp'].includes(method))args[1]=target(ep,args[1]);
-    if(method==='open'){const fd=fs.openSync(...args),handle=String(next++);descriptors.set(handle,{fd,ep});return{handle};}
-    result=fs[method+'Sync'](...args);
-  }
-  return serialize(typed(result));
-}
-const facade=create({current:()=>context.getStore(),request:async(ep,input)=>{await new Promise(resolve=>setTimeout(resolve,1));return requestSync(ep,input);},requestSync});
 function callback(name,...args){return new Promise((resolve,reject)=>facade[name](...args,(err,...values)=>err?reject(err):resolve(values)));}
 async function main(){
+  transport=require(path.join(assets,'plugin-file-transport.cjs')).create();
+  for(const ep of [A,B]){
+    const server=new Worker(path.join(__dirname,'plugin-file-server-fixture.cjs'),{workerData:{root:dirs[ep.id],assets}});servers.push(server);
+    [ep.url]=await once(server,'message');ep.token='fixture';
+  }
+  facade=create({current:()=>context.getStore(),...transport});
   assert.equal(facade.existsSync('/workspace'),false);
   assert.throws(()=>facade.mkdirSync('/workspace'),{code:'EACCES'});
   await assert.rejects(facade.promises.writeFile('/workspace/no.png','x'),{code:'EACCES'});
@@ -80,7 +62,6 @@ async function main(){
     assert.deepEqual(fs.readFileSync(host),image);await facade.promises.copyFile(host,'/workspace/from-host.png',fs.constants.COPYFILE_EXCL);
     await assert.rejects(facade.promises.copyFile(host,'/workspace/from-host.png',fs.constants.COPYFILE_EXCL),{code:'EEXIST'});
     facade.copyFileSync(host,'/workspace/from-host-sync.png');assert.deepEqual(facade.readFileSync('/workspace/from-host-sync.png'),image);
-    assert.throws(()=>facade.watch('/workspace'),{code:'ENOTSUP'});
   })));
   assert.equal(fs.readFileSync(path.join(dirs.a,'owner.txt'),'utf8'),'a!');
   assert.equal(fs.readFileSync(path.join(dirs.b,'owner.txt'),'utf8'),'b!');
@@ -94,7 +75,6 @@ async function main(){
     assert.throws(()=>facade.openSync('/workspace/new','w'),{code:'EACCES'});
     assert.throws(()=>facade.accessSync('/workspace',fs.constants.W_OK),{code:'EACCES'});
   });
-  assert.equal(descriptors.size,0);
   console.log('plugin fs: callbacks/promises/sync, images, streams, handles, concurrent workspaces, no-context denial and cross-copy passed');
   const backends={a:createBackend({root:dirs.a}),b:createBackend({root:dirs.b})};
   const view=create({current:()=>context.getStore(),request:(ep,input)=>backends[ep.id].execute(serialize(input)),requestSync:()=>{throw Error('unexpected synchronous call in backend integration');}});
@@ -125,7 +105,8 @@ async function main(){
     console.log('plugin fs: integrated project worker passed binary images, bigint stats, streams, FileHandle lifecycle, copy exclusivity, mutations and read-only policy');
   } finally {await Promise.all(Object.values(backends).map(backend=>backend.close()));}
 }
-main().finally(()=>{
-  for(const {fd} of descriptors.values())try{fs.closeSync(fd);}catch{}
+main().finally(async()=>{
+  await facade?.[Symbol.asyncDispose]?.();await transport?.close();
+  await Promise.all(servers.map(async server=>{if(server.threadId!==-1){const exited=once(server,'exit');server.postMessage('close');await exited;}}));
   fs.rmSync(root,{recursive:true,force:true});
 }).catch(error=>{console.error(error);process.exitCode=1;});

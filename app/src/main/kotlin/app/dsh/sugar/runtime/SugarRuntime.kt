@@ -97,7 +97,10 @@ object SugarRuntime {
             "LANG=C.UTF-8", "LC_ALL=C.UTF-8", "TMPDIR=/tmp", "SHELL=/bin/bash",
             "NARB_NATIVE_CACHE_DIR=/home/sugar/.cache/native", "DSH_TELEMETRY_DISABLED=1",
             "LD_LIBRARY_PATH=/lib/aarch64-linux-gnu:/usr/lib/aarch64-linux-gnu",
-            "SUCRUNE_MEMORY_POLICY=linux-jit", "SUCRUNE_NETWORK_POLICY=outbound", "SUCRUNE_NETWORK_ROUTE=system", "SUGAR_HANDOFF=$handoff"
+            "SUCRUNE_MEMORY_POLICY=linux-jit", "SUCRUNE_NETWORK_POLICY=outbound", "SUCRUNE_NETWORK_ROUTE=system",
+            // Plugin process bridges need normal child/group cancellation. This scope
+            // contains only this host execution; project/global workers keep their own.
+            "SUCRUNE_PROCESS_SCOPE=project", "SUGAR_HANDOFF=$handoff"
         )
         val argv = webCommand(app, client, id, workspacePatch, recovery = false)
         onProgress(context.sugarString(R.string.splash_start_dsh))

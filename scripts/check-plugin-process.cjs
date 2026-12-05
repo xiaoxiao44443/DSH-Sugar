@@ -1,15 +1,28 @@
 'use strict';
 const assert=require('node:assert/strict'),{Worker}=require('node:worker_threads'),{once}=require('node:events');
-const {promisify}=require('node:util'),path=require('node:path');
+const {promisify}=require('node:util'),path=require('node:path'),fs=require('node:fs');
 require('./check-plugin-file-transport.cjs');
 async function main(){
- const assets=path.resolve(__dirname,'../app/src/main/assets/guest');
+ const assets=process.env.SUGAR_PLUGIN_TEST_ASSETS??path.resolve(__dirname,'../app/src/main/assets/guest');
  const server=new Worker(path.join(__dirname,'plugin-process-fixture.cjs'),{workerData:{assets}});
  const [endpoint]=await once(server,'message');let current=endpoint;
  const proc=require(path.join(assets,'plugin-process.cjs')).create({current:()=>current});
  const transport=require(path.join(assets,'plugin-file-transport.cjs')).create();
  const results=[];
  async function check(name,fn){try{await fn();results.push({name,ok:true});console.log('PASS',name);}catch(e){results.push({name,ok:false,error:e.stack});console.log('FAIL',name,e.stack);}}
+ const globalProc=require(path.join(assets,'plugin-process.cjs')).create({current:()=>undefined,globalEndpoint:()=>({...endpoint,global:true})});
+ const marketOptions={cwd:'/home/sugar/.dsh',detached:true,stdio:['ignore','pipe','pipe']};
+ async function audit(){const reply=once(server,'message');server.postMessage('audit');return (await reply)[0];}
+ async function output(child){
+  const out=[],err=[];child.stdout?.on('data',b=>out.push(b));child.stderr?.on('data',b=>err.push(b));
+  const [code,signal]=await once(child,'close',{signal:AbortSignal.timeout(6000)});
+  return {code,signal,stdout:Buffer.concat(out).toString(),stderr:Buffer.concat(err).toString()};
+ }
+ async function noLiveProcesses(){
+  const deadline=Date.now()+3000;
+  do{if((await audit()).live.length===0)return;await new Promise(resolve=>setTimeout(resolve,25));}while(Date.now()<deadline);
+  assert.deepEqual((await audit()).live,[],'closing the carrier must terminate its remote process');
+ }
  try{
   await check('transport async raw image bytes',async()=>{const b=Buffer.from([137,80,78,71,0,255]);await transport.request(endpoint,{method:'writeFile',args:['/workspace/image.png',b],writable:true});assert.deepEqual(await transport.request(endpoint,{method:'readFile',args:['/workspace/image.png']}),b);});
   await check('transport sync Worker returns bytes and errors',()=>{assert.deepEqual(transport.requestSync(endpoint,{method:'readFile',args:['/workspace/image.png']}),Buffer.from([137,80,78,71,0,255]));assert.throws(()=>transport.requestSync(endpoint,{method:'writeFile',args:['/workspace/no','no'],writable:false}),{code:'EACCES'});});
@@ -24,7 +37,59 @@ async function main(){
   await check('maxBuffer reports bounded output error',async()=>{const result=new Promise(resolve=>proc.execFile(process.execPath,['-e','process.stdout.write("a".repeat(200000));setInterval(()=>{},1000)'],{maxBuffer:1024},(error,stdout)=>resolve({error,stdout})));const value=await result;assert.equal(value.error.code,'ERR_CHILD_PROCESS_STDIO_MAXBUFFER');assert(value.stdout.length<=1024);});
   await check('bad file endpoint rejects then sync worker remains usable',async()=>{await assert.rejects(transport.request({...endpoint,url:'https://example.com'},{method:'readFile',args:['/workspace/image.png']}),/Invalid/);assert.throws(()=>transport.requestSync({...endpoint,url:'https://example.com'},{method:'readFile',args:['/workspace/image.png']}),/Invalid/);assert.equal(transport.requestSync(endpoint,{method:'readFile',args:['/workspace/image.png']}).length,6);});
   await check('missing and read-only workspace rejected',()=>{current=undefined;assert.throws(()=>proc.spawn(process.execPath,[]),{code:'EACCES'});current={...endpoint,writable:false};assert.throws(()=>proc.spawn(process.execPath,[]),{code:'EACCES'});current=endpoint;});
-  await check('global programs retain a background execution channel',async()=>{current=undefined;const globalProc=require(path.join(assets,'plugin-process.cjs')).create({current:()=>current,globalEndpoint:()=>({...endpoint,global:true})});const value=await promisify(globalProc.execFile)(process.execPath,['-e','process.stdout.write("global")']);assert.equal(value.stdout,'global');assert.throws(()=>globalProc.spawn(process.execPath,[],{cwd:'/workspace'}),{code:'EACCES'});current=endpoint;});
+  await check('global programs retain a background execution channel',async()=>{const value=await promisify(globalProc.execFile)(process.execPath,['-e','process.stdout.write("global")']);assert.equal(value.stdout,'global');assert.throws(()=>globalProc.spawn(process.execPath,[],{cwd:'/workspace'}),{code:'EACCES'});});
+  await check('market global detached spawn writes through the worker and captures output',async()=>{
+    const child=globalProc.spawn(process.execPath,['-e',
+      'require("node:fs").writeFileSync("market-install.txt","installed");process.stdout.write("install-ok");process.stderr.write("install-note");'],
+      {...marketOptions,env:{SUGAR_TEST_SECRET:'hidden',SUCRUNE_TEST_SECRET:'hidden',DSH_TEST_SECRET:'hidden',NODE_OPTIONS:'--invalid-host-option',MARKET_TEST:'visible'}});
+    assert.equal(child.stdin,null);assert.equal(child.stdio[0],null);
+    assert.deepEqual(await output(child),{code:0,signal:null,stdout:'install-ok',stderr:'install-note'});
+    const file=path.join(endpoint.root,'market-install.txt');
+    try{assert.equal(fs.readFileSync(file,'utf8'),'installed');}finally{fs.rmSync(file,{force:true});}
+    const request=(await audit()).audit.filter(entry=>entry.kind==='start').at(-1).spec;
+    assert.equal(request.cwd,'/home/sugar/.dsh');assert.equal(request.stdio.stdin,'ignore');
+    assert.equal(request.env.PWD,'/home/sugar/.dsh');assert.equal(request.env.MARKET_TEST,'visible');
+    for(const key of ['SUGAR_TEST_SECRET','SUCRUNE_TEST_SECRET','DSH_TEST_SECRET','NODE_OPTIONS'])assert.equal(request.env[key],undefined);
+  });
+  await check('detached spawnSync retains ignored stdin and nonzero exit output',()=>{
+    const script='let n=0;process.stdin.on("data",b=>n+=b.length);process.stdin.on("end",()=>{process.stdout.write("bytes="+n);process.stderr.write("sync-note");process.exit(7);});';
+    const result=globalProc.spawnSync(process.execPath,['-e',script],{...marketOptions,input:Buffer.alloc(4096,1),encoding:'utf8'});
+    assert.equal(result.error,undefined);assert.equal(result.status,7);assert.equal(result.stdout,'bytes=0');assert.equal(result.stderr,'sync-note');
+  });
+  await check('detached timeout stops the remote program and leaves the global channel reusable',async()=>{
+    const child=globalProc.spawn(process.execPath,['-e','process.stdout.write("timeout-ready");setInterval(()=>{},1000)'],{...marketOptions,timeout:1500});
+    const result=await output(child);assert.equal(result.stdout,'timeout-ready');assert(result.code!==0||result.signal);
+    await noLiveProcesses();
+    assert.equal((await promisify(globalProc.execFile)(process.execPath,['-e','process.stdout.write("reuse-after-timeout")'],{detached:true})).stdout,'reuse-after-timeout');
+  });
+  await check('detached carrier supports market cancellation and remote cleanup',async()=>{
+    const child=globalProc.spawn(process.execPath,['-e','process.stdout.write("kill-ready");setInterval(()=>{},1000)'],marketOptions);
+    const done=output(child);let result;
+    try{
+      const [ready]=await once(child.stdout,'data',{signal:AbortSignal.timeout(3000)});assert.equal(ready.toString(),'kill-ready');
+      if(process.platform==='win32')assert(child.kill('SIGTERM'));
+      else process.kill(-child.pid,'SIGTERM');
+      result=await done;
+    }finally{if(child.exitCode===null&&child.signalCode===null)child.kill('SIGKILL');await done.catch(()=>{});}
+    assert(result.code!==0||result.signal);await noLiveProcesses();
+    assert.equal((await promisify(globalProc.execFile)(process.execPath,['-e','process.stdout.write("reuse-after-kill")'],{detached:true})).stdout,'reuse-after-kill');
+  });
+  await check('detached processes preserve workspace choice and read-only restrictions',async()=>{
+    let globalCalls=0;let selected=endpoint;
+    const scoped=require(path.join(assets,'plugin-process.cjs')).create({current:()=>selected,globalEndpoint:()=>{globalCalls++;return {...endpoint,global:true};}});
+    const child=scoped.spawn(process.execPath,['-e','process.stdout.write("workspace")'],{detached:true,stdio:['ignore','pipe','pipe']});
+    assert.equal((await output(child)).stdout,'workspace');assert.equal(globalCalls,0);
+    assert.equal((await audit()).audit.filter(entry=>entry.kind==='start').at(-1).spec.cwd,'/workspace');
+    selected={...endpoint,writable:false};
+    for(const spawn of [scoped.spawn,scoped.spawnSync])assert.throws(()=>spawn(process.execPath,[],marketOptions),{code:'EACCES'});
+    assert.equal(globalCalls,0,'read-only workspace cannot fall back to a writable global worker');
+    for(const cwd of ['/workspace','/workspace/sub','/home/sugar/../../workspace']){
+      assert.throws(()=>globalProc.spawn(process.execPath,[],{...marketOptions,cwd}),{code:'EACCES'});
+      assert.throws(()=>globalProc.spawnSync(process.execPath,[],{...marketOptions,cwd}),{code:'EACCES'});
+    }
+    const absent=require(path.join(assets,'plugin-process.cjs')).create({current:()=>undefined});
+    assert.throws(()=>absent.spawn(process.execPath,[],marketOptions),{code:'EACCES'});
+  });
   await check('ignored stdin keeps the public Node interface',async()=>{const child=proc.spawn(process.execPath,['-e',''],{stdio:'ignore'});assert.equal(child.stdin,null);assert.equal((await once(child,'close'))[0],0);});
   await check('ignored stdin reaches native null device and EOF',async()=>{
     const script='const fs=require("node:fs");const kind=fs.fstatSync(0).isCharacterDevice();let n=0;process.stdin.on("data",b=>n+=b.length);process.stdin.on("end",()=>process.stdout.write(JSON.stringify({kind,n})));';
@@ -65,7 +130,16 @@ async function main(){
     assert.equal(child.stdin,null);const closed=new Promise(resolve=>child.once('close',resolve));child.on('error',error=>{assert.equal(error.name,'AbortError');count++;});
     setTimeout(()=>controller.abort(),250);await closed;assert.equal(count,1);
   });
-  await check('fd and unsupported options fail closed',()=>{assert.throws(()=>proc.spawn(process.execPath,[],{detached:true}),{code:'ENOTSUP'});assert.throws(()=>new proc.ChildProcess(),{code:'ENOTSUP'});});
+  await check('unsupported options and APIs fail closed with specific diagnostics',()=>{
+    const rejected=(fn,name)=>assert.throws(fn,error=>error.code==='ENOTSUP'&&error.message.includes(name)&&!error.message.includes('requires a workspace'));
+    for(const [name,value]of [['uid',0],['gid',0],['windowsVerbatimArguments',true]]){
+      for(const api of [proc.spawn,proc.spawnSync])rejected(()=>api(process.execPath,[],{[name]:value}),name);
+    }
+    for(const stdio of [['pipe','pipe',9],['overlapped','pipe','pipe'],['pipe','pipe','pipe',7]]){
+      for(const api of [proc.spawn,proc.spawnSync])rejected(()=>api(process.execPath,[],{stdio}),'stdio');
+    }
+    rejected(()=>new proc.ChildProcess(),'ChildProcess');rejected(()=>proc.spawnSync(process.execPath,[],{stdio:['pipe','pipe','pipe','ipc']}),'IPC');
+  });
  }finally{await transport.close();server.postMessage('close');await once(server,'exit');}
  console.log(JSON.stringify({passed:results.filter(r=>r.ok).length,total:results.length,failures:results.filter(r=>!r.ok)},null,2));
  if(results.some(r=>!r.ok))process.exitCode=1;

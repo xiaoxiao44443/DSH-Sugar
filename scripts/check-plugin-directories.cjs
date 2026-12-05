@@ -118,6 +118,14 @@ async function main(){
     await assert.rejects(held.close(),{code:'EACCES'});
     await context.run({...A,writable:false},async()=>{assert(await held.read());await held.close();});
     await context.run({...A,writable:false},async()=>{const dir=await view.promises.opendir('/workspace');assert(await dir.read());await dir.close();});
+    // A native host handle does not acquire a workspace identity just because a
+    // plugin happened to open it while serving a workspace-bound callback.
+    const hostSync=context.run(A,()=>view.opendirSync(roots.outside));
+    context.run(B,()=>{assert.equal(hostSync.readSync().name,'private.txt');hostSync.closeSync();});
+    const hostAsync=await context.run(A,()=>view.promises.opendir(roots.outside));
+    assert.equal((await hostAsync.read()).name,'private.txt');await context.run(B,()=>hostAsync.close());
+    const hostIter=await context.run(A,()=>view.promises.opendir(roots.outside,{recursive:true}));
+    assert.deepEqual((await context.run(B,()=>collect(hostIter))).map(e=>e.name),['private.txt']);
     const linkType=process.platform==='win32'?'junction':'dir';
     fs.symlinkSync(roots.outside,path.join(roots.a,'outside-link'),linkType);
     await context.run(A,async()=>{
@@ -136,6 +144,9 @@ async function main(){
     const hostFs={...fs,promises:{...fs.promises,opendir:(name,opts)=>fs.promises.opendir(hostLocation(name),opts)},
       opendirSync:(name,opts)=>fs.opendirSync(hostLocation(name),opts)};
     const rootView=create({current:()=>context.getStore(),request:transport.request,requestSync:transport.requestSync,hostFs});
+    const rootHeld=await context.run(A,()=>rootView.promises.opendir('/',{recursive:true}));
+    await context.run(B,()=>assert.rejects(rootHeld.read(),{code:'EACCES'}));
+    await context.run(A,()=>rootHeld.close());
     const hidden=await rootView.promises.opendir('/',{recursive:true});
     assert.deepEqual((await collect(hidden)).map(e=>e.name).sort(),['allowed','public.txt']);
     await context.run(A,async()=>{
@@ -172,6 +183,23 @@ async function main(){
     const pending=backend.handle(req,res);req.end(serialize({method:'opendir',args:['/workspace']}));await pending;
     assert.equal(backend.handleCount,0,'a canceled open cannot leak a directory handle');
     await backend.execute({method:'opendir',args:['/workspace']});await backend.close();assert.equal(backend.handleCount,0);
+    assert.equal(typeof view[Symbol.asyncDispose],'function');
+    {
+      const disposing=await context.run(A,()=>view.promises.opendir('/workspace',{recursive:true}));
+      await view[Symbol.asyncDispose]();assert.deepEqual(await counts(),[0,0]);
+      await context.run(A,()=>checkClosed(disposing));
+    }
+    let release,openedReply;
+    const gated=new Promise(resolve=>{release=resolve;}),openedNotice=new Promise(resolve=>{openedReply=resolve;});
+    const duringOpen=create({current:()=>context.getStore(),requestSync:transport.requestSync,request:async(ep,operation,options)=>{
+      const result=await transport.request(ep,operation,options);
+      if(operation.method==='opendir'){openedReply();await gated;}
+      return result;
+    }});
+    const openingDir=context.run(A,()=>duringOpen.promises.opendir('/workspace'));
+    const rejected=assert.rejects(openingDir,{code:'EBADF'});await openedNotice;
+    const disposingOpen=duringOpen[Symbol.asyncDispose]();release();await disposingOpen;await rejected;
+    assert.deepEqual(await counts(),[0,0],'disposing during opendir closes the late handle');
     console.log('PASS plugin directories: callback/Promise/sync/iterators, native streaming, recursive traversal, contexts, root filtering, symlinks, read-only, lifecycle/caps/idle/cancellation');
   }finally{
     await transport.close();await Promise.all([backend?.close(),limited?.close(),idle?.close()]);

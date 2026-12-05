@@ -44,6 +44,9 @@ internal object RuntimeAssets {
             "workspace-directory-picker.mjs", "session-storage.cjs", "session-images.cjs", "plugin-module-view.cjs",
             "plugin-files.cjs", "plugin-directories.cjs", "plugin-glob.cjs", "plugin-glob-engine.cjs", "plugin-minimatch.cjs",
             "plugin-glob-LICENSE.txt", "plugin-file-transport.cjs", "plugin-process.cjs", "plugin-child.cjs",
+            "plugin-file-io.cjs", "plugin-copy.cjs", "plugin-process-wire.cjs", "plugin-ipc-probe.cjs",
+            "plugin-watch.cjs", "plugin-watch-worker.cjs", "plugin-watch-transport.cjs",
+            "plugin-worker.cjs", "plugin-worker-bootstrap.cjs", "plugin-worker-channel.cjs",
             "plugin-global-worker.cjs", "project-process-worker.cjs", "android-workspace.patch.yml", "web-host.cjs"))
             add("/opt/sugar/$name")
     }

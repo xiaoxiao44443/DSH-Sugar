@@ -28,10 +28,13 @@ clientScripts.each { plugin, clients ->
  'workspace-directory-picker.mjs', 'session-storage.cjs', 'session-images.cjs', 'plugin-module-view.cjs',
  'plugin-files.cjs', 'plugin-directories.cjs', 'plugin-glob.cjs', 'plugin-glob-engine.cjs', 'plugin-minimatch.cjs',
  'plugin-glob-LICENSE.txt', 'plugin-file-transport.cjs', 'plugin-process.cjs', 'plugin-child.cjs',
+ 'plugin-file-io.cjs', 'plugin-copy.cjs', 'plugin-process-wire.cjs', 'plugin-ipc-probe.cjs',
+ 'plugin-watch.cjs', 'plugin-watch-worker.cjs', 'plugin-watch-transport.cjs',
+ 'plugin-worker.cjs', 'plugin-worker-bootstrap.cjs', 'plugin-worker-channel.cjs',
  'plugin-global-worker.cjs', 'project-process-worker.cjs', 'android-workspace.patch.yml', 'web-host.cjs'].each { name ->
     runtimeRecipes["/opt/sugar/$name".toString()] = [name]
 }
-if (runtimeRecipes.size() != 46) throw new GradleException('Unexpected Sugar runtime asset inventory')
+if (runtimeRecipes.size() != 56) throw new GradleException('Unexpected Sugar runtime asset inventory')
 
 def prepareRuntimeAssets = tasks.register('prepareRuntimeAssets') {
     inputs.files(runtimeRecipes.values().flatten().unique().collect { new File(runtimeSources, it) })

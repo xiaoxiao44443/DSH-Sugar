@@ -63,7 +63,9 @@ async function main() {
     if (token.length !== auth.length || !timingSafeEqual(token, auth)) {
       res.writeHead(403).end(); return;
     }
-    const passive = req.headers['x-sugar-watch'] === '1' && (req.url === '/fs/stat' || req.url === '/fs/listDir');
+    const route = (req.url || '').split('?')[0];
+    const passive = req.headers['x-sugar-watch'] === '1' &&
+      ['/fs/stat','/fs/listDir','/plugin-fs/watch'].includes(route);
     if (!passive) requests++;
     const abort = new AbortController();
     res.once('close', () => {
@@ -71,11 +73,10 @@ async function main() {
       abort.abort();
     });
     try {
-      const route = (req.url || '').split('?')[0];
       if (req.method === 'POST' && route === '/activity') {
         res.writeHead(204).end(); return;
       }
-      if (route === '/plugin-fs') { await pluginFiles.handle(req,res); return; }
+      if (route === '/plugin-fs' || route === '/plugin-fs/watch') { await pluginFiles.handle(req,res); return; }
       if (route.startsWith('/process/')) {
         await processes.handle(req, res, route);
         return;

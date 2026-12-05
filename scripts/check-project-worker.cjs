@@ -8,6 +8,7 @@ const path = require('node:path');
 const os = require('node:os');
 const { once } = require('node:events');
 const { createInterface } = require('node:readline');
+const { serialize, deserialize } = require('node:v8');
 
 async function check(project, moduleFile) {
   const assets = path.join(project,'app/src/main/assets/guest');
@@ -18,6 +19,8 @@ async function check(project, moduleFile) {
     await fs.copyFile(path.join(assets,'project-worker.cjs'),path.join(dir,'project-worker.cjs'));
     await fs.copyFile(moduleFile,path.join(dir,'project-fs.mjs'));
     await fs.copyFile(path.join(assets,'plugin-files-worker.cjs'),path.join(dir,'plugin-files-worker.cjs'));
+    await fs.copyFile(path.join(assets,'plugin-watch-worker.cjs'),path.join(dir,'plugin-watch-worker.cjs'));
+    await fs.copyFile(path.join(assets,'plugin-copy.cjs'),path.join(dir,'plugin-copy.cjs'));
     // Process transport is tested separately. This probe also checks that modules installed
     // after startup and the children they launch cannot inherit the management capability.
     await fs.writeFile(path.join(dir,'project-process-worker.cjs'),
@@ -30,6 +33,8 @@ async function check(project, moduleFile) {
       let detached = false;
       fs.readdir = (name,...args)=> name === '/proc' ? Promise.resolve(
         ['self',String(process.pid),...(detached ? ['34567890'] : [])]) : readdir(name,...args);
+      const files=require('./plugin-files-worker.cjs'),backend=files.createBackend({root:__dirname});
+      files.handle=backend.handle;files.close=backend.close;
       process.on('message', async msg=>{
         elapsed+=msg.advance||0;
         if ('active' in msg) global.testActive=msg.active;
@@ -72,6 +77,11 @@ async function check(project, moduleFile) {
     await fs.writeFile(fixture,Buffer.from([0,1,2]));
     const bad = await rpc('streamText',[target]);
     assert.equal((await bad.json()).error.code,'FS_NOT_TEXT');
+    const copied=await fetch(url+'/plugin-fs',{method:'POST',signal,headers:{
+      Authorization:'Bearer '+token,'Content-Type':'application/octet-stream'
+    },body:serialize({method:'copyFile',args:['/workspace/fixture.txt','/workspace/copied.txt'],writable:true})});
+    assert.equal(deserialize(Buffer.from(await copied.arrayBuffer())).error,undefined);
+    assert.deepEqual(await fs.readFile(path.join(dir,'copied.txt')),Buffer.from([0,1,2]));
     assert.equal(await value('resolveExecutable',[process.execPath,null]),process.execPath);
     for (const invalid of ['/tmp/.dsh-created-plugins/99','/workspace/.dsh-created-plugins/../other',
       '/workspace/.dsh-created-plugins/26cddaf5-44f9-4fe2-ad17-911cb4802a20/','/workspace/not-a-creator']) {
@@ -96,9 +106,15 @@ async function check(project, moduleFile) {
     },body:JSON.stringify([target])});
     assert.equal(passive.status,200);
     await passive.arrayBuffer();
+    const snapshot=await fetch(url+'/plugin-fs/watch',{method:'POST',signal,headers:{
+      Authorization:'Bearer '+token,'X-Sugar-Watch':'1','Content-Type':'application/octet-stream'
+    },body:serialize({method:'watchSnapshot',args:['/workspace/fixture.txt',{}],writable:false})});
+    assert.equal(snapshot.status,200);
+    const snapshotBody=deserialize(Buffer.from(await snapshot.arrayBuffer()));
+    assert.equal(snapshotBody.error,undefined);assert.equal(snapshotBody.result.kind,'file');
     await clock({sweep:true});
     await assert.rejects(()=>rpc('stat',[target]));
-    console.log('Project worker: authentication, file I/O, executable and Creator paths, resident process liveness and passive watch idle timeout passed.');
+    console.log('Project worker: authentication, file I/O, executable and Creator paths, resident process liveness and both filesystem/plugin passive watch idle timeouts passed.');
   } finally {
     if (child && child.exitCode === null) {
       const exited = once(child,'exit');

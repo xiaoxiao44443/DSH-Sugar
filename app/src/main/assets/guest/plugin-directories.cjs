@@ -7,6 +7,9 @@ const {fileURLToPath} = require('node:url');
 
 exports.create = ({fs,current,filename,inWorkspace,hostPath,endpoint,sameEndpoint,remote,remoteSync,error}) => {
   const token = Symbol('plugin directory');
+  const directories = new Set();
+  const opening = new Set();
+  let disposed = false;
   function options(value) {
     if (value == null) value = {};
     if (typeof value === 'string') value = {encoding:value};
@@ -69,14 +72,19 @@ exports.create = ({fs,current,filename,inWorkspace,hostPath,endpoint,sameEndpoin
   const closeOneSync = entry => entry.ep ? remoteSync(entry.ep,'closeDir',[],false,entry.handle) : entry.dir.closeSync();
 
   class Dir {
-    #scope; #options; #stack; #pendingPath; #closed = false; #closing = false; #pending = 0; #tail = Promise.resolve();
+    #scope; #bound; #options; #stack; #pendingPath; #closed = false; #closing = false; #pending = 0; #tail = Promise.resolve(); #dispose;
     constructor(key, entry, opts, name, scope) {
       if (key !== token) throw Object.assign(new TypeError('Use opendir() to create a directory'),{code:'ERR_INVALID_ARG_TYPE'});
       this.#scope=scope; this.#options=opts; this.#stack=[entry];
+      // Ordinary host directories remain ordinary handles across plugin calls.
+      // A recursive root traversal can enter /workspace, so it must retain the
+      // view in which it was opened even before reaching that child directory.
+      this.#bound=!!entry.ep || entry.name==='/' && opts.recursive;
+      this.#dispose=()=>this.#shutdown();directories.add(this.#dispose);
       Object.defineProperty(this,'path',{enumerable:true,get:()=>name});
     }
     #check() {
-      if (!sameEndpoint(this.#scope,current())) throw error('EACCES','readdir','/workspace','directory handle belongs to another workspace');
+      if (this.#bound && !sameEndpoint(this.#scope,current())) throw error('EACCES','readdir','/workspace','directory handle belongs to another workspace');
       if (this.#closed || this.#closing) throw dirFailure('ERR_DIR_CLOSED');
     }
     #syncCheck() {this.#check();if(this.#pending)throw dirFailure('ERR_DIR_CONCURRENT_OPERATION');}
@@ -135,21 +143,25 @@ exports.create = ({fs,current,filename,inWorkspace,hostPath,endpoint,sameEndpoin
       if(cb!==undefined)callback(cb);
       let task;
       try {
-        this.#check();this.#closing=true;
-        task=this.#tail.then(async()=>{
-          let first;
-          for(const entry of this.#stack.reverse())try{await closeOne(entry);}catch(err){first??=err;}
-          this.#stack=[];this.#closed=true;this.#closing=false;
-          if(first)throw first;
-        });
-        this.#tail=task.catch(()=>{});
+        this.#check();task=this.#shutdown();
       } catch(err) {task=Promise.reject(err);}
       return deliver(task,cb,true);
+    }
+    #shutdown(){
+      if(this.#closed)return Promise.resolve();if(this.#closing)return this.#tail;
+      this.#closing=true;
+      const task=this.#tail.then(async()=>{
+        let first;
+        for(const entry of this.#stack.reverse())try{await closeOne(entry);}catch(err){first??=err;}
+        this.#stack=[];this.#closed=true;this.#closing=false;directories.delete(this.#dispose);
+        if(first)throw first;
+      });
+      this.#tail=task.catch(()=>{});return task;
     }
     closeSync(){
       this.#syncCheck();let first;
       for(const entry of this.#stack.reverse())try{closeOneSync(entry);}catch(err){first??=err;}
-      this.#stack=[];this.#closed=true;
+      this.#stack=[];this.#closed=true;directories.delete(this.#dispose);
       if(first)throw first;
     }
     async *[Symbol.asyncIterator](){
@@ -160,11 +172,18 @@ exports.create = ({fs,current,filename,inWorkspace,hostPath,endpoint,sameEndpoin
     [Symbol.dispose](){if(!this.#closed)this.closeSync();}
   }
   Object.setPrototypeOf(Dir.prototype,fs.Dir.prototype);
-  async function promisesOpendir(name, value) {
-    const opts=options(value),resolved=filename(name),scope=current();
-    return new Dir(token,await openOne(resolved,opts),opts,publicPath(name),scope);
+  function promisesOpendir(name, value) {
+    const task=(async()=>{
+      if(disposed)throw error('EBADF','opendir',undefined,'plugin directory view was disposed');
+      const opts=options(value),resolved=filename(name),scope=current();
+      const entry=await openOne(resolved,opts);
+      if(disposed){await closeOne(entry);throw error('EBADF','opendir',resolved,'plugin directory view was disposed');}
+      return new Dir(token,entry,opts,publicPath(name),scope);
+    })();
+    opening.add(task);task.then(()=>opening.delete(task),()=>opening.delete(task));return task;
   }
   function opendirSync(name,value) {
+    if(disposed)throw error('EBADF','opendir',undefined,'plugin directory view was disposed');
     const opts=options(value),resolved=filename(name),scope=current();
     return new Dir(token,openOneSync(resolved,opts),opts,publicPath(name),scope);
   }
@@ -172,5 +191,8 @@ exports.create = ({fs,current,filename,inWorkspace,hostPath,endpoint,sameEndpoin
     if(typeof value==='function'){cb=value;value=undefined;}
     callback(cb);deliver(promisesOpendir(name,value),cb);
   }
-  return {Dir,opendir,opendirSync,promisesOpendir};
+  return {Dir,opendir,opendirSync,promisesOpendir,async close(){
+    disposed=true;await Promise.allSettled([...opening]);
+    await Promise.allSettled([...directories].map(dispose=>dispose()));
+  }};
 };

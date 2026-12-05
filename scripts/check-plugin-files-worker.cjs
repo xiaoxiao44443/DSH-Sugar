@@ -27,6 +27,52 @@ const { createBackend, MAX_BYTES } = require(workerFilename);
   const checks = [];
   let server, limited, idle;
   try {
+    const isolatedExports={};let idleTimers=0;
+    require('node:vm').compileFunction(await fs.readFile(workerFilename,'utf8'),['require','exports','setInterval'],{filename:workerFilename})(
+      require,isolatedExports,()=>{idleTimers++;throw Error('Default backend must not start an expiry timer');});
+    const retained=isolatedExports.createBackend({root:first});
+    assert.equal(idleTimers,0);await retained.close();
+    checks.push('default handles have no idle expiry or background sweep');
+    const scalarExports={},nativeFs=require('node:fs'),scalarFs=Object.create(nativeFs);
+    let scalarPlan=[],scalarCalls=[];
+    Object.defineProperty(scalarFs,'promises',{value:Object.assign(Object.create(fs),{open:async(...args)=>{
+      const file=await fs.open(...args);
+      return new Proxy(file,{get(target,key){
+        if(key==='readv'||key==='writev')return ()=>{throw Error('Native vector syscall must not be used');};
+        if(key==='read'||key==='write')return async(buffer,offset,length,position)=>{
+          scalarCalls.push({key,length,position});const planned=scalarPlan.shift();
+          if(planned instanceof Error)throw planned;
+          return target[key](buffer,offset,planned??length,position);
+        };
+        const value=target[key];return typeof value==='function'?value.bind(target):value;
+      }});
+    }})});
+    require('node:vm').compileFunction(await fs.readFile(workerFilename,'utf8'),['require','exports'],{filename:workerFilename})(
+      name=>name==='node:fs'?scalarFs:require(name),scalarExports);
+    const vectors=scalarExports.createBackend({root:first});
+    try{
+      await fs.writeFile(path.join(first,'vectors.bin'),'abcdef');
+      const opened=await vectors.execute({method:'open',args:['/workspace/vectors.bin','r+'],writable:true});
+      const vector=(method,args)=>vectors.execute({method,args,handle:opened.handle,writable:true});
+      scalarCalls=[];scalarPlan=[2,1];
+      const shortRead=await vector('readv',[[2,2,2],1]);
+      assert.equal(shortRead.bytesRead,3);assert.equal(Buffer.concat(shortRead.buffers).subarray(0,3).toString(),'bcd');
+      assert.deepEqual(scalarCalls.map(call=>call.position),[1,3]);
+      scalarCalls=[];scalarPlan=[];
+      assert.equal((await vector('readv',[[0,2,2],null])).bytesRead,4);
+      assert.deepEqual(scalarCalls.map(call=>call.position),[null,null]);
+      assert.equal((await vector('read',[2,null])).buffer.toString(),'ef');
+      scalarCalls=[];scalarPlan=[2,1];
+      assert.equal((await vector('writev',[[Buffer.from('XY'),Buffer.from('Z!'),Buffer.from('NO')],0])).bytesWritten,3);
+      assert.deepEqual(scalarCalls.map(call=>call.position),[0,2]);
+      assert.equal(await fs.readFile(path.join(first,'vectors.bin'),'utf8'),'XYZdef');
+      scalarPlan=[2,Object.assign(Error('later error'),{code:'EIO'})];
+      assert.equal((await vector('writev',[[Buffer.from('12'),Buffer.from('34')],0])).bytesWritten,2);
+      scalarPlan=[Object.assign(Error('first error'),{code:'EIO'})];
+      await assert.rejects(vector('readv',[[2],0]),{code:'EIO'});
+      await vector('close',[]);assert.equal(vectors.handleCount,0);
+    }finally{await vectors.close();}
+    checks.push('scalar vectors preserve short I/O, positions, cursor, zero buffers and partial errors without native vector calls');
     checks.push(...await require('./plugin-files-response-fixture.cjs')({root:first, filename:workerFilename}));
     const image = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10, 0, 255, 13, 128, 0]);
     await call('mkdir', '/workspace/images', { recursive: true });
@@ -123,6 +169,11 @@ const { createBackend, MAX_BYTES } = require(workerFilename);
     assert.deepEqual((await request({ method: 'readFile', args: ['/workspace/images/generated.png'] })).result, image);
     const refusal = await request({ method: 'writeFile', args: ['/workspace/http-denied', 'no'], writable: false });
     assert.equal(refusal.error.code, 'EACCES');
+    const passiveWrite=await fetch('http://127.0.0.1:'+server.address().port+'/plugin-fs/watch',
+      {method:'POST',body:serialize({method:'writeFile',args:['/workspace/passive-write','no'],writable:true})});
+    assert.equal(deserialize(Buffer.from(await passiveWrite.arrayBuffer())).error.code,'ENOTSUP');
+    assert.equal(await fs.stat(path.join(first,'passive-write')).then(()=>true,error=>{if(error.code==='ENOENT')return false;throw error;}),false);
+    checks.push('passive snapshot route cannot execute a mutation');
     const abortedRequest = new PassThrough();
     abortedRequest.method = 'POST'; abortedRequest.url = '/plugin-fs';
     const abortedResponse = new EventEmitter(); abortedResponse.destroyed = true;

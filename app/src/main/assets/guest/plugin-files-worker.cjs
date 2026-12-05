@@ -10,6 +10,8 @@ const { serialize, deserialize } = require('node:v8');
 
 const MAX_BYTES = 32 * 1024 * 1024;
 const MAX_IO_BYTES = MAX_BYTES - 4096;
+const START_READ_BYTES = 1024 * 1024;
+const openingMethods = new Set(['open','opendir','readFileStart']);
 const VIRTUAL_ROOT = '/workspace';
 const mutating = new Set(['writeFile', 'appendFile', 'mkdir', 'rm', 'rmdir', 'unlink',
   'rename', 'copyFile', 'cp', 'chmod', 'chown', 'utimes', 'truncate', 'mkdtemp', 'symlink', 'link']);
@@ -19,7 +21,7 @@ const handleMutating = new Set(['write', 'writev', 'writeFile', 'appendFile', 't
   'chmod', 'chown', 'utimes']);
 const pathMethods = new Set(['readFile', 'writeFile', 'appendFile', 'stat', 'lstat',
   'readdir', 'realpath', 'access', 'mkdir', 'rm', 'rmdir', 'unlink', 'rename', 'copyFile',
-  'cp', 'chmod', 'chown', 'utimes', 'truncate', 'mkdtemp', 'readlink', 'symlink', 'link', 'open', 'opendir']);
+  'cp', 'chmod', 'chown', 'utimes', 'truncate', 'mkdtemp', 'readlink', 'symlink', 'link', 'open', 'opendir','readFileStart']);
 
 function failure(code, message, name, dest) {
   return Object.assign(new Error(message), { code, ...(name === undefined ? {} : { path: name }),
@@ -72,13 +74,32 @@ function checkedPosition(value) {
   return value;
 }
 
-function createBackend({ root = VIRTUAL_ROOT, maxHandles = 128, idleMs = 60000 } = {}) {
+// The guest ABI provides scalar reads/writes, but not every vectored syscall.
+// Keep a vector in the descriptor's existing queue and stop at the first short
+// operation, preserving its byte count and the native current-offset contract.
+async function scalarVector(file, method, buffers, position) {
+  const countKey=method==='read'?'bytesRead':'bytesWritten';
+  let total=0;
+  for(const buffer of buffers){
+    if(!buffer.length)continue;
+    let result;
+    try{result=await file[method](buffer,0,buffer.length,position===null?null:position+total);}
+    catch(error){if(total)return total;throw error;}
+    const count=result[countKey];
+    if(!Number.isInteger(count)||count<0||count>buffer.length)throw failure('EIO','Invalid scalar file I/O result');
+    total+=count;
+    if(count<buffer.length)break;
+  }
+  return total;
+}
+
+function createBackend({ root = VIRTUAL_ROOT, maxHandles = 128, idleMs = 0 } = {}) {
   if (!Number.isInteger(maxHandles) || maxHandles < 1 || maxHandles > 128)
     throw failure('EINVAL', 'Invalid plugin file handle limit');
-  if (!Number.isFinite(idleMs) || idleMs < 10) throw failure('EINVAL', 'Invalid file handle idle timeout');
+  if (!Number.isFinite(idleMs) || (idleMs !== 0 && idleMs < 10)) throw failure('EINVAL', 'Invalid file handle idle timeout');
   const backingRoot = path.resolve(root);
   const handles = new Map();
-  let rootIdentity, pendingOpens = 0, closed = false;
+  let rootIdentity, pendingOpens = 0, closed = false, watches, copier;
 
   const withinRoot = name => {
     const relative = path.relative(rootIdentity, name);
@@ -171,19 +192,31 @@ function createBackend({ root = VIRTUAL_ROOT, maxHandles = 128, idleMs = 60000 }
     const encoding = typeof options === 'string' ? options : optionsObject(options).encoding;
     return encoding ? result.toString(encoding) : result;
   }
+  async function readStart(file) {
+    const chunks=[];let total=0,complete=false;
+    while(total<=START_READ_BYTES){
+      const buffer=Buffer.allocUnsafe(Math.min(65536,START_READ_BYTES+1-total));
+      const {bytesRead}=await file.read(buffer,0,buffer.length,null);
+      if(!bytesRead){complete=true;break;}
+      total+=bytesRead;chunks.push(buffer.subarray(0,bytesRead));
+    }
+    return {buffer:Buffer.concat(chunks,total),complete};
+  }
   async function closeRecord(id, record) {
     if (record.closing) return record.closing;
     handles.delete(id);
     record.closing = record.tail.then(() => record.file.close());
     return record.closing;
   }
-  const sweep = setInterval(() => {
+  // Open descriptors belong to their caller until explicit close or execution
+  // shutdown. Optional expiry is only for explicitly bounded consumers/tests.
+  const sweep = idleMs > 0 ? setInterval(() => {
     const cutoff = Date.now() - idleMs;
     for (const [id, record] of handles) {
       if (!record.pending && record.touched <= cutoff) void closeRecord(id, record).catch(() => {});
     }
-  }, Math.max(10, Math.min(idleMs, 10000)));
-  sweep.unref?.();
+  }, Math.max(10, Math.min(idleMs, 10000))) : undefined;
+  sweep?.unref?.();
 
   async function handleCall(request, method, args) {
     if (typeof request.handle !== 'string') throw failure('EBADF', 'Missing plugin file handle');
@@ -236,14 +269,14 @@ function createBackend({ root = VIRTUAL_ROOT, maxHandles = 128, idleMs = 60000 }
           if (!Array.isArray(args[0]) || args[0].length > 1024) throw failure('EINVAL', 'Invalid read buffers');
           checkedLength(args[0].reduce((total, length) => total + checkedLength(length), 0));
           const buffers = args[0].map(length => Buffer.alloc(length));
-          const { bytesRead } = await file.readv(buffers, checkedPosition(args[1]));
+          const bytesRead = await scalarVector(file,'read',buffers,checkedPosition(args[1]));
           return { bytesRead, buffers };
         }
         case 'writev': {
           if (!Array.isArray(args[0]) || args[0].length > 1024) throw failure('EINVAL', 'Invalid write buffers');
           const buffers = args[0].map(byteBuffer);
           checkedLength(buffers.reduce((total, buffer) => total + buffer.length, 0));
-          const { bytesWritten } = await file.writev(buffers, checkedPosition(args[1]));
+          const bytesWritten = await scalarVector(file,'write',buffers,checkedPosition(args[1]));
           return { bytesWritten };
         }
         case 'readFile': return boundedRead(file, args[0]);
@@ -286,10 +319,14 @@ function createBackend({ root = VIRTUAL_ROOT, maxHandles = 128, idleMs = 60000 }
     const args = request.args.slice();
     let result;
     if (request.handle !== undefined) result = await handleCall(request, method, args);
+    else if(method==='watchSnapshot') {
+      watches??=require('./plugin-watch-worker.cjs').create({fs,fsp,locate,virtual,contained,MAX_BYTES});
+      result=await watches.snapshot(...args);
+    }
     else {
       if (!pathMethods.has(method)) throw failure('ENOTSUP', 'Unsupported plugin file operation: ' + method);
       if (mutating.has(method) || (method === 'access' && ((args[1] ?? 0) & fs.constants.W_OK))) requireWritable(request);
-      if (method === 'open' || method === 'opendir') {
+      if (openingMethods.has(method)) {
         const directory = method === 'opendir';
         // Recursive traversal is performed by the facade, opening each child
         // through this checked path rather than Node's unchecked recursive Dir.
@@ -304,11 +341,15 @@ function createBackend({ root = VIRTUAL_ROOT, maxHandles = 128, idleMs = 60000 }
           const location = await locate(args[0], { protectRoot: write });
           file = directory ? await fsp.opendir(location, args[1]) : await fsp.open(location, args[1] ?? 'r', args[2]);
           if (closed) throw failure('EBADF', 'Plugin file backend is closed');
-          const id = randomUUID();
-          handles.set(id, { file, type:directory ? 'directory' : 'file', location, writable: !directory && request.writable === true,
-            pending: 0, touched: Date.now(), tail: Promise.resolve(), closing: null });
-          file = null;
-          result = { handle: id };
+          const initial=method==='readFileStart'?await readStart(file):undefined;
+          if(closed)throw failure('EBADF','Plugin file backend is closed');
+          result=initial?{buffer:initial.buffer}:{};
+          if(!initial?.complete){
+            const id = randomUUID();
+            handles.set(id, { file, type:directory ? 'directory' : 'file', location, writable: !directory && request.writable === true,
+              pending: 0, touched: Date.now(), tail: Promise.resolve(), closing: null });
+            file = null;result.handle=id;
+          }
         } finally { pendingOpens--; await file?.close(); }
       } else if (method === 'symlink') {
         const linkName = await locate(args[1], { protectRoot: true });
@@ -364,6 +405,16 @@ function createBackend({ root = VIRTUAL_ROOT, maxHandles = 128, idleMs = 60000 }
             result = await fsp.cp(...args);
             break;
           }
+          case 'copyFile': {
+            copier??=require('./plugin-copy.cjs').createFileCopier({constants:fs.constants,io:{
+              open:(...values)=>fsp.open(...values),fstat:file=>file.stat({bigint:true}),
+              truncate:(file,length)=>file.truncate(length),chmod:(file,mode)=>file.chmod(mode),
+              read:async(file,buffer)=>(await file.read(buffer,0,buffer.length,null)).bytesRead,
+              write:async(file,buffer)=>(await file.write(buffer,0,buffer.length,null)).bytesWritten,
+              close:file=>file.close(),stat:name=>fsp.stat(name,{bigint:true}),unlink:name=>fsp.unlink(name)
+            }});
+            result=await copier.copyFile(...args);break;
+          }
           case 'mkdtemp': {
             const encoding = typeof args[1] === 'string' ? args[1] : optionsObject(args[1]).encoding;
             result = virtual(await fsp.mkdtemp(args[0], { ...optionsObject(args[1]), encoding: 'utf8' }));
@@ -388,7 +439,7 @@ function createBackend({ root = VIRTUAL_ROOT, maxHandles = 128, idleMs = 60000 }
     } catch (error) {
       // A new handle has not reached its caller yet. Encoding failure must not
       // leave it owned only by the idle sweeper, for either entry point.
-      if (request.handle === undefined && (method === 'open' || method === 'opendir')) await discardOpen(result);
+      if (request.handle === undefined && openingMethods.has(method)) await discardOpen(result);
       throw error;
     }
   }
@@ -405,7 +456,8 @@ function createBackend({ root = VIRTUAL_ROOT, maxHandles = 128, idleMs = 60000 }
     if (result?.handle && handles.has(result.handle)) await closeRecord(result.handle, handles.get(result.handle)).catch(() => {});
   }
   async function handle(req, res) {
-    if (req.method !== 'POST' || req.url?.split('?')[0] !== '/plugin-fs') {
+    const route=req.url?.split('?')[0];
+    if (req.method !== 'POST' || !['/plugin-fs','/plugin-fs/watch'].includes(route)) {
       res.writeHead(404).end(); return;
     }
     let opened, responded = false;
@@ -426,8 +478,10 @@ function createBackend({ root = VIRTUAL_ROOT, maxHandles = 128, idleMs = 60000 }
         req.once('aborted', () => reject(failure('ECANCELED', 'Plugin file request was canceled')));
       });
       const request = deserialize(body);
+      if(route==='/plugin-fs/watch'&&request?.method!=='watchSnapshot')
+        throw failure('ENOTSUP','The passive file route only supports watch snapshots');
       const { result, bytes } = await executeResponse(request);
-      if (['open','opendir'].includes(request.method) && request.handle === undefined) opened = result;
+      if (openingMethods.has(request.method) && request.handle === undefined) opened = result;
       if (req.aborted || res.destroyed) { await discardOpen(opened); return; }
       res.writeHead(200, { 'Content-Type': 'application/octet-stream', 'Content-Length': bytes.length, 'Cache-Control': 'no-store' });
       res.end(bytes, error => {
