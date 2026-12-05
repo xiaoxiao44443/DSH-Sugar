@@ -43,12 +43,12 @@
       "lib/arm64-v8a/libsucrune_probe.so",
       "lib/arm64-v8a/libsucrune_runner.so"
     ],
-    "sucrune-source-commit": "c21af1309a904c8ab916db2e22f35002b669a0e4"
+    "sucrune-source-commit": "6c479165f26fe9127611c90c9f0acd4bd533c4ab"
   },
   "dshLockSha256": "5cbfbd15eb821acadd0c7c6c5ebe7b0ab25d529101aba8cb9ecb348bccaf72d7",
   "noticesArchive": {
-    "sha256": "ca41bd63e7d2c8a3288976b87d2eb337148bba5c870af2ac3c7c72ad68df3a62",
-    "url": "https://github.com/xiaoxiao44443/DSH-Sugar/releases/download/v0.2.3/third-party-notices.zip"
+    "sha256": "9ed9b1e90e1604e362e4022c03df78a7f5306f110c545226c8018cb44cc738a7",
+    "url": "https://github.com/xiaoxiao44443/DSH-Sugar/releases/download/v0.2.4/third-party-notices.zip"
   },
   "rootfsSha256": "ee966c784a4cc640a7d035b7afa5d794382b9df09a91e8b3747c13824b487685",
   "schema": 1,

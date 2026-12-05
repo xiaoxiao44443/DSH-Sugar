@@ -35,7 +35,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           repository: xiaoxiao44443/Sucrune
-          ref: c21af1309a904c8ab916db2e22f35002b669a0e4
+          ref: 6c479165f26fe9127611c90c9f0acd4bd533c4ab
           path: Sucrune
           persist-credentials: false
       - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
@@ -50,7 +50,7 @@ jobs:
           node-version: '24.22.2'
       - name: Check plugin workspace filesystem
         run: |
-          foreach ($check in @('check-plugin-files-worker.cjs', 'check-plugin-files.cjs', 'check-plugin-directories.cjs', 'check-plugin-glob.cjs', 'check-plugin-routing.cjs', 'check-plugin-process.cjs')) {
+          foreach ($check in @('check-plugin-files-worker.cjs', 'check-plugin-files.cjs', 'check-plugin-file-io.cjs', 'check-plugin-copy.cjs', 'check-plugin-directories.cjs', 'check-plugin-glob.cjs', 'check-plugin-watch.cjs', 'check-plugin-routing.cjs', 'check-plugin-workers.cjs', 'check-plugin-process.cjs', 'check-plugin-process-ipc.cjs', 'check-plugin-process-end.cjs')) {
             node "scripts/$check"
             if ($LASTEXITCODE -ne 0) { throw "Plugin filesystem preflight failed: $check" }
           }
@@ -65,6 +65,9 @@ jobs:
         run: |
           if ($env:HAS_SIGNING_KEY -ne 'true') { throw 'Configure the four ANDROID signing secrets; see docs/github-builds.md.' }
           python scripts/release/inspect-version.py
+          if ($LASTEXITCODE -ne 0) { throw 'Release version check failed' }
+          python -m unittest discover -s scripts/release -p 'test_*.py'
+          if ($LASTEXITCODE -ne 0) { throw 'Release companion tests failed' }
       - name: Prepare Android and Zig toolchains
         run: ./scripts/release/setup-tools.ps1
       - name: Restore verified downloads and Gradle caches
@@ -86,6 +89,8 @@ jobs:
         run: ./scripts/release/build-runtime.ps1 -SucruneRoot ../Sucrune
       - name: Build release APK, run unit tests and lint
         run: ./scripts/build-android.ps1 -SucruneRoot ../Sucrune -Variant release
+      - name: Check prepared project worker
+        run: node scripts/check-project-worker.cjs
       - name: Sign and verify upgrade compatibility
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
