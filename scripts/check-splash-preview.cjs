@@ -190,8 +190,19 @@ async function checkCropAndMedia({send,evaluate,child,touch,paint,wait,serveVide
   // when the parent document is covered by the preview iframe.
   // Synthetic fixture: ffmpeg -f lavfi -i testsrc2=size=64x48:rate=12 -t 2 -an -c:v libvpx -b:v 32k splash-preview.webm
   serveVideo(readFileSync(join(__dirname,'fixtures/splash-preview.webm')));
+  // child() reads an isolated CDP world; install the gate in the actual page realm.
+  const inPage=source=>child(`(()=>{const script=document.createElement('script');script.textContent=${JSON.stringify(source)};document.head.append(script);script.remove();})()`);
+  await inPage(`window.originalVideoPlay=HTMLMediaElement.prototype.play;window.pendingVideoPlays=[];
+    HTMLMediaElement.prototype.play=function(){const video=this;return new Promise((resolve,reject)=>
+      pendingVideoPlays.push(()=>originalVideoPlay.call(video).then(resolve,reject)));};`);
   await evaluate("Object.assign(testPreview.state,{mediaKind:'video',mediaRevision:'fixture-video-v1',videoMuted:true,videoVolume:27});testPreview.ui.configure(testPreview.state)");
   await wait(async()=>{const s=await mediaState();return s.src&&s.videoHidden&&!s.imageHidden&&s.ready<2;});
+  await wait(async()=>(await mediaState()).ready>=2);
+  assert.deepEqual(await child(`(()=>{const r=document.querySelector('#preview-page').shadowRoot,v=r.querySelector('video'),i=r.querySelector('img');
+    return {videoHidden:v.hidden,imageHidden:i.hidden,poster:v.getAttribute('poster'),image:i.getAttribute('src')};})()`),
+    {videoHidden:true,imageHidden:false,poster:(await mediaState()).poster,image:(await mediaState()).poster},
+    'decoded but not yet playing video keeps the imported still and never exposes a default play poster');
+  await inPage('HTMLMediaElement.prototype.play=originalVideoPlay;pendingVideoPlays.splice(0).forEach(start=>start())');
   await wait(async()=>{const s=await mediaState();return s.ready>=2&&!s.videoHidden&&!s.paused;});
   let playback=await mediaState();
   assert.equal(playback.imageHidden,true,'decoded video replaces the poster');

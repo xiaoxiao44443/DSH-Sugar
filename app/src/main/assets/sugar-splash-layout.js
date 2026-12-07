@@ -161,12 +161,20 @@
       node.addEventListener('error',()=>{if(!disposed&&node===image&&kind==='image'&&node.complete&&!node.naturalWidth)art.dispatchEvent(new Event('mediaerror'));});
     }
     bindImage(image);
-    video.addEventListener('loadeddata',()=>{if(disposed||kind!=='video'||video.readyState<2)return;reportReady();if(active)play();});
-    video.addEventListener('error',()=>{if(disposed||kind!=='video'||!video.error)return;video.hidden=true;image.hidden=false;art.dispatchEvent(new Event('mediaerror'));});
+    video.addEventListener('loadeddata',()=>{if(disposed||kind!=='video'||video.readyState<2)return;layout();if(active)play();});
+    video.addEventListener('error',()=>{if(disposed||kind!=='video'||!video.error)return;playAttempt++;video.hidden=true;image.hidden=false;art.dispatchEvent(new Event('mediaerror'));});
     function play(){if(active&&kind==='video'&&!disposed){
       const generation=mediaGeneration,attempt=++playAttempt;
-      if(video.readyState>=2){video.hidden=false;image.hidden=true;}
-      video.play().catch(()=>{if(disposed||generation!==mediaGeneration||attempt!==playAttempt||!active)return;video.pause();art.dispatchEvent(new Event('playblocked'));});
+      const current=()=>!disposed&&generation===mediaGeneration&&attempt===playAttempt&&active;
+      // Decoded data alone does not mean playback has started. Keep our still
+      // visible until play() succeeds, so Android cannot paint its default play poster.
+      video.play().then(()=>{
+        if(!current()||video.paused||video.readyState<2)return;
+        video.hidden=false;image.hidden=true;if(!ready)reportReady();
+      },()=>{
+        if(!current())return;
+        video.pause();video.hidden=true;image.hidden=false;art.dispatchEvent(new Event('playblocked'));
+      });
     }}
     function setMedia(url,type='image',poster){
       if(mediaUrl===url&&kind===type&&posterUrl===(poster||''))return;
@@ -174,6 +182,8 @@
       video.pause();video.removeAttribute('src');video.load();image.removeAttribute('src');image.style.visibility='hidden';
       mediaUrl=url;posterUrl=poster||'';kind=type;ready=false;inkKey='';posterCanvas=null;art.hidden=false;image.hidden=false;video.hidden=true;
       syncImage();
+      // The video element also needs an explicit poster during native compositing.
+      if(type==='video'&&posterUrl)video.poster=posterUrl;else video.removeAttribute('poster');
       if(type==='video'){video.src=url;video.load();}
     }
     function setActive(value){active=value;scene.toggleAttribute('data-paused',!value);syncImage();if(value)play();else{playAttempt++;video.pause();}}
