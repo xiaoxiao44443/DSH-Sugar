@@ -1,0 +1,78 @@
+{
+  "date": "2026-12-08",
+  "status": "passed",
+  "baseCommit": "fe6e3a3eb149be43963bf2d310fa2368a4753e1b",
+  "device": {
+    "model": "PKR110",
+    "android": 15,
+    "package": "app.dsh.sugar",
+    "appUidExecution": true
+  },
+  "cause": "RecoverySession called GuestImage.prepare but skipped the resolver preparation previously owned by SugarRuntime.start. Cached recovery image had no resolv.conf, nsswitch.conf or hosts.",
+  "history": {
+    "earliestTrackedCommit": "fbd3310195f3283a4eccea15118b68547a1381de",
+    "date": "2026-11-15",
+    "version": "0.1.0",
+    "finding": "Normal-only resolver initialization was already present; no evidence that December startup optimizations introduced this omission."
+  },
+  "fix": "Move missing-only DNS file initialization into shared GuestImage.prepare, after image installation/cache checkout; preserve existing files.",
+  "before": {
+    "mode": "builtin",
+    "dns": {
+      "example.com": "EAI_AGAIN",
+      "api.deepseek.com": "EAI_AGAIN"
+    },
+    "http": {
+      "http://1.1.1.1/": 301,
+      "https://example.com/": "EAI_AGAIN",
+      "https://api.deepseek.com/": "EAI_AGAIN"
+    }
+  },
+  "after": {
+    "builtin": {
+      "image": "reused",
+      "dns": {
+        "example.com": "OK IPv6",
+        "api.deepseek.com": "OK IPv6"
+      },
+      "http": {
+        "http://1.1.1.1/": 301,
+        "https://example.com/": 200,
+        "https://api.deepseek.com/": 401
+      }
+    },
+    "current": {
+      "image": "reused",
+      "dns": {
+        "example.com": "OK IPv6",
+        "api.deepseek.com": "OK IPv6"
+      },
+      "http": {
+        "http://1.1.1.1/": 301,
+        "https://example.com/": 200,
+        "https://api.deepseek.com/": 401
+      }
+    }
+  },
+  "checks": {
+    "unitTests": 241,
+    "unitFailures": 0,
+    "unitErrors": 0,
+    "lintErrors": 0,
+    "lintWarnings": 95,
+    "originalProfileSha256Unchanged": true,
+    "originalSigningCertificatePreserved": true
+  },
+  "apk": {
+    "version": "0.2.7",
+    "versionCode": 9,
+    "type": "debug validation build, not a new published release",
+    "sha256": "e9123d7190c3c82359f521449ccd9ed46c65b52edfb567096aee1a4884e1e383",
+    "certificateSha256": "2ac1c58b6b0dfe1e1d6a0965ae7bc729c3f3bb7011b6c78fcf20cef5d1bf2dbd"
+  },
+  "scope": [
+    "Real guest Node in each diagnostic UI terminal; not host Node or shell-UID network probes.",
+    "No model credentials or conversation requests used. HTTPS 401 establishes connectivity, not authenticated model acceptance.",
+    "Both modes tested with reused cache; builtin repaired the preexisting cache lacking DNS files. Fresh image extraction was not separately repeated."
+  ]
+}

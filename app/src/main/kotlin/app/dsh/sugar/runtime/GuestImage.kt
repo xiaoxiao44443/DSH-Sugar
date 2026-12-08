@@ -67,7 +67,24 @@ internal object GuestImage {
         }
         installImageResolver(context, client, id, workspace)
         NetworkTools.install(context, client, id, parent, expected)
+        // Both normal and recovery hosts need DNS, including reused recovery images.
+        prepareResolver(client, id)
         return id
+    }
+
+    private fun prepareResolver(client: RuntimeClient, id: String) {
+        client.makeDirectory(id, "/etc")
+        val entries = client.listFiles(id, "/etc").getJSONArray("entries")
+        val existing = (0 until entries.length()).map { entries.getJSONObject(it).getString("name") }.toSet()
+        // Sucrune routes this guest address to the selected Android network's DNS resolver.
+        val defaults = mapOf(
+            "resolv.conf" to "nameserver 127.0.0.53\noptions timeout:2 attempts:2\n",
+            "nsswitch.conf" to "hosts: files dns\n",
+            "hosts" to "127.0.0.1 localhost\n::1 localhost\n"
+        )
+        for ((name, contents) in defaults) {
+            if (name !in existing) client.writeFile(id, "/etc/$name", contents.toByteArray(Charsets.US_ASCII))
+        }
     }
 
     /** Sharp's libvips loads in the control environment after the project worker supplies the image bytes. */
