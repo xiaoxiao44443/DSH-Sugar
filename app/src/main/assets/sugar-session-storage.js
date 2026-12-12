@@ -355,7 +355,7 @@
         request = null;
         if (req.kind === 'list') {
           listError = !Array.isArray(msg.rows);
-          partial = listError || msg.partial === true;
+          partial = !listError && msg.partial === true;
           if (!listError) rows = msg.rows.slice().sort((a,b) => (b.updatedAt || 0)-(a.updatedAt || 0));
           if (afterDelete && !listError) {
             const id = afterDelete; afterDelete = null;

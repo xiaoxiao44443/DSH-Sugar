@@ -267,7 +267,10 @@ function createSessionStorage(ctx, makeImages = (...args) => require('./session-
   async function handle(request) {
     const persistence = service(ctx, 'sessionPersistence');
     const registry = service(ctx, 'workspaceRegistry');
-    if (persistence?.name !== 'session-persistence-jsonl' || typeof persistence.tracker?.claimWrite !== 'function' ||
+    // In DSH 0.3 the service name is generic. Use the writer tracker's
+    // backend label, falling back to the service label on older builds.
+    const backend = persistence?.tracker?.name ?? persistence?.name;
+    if (backend !== 'session-persistence-jsonl' || typeof persistence.tracker?.claimWrite !== 'function' ||
         !registry || !service(ctx, 'sessions')) throw new Error('DSH conversation storage is unavailable.');
     const homeDir = path.dirname(persistence.root);
     if (imagesRoot !== homeDir) {

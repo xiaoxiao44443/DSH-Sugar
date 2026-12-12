@@ -396,7 +396,11 @@ module.exports = async function checkLanguage({assets, send, evaluate, paint}) {
     const refresh = '[data-session-refresh]';
     const busy = () => evaluate(find(refresh)+".getAttribute('aria-busy')==='true'");
     assert.equal(await busy(),true,'statistics refresh indicates pending query');
+    await sessionReply({type:'sessionStorage',success:false});
+    assert.equal(await get('[data-session-status]'),'Could not load conversations.');
+    await click(refresh);
     await sessionReply({type:'sessionStorage',rows:sessionRows});
+    assert.equal(await get('[data-session-status]'),'');
     assert.equal(await busy(),false);
     assert.equal(await evaluate("settings().querySelectorAll('[data-session-group]').length"),3,'groups include unattached files');
     assert.match(await get('[data-session-manage=one]'),/<b>Shared<\/b>/);
@@ -476,6 +480,7 @@ module.exports = async function checkLanguage({assets, send, evaluate, paint}) {
     await click(refresh);
     assert.equal(await busy(),true);
     await sessionReply({type:'sessionStorage',rows:sessionRows,partial:true});
+    assert.equal(await get('[data-session-status]'),'Some data could not be read.');
     await openDetail('one',[],0,true);
     assert.deepEqual(await modes(),[],'incomplete inventories allow inspection only');
     await back();

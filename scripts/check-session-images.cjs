@@ -5,8 +5,8 @@ const path = require("node:path");
 const os = require("node:os");
 const assert = require("node:assert/strict");
 const { test } = require("node:test");
-const { createSessionImages, trackAttachmentWrites } = require("../app/src/main/assets/guest/session-images.cjs");
-const dshModules = process.env.DSH_MODULES;
+const { createSessionImages, trackAttachmentWrites, loadSessionApi } = require("../app/src/main/assets/guest/session-images.cjs");
+const dshModules = process.argv[2] ? path.resolve(process.argv[2], "node_modules") : process.env.DSH_MODULES;
 const black = "a".repeat(64);
 const red = "b".repeat(64);
 const blue = "c".repeat(64);
@@ -25,7 +25,7 @@ function fixture(t, { useDSH = false } = {}) {
   let api;
   const projections = [];
   if (useDSH) {
-    api = require(path.join(dshModules, "@deepseek-ai/dsh-session/lib/index.js"));
+    api = loadSessionApi(dshModules);
     require(path.join(dshModules, "@deepseek-ai/dsh-compaction-image-offload/lib/index.js")).apply({
       sessions: { registerMessageProjection(p) { projections.push(p); } }, on() {}
     });

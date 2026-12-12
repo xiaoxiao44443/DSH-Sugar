@@ -125,6 +125,13 @@ function trackAttachmentWrites(ctx) {
   return { get pending() { refresh(); return pending > 0; } };
 }
 
+function loadSessionApi(modules = "/opt/dsh/node_modules") {
+  const session = require(path.join(modules, "@deepseek-ai/dsh-session/lib/index.js"));
+  // In DSH 0.3 the surface fold lives in the session store.
+  const foldSurface = session.foldSurface ?? require(path.join(modules, "@deepseek-ai/dsh-session-store/lib/index.js")).foldSurface;
+  return { foldSurface, deriveEventMessage: session.deriveEventMessage };
+}
+
 function createSessionImages(dshHome, { ctx, sessionApi, writes } = {}) {
   const root = fs.realpathSync(dshHome);
   const versionRoot = ["attachments", "v1"];
@@ -409,7 +416,7 @@ function createSessionImages(dshHome, { ctx, sessionApi, writes } = {}) {
     const handle = await persistence.open(id, "write");
     try {
       if (hasImages) {
-        const api = sessionApi || require("/opt/dsh/node_modules/@deepseek-ai/dsh-session/lib/index.js");
+        const api = sessionApi || loadSessionApi();
         const { events } = await handle.read();
         const surface = api.foldSurface(events, projections);
         const targets = offloadTargets(refs, surface.nodes, seq => events[seq], e => api.deriveEventMessage(e, surface.projectedMessages));
@@ -469,4 +476,4 @@ function createSessionImages(dshHome, { ctx, sessionApi, writes } = {}) {
   return { snapshot, resolveAttachment, retainBeforeDelete, finishDelete, clear };
 }
 
-module.exports = { createSessionImages, trackAttachmentWrites };
+module.exports = { createSessionImages, trackAttachmentWrites, loadSessionApi };

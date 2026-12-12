@@ -15,7 +15,9 @@ python scripts/check-dsh-upgrade.py path/to/rootfs.zip --host-dsh path/to/opt/ds
 node scripts/check-recovery-profile.mjs
 ```
 
-第一条会核对候选包与解包目录中的预设入口，然后调用 [真实 Host 预设检查](../scripts/check-recovery-preset.mjs)，验证固定预设和各项工具实际激活，然后检查目录选择、会话归属和文件路由。跨架构时，可通过 `NODE_PATH` 提供与测试宿主平台和 DSH 依赖版本匹配的原生模块。第二条单独验证临时配置保存、并发锁、版本冲突和原配置隔离。
+第一条会核对候选包与解包目录中的预设入口和会话模块，再调用 [真实 Host 预设检查](../scripts/check-recovery-preset.mjs)，验证固定预设和各项工具实际激活，并检查目录选择、会话归属和文件路由。第二条单独验证临时配置保存、并发锁、版本冲突和原配置隔离。
+
+常规检查会跑会话和附件用例。升级时加上 `--host-dsh`，让[会话管理测试](../scripts/check-session-storage-host.cjs)在临时目录用候选版本的 JSONL 存储验证空列表、会话标题、归档、附件详情和只保留附件，并验证清理归档图片后的消息内容。跨架构时，可通过 `NODE_PATH` 提供宿主平台的原生模块。Windows 上还需在解包目录的 `node_modules/@koromix/` 下放置与 Koffi 版本匹配的 `koffi-win32-x64`（x64 主机），供会话写锁使用。
 
 ## Android 真机必测
 

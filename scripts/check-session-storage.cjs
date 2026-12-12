@@ -102,6 +102,12 @@ async function verify(home) {
   const remove = (id,mode='conversation') => api({op:'delete',id,mode});
   await agents.resume({resumeSessionId:'resident'});
   assert((await api({op:'list'})).rows.some(r=>r.id === 'old' && r.archived && r.title === 'Title old'));
+  p.name = 'sessionPersistence';
+  p.tracker.name = 'session-persistence-sqlite';
+  await assert.rejects(api({op:'list'}), /unavailable/);
+  await assert.rejects(remove('normal'), /unavailable/);
+  assert(await p.stat('normal'));
+  p.tracker.name = 'session-persistence-jsonl';
   assert((await api({op:'list'})).rows.some(r=>r.id === 'active' && r.active && !r.canDelete));
   const byWorkspace = registry.list;
   registry.list = () => [work, {title:work.title, path:'/workspace/two', sessionIds:['other']}];

@@ -1,5 +1,5 @@
 {
-  "appVersion": "0.3.1",
+  "appVersion": "0.3.2",
   "components": [
     {
       "documents": [
@@ -13,7 +13,7 @@
       "license": "MIT",
       "name": "DSH Sugar",
       "sourceUrl": "https://github.com/xiaoxiao44443/DSH-Sugar",
-      "version": "0.3.1"
+      "version": "0.3.2"
     },
     {
       "documents": [
