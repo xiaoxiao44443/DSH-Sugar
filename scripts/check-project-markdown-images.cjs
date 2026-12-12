@@ -37,9 +37,9 @@ function fileImages(id, root) {
   return buildImages({useMemo}, s => s, browser, {}, id, () => root,
     refs.fileMediaUrl, refs.resolveWorkspacePath, (session, uri) => [session, uri]);
 }
-const buildStreaming = new Function('react', 'document', 'localPathMediaUrl', '_deepseek_ai_dsh_client_ui_primitives',
-  section(chat, 'const { fileImages } = (0, _deepseek_ai_dsh_client_ui_primitives.useMarkdownDelegate)();',
-    'const last=blocks.length') + 'return pathImages');
+const buildStreaming = new Function('react', 'document', 'localPathMediaUrl', '_deepseek_ai_dsh_client_ui_primitives_client',
+  section(chat, 'const { fileImages } = (0, _deepseek_ai_dsh_client_ui_primitives_client.useMarkdownDelegate)();',
+    'const truncatedLabel=') + 'return pathImages');
 const images = fileImages('one', '/workspace');
 const stream = buildStreaming({useMemo}, browser, refs.localPathMediaUrl, {
   useMarkdownDelegate: () => ({fileImages: images})

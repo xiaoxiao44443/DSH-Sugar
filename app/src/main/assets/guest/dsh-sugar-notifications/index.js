@@ -324,7 +324,7 @@ export function apply(ctx) {
 
   async function conversationTitle(session) {
     // This client-visible projection tracks both manual renames and automatic titles.
-    const values = ctx.get('sessionProjections')?.snapshot(session, ['title']).values;
+    const values = ctx.get('sessionProjections')?.getProjections(session, ['title']).values;
     const title = values?.title === undefined ? ctx.get('sessionTitle')?.get(session)?.title : values.title;
     if (title?.trim()) return Array.from(title.trim()).slice(0, 120).join('');
     if (firstPrompts.has(session)) return firstPrompts.get(session);

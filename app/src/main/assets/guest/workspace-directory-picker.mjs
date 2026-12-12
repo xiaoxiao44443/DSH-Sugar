@@ -1,19 +1,14 @@
-import {createRequire} from 'node:module';
-import {pathToFileURL} from 'node:url';
+// DSH's auto picker now owns both the Host service and the browser slots.
+// Only supply the default directory for an omitted browse path.
+export const inject = ['directoryPicker'];
 
-const dsh = createRequire('/opt/dsh/package.json');
-const {default: BrowseDirectoryPicker} = await import(pathToFileURL(dsh.resolve('@deepseek-ai/dsh-host-directory-picker-browse')).href);
-
-// DSH opens both workspace pickers with an omitted path. Explicit paths, including
-// HOME and directories outside /workspace, keep the stock browser's semantics.
-export default class WorkspaceDirectoryPicker extends BrowseDirectoryPicker {
-  constructor(ctx, config) {
-    super(ctx, config);
-    const browse = super.capability();
-    this.workspaceBrowse = {...browse, list: (path = '/workspace', signal) => browse.list(path, signal)};
-  }
-
-  capability() {
-    return this.workspaceBrowse;
-  }
+export function apply(ctx) {
+  const browse = ctx.directoryPicker.capability();
+  if (browse.kind !== 'browse') return;
+  ctx.effect(() => {
+    const original = browse.list;
+    const list = (path = '/workspace', signal) => original.call(browse, path, signal);
+    browse.list = list;
+    return () => { if (browse.list === list) browse.list = original; };
+  }, 'Sugar workspace picker default');
 }

@@ -10,10 +10,10 @@ import java.security.MessageDigest
 /** Adapt the pinned general-settings plugin when it is installed, including upgraded devices. */
 internal object SettingsDocumentPatch {
     private const val directory = "/opt/dsh/node_modules/@deepseek-ai/dsh-client-ui-settings-general/lib"
-    private const val originalSize = 89954L
-    private const val originalDigest = "8afa93d21c3c695eb0b3a33672eaa72042a4052e5084f79ab221b4ac82052a51"
-    private const val delegate = "onClick:()=>{controller.open()},"
-    private const val adapted = "onClick:()=>{if(typeof window.__dshSugarOpenProfile===\"function\")window.__dshSugarOpenProfile();else controller.open()},\"data-sugar-open-settings\":true,"
+    private const val originalSize = 102083L
+    private const val originalDigest = "34ed697f7c4d1462d9607c2675a76bf9f2b6ad5565af1f5ce9b1e0199de335db"
+    private const val delegate = "onClick:openDocument,"
+    private const val adapted = "onClick:()=>{if(typeof window.__dshSugarOpenProfile===\"function\")window.__dshSugarOpenProfile();else openDocument()},\"data-sugar-open-settings\":true,"
 
     fun prepare(client: RuntimeClient, id: String) {
         recoverEditorLock(client, id)

@@ -10,8 +10,8 @@
       "sha256": "a5a9f77d6b7f5b87ee99e2c014663b64f985451eab888308fb057dce3c5bbf0d"
     },
     "assets/guest/rootfs.zip": {
-      "files": 58897,
-      "sha256": "c0f471eea58454fdd8f16aba69d2e36022fc005d92bc32a00e1b5be0501a4dfe"
+      "files": 21701,
+      "sha256": "d5d7d79b78852ec9c457d459797f7b56a8f5259b92dc8bed4fef1d0f762a47d3"
     },
     "assets/guest/zoneinfo.zip": {
       "files": 598,
@@ -25,7 +25,7 @@
       "files": 2049,
       "sha256": "0c296f70d619cc524a42aac45942538bfa060d588ab429523c6ff9e35e84c650"
     },
-    "dsh-lock": "5cbfbd15eb821acadd0c7c6c5ebe7b0ab25d529101aba8cb9ecb348bccaf72d7",
+    "dsh-lock": "c4b83dddd2e854c040ab4a497a6711c21b5bf9efd93430f4b8706478aee64540",
     "native-third-party": {
       "files": 2,
       "sha256": "608f536b6c2705b42fa63510479dd1789e132b3d5dc1c6c24831fbc2094ebdee"
@@ -45,12 +45,12 @@
     ],
     "sucrune-source-commit": "6c479165f26fe9127611c90c9f0acd4bd533c4ab"
   },
-  "dshLockSha256": "5cbfbd15eb821acadd0c7c6c5ebe7b0ab25d529101aba8cb9ecb348bccaf72d7",
+  "dshLockSha256": "c4b83dddd2e854c040ab4a497a6711c21b5bf9efd93430f4b8706478aee64540",
   "noticesArchive": {
-    "sha256": "9ed9b1e90e1604e362e4022c03df78a7f5306f110c545226c8018cb44cc738a7",
-    "url": "https://github.com/xiaoxiao44443/DSH-Sugar/releases/download/v0.2.4/third-party-notices.zip"
+    "generatedBy": "scripts/release/package-companions.py --version 0.3.0",
+    "sha256": "3574bd5c0679b4a9361062125ef6549d6e73f4c78fc6a9bc4c296c5d6cb0645a"
   },
-  "rootfsSha256": "ee966c784a4cc640a7d035b7afa5d794382b9df09a91e8b3747c13824b487685",
+  "rootfsSha256": "5fcb8040048c164a75304a530b6719ce14cf6ff92b6acd998cd649a348f83a9b",
   "schema": 1,
   "supplementalSources": [
     {

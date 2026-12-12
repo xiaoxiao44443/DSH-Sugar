@@ -40,7 +40,7 @@ internal object RuntimeAssets {
         add("/opt/sugar/dsh-sugar-adb/root-permissions.js")
         add("/opt/sugar/dsh-sugar-mobile-use/guide.md")
         for (name in listOf("project-routing.cjs", "workspace-root.cjs", "adb-cli-sessions.cjs", "sugar-user-turn.cjs",
-            "root-agents.mjs", "project-hooks.json", "project-creator-hooks.json", "project-process.cjs", "picker-folders.cjs",
+            "root-agents.mjs", "project-hooks.json", "project-creator-hooks.json", "project-process.cjs", "project-runner.cjs", "picker-folders.cjs",
             "workspace-directory-picker.mjs", "session-storage.cjs", "session-images.cjs", "plugin-module-view.cjs",
             "plugin-files.cjs", "plugin-directories.cjs", "plugin-glob.cjs", "plugin-glob-engine.cjs", "plugin-minimatch.cjs",
             "plugin-glob-LICENSE.txt", "plugin-file-transport.cjs", "plugin-process.cjs", "plugin-child.cjs",

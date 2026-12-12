@@ -11,7 +11,7 @@ def prepare = tasks.register('prepareProjectFilesystemAssets') {
     doLast {
         final String base = 'opt/dsh/node_modules/@deepseek-ai/'
         def once = { String text, String find, String replacement ->
-            if (text.count(find) != 1) throw new GradleException('Unsupported DSH filesystem source')
+            if (text.count(find) != 1) throw new GradleException("Expected one DSH filesystem anchor: ${find.take(90)}")
             text.replace(find, replacement)
         }
         new java.util.zip.ZipFile(archive.get().asFile).withCloseable { zip ->
@@ -36,20 +36,29 @@ def prepare = tasks.register('prepareProjectFilesystemAssets') {
             }
             def patch = once(source('dsh-fs-patch'), 'export { PatchParseError, applyHunks, parsePatch };', '')
             def fs = source('dsh-fs-local')
-            for (def dependency in ['import { applyHunks } from "@deepseek-ai/dsh-fs-patch";',
+            // The file operations shared by fs-local and other providers moved to their own package.
+            def operations = source('dsh-util-file-operations')
+            for (def dependency in ['import { FS_ERROR_CODES, FsError, FsTargetKey, FsVersion } from "@deepseek-ai/dsh-fs";',
+                                    'import { applyHunks } from "@deepseek-ai/dsh-fs-patch";',
+                                    'export { fileOperation, fileOperationError, fileOperations };']) {
+                operations = once(operations, dependency, '')
+            }
+            for (def dependency in ['import { fileOperation, fileOperationError, fileOperations } from "@deepseek-ai/dsh-util-file-operations";',
                                     'import { watch } from "chokidar";', 'import z from "@deepseek-ai/schemastery";']) {
                 fs = once(fs, dependency, '')
             }
             def definitions = source('dsh-fs')
-            def errnoStart = definitions.indexOf('function fsErrorFromErrno(')
-            def errnoEnd = definitions.indexOf('\n//#endregion', errnoStart)
-            if (errnoStart < 0 || errnoEnd <= errnoStart) throw new GradleException('Unsupported DSH filesystem error classifier')
-            fs = once(fs, 'import { FileSystem, FsError, FsTargetKey, FsVersion, fsErrorFromErrno } from "@deepseek-ai/dsh-fs";',
-                '''const FsTargetKey = key => key;
-const FsVersion = value => value;
-class FsError extends Error {
-  constructor(message, code, options) { super(message, options); this.code = code; }
-}''' + '\n' + definitions.substring(errnoStart, errnoEnd))
+            def startTypes = definitions.indexOf('function FsTargetKey(')
+            def startErrno = definitions.indexOf('function fsErrorFromErrno(')
+            def endErrno = definitions.indexOf('\n//#endregion', startErrno)
+            if (startTypes < 0 || startErrno <= startTypes || endErrno <= startErrno) {
+                throw new GradleException('Unsupported DSH filesystem types')
+            }
+            def types = definitions.substring(startTypes, endErrno)
+            types = once(once(types, 'class extends HarnessError {', 'class extends Error {'),
+                         'super(message, code, options);', 'super(message, options);')
+            fs = once(fs, 'import { FileSystem, FsError, fsErrorFromErrno } from "@deepseek-ai/dsh-fs";',
+                types + '\n' + operations)
             fs = once(fs, 'class extends FileSystem {', 'class {')
             def start = fs.indexOf('\tasync watch(target,')
             def end = fs.indexOf('\t/** Validated config', start)
@@ -57,7 +66,7 @@ class FsError extends Error {
             fs = once(fs.substring(0, start) + fs.substring(end), '\t\tsuper(ctx);', '')
             def output = worker.get().asFile
             output.parentFile.mkdirs()
-            output.setText('// Derived from the fixed DSH fs-local and fs-patch packages.\n' + patch + '\n' + fs, 'UTF-8')
+            output.setText('// Derived from the fixed DSH fs-local, fs, util-file-operations and fs-patch packages.\n' + patch + '\n' + fs, 'UTF-8')
         }
     }
 }

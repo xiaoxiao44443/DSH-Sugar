@@ -31,7 +31,7 @@ GIT_TEMPLATES = "/usr/share/git-core/templates/"
 BUSYBOX_APPLETS = ("bc", "free", "hostname", "killall", "nc", "netstat", "nslookup", "pidof", "setsid", "top", "uptime", "vi")
 
 # npm from the official Node release index for the guest's ARM64 binary.
-NODE_VERSION = "24.22.2"
+NODE_VERSION = "24.22.3"
 NPM_VERSION = "11.19.1"
 NPM_LOCK = {
     "resolved": f"https://registry.npmjs.org/npm/-/npm-{NPM_VERSION}.tgz",
@@ -39,11 +39,10 @@ NPM_LOCK = {
 }
 
 
-def add_npm(files, executable, base_manifest, archives, offline):
-    node_package = next(p for p in base_manifest["packages"] if p["id"] == "node")
-    if node_package["name"] != f"node-v{NODE_VERSION}-linux-arm64.tar.xz":
-        raise ValueError("Update the pinned npm CLI for this Node release")
+def add_npm(files, executable, archives, offline):
     helpers = runpy.run_path(str(Path(__file__).with_name("prepare-guest.py")))
+    if helpers["NODE_VERSION"] != NODE_VERSION:
+        raise ValueError("Update the pinned npm CLI for this Node release")
     filename = base64.b64decode(NPM_LOCK["integrity"].split("-", 1)[1]).hex() + ".tgz"
     local_cache = Path(__file__).resolve().parents[1] / ".build/package-tarballs"
     if not (archives / filename).is_file() and (local_cache / filename).is_file():
@@ -180,7 +179,7 @@ def build(repo, cache, out, offline, archives):
             notices.extend(name.encode("ascii") + b"\n\n" + files.pop(name) + b"\n\n")
         files["/usr/share/doc/sugar-network-tools/NOTICE"] = notices
 
-    add_npm(files, executable, base_manifest, archives, offline)
+    add_npm(files, executable, archives, offline)
     out.mkdir(parents=True, exist_ok=True)
     entries = []
     with tempfile.NamedTemporaryFile(dir=out, delete=False) as tmp:

@@ -55,7 +55,18 @@ async function verify(home) {
   const sessions = {list:() => [...live.values()].map(h => h.agent.session), get:id => live.get(id)?.agent.session,
     flush:async session => {assert(live.has(session.id));return true;}};
   const ctx = {agents, sessions, sessionPersistence:p, workspaceRegistry:registry, get(k) {return this[k];},
-    sessionProjectionCache:{cachedSnapshot: header => ({values:{title:'Title '+header.id}}), requireTable:()=>({delete:async()=>{}})},
+    sessionProjections: {
+      getProjections: session => ({values:{title:'Title '+session.id}}),
+      getProjectionsFromCache(header, keys, options) {
+        if (header.id === 'old' && !options) return;
+        if (options) {
+          assert.deepEqual(keys, ['title']);
+          assert.equal(options.acceptLowerFormatVersion, true);
+        }
+        return {values:{title:'Title '+header.id}};
+      }
+    },
+    sessionProjectionCache:{requireTable:()=>({delete:async()=>{}})},
     on(event, cb) {callbacks.set(event, cb);}, effect(fn) {destructors.push(fn());},
     emit() {}, async waterfall(event, {sessionId}) {return sessionId === 'active' ? [{kind:'job'}] : [];}
   };

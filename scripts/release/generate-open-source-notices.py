@@ -160,8 +160,8 @@ def generate(project: Path, notices: Path, rootfs: Path, inputs_path: Path) -> t
             add(identifier, identifier, documents=[gpl3])
 
         known = [
-            ('nodejs', 'Node.js', '24.22.2', 'MIT + bundled third-party notices',
-             'https://nodejs.org/download/release/v24.22.2/node-v24.22.2.tar.xz', ['guest/usr/share/doc/node/LICENSE']),
+            ('nodejs', 'Node.js', '24.22.3', 'MIT + bundled third-party notices',
+             'https://nodejs.org/download/release/v24.22.3/node-v24.22.3.tar.xz', ['guest/usr/share/doc/node/LICENSE']),
             ('lua', 'Lua', '5.4.9', 'MIT', 'https://www.lua.org/ftp/lua-5.4.9.tar.gz',
              ['runtime/lua/LICENSE', 'runtime/lua/NOTICE.md']),
             ('musl-zig', 'musl / Zig runtime', 'Zig 0.17.1', 'MIT + bundled third-party notices',

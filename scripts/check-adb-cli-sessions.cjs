@@ -30,8 +30,8 @@ function adapter(name) {
   };
   if (name === './project-process.cjs') {
     const mod = {};
-    new Function('require','exports',source('project-process.cjs'))(s => s.includes('runner-launch-') ?
-      {C:(_spec,child)=>child,E:()=>{}} : guestRequire(s), mod);
+    new Function('require','exports',source('project-process.cjs'))(s => s === './project-runner.cjs' ?
+      () => ({bindManagedProcess:(_spec,child)=>child,validateSubprocessSpec:()=>{}}) : guestRequire(s), mod);
     return mod;
   }
   return guestRequire(name);

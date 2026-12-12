@@ -103,7 +103,7 @@ def project_patch_targets(project: Path) -> set[str]:
         for line in (project / relative).read_text(encoding="utf-8").splitlines():
             if line.startswith("+++ b/"):
                 targets.add(safe_name(line[6:]))
-    for relative in ("guest/plugin-management-client.json", "guest/local-connection-client.json"):
+    for relative in ("guest/local-connection-client.json",):
         targets.update(read_json(project / relative))
     for name in targets - {"opt/sugar/browser-handoff.cjs"}:
         if not name.startswith("opt/dsh/node_modules/@deepseek-ai/") or not name.endswith(".js"):
@@ -388,8 +388,8 @@ def package(args: argparse.Namespace) -> None:
                                 if member.endswith("/") or member.endswith(".class"):
                                     continue
                                 if (relevant(member) or member.startswith("usr/share/common-licenses/")
-                                        or member.startswith("opt/dsh/node_modules/@deepseek-ai/libreoffice-kit-wasm/sources/")
-                                        or member.startswith("opt/dsh/node_modules/@deepseek-ai/libreoffice-kit-wasm/licenses/")
+                                        or member.startswith("opt/dsh/node_modules/@deepseek-ai/libreoffice-kit-linux-arm64-glibc/sources/")
+                                        or member.startswith("opt/dsh/node_modules/@deepseek-ai/libreoffice-kit-linux-arm64-glibc/licenses/")
                                         or member in {"opt/dsh/node_modules/@img/sharp-libvips-linux-arm64/README.md", "opt/dsh/node_modules/@img/sharp-libvips-linux-arm64/versions.json"}):
                                     add(notices, prefix + "/" + member, nested.read(member))
                 add(notices, "README.txt", (f"DSH Sugar {args.version} - ARM64 Android distribution\n\n" + lock["readme"]).encode())

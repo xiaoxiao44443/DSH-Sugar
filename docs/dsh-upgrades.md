@@ -1,6 +1,6 @@
 # DSH 升级验收
 
-从 DSH Sugar 项目根目录运行。Sugar 在 `scripts/dsh-linux-arm64-lock.json` 中固定 DSH 的发布版本和目标依赖。该锁记录 npm 11.16.0 按 `--os=linux --cpu=arm64 --libc=glibc --omit=dev --ignore-scripts` 安装时选中的包路径、版本、官方 tarball URL 和 SHA-512。准备脚本逐包校验，再应用 `guest/` 中的适配。Sucrune 提供 Linux 用户环境和 Node。`scripts/build-android.ps1` 会在准备镜像后、调用 Gradle 前自动检查实际打包的设置按钮、本地连接恢复行为和诊断依赖。`-SkipGuestPreparation` 会对现有镜像执行同一检查。直接使用 Gradle 时，先运行该入口。
+从 DSH Sugar 项目根目录运行。Sugar 在 `scripts/dsh-linux-arm64-lock.json` 中固定 DSH 的发布版本和目标依赖。该锁记录 npm 11.16.0 按 `--os=linux --cpu=arm64 --libc=glibc --omit=dev --ignore-scripts` 安装时选中的包路径、版本、官方 tarball URL 和 SHA-512。准备脚本逐包校验，再应用 `guest/` 中的适配。Sucrune 提供 Linux 用户环境。Sugar 单独固定 Linux ARM64 版 Node.js，校验官方发行包的 SHA-256 后再打包。`scripts/build-android.ps1` 会在准备镜像后、调用 Gradle 前自动检查实际打包的设置按钮、本地连接恢复行为和诊断依赖。`-SkipGuestPreparation` 会对现有镜像执行同一检查。直接使用 Gradle 时，先运行该入口。
 
 ```sh
 python scripts/check-dsh-upgrade.py
@@ -15,7 +15,7 @@ python scripts/check-dsh-upgrade.py path/to/rootfs.zip --host-dsh path/to/opt/ds
 node scripts/check-recovery-profile.mjs
 ```
 
-第一条会核对候选包与解包目录中的预设入口，然后调用 [真实 Host 预设检查](../scripts/check-recovery-preset.mjs)，验证固定预设和各项工具实际激活。跨架构时，可通过 `NODE_PATH` 提供与测试宿主平台和 DSH 依赖版本匹配的原生模块。第二条单独验证临时配置保存、并发锁、版本冲突和原配置隔离。
+第一条会核对候选包与解包目录中的预设入口，然后调用 [真实 Host 预设检查](../scripts/check-recovery-preset.mjs)，验证固定预设和各项工具实际激活，然后检查目录选择、会话归属和文件路由。跨架构时，可通过 `NODE_PATH` 提供与测试宿主平台和 DSH 依赖版本匹配的原生模块。第二条单独验证临时配置保存、并发锁、版本冲突和原配置隔离。
 
 ## Android 真机必测
 
@@ -24,7 +24,7 @@ node scripts/check-recovery-profile.mjs
 3. 两种诊断模式都必须在各自的手动终端中用实际 Linux Node 验证 `dns.lookup` 与外网 HTTPS；至少覆盖一个普通域名和模型服务域名。检查 `/etc/resolv.conf`、`nsswitch.conf`、`hosts` 存在，并复验已缓存的诊断镜像。无凭据请求模型根地址返回 401 可证明 DNS/TLS/HTTP 连通，不代表已完成模型鉴权或对话验收。本地测试模型使用回环地址，不能替代这一步。
 4. 两种诊断模式都从 DSH 自己的「打开配置文件」进入编辑器。通过该入口保存一条可识别的有效注释，再次打开核对，确认普通配置摘要相同。在侧栏新建终端，实际执行 `pwd` 并检查默认诊断工作目录，再确认能访问 `repair/`。通过导航结束诊断，回到普通模式验证原会话和配置。再次进入诊断时，上一次临时注释和对话应已清理。
 
-解压测试 APK 随附的 `DSH-Sugar-recovery-qa.zip`，在连接 ADB 的真机上打开一个空白诊断环境，从解压目录运行 `node check-recovery-messages.cjs`（Node 22+，`adb` 在 PATH 或通过 `ADB` 指定）。换到另一种诊断模式后再运行一次。脚本会启动和关闭[本机测试模型](../scripts/recovery-test-model.cjs)，建立并清理本次端口转发；多台手机可通过 `ANDROID_SERIAL` 选择。涉及目录选择器、项目路由、文件交付或其他插件接口的上游改动，还应运行对应功能的专项验收。
+在连接 ADB 的真机上用调试版打开一个空白诊断环境，从项目根目录运行 `node scripts/check-recovery-messages.cjs`（Node 22+，`adb` 在 PATH 或通过 `ADB` 指定）。换到另一种诊断模式后再运行一次。脚本会启动和关闭[本机测试模型](../scripts/recovery-test-model.cjs)，建立并清理本次端口转发；多台手机可通过 `ANDROID_SERIAL` 选择。涉及目录选择器、项目路由、文件交付或其他插件接口的上游改动，还应运行对应功能的专项验收。
 
 WebUI 更新后，还要在真机横竖屏查看预览说明页和登录页的安全区，从 HTML 预览 iframe 边缘拖动导航，确认目录选择器仍有手机目录入口，并检查文件菜单是否出现重复操作项。这些布局和触摸行为需在实际 WebView 中验收。
 
@@ -35,6 +35,14 @@ WebUI 更新后，还要在真机横竖屏查看预览说明页和登录页的�
 普通面板参与的拖动只预览内存中的静态副本，松手确认后才切换真实路由。DSH 切换 main entry 会卸载局部组件，不能先切页再在取消时切回，否则搜索、选中项和展开状态可能重置。副本不保留输入值，未缓存或不能安全捕获时保持原页到提交。抽屉、文档 dock 和 Sugar 设置继续使用各自容器策略。
 
 运行 `node scripts/check-mobile-navigation.cjs`、`node scripts/check-page-motion.cjs`、`node scripts/check-edge-nav.cjs --pane-deck` 和 `node scripts/check-edge-nav.cjs --shell-history`。真机分别进入上述三类页面，检查往返、拖过四分之一再反向拖回、取消、滚动后的预览，以及拖动中页面选择和输入内容不变。浏览器回归也覆盖未知第三方 panel ID 和缺少元素级 View Transition 的情况。
+
+## 0.3.0-alpha.1 适配记录
+
+- [上游版本](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.3.0-alpha.1) 要求 Node.js `^24.22.3 || >=26.13.1`。本次镜像选用 24.22.3，重新生成 Linux ARM64 依赖锁及开源组件清单。
+- 普通终端和项目命令共用 DSH 的子进程模块。构建从实际打包的 `dsh-subprocess-local/lib/index.js` 读取 `runner-launch` 的文件名和导出别名，在项目依赖子集上检查函数并生成两端共用的加载器。升级时用 `--host-dsh` 运行[子进程回归](../scripts/check-project-process.cjs)，检查真实命令的输出、错误流和退出状态。真机还要在普通模式打开工作区终端、执行 `pwd`、关闭并重新打开。
+- Sugar 为每个项目提供独立的 `/workspace`。新版 DSH 列文件时，运行中会话会取沙箱目录，历史会话会优先取缓存的工作目录。两者都可能丢失项目标识。文件列表适配保留会话头里的原始 `cwd`，由 Sugar 映射到对应项目。无法唯一匹配时应报错，避免打开其他项目。
+- [项目路径测试](../scripts/check-project-paths.cjs) 覆盖运行中会话共用相同的目录名、历史会话缓存中带子目录等情况。真机验收时依次打开两个不同项目的历史会话 A → B → A，核对各自的文件列表并确认回到 A 后列表一致。另行检查目录选择器中的手机目录入口。
+- 两种诊断模式的消息测试改用 `remote.models.catalog()`。本次真机验证使用本地测试模型，各完成两轮对话、重开和页面刷新。DNS 和 HTTPS 另用外网请求验证，未调用付费模型。
 
 ## 0.2.2-rc.5 适配记录
 

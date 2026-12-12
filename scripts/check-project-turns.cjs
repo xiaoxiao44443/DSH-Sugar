@@ -25,8 +25,9 @@ module.exports = async function checkProjectTurns(packages, assets, router, proj
     yield {type:'finish', reason:{kind:'stop'}};
   }
   ctx.provide('llm', {prepareCall: async config => ({config, stream:model})});
-  for (const name of ['dsh-session','dsh-session-projection','dsh-agent','dsh-system-prompt',
-    'dsh-tools','dsh-tool-executor-native','dsh-agent-loop']) {
+  await ctx.plugin(pkg('dsh-session-data-persisted').default);
+  for (const name of ['dsh-session-store','dsh-session-projection','dsh-agent','dsh-system-prompt',
+    'dsh-tools', 'dsh-tool-registry-native','dsh-agent-loop']) {
     const module = pkg(name);
     await ctx.plugin(module.default ?? module, {});
   }

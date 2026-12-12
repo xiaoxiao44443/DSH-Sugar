@@ -16,6 +16,7 @@ for(const name of ['plugin-process.cjs','plugin-child.cjs','plugin-process-wire.
 }
 const packages=path.join(root,'app/build/generated/projectProcessAssets/project/process-packages');
 if(!fs.existsSync(packages))throw Error('Build Sugar or run :app:prepareProjectProcessAssets before preparing the IPC probe');
+add('assets/project-runner.cjs',fs.readFileSync(path.resolve(packages,'../../guest/project-runner.cjs')));
 for(const entry of fs.readdirSync(packages,{withFileTypes:true})){
   if(!entry.isDirectory())continue;
   const directory=path.join(packages,entry.name),pkg=JSON.parse(fs.readFileSync(path.join(directory,'package.json'),'utf8'));

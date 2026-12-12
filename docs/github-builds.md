@@ -41,7 +41,7 @@
 
 ## 固定构建环境
 
-Windows 2025 runner、Temurin JDK 17.0.20.1+1、Go 1.26.10、Node 24.22.2、Python 3.12、Zig 0.17.1；Android SDK 37.0、Build Tools 36.0.0、NDK 26.3.11579264、CMake 3.22.1。Gradle wrapper 固定为 9.3.1 并校验下载哈希。
+Windows 2025 runner、Temurin JDK 17.0.20.1+1、Go 1.26.10、Node 24.22.3、Python 3.12、Zig 0.17.1；Android SDK 37.0、Build Tools 36.0.0、NDK 26.3.11579264、CMake 3.22.1。Gradle wrapper 固定为 9.3.1 并校验下载哈希。
 
 Sucrune 从 `6c479165f26fe9127611c90c9f0acd4bd533c4ab` 源码构建。Linux 用户态和 DSH 使用仓库中的版本锁和下载校验；不依赖开发者电脑上的预构建 APK。缓存只加速依赖下载与 Gradle，签名文件不缓存。
 

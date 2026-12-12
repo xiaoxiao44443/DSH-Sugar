@@ -2,6 +2,8 @@
 // manifest changes for same-versionCode development installs as well as releases.
 def runtimeAssetsDir = layout.buildDirectory.dir('generated/runtimeAssets')
 def runtimeSources = file('src/main/assets/guest')
+def runner = layout.buildDirectory.file('generated/projectProcessAssets/guest/project-runner.cjs')
+def sourceFile = { name -> name == 'project-runner.cjs' ? runner.get().asFile : new File(runtimeSources, name) }
 def runtimeRecipes = new TreeMap<String, List<String>>()
 def clientScripts = [
     'dsh-sugar-workspace': ['picker.js', 'workspace-ui.js', 'client.js'],
@@ -24,7 +26,7 @@ clientScripts.each { plugin, clients ->
     }
 }
 ['project-routing.cjs', 'workspace-root.cjs', 'adb-cli-sessions.cjs', 'sugar-user-turn.cjs', 'root-agents.mjs',
- 'project-hooks.json', 'project-creator-hooks.json', 'project-process.cjs', 'picker-folders.cjs',
+ 'project-hooks.json', 'project-creator-hooks.json', 'project-process.cjs', 'project-runner.cjs', 'picker-folders.cjs',
  'workspace-directory-picker.mjs', 'session-storage.cjs', 'session-images.cjs', 'plugin-module-view.cjs',
  'plugin-files.cjs', 'plugin-directories.cjs', 'plugin-glob.cjs', 'plugin-glob-engine.cjs', 'plugin-minimatch.cjs',
  'plugin-glob-LICENSE.txt', 'plugin-file-transport.cjs', 'plugin-process.cjs', 'plugin-child.cjs',
@@ -34,10 +36,11 @@ clientScripts.each { plugin, clients ->
  'plugin-global-worker.cjs', 'project-process-worker.cjs', 'android-workspace.patch.yml', 'web-host.cjs'].each { name ->
     runtimeRecipes["/opt/sugar/$name".toString()] = [name]
 }
-if (runtimeRecipes.size() != 56) throw new GradleException('Unexpected Sugar runtime asset inventory')
+if (runtimeRecipes.size() != 57) throw new GradleException('Unexpected Sugar runtime asset inventory')
 
 def prepareRuntimeAssets = tasks.register('prepareRuntimeAssets') {
-    inputs.files(runtimeRecipes.values().flatten().unique().collect { new File(runtimeSources, it) })
+    dependsOn tasks.named('prepareProjectProcessAssets')
+    inputs.files(runtimeRecipes.values().flatten().unique().collect(sourceFile))
     inputs.file(rootProject.file('gradle/runtime-assets.gradle'))
     inputs.property('schema', 1)
     inputs.property('recipes', groovy.json.JsonOutput.toJson(runtimeRecipes))
@@ -57,7 +60,7 @@ def prepareRuntimeAssets = tasks.register('prepareRuntimeAssets') {
                 def parts = sources.collect { new File(runtimeSources, it).getText('UTF-8') }
                 bytes = ('(() => {\n' + parts.join('\n') + '\n})();\n').getBytes('UTF-8')
             } else {
-                bytes = new File(runtimeSources, sources[0]).bytes
+                bytes = sourceFile(sources[0]).bytes
             }
             if (bytes.length > 1024 * 1024) throw new GradleException("Runtime asset exceeds file API limit: $path")
             def target = new File(destination, 'runtime-assets/files' + path)

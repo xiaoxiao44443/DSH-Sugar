@@ -1,6 +1,8 @@
 # Loaded after the web bundle, only in the disposable diagnosis profile.
 - id: agent-preset-registry
   disabled: true
+- id: preset-chat
+  disabled: true
 - id: preset-standard
   disabled: true
 - id: preset-minimal
@@ -14,6 +16,14 @@
 - id: plugin-manager
   disabled: true
 - id: ui-plugin-manager
+  disabled: true
+- id: creation-recommendations
+  disabled: true
+- id: client-ui-creation-recommendations
+  disabled: true
+- id: plugin-recommendations
+  disabled: true
+- id: client-ui-plugin-recommendations
   disabled: true
 - id: hmr
   disabled: true

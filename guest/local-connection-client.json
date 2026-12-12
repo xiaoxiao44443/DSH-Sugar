@@ -1,6 +1,6 @@
 {
   "opt/dsh/node_modules/@deepseek-ai/dsh-client-connection/lib/client.browser.js": {
-    "sha256": "5f6107953fa764c80b6c06aa161be318ffa0b71e565ac81536fc4267d5d62412",
+    "sha256": "46e64ab672cb3ca611d23dccf579e005a93d96d4cad41b3696c809df0bcbe9cc",
     "edits": [
       [
         "function watchBrowserNetwork(controller){const browser=globalThis.window;",

@@ -183,12 +183,13 @@ function createSessionStorage(ctx, makeImages = (...args) => require('./session-
     const headers = new Map([...stored].map(([id, record]) => [id, record.header]));
     for (const session of ctx.sessions.list()) headers.set(session.id, session.header);
     const rows = [];
-    const cache = service(ctx, 'sessionProjectionCache');
     const projections = service(ctx, 'sessionProjections');
     const keys = ['title', 'sessionListMetadata'];
     for (const [id, header] of headers) {
       const live = ctx.sessions.get(id);
-      const block = (live && projections?.snapshot(live, keys)) || cache?.cachedSnapshot(header, keys) || cache?.cachedPredecessorTitle(header);
+      const block = (live && projections?.getProjections(live, keys))
+        || projections?.getProjectionsFromCache(header, keys)
+        || projections?.getProjectionsFromCache(header, ['title'], {acceptLowerFormatVersion: true});
       const values = block?.values ?? {};
       const running = await active(id);
       const workspace = workspaceById.get(id) || workspaceByPath.get(header.cwd);

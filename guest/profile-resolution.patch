@@ -1,6 +1,6 @@
 --- a/opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js
 +++ b/opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js
-@@ -2083,22 +2083,26 @@
+@@ -8233,23 +8233,26 @@
  		return resolve(path);
  	}
  }
@@ -12,8 +12,7 @@
  	return canonical === configured ? [configured] : [configured, canonical];
  }
  function compileResolution(resolution) {
-+	// Installation prefixes only exclude modules beneath linked roots. Profile
-+	// entries always need a physical snapshot for the next replacement check.
++	// Only linked roots need installation exclusions. Keep physical profile paths for reload.
 +	const linked = resolution.linkedRoots.length !== 0;
 +	const entries = resolution.entries.map((entry) => ({
 +		...entry,
@@ -24,7 +23,9 @@
 -			...entry,
 -			realDir: canonicalPath(entry.packageDir)
 -		}])),
+-		bundlePlugins: new Map((resolution.bundlePlugins ?? []).map((plugin) => [plugin.name, plugin.bundleDir])),
 +		entries: new Map(entries.map((entry) => [entry.name, entry])),
++		bundlePlugins: new Map((resolution.bundlePlugins ?? []).map((plugin) => [plugin.name, plugin.bundleDir])),
  		profilesDir: resolution.profilesDir,
  		profileDir: resolution.profileDir,
  		profilePaths: prefixes(resolution.profilesDir),
@@ -34,7 +35,7 @@
  		linkedPaths: resolution.linkedRoots.flatMap((root) => prefixes(root.realPath)),
  		localPackageNames: new Set(resolution.localPackageNames),
  		esmRoutes: /* @__PURE__ */ new Map(),
-@@ -2351,10 +2355,12 @@
+@@ -8502,10 +8505,12 @@
  		for (const { name, realPath } of successor.linkedRoots) targets.set(name, realPath);
  		this.linkedTargets = targets;
  		for (const [from, to] of moves) this.moved.record(from, to);
@@ -53,7 +54,7 @@
  	/**
 --- a/opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/worker/profile-resolution-bootstrap.js
 +++ b/opt/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/worker/profile-resolution-bootstrap.js
-@@ -81,22 +81,26 @@
+@@ -81,23 +81,26 @@
  		return resolve(path);
  	}
  }
@@ -65,8 +66,7 @@
  	return canonical === configured ? [configured] : [configured, canonical];
  }
  function compileResolution(resolution) {
-+	// Installation prefixes only exclude modules beneath linked roots. Profile
-+	// entries always need a physical snapshot for the next replacement check.
++	// Only linked roots need installation exclusions. Keep physical profile paths for reload.
 +	const linked = resolution.linkedRoots.length !== 0;
 +	const entries = resolution.entries.map((entry) => ({
 +		...entry,
@@ -77,7 +77,9 @@
 -			...entry,
 -			realDir: canonicalPath(entry.packageDir)
 -		}])),
+-		bundlePlugins: new Map((resolution.bundlePlugins ?? []).map((plugin) => [plugin.name, plugin.bundleDir])),
 +		entries: new Map(entries.map((entry) => [entry.name, entry])),
++		bundlePlugins: new Map((resolution.bundlePlugins ?? []).map((plugin) => [plugin.name, plugin.bundleDir])),
  		profilesDir: resolution.profilesDir,
  		profileDir: resolution.profileDir,
  		profilePaths: prefixes(resolution.profilesDir),
@@ -87,7 +89,7 @@
  		linkedPaths: resolution.linkedRoots.flatMap((root) => prefixes(root.realPath)),
  		localPackageNames: new Set(resolution.localPackageNames),
  		esmRoutes: /* @__PURE__ */ new Map(),
-@@ -349,10 +353,12 @@
+@@ -350,10 +353,12 @@
  		for (const { name, realPath } of successor.linkedRoots) targets.set(name, realPath);
  		this.linkedTargets = targets;
  		for (const [from, to] of moves) this.moved.record(from, to);

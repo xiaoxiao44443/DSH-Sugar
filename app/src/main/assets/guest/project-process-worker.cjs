@@ -8,7 +8,12 @@ const { setTimeout: delay } = require('node:timers/promises');
 const library = process.argv.includes('--sugar-plugin-global')
   ? '/opt/dsh/node_modules/@deepseek-ai/dsh-subprocess-local/lib'
   : path.join(__dirname, 'node_modules/@deepseek-ai/dsh-subprocess-local/lib');
-function create({launch = (spec, internals) => require(path.join(library, 'runner-launch-CKTiL8M8.js')).T(spec, internals)} = {}) {
+let runner;
+function launchProcess(spec, internals) {
+  runner ??= require('./project-runner.cjs')(library);
+  return runner.spawnSubprocess(spec, internals);
+}
+function create({launch = launchProcess} = {}) {
 const live = new Map();
 // EOF may arrive after the exit/range response on another HTTP connection.
 // Retain only owned pipe names briefly; no process, stream or capability survives.

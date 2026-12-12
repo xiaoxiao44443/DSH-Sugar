@@ -1,7 +1,7 @@
 {
   "dsh-creation-recommendations/lib/index.js": {
     "name": "dsh-creation-recommendations",
-    "hash": "ee47ef1853c217729951ec7380baaa7380a99409499f03c57884944594c80b4e",
+    "hash": "c916bb2ab8f8acc50c969b67e70884e010968690ff63118a1440e72709f9ce89",
     "edits": [
       [
         "join(agent.session.header.cwd ?? this.ctx.profileContext.cwd, \".dsh-created-plugins\", id)",
@@ -27,7 +27,7 @@
   },
   "dsh-plugin-manager/lib/index.js": {
     "name": "dsh-plugin-manager",
-    "hash": "99afe4421ffb393e58d9996ebb781d2db8a7f0fbd2cbe58c1fe70ea8b58b2101",
+    "hash": "f5cc9ebb8ff779909e35db23778420ab43629d013bce2b2c4e1f2fa5cbcb0fcc",
     "edits": [
       [
         "installBundle(spec, options) {\n\t\t\tconst requestId",

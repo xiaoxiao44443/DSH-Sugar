@@ -48,18 +48,14 @@ module.exports = async function checkProjectSubagents(packages, router, projects
   };
   const signal = AbortSignal.timeout(30000);
   try {
-    for (const name of ['dsh-session', 'dsh-session-projection', 'dsh-session-query', 'dsh-agent', 'dsh-system-prompt',
-      'dsh-tools', 'dsh-tool-executor-native', 'dsh-agent-loop', 'dsh-working-directory', 'dsh-subagent']) {
+    await ctx.plugin(pkg('dsh-session-data-persisted').default);
+    for (const name of ['dsh-session-store', 'dsh-session-projection', 'dsh-session-query', 'dsh-agent', 'dsh-system-prompt',
+      'dsh-tools', 'dsh-tool-registry-native', 'dsh-agent-loop', 'dsh-working-directory', 'dsh-subagent']) {
       await mount(name);
     }
     for (const [provider, toolName] of [['spawn', 'subagent'], ['fork', 'subagent_fork']]) {
       await mount('dsh-subagent-' + provider + '-in-process');
-      const backend = ctx.subagents.getProvider(provider);
-      const prepare = backend.prepareContinuable.bind(backend);
-      backend.prepareContinuable = request => {
-        prepared.set(request.sessionId, {cwd:request.cwd, parentId:request.parent.id});
-        return prepare(request);
-      };
+      assert.equal(ctx.subagents.getProvider(provider).continuable, true);
       await mount('dsh-tool-subagent', {provider, toolName});
     }
     ctx.subagents.registerProvider({
@@ -79,19 +75,26 @@ module.exports = async function checkProjectSubagents(packages, router, projects
     for (const project of projects) {
       const parent = (await ctx.agents.create({sessionId:'parent-' + project.id,
         meta:{cwd:project.path}, agentOptions:{provider:'fixture',model:'paused'}})).agent;
-      const start = (toolName, cwd) => ctx.tools.get(toolName, parent).execute({
-        description:'Inspect child working directory', prompt:'OK', ...(cwd === undefined ? {} : {cwd}),
-      }, {agent:parent, signal});
+      // The model-facing tool now inherits cwd. Only Host callers may pass a directory explicitly.
+      const start = (toolName, cwd) => cwd === undefined
+        ? ctx.tools.get(toolName, parent).execute({
+          description:'Inspect child working directory', prompt:'OK',
+        }, {agent:parent, signal})
+        : ctx.subagents.startActivation({
+          provider:toolName === 'subagent_fork' ? 'fork' : toolName === 'subagent' ? 'spawn' : 'external',
+          label:'Inspect child working directory', parent, cwd, signal, delivery:'parent',
+          prompt:[{type:'text',text:'OK'}],
+        });
       const verify = async (toolName, cwd, expected) => {
         const receipt = await start(toolName, cwd);
         const childId = await ctx.subagents.resolveName(parent, receipt.name, signal);
-        assert.deepEqual(prepared.get(childId), {cwd:expected, parentId:parent.id}, toolName + ' provider request');
+        assert.ok(gates.has(childId), toolName + ' child descriptor');
         const child = ctx.agents.get(childId);
         assert.ok(child, 'delegation must return a live child');
         assert.equal(child.session.header.parentSession, parent.id);
         assert.equal(child.session.header.cwd, project.path);
         assert.equal(await ctx.workingDirectory.ensure(child, signal), expected);
-        const view = ctx.sessionProjections.snapshot(child.session, ['workingDirectory']);
+        const view = ctx.sessionProjections.getProjections(child.session, ['workingDirectory']);
         assert.equal(view.values.workingDirectory, expected);
         await router.within(child.session.header.cwd, () => assert.equal(router.current().id, project.id), child.id);
         gates.get(child.id).resolve();

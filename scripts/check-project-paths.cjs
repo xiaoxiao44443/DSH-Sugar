@@ -145,16 +145,26 @@ async function main(imageHome) {
   Object.defineProperty(working,'ctx',{value:{
     sessionProjections:{register(value) {
       if (value.key === 'sugarWorkspaceRoot') { origin=value; return {}; }
-      projection=value;
+      if (value.key === 'workingDirectory') projection=value;
       return {stateOf:s=>registration.get(s) ?? value.init(s.header)};
     }},
     systemPrompt:{context(){},getContextOrder(){}},on(){},effect(){},
   }});
   const {Service} = require(path.join(packages,'cordis'));
   await working[Service.init]();
+  let liveSession, storedSession;
   const preview = Object.create(WorkspaceFiles.prototype);
   Object.defineProperties(preview,{
-    ctx:{value:{fs:fileSystem}}, config:{value:{maxFileBytes:1024}},
+    ctx:{value:{
+      fs:fileSystem,
+      // Guest cwd and policy roots are shared across projects. Only the header identifies the worker.
+      sandboxPolicy:{resolve:()=>({workspaceRoot:'/workspace'})},
+      get:name=>({
+        sessions:{get:()=>liveSession},
+        sessionPersistence:{stat:async()=>storedSession},
+        sessionProjections:{getProjectionsFromCache:()=>({values:{workingDirectory:'/workspace/aaa'}})},
+      })[name],
+    }}, config:{value:{maxFileBytes:1024}},
   });
   const registeredTools = new Map();
   const attachments = imageTest && new (pkg('dsh-attachment-local').LocalAttachmentStore)(
@@ -164,7 +174,7 @@ async function main(imageHome) {
   let committed;
   const ctx = {
     fs:fileSystem,tools:{register(tool){registeredTools.set(tool.name,tool);}},
-    inject(_names, activate) { activate(this); },
+    inject(names, activate) { if (!names.includes('execHosts')) activate(this); },
     get: name => ({attachments, llm})[name],
     agents:{turnBoundaryOf:()=>({openTurnStartSeq:1,lastTurn:1})},
     workingDirectory:{ensure:async agent=>working.get(agent.session)},
@@ -191,8 +201,8 @@ async function main(imageHome) {
   }
   const chat=browserSource('dsh-client-ui-chat'), cards=browserSource('dsh-client-ui-deliverables');
   const tree=browserSource('dsh-client-ui-sidebar-files');
-  const treeFns=tree.match(/function treeRequestPath\([\s\S]*?(?=function pane\()/)[0];
-  const treeRequest=new Function('windowsRoot',treeFns+'\nreturn treeRequestPath;')(()=>false);
+  const treeFns=tree.match(/function caselessRoot\([\s\S]*?(?=function pane\()/)[0];
+  const treeRequest=new Function(treeFns+'\nreturn treeRequestPath;')();
   for (const {path:root} of projects) {
     assert.equal(treeRequest(root,root),'.');
     assert.equal(treeRequest(root+'/aaa',root),'aaa');
@@ -200,10 +210,10 @@ async function main(imageHome) {
     assert.throws(()=>treeRequest(root+'-sibling',root),/outside/);
   }
   const openBody=chat.match(/openFile:(async\(path,options\)=>\{[\s\S]*?await Promise.resolve\(\)\}),/)[1];
-  const tapBody=cards.match(/onPreview:(\(\)=>\{openFile\(file\.path[^;]*;\}),/)[1];
+  const tapBody=cards.match(/onPreview:\(0,react\.useCallback\)\((\(\)=>\{openFile\(file\.path[^;]*;\}),/)[1];
   let opened;
   const addressBody=chat.match(/function fileAddressFor\([\s\S]*?(?=function fileMediaUrl\()/)[0];
-  const address=new Function('sessionFileAddress','isAbsoluteWorkspacePath',addressBody+'\nreturn fileAddressFor;')((_id,p)=>p,p=>p.startsWith('/'));
+  const address=new Function('sessionFileAddress','resolveWorkspacePath',addressBody+'\nreturn fileAddressFor;')((_id,p)=>p,(cwd,p)=>posix.resolve(cwd,p));
   const open = new Function('ctx','session','sessionId','resolveWorkspacePath','fileAddressFor','return '+openBody)(
     {sidebarRight:{openResource:address=>{opened=address;}}},
     {projections:{faceOf:key=>({getSnapshot:()=>key === 'sugarWorkspaceRoot' ? '/workspace' : '/workspace/moved'})}},'session-one',
@@ -218,11 +228,18 @@ async function main(imageHome) {
       append(event,data) {assert.equal(event,'deliverables/presented');delivery=data;}};
     const agent = {session,id:'session-'+project.id};
     const exec = {agent,signal,callId:'deliver'};
-    const scope = {workspaceRoot:project.path,sessionId:agent.id};
+    liveSession = session;
+    const scope = await preview.scopeOf(agent.id, signal);
+    assert.deepEqual(scope, {workspaceRoot:project.path,sessionId:agent.id});
+    storedSession = {header:session.header};
+    liveSession = undefined;
+    assert.deepEqual(await preview.scopeOf(agent.id, signal), scope);
+    storedSession = undefined;
+    assert.equal(await preview.scopeOf(agent.id, signal), undefined);
     assert.equal(working.get(session),'/workspace');
     assert.equal(origin.wire.view(origin.init(session.header)),'/workspace');
     assert.equal(projection.wire.view(projection.init(session.header)),'/workspace');
-    const historical = projection.apply(projection.init(session.header),{type:'working-directory/change',data:{cwd:'/workspace/aaa'}});
+    const historical = projection.apply(projection.init(session.header),{type:'workspace-root/change',data:{cwd:'/workspace/aaa'}});
     assert.equal(projection.wire.view(historical),'/workspace/aaa');
     assert.equal(router.sessionRoot(project.path+'/aaa'),'/workspace/aaa');
     assert.throws(()=>router.childDirectory(project.path+'/aaa','/workspace'),/parent workspace/);
@@ -292,7 +309,7 @@ async function main(imageHome) {
       assert.equal(reply.data.toString(),project.id+'-'+i);
       for (const saved of [file.path,expected[i]]) {
         tap({path:saved},open)();
-        assert.equal(opened,file.path);
+        assert.equal(opened,expected[i]);
         assert.equal((await preview.readBytes(scope,opened,{},signal)).data.toString(),project.id+'-'+i);
       }
     }

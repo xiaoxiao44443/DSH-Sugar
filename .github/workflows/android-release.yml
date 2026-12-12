@@ -47,7 +47,7 @@ jobs:
           python-version: '3.12'
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          node-version: '24.22.2'
+          node-version: '24.22.3'
       - name: Check plugin workspace filesystem
         run: |
           foreach ($check in @('check-plugin-files-worker.cjs', 'check-plugin-files.cjs', 'check-plugin-file-io.cjs', 'check-plugin-copy.cjs', 'check-plugin-directories.cjs', 'check-plugin-glob.cjs', 'check-plugin-watch.cjs', 'check-plugin-routing.cjs', 'check-plugin-workers.cjs', 'check-plugin-process.cjs', 'check-plugin-process-ipc.cjs', 'check-plugin-process-end.cjs')) {

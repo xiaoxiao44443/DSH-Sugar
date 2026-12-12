@@ -92,7 +92,7 @@ export function createPetReplies(ctx) {
       const result = {mode, sessionId};
       if (agent) {
         const title = ctx.get('sessionTitle')?.get(agent.session)?.title ??
-          ctx.get('sessionProjections')?.snapshot(agent.session, ['title']).values?.title;
+          ctx.get('sessionProjections')?.getProjections(agent.session, ['title']).values?.title;
         if (typeof title === 'string' && title.trim()) result.sessionTitle = Array.from(title.trim()).slice(0, 120).join('');
       }
       if (record) {

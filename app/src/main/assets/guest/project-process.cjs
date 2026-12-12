@@ -5,7 +5,8 @@ const { randomUUID } = require('node:crypto');
 const { PassThrough, Writable, Duplex } = require('node:stream');
 const { once } = require('node:events');
 const path = require('node:path').posix;
-const { C: bind, E: validate } = require('/opt/dsh/node_modules/@deepseek-ai/dsh-subprocess-local/lib/runner-launch-CKTiL8M8.js');
+const { bindManagedProcess: bind, validateSubprocessSpec: validate } =
+  require('./project-runner.cjs')('/opt/dsh/node_modules/@deepseek-ai/dsh-subprocess-local/lib');
 
 // The project gets its own HOME/PATH from its worker. Upstream plugins may supply
 // an entire host env as an explicit override (normally merged *after* DSH's scrub).

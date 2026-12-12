@@ -15,11 +15,14 @@ from pathlib import Path, PurePosixPath
 from urllib.parse import urlsplit
 
 
-DSH_VERSION = "0.2.2-rc.5"
+DSH_VERSION = "0.3.0-alpha.1"
 BASE_LAYERS = ("linux-rootfs", "linux-bash", "linux-stty", "linux-node-pty")
+NODE_VERSION = "24.22.3"
+NODE_ARCHIVE = f"node-v{NODE_VERSION}-linux-arm64.tar.xz"
+NODE_SHA256 = "6e51a2ada00f0011cc266f65d98922b403d7ad88f809ca2aa615a5fe1ce6e86c"
 HERE = Path(__file__).resolve().parents[1]
 DSH_PATCHES = (HERE / "guest/plugin-management.patch", HERE / "guest/profile-resolution.patch")
-DSH_CLIENT_PATCHES = (HERE / "guest/plugin-management-client.json", HERE / "guest/local-connection-client.json")
+DSH_CLIENT_PATCHES = (HERE / "guest/local-connection-client.json",)
 
 
 def digest(path, algorithm="sha256"):
@@ -102,11 +105,36 @@ class Rootfs:
         info.external_attr = (0o100755 if fingerprint[1] else 0o100644) << 16
         self.zipped.writestr(info, data, compress_type=zipfile.ZIP_DEFLATED, compresslevel=3)
 
+    def add_node(self, cache, offline):
+        # Pin the guest separately from Sucrune's own validation runtime.
+        archive = cache / NODE_ARCHIVE
+        if not archive.is_file():
+            if offline:
+                raise FileNotFoundError(f"Missing offline Node archive {archive}")
+            cache.mkdir(parents=True, exist_ok=True)
+            url = f"https://nodejs.org/dist/v{NODE_VERSION}/{NODE_ARCHIVE}"
+            with tempfile.TemporaryDirectory(dir=cache) as scratch:
+                temp = Path(scratch) / NODE_ARCHIVE
+                with urllib.request.urlopen(url, timeout=120) as response, temp.open("wb") as out:
+                    shutil.copyfileobj(response, out)
+                if digest(temp) != NODE_SHA256:
+                    raise ValueError("Node download checksum mismatch")
+                os.replace(temp, archive)
+        if digest(archive) != NODE_SHA256:
+            raise ValueError("Node archive checksum mismatch")
+        with tarfile.open(archive, "r:xz") as tar:
+            for member, name, mode in (("bin/node", "usr/bin/node", 0o755),
+                                       ("LICENSE", "usr/share/doc/node/LICENSE", 0o644)):
+                info = tar.getmember(NODE_ARCHIVE.removesuffix(".tar.xz") + "/" + member)
+                if not info.isfile():
+                    raise ValueError(f"Invalid Node member: {member}")
+                self.add(name, tar.extractfile(info).read(), mode)
+
     def add_layer(self, directory):
         spec = json.loads((directory / "manifest.json").read_bytes())
         for item in spec["files"]:
             name = checked_name(item["path"].removeprefix("/"))
-            if name.startswith("opt/dsh/node_modules/") or item.get("package") == "hello":
+            if name.startswith("opt/dsh/node_modules/") or item.get("package") in {"hello", "node"}:
                 continue
             asset = directory / checked_name(item["asset"])
             data = asset.read_bytes()
@@ -225,6 +253,7 @@ def main():
             fs = Rootfs(zipped, Path(temp) / "upstream")
             for layer in BASE_LAYERS:
                 fs.add_layer(layer_root / layer)
+            fs.add_node(cache, args.offline)
             fs.add_toolbox(toolbox)
             fs.add("opt/sugar/browser-handoff.cjs", handoff.read_bytes(), 0o644)
             for package, locked in sorted(packages.items()):
@@ -232,6 +261,9 @@ def main():
             fs.add_patched_files()
             # The optional speech addon masks dlopen errors as a missing module.
             # ONNX Runtime also needs the glibc librt compatibility DSO.
+            office = "opt/dsh/node_modules/@deepseek-ai/libreoffice-kit-linux-arm64-glibc/bin/dsoffice"
+            if office not in fs.executables:
+                raise ValueError("Missing executable ARM64 LibreOfficeKit engine")
             for path in ("usr/bin/node", "bin/bash", "lib/aarch64-linux-gnu/librt.so.1",
                          "opt/dsh/node_modules/sherpa-onnx-linux-arm64/sherpa-onnx.node",
                          "opt/dsh/node_modules/sherpa-onnx-linux-arm64/libsherpa-onnx-c-api.so",

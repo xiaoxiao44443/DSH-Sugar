@@ -18,16 +18,17 @@ try {
   for (const directory of [join(workspace, 'aaa'), join(workspace, 'default-workspace'), join(home, 'home-only')]) {
     await mkdir(directory, {recursive:true});
   }
-  // Put only the two Android-specific absolute paths under the host's test directories.
+  // Use the published browse backend and apply only Sugar’s default-path policy.
   const source = await readFile(new URL('../app/src/main/assets/guest/workspace-directory-picker.mjs', import.meta.url), 'utf8');
   const plugin = join(scratch, 'picker.mjs');
   await writeFile(plugin, source
-    .replace("'/opt/dsh/package.json'", () => JSON.stringify(join(installation, 'package.json')))
     .replace("'/workspace'", () => JSON.stringify(workspace)));
   const {Context} = await import(pathToFileURL(join(modules, 'cordis/lib/index.js')));
-  const {default:Picker} = await import(pathToFileURL(plugin));
+  const {default:Picker} = await import(pathToFileURL(join(modules, 'dsh-host-directory-picker-browse/lib/index.js')));
+  const sugar = await import(pathToFileURL(plugin));
   ctx = new Context();
   await ctx.plugin(Picker, {maxEntries:1000}).await();
+  await ctx.plugin(sugar).await();
   const api = ctx.directoryPicker.capability();
   assert.equal(api.kind, 'browse');
   assert.equal(api, ctx.directoryPicker.capability());
@@ -43,23 +44,34 @@ try {
     assert.equal(client.split(before).length, 2, 'DSH picker adapter source has changed');
     client = client.replace(before, () => after);
   }
-  runInNewContext(client, {
-    window:{__ModuleLoader__:{load:({factory}) => { ui = factory(() => ({createElement:(type, props) => ({type, props})})); }}}
-  });
-  const slots = new Map();
-  ui.apply({
+  const factories = new Map(), slots = new Map();
+  const environment = {
+    window:{__ModuleLoader__:{load:({factory}) => { ui = factory(() => ({createElement:(type, props) => ({type, props})})); }}},
+    __DSH_DIRECTORY_PICKER_BACKEND__:{kind:'browse'}
+  };
+  const context = {
     effect(){}, locale:{bind:() => String}, uiWorkspace:{listDirectory:api.list, createDirectory:api.createDirectory},
     slots:{
-      inject(name, callback) {
-        const result = callback();
-        if (result?.next) Array.from(result);
-      },
-      register({name, inject}, flow) { slots.set(name, {...inject(), flow}); }
+      inject(name, callback) { return callback(); },
+      registerFactory({name, inject}, flow) { factories.set(name, {...inject(), flow}); },
+      register({name}, flow) { slots.set(name, flow); }
     }
-  });
-  const hero = slots.get('conversation.hero.workspace.directoryFlow');
-  const sidebar = slots.get('sidebar.workspaces.directoryFlow');
-  for (const [round, entry] of [hero, sidebar, hero, sidebar, hero, sidebar].entries()) {
+  };
+  runInNewContext(client, environment);
+  ui.apply(context);
+  runInNewContext(await readFile(join(modules,'dsh-host-directory-picker-auto/lib/client.js'),'utf8'), environment);
+  ui.apply(context);
+  function renderFactorySlot(name, props) {
+    const {flow, ...injected} = factories.get(name);
+    return flow({...injected, ...props, renderFactorySlot});
+  }
+  const entry = name => ({...factories.get('directory.browser.web'),
+    flow: props => slots.get(name)({...props, renderFactorySlot})});
+  const hero = entry('conversation.hero.workspace.directoryFlow');
+  const sidebar = entry('sidebar.workspaces.directoryFlow');
+  const picker = entry('workspace.picker.directoryFlow');
+  assert.equal(picker.flow({open:false}), null);
+  for (const [round, entry] of [hero, sidebar, picker, hero, sidebar, picker].entries()) {
     if (round === 2) await mkdir(join(workspace, 'bbb'));
     if (round === 4) await rmdir(join(workspace, 'bbb'));
     assert.equal(entry.flow({open:false}), null, 'closing must unmount the previous browser');

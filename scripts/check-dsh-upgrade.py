@@ -46,7 +46,8 @@ def check_settings(bundle):
         raise ValueError("The normal-mode handler must match exactly once in the shipped bundle.")
     start = text.index("function SettingsDocumentAction(")
     body = text[start:text.index("var SettingsDocumentStore=", start)]
-    if (f"className:{wrapper}.action,children:[" not in body or ".Button,{" not in body or
+    if ("const openDocument=(0,react.useCallback)(()=>{controller.open()},[controller]);" not in body or
+            f"className:{wrapper}.action,children:[" not in body or ".Button,{" not in body or
             delegate + 'children:t(`openDocument`)' not in body or f".{action}{{" not in text):
         raise ValueError("The original recovery selector no longer identifies the shipped open-config control.")
     print(f"Settings control OK: {size} bytes, SHA-256 {actual}, .{action} > button", flush=True)
@@ -97,10 +98,23 @@ def main():
         check_settings(bundle)
         check_connection(bundle)
         check_dependencies(bundle, args.host_dsh)
+        if args.host_dsh:
+            lib = MODULES + "@deepseek-ai/dsh-subprocess-local/lib/"
+            for file in bundle.namelist():
+                if file.startswith(lib) and file.endswith(".js"):
+                    if bundle.read(file) != (args.host_dsh / file.removeprefix("opt/dsh/")).read_bytes():
+                        raise ValueError(f"Host process module differs from this rootfs: {file}")
+    runner_check = ["node", ROOT / "scripts/check-project-process.cjs"]
+    if args.host_dsh:
+        runner_check.append(args.host_dsh.resolve())
+    subprocess.run(runner_check, check=True)
     for check in ("check-plugin-files-worker.cjs", "check-plugin-files.cjs", "check-plugin-file-io.cjs", "check-plugin-copy.cjs", "check-plugin-directories.cjs", "check-plugin-glob.cjs", "check-plugin-watch.cjs", "check-plugin-routing.cjs", "check-plugin-workers.cjs", "check-plugin-process.cjs", "check-plugin-process-ipc.cjs", "check-plugin-process-end.cjs", "check-device-access-routing.mjs"):
         subprocess.run(["node", ROOT / "scripts" / check], check=True)
     if args.host_dsh:
-        subprocess.run(["node", ROOT / "scripts/check-recovery-preset.mjs", args.host_dsh.resolve()], check=True)
+        host = args.host_dsh.resolve()
+        subprocess.run(["node", ROOT / "scripts/check-recovery-preset.mjs", host], check=True)
+        subprocess.run(["node", ROOT / "scripts/check-workspace-picker.mjs", host], check=True)
+        subprocess.run(["node", ROOT / "scripts/check-project-paths.cjs", host / "node_modules/@deepseek-ai"], check=True)
 
 
 if __name__ == "__main__":

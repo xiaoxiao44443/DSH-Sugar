@@ -12,7 +12,7 @@ let finishPosting;
 const rootTitle = { title: 'First conversation' };
 const questionPrompt = '给这张海报配色';
 let reads = 0, released = 0;
-const titleProjection = { snapshot: (session, keys) => {
+const titleProjection = { getProjections: (session, keys) => {
   assert.deepEqual(keys, ['title']);
   return { values: session === root.session ? rootTitle : { title: null } };
 } };
@@ -91,7 +91,7 @@ await delay(0);
 assert.deepEqual(sent[5], { ...sent[2], title: undefined, dismiss: true, body: undefined });
 
 // Make a previously unnamed conversation acquire its genuine sidebar title.
-titleProjection.snapshot = session => ({ values: { title: session === second.session ? '海报颜色' : rootTitle.title } });
+titleProjection.getProjections = session => ({ values: { title: session === second.session ? '海报颜色' : rootTitle.title } });
 end(second, 11, 'completed');
 await delay(0);
 assert.equal(sent.pop().title, '海报颜色');
@@ -108,7 +108,7 @@ finishPosting();
 await delay(0);
 assert.deepEqual(sent[7], { ...sent[6], title: undefined, dismiss: true, body: undefined });
 // A transient title-service error must not eat the result; Android has a stable ID fallback.
-titleProjection.snapshot = () => { throw new Error('provider disposed'); };
+titleProjection.getProjections = () => { throw new Error('provider disposed'); };
 end(root, 15, 'completed');
 await delay(0);
 assert.deepEqual([sent.at(-1).sessionId, sent.at(-1).title], ['main', undefined]);
