@@ -1,0 +1,22 @@
+<resources>
+    <string name="album_recent">最近の写真</string>
+    <string name="album_all">すべてのアルバム</string>
+    <string name="album_check">選択</string>
+    <string name="album_uncheck">%1$d 番目の選択を解除</string>
+    <string name="album_open">%1$s をプレビュー</string>
+    <string name="album_videos">端末の動画</string>
+    <string name="album_retry">読み込めませんでした。タップして再試行</string>
+    <string name="album_empty">表示できる写真や動画がありません</string>
+    <string name="album_preview_error">このファイルはプレビューできません</string>
+    <string name="album_manage">一部のみ表示中 · アクセスを管理</string>
+    <string name="album_grant">写真と動画へのアクセスを許可</string>
+    <string name="album_back">戻る</string>
+    <string name="album_close">アルバムを閉じる</string>
+    <string name="album_preview">プレビュー</string>
+    <string name="album_add">追加</string>
+    <string name="album_adding">追加中…</string>
+    <string name="album_count">追加 (%1$d)</string>
+    <string name="album_read_error">ファイルを読み取れません。権限を確認するか、選び直してください。</string>
+    <string name="album_play">再生</string>
+    <string name="album_pause">一時停止</string>
+</resources>

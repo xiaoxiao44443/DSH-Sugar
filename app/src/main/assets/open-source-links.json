@@ -38,7 +38,7 @@
     },
     {
       "id": "deepseek-harness",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/tree/dsh-v0.3.0-alpha.1"
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/tree/dsh-v0.3.0-rc.1"
     },
     {
       "id": "gnu-common-licenses",
@@ -177,1543 +177,1543 @@
       "sourceUrl": "https://github.com/babel/babel"
     },
     {
-      "id": "npm-3194006ccc21b1fea698",
+      "id": "npm-de7c8eaa93dd132b8768",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-1c11ae7140ed25775878",
+      "id": "npm-1c32ecf359d3a8c3244f",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-2b5235fcc70b142b12a7",
+      "id": "npm-44c9fa340ea01ffeea5b",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-c1ea03c14a52be89e299",
+      "id": "npm-52ac61792ff8b4225690",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-31c0a10646c6221eaf9b",
+      "id": "npm-c372f604b4c840f703f2",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-955bc9899ebb6915e99a",
+      "id": "npm-8b6d7122058812d26939",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-ad332a29e1af60b108b4",
+      "id": "npm-db78378a8991bc5b67b3",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-fc6b6d661c081efbc66a",
+      "id": "npm-f42a60c17a7dfcec74fb",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-c78bb3c909a56766abce",
+      "id": "npm-7591dc4fb0b23b1f46d0",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-8bcb68edd2c84a879f8b",
+      "id": "npm-51d49f6198c30caa844a",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-e114b07b9078e61c1000",
+      "id": "npm-1eb058deeac45330f5cb",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-9a2d2a1db525b8dad7b2",
+      "id": "npm-f9aadddd5880dafcecc3",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-687148160b8320af00e2",
+      "id": "npm-13d20df4ee41ba508358",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-b3c5c3ed4a2d12568374",
+      "id": "npm-da6d1671070f84be547d",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-c5b836537d336d4f85a1",
+      "id": "npm-94495955feee37002a0c",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-5a3a01ae20298670b04d",
+      "id": "npm-41a84e6e65d4558c91ca",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-20851eb0260fdb4e0a16",
+      "id": "npm-97e20ed860938e198adb",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-e06f3bddd3e38407250e",
+      "id": "npm-532dc6a25a301c8c8851",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-28b18d0bb0ed30790496",
+      "id": "npm-41395a4df63d3435b55e",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-9a9a09a6431462d3d2b7",
+      "id": "npm-ea170896e08c61616007",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-14cde7f15cb0cfb20730",
+      "id": "npm-de10748fc2a583aa8caf",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-bd00c300228726e39a42",
+      "id": "npm-09aa92b0ef3a9a2d813d",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-7c606897d9646e9d6380",
+      "id": "npm-f379d630d9645b883d9e",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-d4243558075e51c57aff",
+      "id": "npm-f827ac093a9061b2b75c",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-949bf64d58d777ea50d6",
+      "id": "npm-449c15ddfb814177e583",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-9979014c2c40e3a38150",
+      "id": "npm-960f1dd60c249077039f",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-fec365bdfe0ec8214f9c",
+      "id": "npm-702babf2e3ba7d68c5e0",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-1c09875e77b9d62af437",
+      "id": "npm-09697ab25b1b9f6e2756",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-07baeee289af0b1ce727",
+      "id": "npm-00e29eadf38cffb95d91",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-af9a89d52f02f3b37368",
+      "id": "npm-f2c7a06edacb2f8d3d9a",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-04ad9affe3c652ce27bd",
+      "id": "npm-6688c404249bb84e8276",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-76d34db18ecda57fda37",
+      "id": "npm-00288a68592d8fa94cf0",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-94daf4305eeb7c28da48",
+      "id": "npm-07fe8c2231017cc9d40f",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-c4671f4076188e1b5bda",
+      "id": "npm-2f38d5b2bf912d9c3a22",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-69eb479a7285ccec996b",
+      "id": "npm-21df3ff7f3adbf69edee",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-7d6f5ca75f69f0962ea2",
+      "id": "npm-37f8028c0340b4928730",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-27a5d4e12561c35cc106",
+      "id": "npm-f2a75b6e0e4262484edb",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-c0a5728d8867d2567309",
+      "id": "npm-94025713e51129d0adbd",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-c89976deb4cdad303fb4",
+      "id": "npm-4e8665643899ea9c4306",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-bf88426759b5ecdc41be",
+      "id": "npm-e02cc0e473e68e218ec2",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-6b526bc342e5039ee855",
+      "id": "npm-5f83a76200dad07d48e7",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-43e53eba3ddf9c3cdd49",
+      "id": "npm-6d54f706e0bc4e35da4d",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-9cfbeffa6bdd65e54c52",
+      "id": "npm-954ca650e76b31e94d6d",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-473cb6ab3303f3790396",
+      "id": "npm-a691ea3c0ab31716f8b4",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-d2533a626ec69e17b4b6",
+      "id": "npm-c0f5db7baabda0f8b570",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-adb1d8024dee2817db9b",
+      "id": "npm-3790801cb08e43263fcb",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-c44c53fadb99f2970ea5",
+      "id": "npm-36ed05f6a885b7ec9887",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-079785dc5ad08edc913b",
+      "id": "npm-ec2e56c9a459ac8a0309",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-b7946ae43cd8f494520e",
+      "id": "npm-188fa65fd83e0126b8da",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-cb036b31bf070f996632",
+      "id": "npm-0e5023fda6994bf2e97a",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-2da2bc09fe9aa76dd1ac",
+      "id": "npm-63891bfe55a9238c383e",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-b32e876e55457d557721",
+      "id": "npm-5443872d27ed816bbb47",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-5072fb5ad6b49427a440",
+      "id": "npm-1e7e8723a2e4489ce24a",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-46c58bcd347e0117aeb0",
+      "id": "npm-54a2876004480b612876",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-6424690da00e7ed4d163",
+      "id": "npm-f6cc6b1ad96812729703",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-8ab3d64738d6094b5767",
+      "id": "npm-6e91b1b87b09ec3ca860",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-2123b9d43abb74405292",
+      "id": "npm-d50485850d8253e9235a",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-756a36dda1b8d6ae191f",
+      "id": "npm-d30a79fc44a7d7c86c34",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-62b5be0cad57ef87c081",
+      "id": "npm-c78e340abca335815447",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-384714d495fa3ed77ad1",
+      "id": "npm-2dc909443c9a7a302d2b",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-403f17b36315a1a0706d",
+      "id": "npm-3ed5bd91c33094b2856d",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-1b9c5c57ca9b0d3e79cf",
+      "id": "npm-f32cd71720375ac98b09",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-ca1b798d188929d528e1",
+      "id": "npm-ae0c329b56a2fa314ebc",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-2e8ae72886e4f663fee1",
+      "id": "npm-98d9e594cfc0a1043756",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-8c3992300db55e80f939",
+      "id": "npm-4ce81fcdd33ec95e1a71",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-56ec7fbc6b4e1f876d98",
+      "id": "npm-01e35f0977da5310e063",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-7de672235e353fd6aada",
+      "id": "npm-29f90cf2633241bec859",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-c7f0ee9bffb9419e9a84",
+      "id": "npm-f9f48aeea15fca826fc2",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-db17ab37630d9f01336a",
+      "id": "npm-d6a72b25a1f3b3e502af",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-b12966c4e358391cff26",
+      "id": "npm-f1129fd73c2b8de34202",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-3730b3fb93248259db05",
+      "id": "npm-0e468d4ad0c642ac9d1a",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-dd16bffdefd8c5de6e5f",
+      "id": "npm-4fbfc30fa818fe48b76c",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-440b95237efda7e3ff2f",
+      "id": "npm-46c026ae3530bebdb772",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-17541e67ad6feb012d27",
+      "id": "npm-15d2bfc48016da56bb87",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-39eafe864f245f88d7a3",
+      "id": "npm-9bdb5cdd1cabcf148320",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-1a30115bdbac82025c8c",
+      "id": "npm-13c1fc8ddcdd367aaa09",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-5b648fce4779e3cf9460",
+      "id": "npm-04288787ab6c834374f6",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-604bf9df2ffa15db8c01",
+      "id": "npm-7d43e1c279b4e8571b9f",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-be25a19f3b95508dbb83",
+      "id": "npm-85dcec532b8ce27d3ad2",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-4f9794a46b28515553f2",
+      "id": "npm-476c9d03b9f421cfd290",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-401f1da73a76998d3603",
+      "id": "npm-f4fd519d0fe975a8f88b",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-42e902308c89cbecd73e",
+      "id": "npm-57d12cf15d90d9f78f05",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-46373a1502aced847346",
+      "id": "npm-d16b1b365b4e8cdac537",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-ee8fb2ec7ae7c759e9b7",
+      "id": "npm-8e0940ad6ba366f8c761",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-05fc7e5857f67659720e",
+      "id": "npm-7849424e703e0b1004b7",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-c4cc98ecdf9aa373cb23",
+      "id": "npm-c05139347545cbac832a",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-2af08949ff470e977e24",
+      "id": "npm-82d8967ca6a136f0a9ab",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-1bb154e5204563e27cb8",
+      "id": "npm-6d58da19f8e7b180cf3f",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-1b9f85e9c2cf778e43f6",
+      "id": "npm-c5761647e792f3fefe4f",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-f9941662836dc08fc8c9",
+      "id": "npm-cf21a655492020815479",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-ebc6031599034124af31",
+      "id": "npm-7a6728bd74a04add849c",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-dab43052dbb90bf8e30a",
+      "id": "npm-574914924d641c1920f7",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-1d24e8dc75a496a4e0bf",
+      "id": "npm-8dc394b1cf3371513c58",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-450fd2bc4b8f4fb5dc4f",
+      "id": "npm-d2268ca4bdf265be30f4",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-b96ec155226d6f2e0842",
+      "id": "npm-74a57ccfd0cc4bb84dab",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-7c3a5a602f9d3c92bf73",
+      "id": "npm-ff66a9914e87376812ef",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-f2b9a6fa703d16378b2f",
+      "id": "npm-5ed941ba8e071547e416",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-a68ea16aeb97503d85cb",
+      "id": "npm-ee87925e310fbc479306",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-b9628ba1299d0e44e00d",
+      "id": "npm-d8e865f59b2790dc0e0d",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-aa3d93f902d4f974f4c5",
+      "id": "npm-b8a1c5b41da1ee6368c8",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-ab97108afb6c4ebf0525",
+      "id": "npm-c9dd7d87a9f3b574b059",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-4a1457f429dc03830d43",
+      "id": "npm-f6ebd40559b1178f88d1",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-8bec8b4552cb5b43ba09",
+      "id": "npm-41baff9fe31b751bacd9",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-b903816953ec50c68bfc",
+      "id": "npm-f33d219594f07676d1e7",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-9428ebe58c874cc55adb",
+      "id": "npm-af1e15aab1ab64ca0255",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-4716e89aeef40b587a3e",
+      "id": "npm-b4e5b2d0bf41ff25fc0d",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-cfa1442510c4fabcd9b4",
+      "id": "npm-225c1e5b29027e2c0c94",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-7646d2ff67b3e34e6e1f",
+      "id": "npm-5654c1f3c21b0df8a284",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-3c7ba812a0250c4971eb",
+      "id": "npm-cfec25b4a5f3b40f05b1",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-c3a2cf3e0b4b80f30d40",
+      "id": "npm-f3626b502b68ddedf638",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-a1bf99b1ec02fd99c361",
+      "id": "npm-c5a410a3a124c2bb8dba",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-2a2c5aad7497b36cfcfc",
+      "id": "npm-208cc5973ccecb26ef69",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-7f3157e9331f5b46e730",
+      "id": "npm-4317b68d57f0dd412b3b",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-8eae8f458572e2b637b7",
+      "id": "npm-39e0188e0ea5932f18ad",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-62515b0cb9f387aa805b",
+      "id": "npm-4667b9f9c359b0da1191",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-1814168db1740d0c2d34",
+      "id": "npm-348a7abc6bcee785a5fc",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-1f37538addd8d9f8dbb1",
+      "id": "npm-7389f0564d9ba5af6aa5",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-12a48f274bd566e0fb39",
+      "id": "npm-c6b6c53b05df7b22a420",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-d6b864a48a3e5a2ade4a",
+      "id": "npm-2debf6d4ae551e3c697d",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-97b619f6360ef4e50783",
+      "id": "npm-d607c08142dc6e7379d2",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-8146dd60ba89d113ed39",
+      "id": "npm-497f21bdbc4e37f09bee",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-f2effb0c15148442c943",
+      "id": "npm-cf0a3995f736b52ceba0",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-2e600e37ee84ad0ee4c3",
+      "id": "npm-112514a72ed788fc47e8",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-5a5f154ca4b98fe2c4f5",
+      "id": "npm-ca44ffdb22be0864fda4",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-0aabe52f698cb337ce76",
+      "id": "npm-ff3b5dcd48633c813a82",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-13042172176596f9eb5d",
+      "id": "npm-16db05dc0a7895c65aac",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-6a47dc52e6e85cfd5af0",
+      "id": "npm-6dbd76c7fcd5debdaaea",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-06b2679fbb74d17e6560",
+      "id": "npm-f5c54d317c3ecf01d6e7",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-93b18189fae1a3182013",
+      "id": "npm-9f5e2ea555b02cb87c80",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-bbdabb154a37ac1e8357",
+      "id": "npm-5c42eed80b416187826a",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-9bcad17e09c2dc57887c",
+      "id": "npm-9c8c5dde90dba6c8266d",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-a6bc42b3a7f1c3f70ff3",
+      "id": "npm-2d34c50422de6b8877ad",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-716bb0e796212336ba68",
+      "id": "npm-db1fecc1b3e05724bb76",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-aa80cace27f28dcbe81d",
+      "id": "npm-eac3941475c08c8d43a8",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-5217d01a1460b80d9dc8",
+      "id": "npm-cba2b476641521350ac6",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-0c5a538acf7ada4cc14b",
+      "id": "npm-f2b8bc868505e51bc798",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-f2ff9a5f500a67c369ef",
+      "id": "npm-596ebfac2f26e52cdfbe",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-9665dc1309b561dc341d",
+      "id": "npm-69c28fe95573e29f95a7",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-70567a7889452c6f35a3",
+      "id": "npm-1d5f3265786ffdcd188e",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-b9a059fedc1e0fa6a866",
+      "id": "npm-cd8d503f3cacd0a4f30a",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-15df8d7f5bdca0a8bd7f",
+      "id": "npm-4e059d57efd3463222da",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-2aa89e2f67a5a02b51d8",
+      "id": "npm-f3018f544f901c07b34b",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-c2940e86e11b78eb1bd8",
+      "id": "npm-86955aba890d55539497",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-2dee807f4ca2c60d9b4f",
+      "id": "npm-eb9c88d904bdd926ddcb",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-db56136b80c2ecb381bb",
+      "id": "npm-00df0eadcab6efa8674e",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-2b23ce2b40a7ecb969dd",
+      "id": "npm-20e3aa7fcc4c29a8733d",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-4488c5fcec45cd5b2b4b",
+      "id": "npm-7071b94902940f73949e",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-b23d05bf6d91849aa358",
+      "id": "npm-1c87e5c621586895cefb",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-92c49ca5a47d4cbd51dd",
+      "id": "npm-f9c8d8183e1c62620d11",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-7f962c77922e17583f69",
+      "id": "npm-afccb012bf54d3503b76",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-9f1b2c49e255f60c0e33",
+      "id": "npm-6f6c47eb35b6f0adf912",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-439b58821b845e9898bc",
+      "id": "npm-77d06fef0631dbeb85d9",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-e7acc700505066da527f",
+      "id": "npm-2b70528eab13756cb9c4",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-3eb5ed3723a7f4df730b",
+      "id": "npm-24879ea2b68b3cac8506",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-d3a979db96251111f312",
+      "id": "npm-4154d2b7d6aac224f1b1",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-218bea55d5b85df2935e",
+      "id": "npm-64689b07e6447364cc58",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-a51473d355e1fa46ea05",
+      "id": "npm-61081955634432694cd8",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-82bbab4bc943b529c43f",
+      "id": "npm-e7f3d50f0cb43b5e07ff",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-0e368f4a333ff4da14dc",
+      "id": "npm-0f0bba8adc87d173bb46",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-07a6e5571e2f27053f7a",
+      "id": "npm-b0fa5b2414a8ab75d05e",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-c9af4c15644296d63651",
+      "id": "npm-29cd8708c23e6670d918",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-fa1d6d014ab1a9b47ab2",
+      "id": "npm-3468898858995602708d",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-535098a6743f22a84008",
+      "id": "npm-211190c96ecddc7def47",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-8c486a32507d5bf87d35",
+      "id": "npm-9a53d82d2b0e5a02f5d7",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-45eb1c312fbcc5daf904",
+      "id": "npm-a90697776249370c0973",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-f399692fff269019c996",
+      "id": "npm-db8aabcbc4706525d64a",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-a5f68eeb47aacf0207d8",
+      "id": "npm-835e8627753a46089ea5",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-0c482340d376bdaebb6e",
+      "id": "npm-8a9f9c29a3eb77378159",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-4b9cf4946290b83e951f",
+      "id": "npm-185ea47df6e39a826615",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-da1ba18f139863ea7bb1",
+      "id": "npm-fd0fbc5831ca3e42ff55",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-b87c428ec552f6216192",
+      "id": "npm-4ca4426d07224e7fe00a",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-7bbfac33c1435120bcff",
+      "id": "npm-39c6a21e73f79fb93acd",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-7cc1de915de6c3cef7b0",
+      "id": "npm-6a41befb7845fa049fca",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-74085e7b63779c2a1c7d",
+      "id": "npm-7627803cff5508926b52",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-5ef95af2a45cf121498a",
+      "id": "npm-ad7874aa23cdd58330e7",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-5670b0c05d3c15d8c7f9",
+      "id": "npm-3f9a7ca396a5182838ee",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-0c4c79f3fa7563fdb234",
+      "id": "npm-8bac8498b64b5a9ad616",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-d04b9c7d287aec924a19",
+      "id": "npm-be6c0686ab0bae3d24ac",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-71c2c6b342fdc2582226",
+      "id": "npm-682a4f6a7562e27ea3b4",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-330667bbd8046adbe0b9",
+      "id": "npm-918c0853515094bd9a19",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-171406e3fdb7dc1519c1",
+      "id": "npm-d94d2d8bf1a36568e74a",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-eb91dfaea69c3f86ff9d",
+      "id": "npm-f5250162ac05adadae7e",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-bd075ed38e37d89a72cb",
+      "id": "npm-10d4d0e30c495a05d7ec",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-9efaeba26c2757a5e556",
+      "id": "npm-13843ef604ecd7401687",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-de7adab8d07c09c2db5a",
+      "id": "npm-4b9e94d2d9894089450e",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-c8a600095c0a70c8ac5b",
+      "id": "npm-970b84eb30d392054ff2",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-156958ba2a1f84f9bfaa",
+      "id": "npm-55b1031ac50aec58f9cc",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-e9d227f19f1bc7a36239",
+      "id": "npm-4f150f7e156701488db9",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-4710059c838105d77324",
+      "id": "npm-c4953b8316872c5c8a7e",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-6dfbe342dbefbeb64f77",
+      "id": "npm-d0569317b66bd8746849",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-9d5c0d94bef006cccbca",
+      "id": "npm-39dc795580c732fcd031",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-f6c1221ddb9d164958ae",
+      "id": "npm-7f4e22110b1d562e347e",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-72a02c06a0d14d582326",
+      "id": "npm-b1156bacb34f55e5c5af",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-ad242adfc126f6325ee9",
+      "id": "npm-5d43403d559b1c41cf35",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-392a92ba5cd7b3369b22",
+      "id": "npm-6258ee8f1ac3186649fc",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-d138ccaa5b1facac4bb4",
+      "id": "npm-dfb06d2f50f5f337c9dc",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-f403bacfd8e9b1addc8a",
+      "id": "npm-5018e584eaa7a36afbe5",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-fb630d47d62882f93d1c",
+      "id": "npm-fff656a8b8ecbc90acb5",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-185874f9f01c4efdb0a5",
+      "id": "npm-2d5189096c4d0a88be06",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-e2d533dd8002dc02528d",
+      "id": "npm-56b904f9e80db6d2ba1b",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-dd59ae617865bfeb2fbd",
+      "id": "npm-b7e4153aebce3259457c",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-43602c5241a73a2df7aa",
+      "id": "npm-427fef975a41974a6243",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-705208350ec8f1e3a4de",
+      "id": "npm-35679af86cf3d3125635",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-3d98bce10573a91fe8af",
+      "id": "npm-b2b432b226e94d2f6432",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-149e1b87ca01ef3b7175",
+      "id": "npm-a22c0a6c1605e8ea43d8",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-cc445b2ce160e55cf996",
+      "id": "npm-c6a394d7863b9021f1e1",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-f91ab4f8cd9b7094e901",
+      "id": "npm-b35061d8488564c78146",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-786c5f0e07a0eabecf8f",
+      "id": "npm-cdb533083a1241110d2e",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-3902dbb6162e4dd9f408",
+      "id": "npm-7c626be9e25331f5c65f",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-8fc420a74c1553ba5e82",
+      "id": "npm-449a1754e2167d98fcf3",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-568ab46baa1654738073",
+      "id": "npm-3623477f42d622567362",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-bf81287ae7d5500fa387",
+      "id": "npm-fc6da0b3d5a91a8d91d6",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-eddbe4e13777b2d14c6b",
+      "id": "npm-246e17ba962b44d21b66",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-baf7713c9d3717ffc6e4",
+      "id": "npm-08ab4d8a0976c6e95be7",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-008a2434eeb2fd7e180a",
+      "id": "npm-e5e32fc20500b95b9bb1",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-e4be6bef5243ee01138d",
+      "id": "npm-769fa20bb098bba46ba2",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-9c42b2d33232afca094a",
+      "id": "npm-2546cc1ab493bb559e32",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-391cf68da4c665b4d544",
+      "id": "npm-05d039422279895fb93a",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-2f840a277970611fcabd",
+      "id": "npm-562016ee4866325518f9",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-fad8cd53a98124485db6",
+      "id": "npm-7793924b3a059cb7ae21",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-514621063fefd1fc4bfe",
+      "id": "npm-15ac68f85e36fc56e9c0",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-75fcf7bc35d4fc5de96e",
+      "id": "npm-c55960fe695624a03797",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-b8c34d5fcfd8a1a6d12a",
+      "id": "npm-8e18c661c431f1c9ca47",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-aaa81f2ed9fc40468247",
+      "id": "npm-c66c4d79c5bd5af9958a",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-facc6b4e190702c152ab",
+      "id": "npm-3b757690fdf8f6bb9fb4",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-e3eef293a59f6ee2bc73",
+      "id": "npm-d77c434092359081f4b7",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-bed76bdcff8d64d37dda",
+      "id": "npm-c19094f03288ad62c20f",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-3e8ecba1b744ed021af9",
+      "id": "npm-36722105f1a36aaa18ce",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-ff20bb0823435bebcf13",
+      "id": "npm-b61f6ba7941070d8d701",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-6df4bdf8657024ec9bf1",
+      "id": "npm-5a3732e7c0ff07372e5d",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-702f79296510f6b8746b",
+      "id": "npm-4266db7e8ff5e25e8d6b",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-b35dc72e02ba3150085b",
+      "id": "npm-31a0149804f82cacb7b3",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-94061a896ccc393ff411",
+      "id": "npm-14a0a6a8e9af72f9665b",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-3d9f8801da0c8226a1a9",
+      "id": "npm-dea36c6c872249048a31",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-31243bc854ea05810ebc",
+      "id": "npm-2cff7e4b46e623783dc9",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-6b2dca76e1c66d3d97b8",
+      "id": "npm-a005e3203031ca26181d",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-66477b15dfa337674d72",
+      "id": "npm-14f68703092908a3235a",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-7c5aece7f685392d45f5",
+      "id": "npm-8aa9beac792750627744",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-b016f5c1cab15db6e78d",
+      "id": "npm-7fccc4fab978818fb0b5",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-449738e6d69eb85cff0f",
+      "id": "npm-50aaf8cbf0787789db61",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-70273203c0a3e514b2d3",
+      "id": "npm-a551845681979d6adc59",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-4161726a68cefb1be5d1",
+      "id": "npm-4f85758baedfbc1632e1",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-f154024c5c7249947c5c",
+      "id": "npm-8987f701184cd41e9e02",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-2275d5c03aa0e9953b19",
+      "id": "npm-4fd123ddad6847dbc5a5",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-9fb9ccc969c4dc601838",
+      "id": "npm-b053d220f3966e0594d6",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-c16cb00b03b4d49cf152",
+      "id": "npm-88580a6b2f5bc1b35934",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-58e695cd4f8ccaad62c8",
+      "id": "npm-7f9b197bbec557856be2",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-5ea01c8dca541f85ba15",
+      "id": "npm-657e0c9c041123bb4ef9",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-5bb7795540942e2f5967",
+      "id": "npm-40c317c9fa62bb6e9b79",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-3f03c0c10b5742dfd57e",
+      "id": "npm-a1155dba23a661887ad3",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-70405c0f8bdc192cf884",
+      "id": "npm-239e475d71ad529dfb35",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-3c4840ca4009edfc35ed",
+      "id": "npm-042432cd22f23c5a039f",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-caeb28e7afaa2e8f0a4b",
+      "id": "npm-3c51370021b015db2326",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-0293e797bb77f4155800",
+      "id": "npm-6adab6b5f25c7fda4e07",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-5cace12b2c2422b2995a",
+      "id": "npm-715e2251fef11b73de70",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-27045144c70e6fd6a906",
+      "id": "npm-7b2d2d2e13ba0ed4e9f3",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-a0e53d00d6f54aa58eb9",
+      "id": "npm-ebc999c86183eb4548fa",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-f4dd81339eee297a41bc",
+      "id": "npm-be930a1434f4dc97616c",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-068c810a79abe1aedfdb",
+      "id": "npm-a0df8dab7b06ef3d2485",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-c17b01c7953d20ddf25e",
+      "id": "npm-beb355604e928808d977",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-83883fb5cf1eb025fdbf",
+      "id": "npm-9d807b2067462e5697f0",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-ee14bbe8a0eaee8675ad",
+      "id": "npm-bc51d720f9d3322709ea",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-e8818a38d870c9529dda",
+      "id": "npm-f71306fa2eaa655cee14",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-c411689bdb8270fa6ce3",
+      "id": "npm-e2959e31d78a12a19cae",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-e37db33220412b7dffc8",
+      "id": "npm-7bc7f22e0b6a0a4e22fb",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-96bcb85350fa48c6e46e",
+      "id": "npm-af8d0080eee6d9a4b4d0",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-b0cfb6077bd89410db15",
+      "id": "npm-cde2fd6956c9bbcbe68a",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-e08096ed0cb90496a2ca",
+      "id": "npm-72f5a384d8f04c619f74",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-936d94f2b9a51f98faf8",
+      "id": "npm-6c2af804912f1772b9ee",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-5893dfc5907fbe00a61a",
+      "id": "npm-4046738e49b3915777b4",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-8951150eb64df8d2782f",
+      "id": "npm-1af47e544f5158278822",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-f711c3fbd6b4834f0045",
+      "id": "npm-7e0c083d845242509fb8",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-d466ae6fd7e149c3af70",
+      "id": "npm-9799c3f3d2f502516ac7",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-4b90a0d479ca9f7c9810",
+      "id": "npm-cee30081a55520db77f8",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-c4a7648f81bed118bff8",
+      "id": "npm-f9b4dedd423ec309cd4c",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-b4aa30c38d6c6433cd88",
+      "id": "npm-005478e6e506ca935bed",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-a4a0785d7987360097a6",
+      "id": "npm-4baa471d8365442d90fe",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-aa0762acbef1420a6036",
+      "id": "npm-cbfcfc79c3df03aad7a9",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-69714b51b32ad830188e",
+      "id": "npm-4a3d69ffe29eae9bca45",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-48e431408751b2e016fb",
+      "id": "npm-bae885dd90e6f3aa6e0c",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-72158ca3500f4aadf552",
+      "id": "npm-128e03b347d21c716a03",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-dfbbb6b8426d02f40dea",
+      "id": "npm-50a57bd34d5d8dee99df",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-428be1df01b9db6a099a",
+      "id": "npm-04d346e2bd9d6b61ad8a",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-a30bb28eede6de6a596c",
+      "id": "npm-1c5dbd0e089f4b87602a",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-907ed528d50bf8da9053",
+      "id": "npm-7e17399313fd138d4ed1",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-76967d40abf16855ae24",
+      "id": "npm-80a2534ff6567dac9cf5",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-19d7529142c27c9b1533",
+      "id": "npm-bbc8f5b1c062d6660b3e",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-a0f9cf3059c3c4e4dd68",
+      "id": "npm-11c0b3fa9ec3c9a6852b",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-f9a13a71e0133d9cdbda",
+      "id": "npm-a249cb5e5cd5295def6e",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-87f019d5da142c0d71bf",
+      "id": "npm-9a5a4a58dbe67e75583a",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-f346e5c5479bda42f7e0",
+      "id": "npm-1dd1e6c926e2eb0aa0df",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-ee592c44fa0b522eb176",
+      "id": "npm-b7f639cfc48e70b3200e",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-b8c8c936a8c955f32edc",
+      "id": "npm-088476922b262b47cd84",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-6a0e6623acabe35d3288",
+      "id": "npm-95c0b2afe8f0a9efecaf",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-79550a4360b26bd44955",
+      "id": "npm-eeec61fa9cd27e56cc9c",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-e55e569f2db7e974609b",
+      "id": "npm-1efef21ac92899b584c6",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-57b1c5efcc687086de5b",
+      "id": "npm-1e8e986b7b135161c5ac",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-2eb3ab84d9a81544b650",
+      "id": "npm-f1c9b36b65f7a486cca6",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-605abbd8d5f0d0e8c7c7",
+      "id": "npm-8f46571b0c77b82187bf",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-9aa6374ac21037808872",
+      "id": "npm-6cd2bfcfb40321a9c683",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-0bf68106eab0a0e8e8e7",
+      "id": "npm-d3527f1b88ac1a8c4446",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-5143e30d168e4337a6af",
+      "id": "npm-888b47fd263cd95e424b",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-03da7309594af4d63d76",
+      "id": "npm-62ef591f6b2295304d03",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-3559fe41c01c2f8c5ad4",
+      "id": "npm-95732e4ca597852c5f0a",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-4eebd80d481e0c896465",
+      "id": "npm-5a7dc24594afc41078a6",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-12e7c12b0c99e66ac549",
+      "id": "npm-2d7e0433ffe54b53f092",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-c23c528e401f9539f004",
+      "id": "npm-c68fb3cafa1099969c84",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-35b6b78db23ee6ef1240",
+      "id": "npm-e4a9021b6ec9d1407bc9",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-4859c56c43fe4666729e",
+      "id": "npm-814125405547b585bcd9",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-ced8245c749e5c21df91",
+      "id": "npm-606a947a103bfbb31c90",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-0fe67781790931c942a0",
+      "id": "npm-cde34463fbc98809bfe3",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-52e2f5d641f2af9264c0",
+      "id": "npm-ba1aa929d0647db0b71a",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-8c307a59147c4edd54e4",
+      "id": "npm-afc23484532f97b4d55b",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-6bfaaa4550bffe031777",
+      "id": "npm-b5b2e251830d399aad3b",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-a3d6a1ee25b62fa438fd",
+      "id": "npm-583438b78618c30cee55",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-ab19eee254631d3c29cc",
+      "id": "npm-d20cff292daa733d8725",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-7a26645f8b0bee451b7b",
+      "id": "npm-778cc28137104643da1e",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-485de4058f9efad8f1f7",
+      "id": "npm-593ca0d8cb3e7e4f1350",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-cb898ab4f6f64645f4a8",
+      "id": "npm-eaeb575d6bb6eee63995",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-3f7e980dcadbbadbbcb6",
+      "id": "npm-e748a5094e8a70ec831d",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-259a7bea755461b38251",
+      "id": "npm-2fd8c1c9bedb5d49175d",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-c6cbffbb4dfa3063ebfd",
+      "id": "npm-d6cfeac8b93d0a6dcc18",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-c26278411c79b4c2f2b1",
+      "id": "npm-e0a7f7ac2a0952541807",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-c2af01ee0647acd0f78c",
+      "id": "npm-eb02364d088812aa7531",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-77d6b90683baf85daa46",
+      "id": "npm-75563de3e55663f6db59",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-d71d4c5dd7aef5b85533",
+      "id": "npm-4ab875734e6e52fbda06",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-6e65711a64be01a0db09",
+      "id": "npm-d9a43ec04e12a2aa9eb7",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-3a6e227e9fab826863e5",
+      "id": "npm-f84e420c7a02c6cdb71f",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-06a796574a2531094eae",
+      "id": "npm-39f0c439b5596151a3e4",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-9fdd6f380320802579f0",
+      "id": "npm-8c440f8b4fa9a2c83fe7",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-fba281121f5bc7c26e92",
+      "id": "npm-f3b642ed5549db8f3233",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-af6b64529d06f1d43e18",
+      "id": "npm-d03a6f46791392d8858d",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-ad0bbbf4d059defc4545",
+      "id": "npm-832e5c18aa66188b281f",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-fdc4132b2db22aed3552",
+      "id": "npm-3f5361bd66d1285499e7",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-0b7d6c0cce4a51e19aee",
+      "id": "npm-ab48970173301f89f091",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-1a34f7970bf408ad4a27",
+      "id": "npm-d312268252545e06f047",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-0ff6cdddc28d378f5863",
+      "id": "npm-fbf7054a6801ed0e8351",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-c3177baa4e0719750615",
+      "id": "npm-880b077ae0764fe39e1e",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-f51edfff7970c5c27eb1",
+      "id": "npm-45dcb30440d3b059d9cc",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-2f0a03d14c1a5c3a9ae5",
+      "id": "npm-ff3000e09e0f3e288c20",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-fc437d46a3aabd820f60",
+      "id": "npm-f2a5a0e8971a992845aa",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-819bcca807c5cae0a241",
+      "id": "npm-909c964c4ff9ea63a9dd",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-c3f4934e29bd7b983722",
+      "id": "npm-7cd362bb2c9baef4e573",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-238f6694e833bcdb6de1",
+      "id": "npm-d2e78183b7bb01b9dcb3",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-60f76d436dc2dcb4b28a",
+      "id": "npm-d3cde26dd0cddf3bd0f5",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-ecfb277a5bdd60e35d86",
+      "id": "npm-74d155d9785ee68e4644",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-b83905d003d9267b6dca",
+      "id": "npm-4831a03fb2474b815cc4",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-f7c9841ed1607405f27b",
+      "id": "npm-a13108d025b3d70efe6f",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-4b8ce491280e9687c556",
+      "id": "npm-f59df01416548ac39996",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-ce7ee54e7129e38ba106",
+      "id": "npm-03ca3f4c263740c181bf",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-e88ef9e4be4b719353b9",
+      "id": "npm-cab01f0568e90c7d7411",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-42e0f165fad37c9cd0a8",
+      "id": "npm-3ad098893be8b0afdbc3",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-0fa10d716812b37e30f6",
+      "id": "npm-353b026cfe95ba08c851",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-98b6b03e7cf4285d5910",
+      "id": "npm-85f2ef14491e4565b9fe",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-35d104704b3ec5955eac",
+      "id": "npm-ba87bad4193f1e00ebe5",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-088b101fb3b2148981b0",
+      "id": "npm-8ec8e81120a67dcfe013",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-e5a5d7e83357de4a0eee",
+      "id": "npm-7b5ca6ba2cfe6ec45b3c",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-ce6d78b412334d10756a",
+      "id": "npm-aa77e257d32a8fa56cb7",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-58818367431cd2df6c04",
+      "id": "npm-fe139a579fd4d8774d32",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-59d037d2e976cfcec991",
+      "id": "npm-ebbdb42cc25eafabaa4d",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-1368943d58e143002f9d",
+      "id": "npm-5ed6a43a56893c9999e1",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-2de240eb3781d42e8746",
+      "id": "npm-975499bc19bd31663a0d",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-4090caab43ed14ce29bb",
+      "id": "npm-a7401a9055cb2e9d8353",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-b9a06b1119bae9dddbc4",
+      "id": "npm-897883918bad72447ccf",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-c009cb79fdea9547c401",
+      "id": "npm-8e7feed8b22c1f0c8c60",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-b047b72e86bf360b5983",
+      "id": "npm-2c566c314a2d04f7f9f0",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-bff260aca1be586f4e72",
+      "id": "npm-02aa8e46ea3a8d82c9d9",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-18736b8865f373ef8ccf",
+      "id": "npm-c48b364e9fe5dd38e9c4",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-9c2a6987868ddb6d2615",
+      "id": "npm-3167fde8c73482b64994",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-02814020f4ff89e53a46",
+      "id": "npm-a959ea1ce30c937b9903",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-8c946333a9ad1749fa79",
+      "id": "npm-dd22b8e06d2fe112e5c0",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-cc5bca87d40b29ba2eb9",
+      "id": "npm-c5aafdcf551894d1fa13",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-276dbc0e27424eb1eb51",
+      "id": "npm-4664eb03b6de7ea6aeee",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-e915e5c52e4cbc202de2",
+      "id": "npm-424d25db8c6009da5570",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-e529dbb6bf0d5526d9f1",
+      "id": "npm-7a51cfa6ba69986577f9",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-bbe5d9c94678cf20193e",
+      "id": "npm-f96490bfbbfd268a9e47",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-d16c8b7d3e90a283701f",
+      "id": "npm-3956290efc1f5744224e",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-a74fe57cd2a356a232fd",
+      "id": "npm-ca88688fe149234475ab",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-e413a1c427c5e46b7e75",
+      "id": "npm-eba9e26cf54caba03cc7",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-436d64acc4837f6236bc",
+      "id": "npm-6d57dd0aa9e5ae21ed2a",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-8c4e7cd14c7126ac6dc7",
+      "id": "npm-e34469584a7837ca6bde",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-a4956ad0ccc820059b93",
+      "id": "npm-fce716762450779ae12f",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-aeb629b0ba7e13f185f8",
+      "id": "npm-0b6db2c4f32277cbfd29",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-85e7ec3da36264d374b4",
+      "id": "npm-d227f6f48e95369c0f8b",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
-      "id": "npm-7e13626b6067577d5473",
+      "id": "npm-e2e9ba44285dff91069e",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {
@@ -1733,7 +1733,7 @@
       "sourceUrl": "https://github.com/deepseek-harness/deepseek-harness"
     },
     {
-      "id": "npm-bc89d5effe52438dbb9c",
+      "id": "npm-8f145d1531b3f7edf64a",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness"
     },
     {

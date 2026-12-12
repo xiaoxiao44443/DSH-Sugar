@@ -216,7 +216,7 @@
   }
   function bounds() {
     const zones = rail.getGestureBounds();
-    post({type: 'bounds', width: window.visualViewport?.width || innerWidth, ...rail.getPopupDock(),
+    post({type: 'bounds', width: window.visualViewport?.width || innerWidth, ...rail.getPopupDock(), grip: rect(rail.getBounds()),
       zones: zones.map(box => [box.left, box.top, box.right, box.bottom].map(Math.round))});
   }
   const rect = r => [r.left, r.top, r.right, r.bottom].map(Math.round);
@@ -1408,6 +1408,7 @@
     listen(window, 'sugar-picker-visibility', state);
     listen(window, 'sugar-edge-action', clicked);
     listen(window, 'sugar-edge-scrub', onScrub);
+    listen(window, 'sugar-edge-guard', e => post({type:'edgeGuard', event:e.detail}));
     listen(window, 'sugar-edge-dock', e => { if (['left','right'].includes(e.detail)) update({side:e.detail}); });
     listen(window, 'sugar-edge-expanded', () => { state(); bounds(); sampleSoon(); });
     listen(window, 'sugar-edge-gesture-bounds', bounds);
@@ -1486,7 +1487,9 @@
         else if (typeof data === 'string' && data.startsWith('{')) {
           let message;
           try { message = JSON.parse(data); } catch { return; }
-          if (message.type === 'recoveryDestination') {
+          if (message.type === 'albumEdge') {
+            rail.dragFromAlbum(message.side, message.inward);
+          } else if (message.type === 'recoveryDestination') {
             if (message.route === 'home' || (Object.hasOwn(pages, message.route) && pages[message.route].title))
               navigate(message.route, true);
           } else if (message.type === 'recoveryState') {

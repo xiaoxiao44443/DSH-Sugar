@@ -14,7 +14,7 @@ internal fun recoveryRailSettings(activity: Activity, side: String): JSONObject 
     val prefs = activity.getSharedPreferences("edge-navigation", Context.MODE_PRIVATE)
     return JSONObject().put("language",SugarLanguage.read(activity)).put("side",side)
         .put("colorMode",prefs.getString("colorMode","adaptive")).put("accent",prefs.getString("accent","#AACAC0"))
-        .put("blur",prefs.getBoolean("blur",true)).put("transparency",prefs.getInt("transparency",16))
+        .put("blur",prefs.getBoolean("blur",true)).put("transparency",SugarOverlayPalette.railTransparency(prefs))
         .put("reducedMotion",prefs.getBoolean("reducedMotion",false))
 }
 

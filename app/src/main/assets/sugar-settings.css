@@ -65,8 +65,8 @@ button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 .mini-rail { background: transparent; isolation:isolate; }
 .mini-rail::before { content:''; position:absolute; inset:0; z-index:-1; background:var(--preview-glass,var(--accent)); }
 :host([data-frost]:not([data-clear])) .mini-rail::after {
-  content:''; position:absolute; inset:0; z-index:-2; pointer-events:none; opacity:var(--rail-opacity,.84);
-  -webkit-backdrop-filter:blur(calc(8px * var(--rail-opacity,.84))); backdrop-filter:blur(calc(8px * var(--rail-opacity,.84)));
+  content:''; position:absolute; inset:0; z-index:-2; pointer-events:none; opacity:var(--rail-opacity,.25);
+  -webkit-backdrop-filter:blur(calc(8px * var(--rail-opacity,.25))); backdrop-filter:blur(calc(8px * var(--rail-opacity,.25)));
 }
 .mini-rail span { width: 8px; height: 8px; border: 1px solid currentColor; border-radius: 50%; }
 .mini-rail i { width: 2px; height: 9px; border-radius: 1px; background: currentColor; opacity: .5; }

@@ -371,6 +371,34 @@
       ]
     ]
   },
+  "dsh-client-ui-commands/lib/client.js": {
+    "name": "dsh-client-ui-commands",
+    "hash": "9ec3e252edff9dd2555b740c69997752576389297683b40db33739f1e00c4e95",
+    "edits": [
+      [
+        "const SECTION_ROWS={add:[`file`,`goal`,",
+        "const SECTION_ROWS={add:[`file`,`album`,`goal`,"
+      ]
+    ]
+  },
+  "dsh-client-ui-conversation/lib/client.js": {
+    "name": "dsh-client-ui-conversation",
+    "hash": "6bc8a50d7032c42eca5ba2b16b73777a5cf3624fb1586ee1b98f0df95b623d53",
+    "edits": [
+      [
+        "const InputBar=(0,react.memo)(function InputBar(",
+        "const sugarAlbums = new WeakMap();\nconst InputBar=(0,react.memo)(function InputBar("
+      ],
+      [
+        "return installDraftFilePicker(keyboard,gate,fileInputRef)},[keyboard]);",
+        "return installDraftFilePicker(keyboard,gate,fileInputRef)},[keyboard]);\n(0,react.useEffect)(() => {\n  if (!keyboard) return;\n  const target = { gate, card: cardRef.current, imagesOnly: continuable };\n  sugarAlbums.set(keyboard, target);\n  return () => { if (sugarAlbums.get(keyboard) === target) sugarAlbums.delete(keyboard); };\n}, [keyboard, continuable]);"
+      ],
+      [
+        "`ui-conversation: File action`)",
+        "`ui-conversation: File action`);\nconst albumFor = session => sessions.binding(session.sessionId) && sugarAlbums.get(inputHub.shell(session.sessionId));\nscope.effect(() => commands.register({\n  name: 'album', label: () => window.SugarAlbum.label(),\n  icon: props => window.SugarAlbum.icon(react, props.size),\n  available: session => !!window.SugarAlbum?.available(albumFor(session)),\n  ui: {kind: 'action', run: session => window.SugarAlbum.open(() => albumFor(session))}\n}), 'Sugar: Album action')"
+      ]
+    ]
+  },
   "dsh-client-ui-chat/lib/client.js": {
     "name": "dsh-client-ui-chat",
     "hash": "e5d7810390247698b94119560f46708b095d2c3901925c7118b583634f322e7a",
@@ -433,7 +461,7 @@
   },
   "dsh-client-modules/lib/index.js": {
     "name": "dsh-client-modules",
-    "hash": "89a1cbc2253603924bd0ee0c8a7c0ed0af655f3b025182e20a60ac1aaaf62943",
+    "hash": "2ba26a5b01c6b47296669d504e92c4eb287956d54e7697e017e2a2eb8fadfd62",
     "edits": [
       [
         "const rev = artifactRevision(baseline);",

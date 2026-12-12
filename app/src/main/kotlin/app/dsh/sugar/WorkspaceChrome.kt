@@ -32,6 +32,7 @@ internal class WorkspaceChrome(
     private val main = Handler(Looper.getMainLooper())
     private var safe = Insets.NONE
     private var ime = 0
+    private var albumHeight = 0
     private var dockLeft = 0
     private var dockRight = 0
     private var landscape = activity.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
@@ -109,7 +110,7 @@ internal class WorkspaceChrome(
         landscape = wide
         safe = effective
         ime = keyboard
-        // Only the keyboard occludes the WebView. The status bar, cutout and gesture area remain on top of it.
+        // Keep the WebView background behind translucent native surfaces.
         root.setPadding(0, 0, 0, ime)
         safeAreaChanged(safe)
         channel?.postMessage(WebMessage(insetMessage()))
@@ -125,7 +126,14 @@ internal class WorkspaceChrome(
         channel?.postMessage(WebMessage(insetMessage()))
     }
 
-    private fun insetMessage() = "${safe.top},${safe.right + dockRight},${safe.bottom},${safe.left + dockLeft},${if (landscape) 1 else 0}"
+    // The recent-media strip replaces the IME. Their insets can overlap during dismissal.
+    fun reserveAlbum(height: Int) {
+        if (height == albumHeight) return
+        albumHeight = height
+        channel?.postMessage(WebMessage(insetMessage()))
+    }
+
+    private fun insetMessage() = "${safe.top},${safe.right + dockRight},${maxOf(safe.bottom, albumHeight - ime)},${safe.left + dockLeft},${if (landscape) 1 else 0}"
 
     fun detach() {
         generation++

@@ -1,0 +1,22 @@
+<resources>
+    <string name="album_recent">Recents</string>
+    <string name="album_all">All albums</string>
+    <string name="album_check">Select</string>
+    <string name="album_uncheck">Deselect item %1$d</string>
+    <string name="album_open">Preview %1$s</string>
+    <string name="album_videos">Local videos</string>
+    <string name="album_retry">Could not load media. Tap to retry.</string>
+    <string name="album_empty">No media available in this album</string>
+    <string name="album_preview_error">Preview unavailable</string>
+    <string name="album_manage">Limited access · Manage</string>
+    <string name="album_grant">Allow access to photos and videos</string>
+    <string name="album_back">Back</string>
+    <string name="album_close">Close album</string>
+    <string name="album_preview">Preview</string>
+    <string name="album_add">Add</string>
+    <string name="album_adding">Adding…</string>
+    <string name="album_count">Add (%1$d)</string>
+    <string name="album_read_error">Check access or select the files again.</string>
+    <string name="album_play">Play</string>
+    <string name="album_pause">Pause</string>
+</resources>

@@ -96,6 +96,10 @@ def main():
         version = json.loads(bundle.read(MODULES + "@deepseek-ai/dsh/package.json"))["version"]
         print(f"DSH {version} in {args.rootfs}", flush=True)
         check_settings(bundle)
+        album_sources = {name: bundle.read(MODULES + f"@deepseek-ai/dsh-client-ui-{name}/lib/client.js").decode()
+                         for name in ("commands", "conversation")}
+        subprocess.run(["node", ROOT / "scripts/check-album.cjs"],
+                       input=json.dumps(album_sources).encode(), check=True)
         check_connection(bundle)
         check_dependencies(bundle, args.host_dsh)
         if args.host_dsh:

@@ -15,12 +15,22 @@ internal object SugarOverlayPalette {
     private fun edgePreferences(context: Context) =
         context.applicationContext.getSharedPreferences("edge-navigation", Context.MODE_PRIVATE)
 
+    fun railTransparency(edge: SharedPreferences) = edge.getInt("transparency", 75).coerceIn(0, 100)
+
+    // The first file request may arrive before the WebView publishes its sampled rail colours.
+    fun railFallback(context: Context): Palette {
+        val edge = edgePreferences(context)
+        val opacity = 1 - railTransparency(edge) / 100.0
+        val blur = if (edge.getBoolean("blur", true)) 22.0 * minOf(1.0, opacity / .4) else 0.0
+        return read(context).copy(opacity = opacity, blurDp = blur)
+    }
+
     fun read(context: Context): Palette {
         val prefs = preferences(context)
         val edge = edgePreferences(context)
         val surface = prefs.getInt("surface", context.getColor(R.color.sugar_paper))
         val ink = prefs.getInt("ink", context.getColor(R.color.sugar_ink))
-        val transparency = edge.getInt("transparency", 16).coerceIn(0, 100)
+        val transparency = railTransparency(edge)
         val defaultOpacity = (82 + 10 * (1 - transparency / 100.0)).roundToInt() / 100.0
         val defaultBlur = SugarGlassMaterial(surface, Color.luminance(surface) < .36).modalBlurDp.roundToInt().toDouble()
         val opacity = Double.fromBits(prefs.getLong("opacity", defaultOpacity.toBits()))

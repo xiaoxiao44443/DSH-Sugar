@@ -49,7 +49,7 @@ class WorkspaceActivity : Activity() {
     private var recovery: RecoveryController? = null
     private var recoveryExit: String? = null
     private var resumed = false
-    private val uploads = UploadPicker()
+    private val uploads = UploadPicker({ edgeNavigation }) { workspaceChrome.reserveAlbum(it) }
     private val localFolders by lazy { app.dsh.sugar.workspace.LocalFolderPicker(this) }
     private val artifactTransfer by lazy { ArtifactTransfer(this) }
     private val browserLogin by lazy { BrowserLogin(this) }
@@ -456,6 +456,7 @@ class WorkspaceActivity : Activity() {
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == AlbumDialog.REQUEST) uploads.album?.permissionResult()
         edgeNavigation.adbSettings.permissionResult(requestCode, grantResults)
         if (requestCode == REQUEST_NOTIFICATIONS && Build.VERSION.SDK_INT >= 33 &&
             checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) {
@@ -585,6 +586,7 @@ class WorkspaceActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        uploads.album?.resumed()
         resumed = true
         splash.setForeground(true)
         web?.let(::publishMediaForeground)
@@ -601,6 +603,7 @@ class WorkspaceActivity : Activity() {
     }
 
     override fun onPause() {
+        uploads.album?.paused()
         resumed = false
         splash.setForeground(false)
         web?.let(::publishMediaForeground)

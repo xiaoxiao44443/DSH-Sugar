@@ -1,0 +1,22 @@
+<resources>
+    <string name="album_recent">最近照片</string>
+    <string name="album_all">全部相册</string>
+    <string name="album_check">选择</string>
+    <string name="album_uncheck">取消选择第 %1$d 项</string>
+    <string name="album_open">预览 %1$s</string>
+    <string name="album_videos">本地视频</string>
+    <string name="album_retry">读取相册失败，点此重试</string>
+    <string name="album_empty">这个相册里还没有可用的内容</string>
+    <string name="album_preview_error">无法预览此文件</string>
+    <string name="album_manage">仅显示已授权的内容 · 管理权限</string>
+    <string name="album_grant">允许访问手机照片和视频</string>
+    <string name="album_back">返回</string>
+    <string name="album_close">关闭相册</string>
+    <string name="album_preview">预览</string>
+    <string name="album_add">添加</string>
+    <string name="album_adding">添加中…</string>
+    <string name="album_count">添加 (%1$d)</string>
+    <string name="album_read_error">有文件无法读取，请检查权限或重新选择</string>
+    <string name="album_play">播放</string>
+    <string name="album_pause">暂停</string>
+</resources>

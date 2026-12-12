@@ -250,12 +250,12 @@
     target.addEventListener(event, handler, options);
     cleanups.push(() => target.removeEventListener(event, handler, options));
   }
-  const prefs = { side: 'right', colorMode: 'adaptive', accent: '#aacac0', backdrop: '', blur: true, transparency: 16, reducedMotion: false };
+  const prefs = { side: 'right', colorMode: 'adaptive', accent: '#aacac0', backdrop: '', blur: true, transparency: 75, reducedMotion: false };
   const historyState = { back: false, forward: false };
   let page = 'dsh', current = null, rightPanelOpen = false, swipeDirection, clockTimer = 0;
   let expanded = false, covered = false, drag = null, blockClickUntil = 0, lastSource = '', landing = null;
   let frame = 0, lastBounds = '', markTimer = 0, settleTimer = 0, gripLanding = null;
-  let pageTouch = null;
+  let pageTouch = null, retracting = false;
 
   function rgb(hex) { return [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)); }
   function mix(a, b, amount) { return a.map((v, i) => Math.round(v * (1 - amount) + b[i] * amount)); }
@@ -299,7 +299,7 @@
     return ['0 0 .7px', '-.85px 0 .6px', '.85px 0 .6px', '0 -.85px .6px', '0 .85px .6px']
       .map(offset => offset + ' ' + color).join(',');
   }
-  function paintPopups(surface, ink, alpha, backdrop) {
+  function paintPopups(surface, ink, alpha, backdrop, paper, frostRadius) {
     const hex = color => '#' + color.map(v => v.toString(16).padStart(2, '0')).join('');
     const opacity = Math.round(82 + 10 * alpha) / 100;
     const fraction = Math.max(0, Math.min(1, (light(backdrop) - .075) / (.62 - .075)));
@@ -308,10 +308,13 @@
     const tint = hex(surface), text = hex(ink);
     const pageSurface = hex(backdrop), pageInk = hex(foreground(backdrop));
     const frameScale = window.devicePixelRatio || 1;
+    const railSurface = hex(paper);
     if (popupPalette?.surface === tint && popupPalette.ink === text &&
+        popupPalette.railSurface === railSurface && popupPalette.railOpacity === alpha &&
         popupPalette.opacity === opacity && popupPalette.blurDp === blurDp && popupPalette.pageSurface === pageSurface && popupFrameScale === frameScale) return;
     popupFrameScale = frameScale;
-    popupPalette = {surface:tint, ink:text, opacity, blurDp, pageSurface, pageInk};
+    popupPalette = {surface:tint, ink:text, opacity, blurDp, pageSurface, pageInk,
+      railSurface, railOpacity:alpha, railBlurDp:prefs.blur ? frostRadius : 0};
     const rgba = (color, a) => 'rgba(' + color.concat(a).join(',') + ')';
     const darkPage = foreground(backdrop) === lightInk;
     const accent = darkPage ? [196,188,255] : [104,96,173];
@@ -345,12 +348,12 @@
     const alpha = 1 - prefs.transparency / 100;
     const surface = mix(behind, paper, alpha);
     const fg = foreground(surface);
-    paintPopups(surface, fg, alpha, behind);
+    const frostRadius = 22 * Math.min(1, alpha / .4);
+    paintPopups(surface, fg, alpha, behind, paper, frostRadius);
     const rgba = (c, a = 1) => 'rgba(' + c.concat(a).join(',') + ')';
     host.style.setProperty('--ink', rgba(fg));
     host.style.setProperty('--glass', rgba(paper, alpha));
     host.style.setProperty('--reveal-blur', 'blur(' + (2 * alpha) + 'px)');
-    const frostRadius = 22 * Math.min(1, alpha / .4);
     host.style.setProperty('--frost-filter', 'blur(' + frostRadius + 'px) saturate(' + (1 + .12 * alpha) + ')');
     const halo = '0 0 1.5px ' + rgba(fg === lightInk ? darkInk : lightInk, .82);
     host.style.setProperty('--text-halo', prefs.transparency >= 55 ? halo : 'none');
@@ -554,7 +557,8 @@
     queueTaskRail();
     const pair = getGestureBounds();
     const dockBounds = getPopupDock();
-    const key = [...pair.flatMap(item => Object.values(item)), dockBounds.dockSide, dockBounds.dockWidth].join(',');
+    const key = [...pair.flatMap(item => Object.values(item)), dockBounds.dockSide, dockBounds.dockWidth,
+      ...Object.values(getBounds()).map(Math.round)].join(',');
     if (key === lastBounds) return;
     lastBounds = key;
     window.dispatchEvent(new CustomEvent('sugar-edge-bounds', { detail: pair[0] }));
@@ -568,7 +572,12 @@
     else {
       host.setAttribute('data-moving', '');
       // Release the track's compositor hint after docking.
-      settleTimer = setTimeout(() => { if (!drag?.swiping && !landing && !gripLanding) host.removeAttribute('data-moving'); }, unfoldMs + 5);
+      settleTimer = setTimeout(() => {
+        if (!drag?.swiping && !landing && !gripLanding) {
+          host.removeAttribute('data-moving');
+          queueLayout();
+        }
+      }, unfoldMs + 5);
     }
   }
   function cancelDrag(restore = false) {
@@ -655,9 +664,11 @@
   }
   const opposite = side => side === 'left' ? 'right' : 'left';
   function stopLanding() {
+    if (landing || gripLanding) queueLayout();
     if ((landing || gripLanding) && !drag?.swiping) host.removeAttribute('data-moving');
     landing?.cancel(); gripLanding?.cancel();
     landing = gripLanding = null;
+    retracting = false;
     host.removeAttribute('data-landing');
   }
   function dockAt(side, open = true) {
@@ -669,7 +680,18 @@
   function releaseDrag(side, open, commit, velocity = 0) {
     const gesture = drag, mark = grip.firstElementChild;
     const before = track.getBoundingClientRect(), beforeMark = mark.getBoundingClientRect().left;
-    const end = gesture.edges[side] + (open ? 0 : (side === 'left' ? -1 : 1) * gesture.widths[side]);
+    // An abandoned pull on the inactive edge must leave through that same edge.
+    // The stored dock can be a whole screen away. Only a committed swipe may fly there.
+    const retract = !commit && side !== gesture.side;
+    const end = retract ? (gesture.side === 'left' ? -before.width : gesture.viewportWidth) :
+      gesture.edges[side] + (open ? 0 : (side === 'left' ? -1 : 1) * gesture.widths[side]);
+    const onScreen = Math.min(before.right,gesture.viewportWidth)-Math.max(before.left,0);
+    const visible = Math.round(100 * Math.max(0,onScreen) / Math.max(1,before.width));
+    const reason = retract ? 'retract' : commit && visible < 99 ? 'early-switch' :
+      gesture.unfolding && gesture.inward >= 36 && !commit ? 'unfold' : null;
+    if (reason) window.dispatchEvent(new CustomEvent('sugar-edge-guard', {detail:{
+      reason, side:gesture.side, album:gesture.id==='album', visible, initial:gesture.initial
+    }}));
     const remaining = Math.min(1, Math.abs(end - before.left) / gesture.distance);
     const release = window.SugarPageMotion?.releaseTiming?.(remaining, velocity) || {
       startTime:document.timeline.currentTime, duration:Math.min(140,Math.max(32,remaining*160)),
@@ -689,24 +711,45 @@
     const after = track.getBoundingClientRect();
     const dx = before.left - after.left, dw = before.width - after.width;
     const markDx = beforeMark - mark.getBoundingClientRect().left - dx - (side === 'left' ? dw : 0);
-    function translate(node, distance, resize = false) {
-      if (Math.abs(distance)<.25 && !resize) return null;
+    function translate(node, distance, resize = false, destination = 0) {
+      if (Math.abs(distance)<.25 && !resize && !destination) return null;
       const base = getComputedStyle(node).transform;
-      const from = {transform:'translateX('+distance+'px)' + (base==='none' ? '' : ' '+base)};
-      const to = {transform:base};
-      if (resize) { from.width=before.width+'px'; to.width=after.width+'px'; }
+      const pose = x => x ? 'translateX('+x+'px)' + (base==='none' ? '' : ' '+base) : base;
+      const from = {transform:pose(distance)}, to = {transform:pose(destination)};
+      if (resize) { from.width=before.width+'px'; to.width=(retract ? before.width : after.width)+'px'; }
       const flight=node.animate([from,to],{duration:release.duration,easing:release.easing});
       flight.id='sugar-rail-land';flight.startTime=release.startTime;
       return flight;
     }
-    landing = translate(track,dx,Math.abs(dw)>.25);
+    retracting = retract;
+    landing = translate(track,dx,Math.abs(dw)>.25,retract ? end-after.left : 0);
     gripLanding = translate(grip,markDx);
     const last = landing || gripLanding;
     if (!last) { stopLanding(); return; }
     last.onfinish = () => { if (last === (landing || gripLanding)) stopLanding(); };
   }
+  // The native recent-media sheet owns the touch. Its edge pull can reveal the
+  // rail, but cannot scrub history, even if held or dragged across the screen.
+  function dragFromAlbum(side, inward) {
+    if (inward === null) {
+      if (drag?.id === 'album') cancelDrag(true);
+      return;
+    }
+    if (covered || expanded || !['left', 'right'].includes(side) || !Number.isFinite(inward)) return;
+    if (!drag) {
+      detachPageTouch();
+      startDrag(side, 0, 0, 'album', null);
+      drag.revealOnly = true;
+    }
+    if (drag.id === 'album' && drag.side === side)
+      move({pointerId:'album', clientX:side === 'left' ? inward : -inward, clientY:0, timeStamp:performance.now()});
+  }
   function revealFromSystemEdge(side) {
     if (covered || !['left', 'right'].includes(side)) return false;
+    if (drag?.id === 'album' && drag.swiping && drag.side === side) {
+      releaseDrag(side, true, false);
+      return true;
+    }
     cancelDrag();
     detachPageTouch();
     dockAt(side);
@@ -727,13 +770,23 @@
 
   function startDrag(side, x, y, id, owner, at = performance.now()) {
     const passive = side !== prefs.side;
+    if (retracting) stopLanding();
+    // expanded changes at the start of the animation. A second touch before the
+    // track arrives is still a reveal, not a flick from a fully open rail.
+    let initial = expanded && !passive ? 100 : 0;
+    if (initial && host.matches('[data-moving],[data-landing]')) {
+      const rect = track.getBoundingClientRect(), anchor = dock.getBoundingClientRect();
+      const offset = (rect.left-anchor.left) * (side==='left'?1:-1);
+      initial = Math.max(0,Math.min(100,Math.round(100*(1+offset/Math.max(1,rect.width)))));
+    }
+    const unfolding = expanded && !passive && initial < 99;
     // Staging can close the inspector before release. Keep the original history action.
     const direction = swipeDirection === undefined
       ? (side === 'left' || (page === 'dsh' && rightPanelOpen) ? 'back' : 'forward') : swipeDirection;
     drag = { id, owner, startX: x, startY: y, inward: 0, swiping: false, side, direction,
       startedOpen: expanded && !passive, passive, paintFrame: 0, scrubbed: false,
-      fromHidden: !expanded, historyReady: expanded, downAt: at, revealOnly: false,
-      allowFlick: expanded && owner && !passive, flickSamples:[{at,inward:0}], peakInward: 0,
+      initial, unfolding, historyReady: expanded && !unfolding, downAt: at, revealOnly: false,
+      allowFlick: expanded && owner && !passive && !unfolding, flickSamples:[{at,inward:0}], peakInward: 0,
       canScrub: Boolean(canNavigate(direction)) };
   }
   listen(root, 'pointerdown', e => {
@@ -1092,7 +1145,7 @@
     if (window.SugarEdgeNav === api) delete window.SugarEdgeNav;
   }
   const api = { icon, getPopupPalette: () => popupPalette, configure, setNavigation, setPage, setExpanded, setReveal, revealFromSystemEdge, isExpanded: () => expanded,
-    setCovered, getBounds, getGestureBounds, getPopupDock, setTaskLayerTracking, isEmbeddedEdge, embeddedDrag, getLastActionSource: () => lastSource,
+    setCovered, getBounds, getGestureBounds, getPopupDock, setTaskLayerTracking, isEmbeddedEdge, embeddedDrag, dragFromAlbum, getLastActionSource: () => lastSource,
     focusHandle: () => grip.focus({ preventScroll: true }), dispose };
   function localizeRail() {
     host.lang = window.SugarI18n?.language ?? 'zh';

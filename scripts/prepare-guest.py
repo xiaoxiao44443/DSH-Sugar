@@ -15,7 +15,7 @@ from pathlib import Path, PurePosixPath
 from urllib.parse import urlsplit
 
 
-DSH_VERSION = "0.3.0-alpha.1"
+DSH_VERSION = "0.3.0-rc.1"
 BASE_LAYERS = ("linux-rootfs", "linux-bash", "linux-stty", "linux-node-pty")
 NODE_VERSION = "24.22.3"
 NODE_ARCHIVE = f"node-v{NODE_VERSION}-linux-arm64.tar.xz"

@@ -145,7 +145,7 @@ async function checkShellHistory({evaluate, touch, tap, swipeAt, paint, screen, 
   })()`);
   const appInfo = {name:'DSH Sugar',version:'test',icon:appIcons.options[0].icon};
   async function mount(saved = {}) {
-    const prefs = {side:'right',colorMode:'adaptive',accent:'#88beb7',transparency:16,blur:true,reducedMotion:true,splash,appInfo,...saved};
+    const prefs = {side:'right',colorMode:'adaptive',accent:'#88beb7',transparency:75,blur:true,reducedMotion:true,splash,appInfo,...saved};
     await evaluate(`window.testSplash=${JSON.stringify(splash)};window.testIcons=${JSON.stringify(appIcons)};SugarShell.mount(${JSON.stringify(prefs)},${JSON.stringify(css)});
       window.railRoot = document.getElementById('sugar-edge-navigation').shadowRoot;
       window.paneRoot = () => document.getElementById('sugar-shell-settings').shadowRoot;`);
@@ -982,7 +982,7 @@ async function checkColorPage({evaluate, click, point, waitPage, paint, screen, 
   await open('paper');
   await checkMenu(ids.map(route),'tone-paper');
   const paper=await readTone('paper'), charcoal=await choose('charcoal'), sky=await choose('sky');
-  for(const s of [paper,charcoal,sky])checkPaint(s,.84);
+  for(const s of [paper,charcoal,sky])checkPaint(s,.25);
   assert(luma(paper.bg)>.65 && luma(charcoal.bg)<.15 && Math.max(...sky.bg)-Math.min(...sky.bg)>25);
   assert(paper.clock.every(c=>c<50) && charcoal.clock.every(c=>c>225),'real foreground flips on light and dark pages');
   assert.notDeepEqual(paper.glass,charcoal.glass,'adaptive rail material follows the active page');
@@ -992,7 +992,7 @@ async function checkColorPage({evaluate, click, point, waitPage, paint, screen, 
   const dockWrites=await evaluate('paletteWrites.length'); // Crossing the screen persists the chosen rail side.
   await screen(844,390); await paint();
   for (const id of ['ocean','berry','sand']) {
-    const s=await choose(id); checkPaint(s,.84);
+    const s=await choose(id); checkPaint(s,.25);
     if(id==='berry')assert.match(s.stripe,/repeating-linear-gradient/,'berry page keeps the fine blur comparison stripe');
   }
   assert(await evaluate(`(() => {
@@ -1820,7 +1820,7 @@ async function checkClock({evaluate,screen}) {
     }
   }
 }
-async function checkLandingPath({evaluate,send,center,paint}) {
+async function checkLandingPath({evaluate,send,center,paint,touch}) {
   await evaluate(readFileSync(join(assets,'sugar-page-motion.js'),'utf8'));
   await evaluate(`window.readRailX=()=>{const track=el('.track').getBoundingClientRect();return [track.left,el('.tab').getBoundingClientRect().left,track.right];};
     window.takeRelease=e=>{if(e.detail.release)window.lastRailRelease=e.detail.release;};
@@ -1836,6 +1836,59 @@ async function checkLandingPath({evaluate,send,center,paint}) {
       window.railTrace={first,path,competing,synced,count:flights.length};
     };`);
   let now=Date.now()/1000;
+  // Inspect the actual compositor path. A cancelled pull can finish on the correct
+  // dock while the rail briefly flies through the middle of the screen.
+  const jumps=[];
+  await evaluate(`window.guards=[];window.onGuard=e=>guards.push(e.detail);
+    addEventListener('sugar-edge-guard',onGuard);`);
+  for (const side of ['left','right']) {
+    const edge=side==='left'?'right':'left';
+    await evaluate(`SugarEdgeNav.configure({side:'${side}',reducedMotion:true});
+      SugarEdgeNav.setExpanded(false); SugarEdgeNav.configure({reducedMotion:false});
+      SugarEdgeNav.setNavigation({canBack:true,canForward:true}); logNav.length=0`);
+    await paint();
+    await evaluate(`SugarEdgeNav.dragFromAlbum('${edge}',16)`);
+    await paint();
+    const undo=await evaluate(`(() => {
+      SugarEdgeNav.dragFromAlbum('${edge}',null);
+      seekRailRelease();
+      return {path:railTrace.path.map(([l,,r])=>Math.round((l+r)/2)),width:innerWidth};
+    })()`);
+    if (undo.path.some(x=>x>undo.width*.3 && x<undo.width*.7)) jumps.push([side,'cancel',undo.path]);
+    await paint();
+    // The same cancellation through a real page touch, away from the grip.
+    const start=edge==='left'?6:undo.width-6;
+    await touch('touchStart',start,72);
+    await touch('touchMove',start+(edge==='left'?16:-16),72);
+    await paint();
+    await touch('touchEnd');
+    await evaluate("Promise.allSettled(hostNav.shadowRoot.getAnimations().filter(a=>a.id==='sugar-rail-land').map(a=>a.finished)).then(()=>true)");
+    await paint();
+    assert.deepEqual(await evaluate('[hostNav.dataset.side,SugarEdgeNav.isExpanded(),logNav.slice()]'),[side,false,[]]);
+    // Catch a partly open rail with a quick second pull. Its logical open flag
+    // is already true, but it is still visibly unfolding under the finger.
+    await evaluate(`el('.track').getBoundingClientRect(); SugarEdgeNav.setExpanded(true);
+      for(const a of hostNav.shadowRoot.getAnimations().filter(a=>a.transitionProperty==='transform')) {
+        a.pause(); a.currentTime=a.effect.getTiming().duration*.09;
+      }`);
+    const [x,y]=await center('.tab'),sign=side==='left'?1:-1;
+    const half=await evaluate("el('.track').getBoundingClientRect().left-el('.dock').getBoundingClientRect().left");
+    assert(half*sign < -5,'test must start during the unfolding transition');
+    now+=1;
+    for(const [type,d,ms] of [['mousePressed',0,0],['mouseMoved',16,12],['mouseMoved',52,36],['mouseReleased',52,42]])
+      await send('Input.dispatchMouseEvent',{type,x:x+sign*d,y,button:'left',
+        buttons:type==='mouseReleased'?0:1,clickCount:1,timestamp:now+ms/1000});
+    await paint();
+    const [dock,open,actions]=await evaluate('[hostNav.dataset.side,SugarEdgeNav.isExpanded(),logNav.slice()]');
+    if (dock!==side || !open || actions.length) jumps.push([side,'unfold',dock,actions]);
+  }
+  assert.deepEqual(jumps,[], 'no cross-screen flight during cancellation or an unfinished reveal');
+  assert.deepEqual(await evaluate('guards.map(g=>[g.reason,g.side,g.album])'),[
+    ['retract','right',true],['retract','right',false],['unfold','left',false],
+    ['retract','left',true],['retract','left',false],['unfold','right',false]
+  ]);
+  assert(await evaluate('guards.every(g=>g.initial>=0 && g.initial<99 && g.visible>=0 && g.visible<=100)'));
+  await evaluate("removeEventListener('sugar-edge-guard',onGuard);delete window.guards;delete window.onGuard");
   for (const [side,kind] of [['left','near'],['right','near'],['left','flick'],['right','reverse']]) {
     await evaluate(`document.documentElement.style.setProperty('--sugar-safe-left','24px');
       document.documentElement.style.setProperty('--sugar-safe-right','4px');SugarEdgeNav.configure({side:'${side}',reducedMotion:true});SugarEdgeNav.setPage('dsh');
@@ -2189,7 +2242,8 @@ async function checkFullscreenPanelInsets({evaluate, screen}) {
 }
 
 async function run() {
-  const { targetId } = await call('Target.createTarget', {url: 'about:blank'});
+  // Give the test page a committed document before mounting the sandboxed preview iframe.
+  const { targetId } = await call('Target.createTarget', {url: 'data:text/html,%3C!doctype%20html%3E'});
   const { sessionId } = await call('Target.attachToTarget', {targetId, flatten: true});
   const send = (m, p) => call(m, p, sessionId);
   const evaluate = async expression => {
@@ -2271,6 +2325,22 @@ async function run() {
   const passive = (await evaluate('SugarEdgeNav.getGestureBounds()'))[1];
   assert.equal(passive.left, 0);
   assert(passive.right <= 20 && passive.bottom - passive.top <= 176);
+  await paint(); // Initial ResizeObserver delivery cancels any in-flight rail drag.
+  await evaluate(`SugarEdgeNav.setNavigation({canBack:true,canForward:true});
+    SugarEdgeNav.dragFromAlbum('right', 26)`);
+  await paint();
+  const pulled = await box('.band');
+  assert(pulled.left < hiddenStrip.left && pulled.left > hiddenStrip.left - pulled.width,
+    'the rail follows the album edge pull before release');
+  await evaluate("SugarEdgeNav.dragFromAlbum('right', null)");
+  assert.equal(await evaluate("SugarEdgeNav.isExpanded() || hostNav.hasAttribute('data-drag')"), false);
+  await evaluate("SugarEdgeNav.dragFromAlbum('left', 22)");
+  await new Promise(resolve => setTimeout(resolve, 180));
+  await evaluate("SugarEdgeNav.dragFromAlbum('left', 300); SugarEdgeNav.revealFromSystemEdge('left')");
+  assert.deepEqual(await evaluate('[SugarEdgeNav.isExpanded(),hostNav.dataset.side,logNav.slice()]'),
+    [true,'left',[]], 'opening from the album must never navigate through page history');
+  await evaluate(`SugarEdgeNav.setExpanded(false); SugarEdgeNav.configure({side:'right'});
+    SugarEdgeNav.setNavigation({canBack:false,canForward:false}); docks.length=0;`);
   assert.equal(await evaluate("el('[data-action=back]').disabled"), true);
   const visibleActions = () => evaluate("Array.from(hostNav.shadowRoot.querySelectorAll('.item:not([hidden])'), n => n.dataset.action)");
   assert.deepEqual(await visibleActions(), ['settings', 'home', 'back']);
@@ -2664,7 +2734,7 @@ async function run() {
   await checkFlicks({evaluate,touch,center,paint});
   await checkHiddenPull({evaluate,touch,center,paint,screen});
   await checkMarkerAndLift({evaluate,send,center,paint});
-  await checkLandingPath({evaluate,send,center,paint});
+  await checkLandingPath({evaluate,send,center,paint,touch});
   await checkClock({evaluate,screen});
   await checkPageActions({evaluate,screen,center,tap,paint});
   await evaluate('SugarEdgeNav.dispose()');

@@ -5,6 +5,7 @@ import android.content.Context
 import android.os.Build
 import android.view.Gravity
 import android.view.View
+import android.view.Window
 import android.view.WindowInsets
 import android.view.WindowManager
 import android.widget.FrameLayout
@@ -40,13 +41,15 @@ internal fun Activity.showRecoveryNavigation(navigation: RecoveryNavigation) {
     outer.requestApplyInsets()
 }
 
+internal fun Activity.applyRecoveryGesturePreference() = window.applyEdgeGesturePreference()
+
 @Suppress("DEPRECATION")
-internal fun Activity.applyRecoveryGesturePreference() {
-    if (getSharedPreferences("edge-navigation", Context.MODE_PRIVATE).getBoolean("fullEdgeGestures",false)) {
-        if (Build.VERSION.SDK_INT >= 30) window.insetsController?.let {
+internal fun Window.applyEdgeGesturePreference() {
+    if (context.getSharedPreferences("edge-navigation", Context.MODE_PRIVATE).getBoolean("fullEdgeGestures",false)) {
+        if (Build.VERSION.SDK_INT >= 30) insetsController?.let {
             it.systemBarsBehavior = android.view.WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
             it.hide(WindowInsets.Type.navigationBars())
-        } else window.decorView.systemUiVisibility = window.decorView.systemUiVisibility or
+        } else decorView.systemUiVisibility = decorView.systemUiVisibility or
             View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
     }
 }

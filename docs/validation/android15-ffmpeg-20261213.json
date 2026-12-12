@@ -1,0 +1,88 @@
+{
+  "schema": 1,
+  "date": "2026-12-13",
+  "status": "passed",
+  "scope": "Independent Android 15 ARM64 test app using Sugar ProjectSandboxes and RuntimeClient.executePath. Offline synthetic clips only. No model or chat.",
+  "sugar": {
+    "dshVersion": "0.3.0-rc.1",
+    "defaultPath": "/usr/bin:/bin",
+    "ffmpegOnDefaultPath": false,
+    "ffprobeOnDefaultPath": false,
+    "testPath": "/workspace/tools:/usr/bin:/bin"
+  },
+  "tools": {
+    "version": "n9.1-34-g0cad0744d7-20261212",
+    "source": "https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases",
+    "archive": "ffmpeg-n9.1-latest-linuxarm64-gpl-9.1.tar.xz",
+    "archiveSha256": "8faa264533d500c920fdd90b046b935d0cfb1c42411e2bc4fd235d2abbb3b4a6",
+    "ffmpeg": {
+      "bytes": 136261616,
+      "sha256": "0eb147ffb3f95f175a3aa97b2d041974ac651e50c6fa1f9fd039fe659550cbe2"
+    },
+    "ffprobe": {
+      "bytes": 135999216,
+      "sha256": "3652728411c5de07eabc7121226d19e1f3aa52e8156a1dcecf03747213606962"
+    }
+  },
+  "script": "scripts/check-guest-ffmpeg.sh",
+  "scriptSha256": "a1317ade32ac01ce715714ee729a8ba51332456c28d1097431788ed170a39b9a",
+  "timing": "Elapsed time for each test run including process startup and verification. Excludes image setup and binary import.",
+  "runs": [
+    {
+      "command": "bash -s",
+      "ms": 3598,
+      "state": "exited",
+      "exit_code": 0,
+      "stdout": [
+        "ffmpeg version n9.1-34-g0cad0744d7-20261212 Copyright (c) 2000-2026 the FFmpeg developers",
+        "ffprobe version n9.1-34-g0cad0744d7-20261212 Copyright (c) 2007-2026 the FFmpeg developers",
+        "source.mp4 ('h264', 640, 360, 60) ('aac', 48000)",
+        "frame.png ('png', 640, 360, 1) None",
+        "clip.mp4 ('h264', 320, 180, 15) ('aac', 48000)",
+        "audio.wav None ('pcm_s16le', 16000)",
+        "Sugar FFmpeg OK"
+      ],
+      "stderr": "",
+      "truncated": false,
+      "binder_death_confirmed": true,
+      "run_sent": true,
+      "output_drained": true,
+      "broker_cleanup_confirmed": true,
+      "stdin_feeder_completed": true,
+      "kind": "linux",
+      "runner_waited": true,
+      "runner_exit_code": 0,
+      "worker": "isolated_runtime"
+    },
+    {
+      "command": "Node.js 24.22.3 -> project launcher (workspace-write) -> bash -s -- --hevc",
+      "ms": 6659,
+      "state": "exited",
+      "exit_code": 0,
+      "stdout": [
+        "Node v24.22.3 -> project launcher -> bash 0",
+        "ffmpeg version n9.1-34-g0cad0744d7-20261212 Copyright (c) 2000-2026 the FFmpeg developers",
+        "ffprobe version n9.1-34-g0cad0744d7-20261212 Copyright (c) 2007-2026 the FFmpeg developers",
+        "source.mp4 ('h264', 640, 360, 60) ('aac', 48000)",
+        "frame.png ('png', 640, 360, 1) None",
+        "clip.mp4 ('h264', 320, 180, 15) ('aac', 48000)",
+        "audio.wav None ('pcm_s16le', 16000)",
+        "hevc.mp4 ('hevc', 1080, 1920, 30) None",
+        "portrait.mp4 ('h264', 720, 1280, 30) None",
+        "thumb.jpg ('mjpeg', 180, 320, 1) None",
+        "Sugar FFmpeg OK"
+      ],
+      "stderr": "landlock-run: partial enforcement (older Landlock ABI)\n",
+      "truncated": false,
+      "binder_death_confirmed": true,
+      "run_sent": true,
+      "output_drained": true,
+      "broker_cleanup_confirmed": true,
+      "stdin_feeder_completed": true,
+      "kind": "linux",
+      "runner_waited": true,
+      "runner_exit_code": 0,
+      "worker": "isolated_runtime"
+    }
+  ]
+}

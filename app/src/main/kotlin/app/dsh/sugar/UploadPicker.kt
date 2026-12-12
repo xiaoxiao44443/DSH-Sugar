@@ -12,7 +12,12 @@ import android.webkit.ValueCallback
 import android.webkit.WebChromeClient.FileChooserParams
 
 /** Keeps each document-picker result with the WebView request that opened it. */
-internal class UploadPicker {
+internal class UploadPicker(
+    private val navigation: () -> EdgeNavigationHost,
+    private val reserveAlbum: (Int) -> Unit
+) {
+    var album: AlbumDialog? = null
+        private set
     private data class Request(val code: Int, val multiple: Boolean, val callback: ValueCallback<Array<Uri>>)
     private var next = FIRST
     private var pending: Request? = null
@@ -27,6 +32,16 @@ internal class UploadPicker {
     fun open(activity: Activity, callback: ValueCallback<Array<Uri>>, params: FileChooserParams): Boolean {
         cancel()
         val multiple = params.mode == FileChooserParams.MODE_OPEN_MULTIPLE
+        val marker = params.acceptTypes.singleOrNull()
+        if (multiple && marker in setOf("application/x-sugar-album", "application/x-sugar-photos")) {
+            val dialog = AlbumDialog(activity, marker == "application/x-sugar-photos", navigation(), reserveAlbum) { uris ->
+                album = null
+                callback.onReceiveValue(uris)
+            }
+            album = dialog
+            dialog.show()
+            return true
+        }
         if (!multiple && params.mode != FileChooserParams.MODE_OPEN) {
             callback.onReceiveValue(null)
             return true
@@ -77,6 +92,7 @@ internal class UploadPicker {
     }
 
     fun cancel() {
+        album?.dismiss()
         val current = pending
         pending = null
         current?.callback?.onReceiveValue(null)

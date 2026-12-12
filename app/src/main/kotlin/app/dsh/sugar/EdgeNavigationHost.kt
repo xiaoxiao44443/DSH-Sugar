@@ -40,7 +40,7 @@ internal class EdgeNavigationHost(private val activity: Activity, private val hi
         if (key == "imageFile" || key == "presetId" || key == "mediaRevision" || key == "mediaSource") reportSplash(null)
     }
     private val script by lazy {
-        listOf("sugar-i18n.js", "sugar-edge-nav.js", "sugar-page-motion.js", "sugar-pane-deck.js", "sugar-splash-preview.js", "sugar-splash-settings.js", "sugar-icon-settings.js", "sugar-appearance-settings.js", "sugar-mobile-controls.js", "sugar-pets.js", "sugar-storage.js", "sugar-workspace-files.js", "sugar-session-storage.js", "sugar-recovery-page.js", "sugar-task-mirror.js", "sugar-task-glass.js", "sugar-shell.js").joinToString("\n;\n") { name ->
+        listOf("sugar-i18n.js", "sugar-album.js", "sugar-edge-nav.js", "sugar-page-motion.js", "sugar-pane-deck.js", "sugar-splash-preview.js", "sugar-splash-settings.js", "sugar-icon-settings.js", "sugar-appearance-settings.js", "sugar-mobile-controls.js", "sugar-pets.js", "sugar-storage.js", "sugar-workspace-files.js", "sugar-session-storage.js", "sugar-recovery-page.js", "sugar-task-mirror.js", "sugar-task-glass.js", "sugar-shell.js").joinToString("\n;\n") { name ->
             activity.assets.open(name).bufferedReader().use { it.readText() }
         }
     }
@@ -71,6 +71,8 @@ internal class EdgeNavigationHost(private val activity: Activity, private val hi
     private var settingsVisible = false
     private var appearanceVisible = false
     private var ownedOrigin: String? = null
+    var railPalette: SugarOverlayPalette.Palette? = null
+        private set
     private val appearanceRefresh = Runnable { if (appearanceVisible) reportAppearance() }
     private val iconRefresh = Runnable { queueReply("appIconState") { context ->
         JSONObject().put("type", "appIconState").put("appIcons", AppIcons.read(context)).put("appInfo", AboutApp.read(context))
@@ -92,6 +94,14 @@ internal class EdgeNavigationHost(private val activity: Activity, private val hi
     private var fullEdges = false
     private var previousBarBehavior = 0
     private var lastBounds: JSONObject? = null
+    // The transparent part of the album dialog covers the WebView, including the grip.
+    var albumSurface: View? = null
+        set(value) {
+            if (field === value) return
+            field?.systemGestureExclusionRects = emptyList()
+            field = value
+            value?.systemGestureExclusionRects = browser?.systemGestureExclusionRects.orEmpty()
+        }
     private var lastColor = ""
     private var lastSample = 0L
     private var sampleVersion = 0L
@@ -128,7 +138,7 @@ internal class EdgeNavigationHost(private val activity: Activity, private val hi
         .put("colorMode", prefs.getString("colorMode", "adaptive"))
         .put("accent", prefs.getString("accent", firstAccent))
         .put("blur", prefs.getBoolean("blur", true))
-        .put("transparency", prefs.getInt("transparency", 16))
+        .put("transparency", SugarOverlayPalette.railTransparency(prefs))
         .put("reducedMotion", prefs.getBoolean("reducedMotion", false))
         .put("fullEdgeGestures", prefs.getBoolean("fullEdgeGestures", false))
         .put("dimScreenDuringTasks", prefs.getBoolean(TaskScreenDimmer.PREFERENCE, true))
@@ -230,6 +240,13 @@ internal class EdgeNavigationHost(private val activity: Activity, private val hi
                             if (HEX.matches(surface) && HEX.matches(ink) && opacity in 0.0..1.0 && blur in 0.0..32.0) {
                                 val pageSurface = data.optString("pageSurface").takeIf(HEX::matches) ?: surface
                                 val pageInk = data.optString("pageInk").takeIf(HEX::matches) ?: ink
+                                val rail = data.optString("railSurface")
+                                val alpha = data.optDouble("railOpacity")
+                                val frost = data.optDouble("railBlurDp")
+                                if (HEX.matches(rail) && alpha in 0.0..1.0 && frost in 0.0..32.0) {
+                                    railPalette = SugarOverlayPalette.Palette(android.graphics.Color.parseColor(rail),
+                                        android.graphics.Color.parseColor(ink), alpha, frost)
+                                }
                                 SugarDialog.updatePalette(activity, pageSurface, pageInk, opacity, blur)
                                 SugarOverlayPalette.update(activity, pageSurface, pageInk, opacity, blur)
                                 mobileUi.palette(pageSurface, pageInk, opacity)
@@ -340,6 +357,7 @@ internal class EdgeNavigationHost(private val activity: Activity, private val hi
                             }
                         }
                         "taskRail" -> updateTaskRail(view, data)
+                        "edgeGuard" -> data.optJSONObject("event")?.let(::recordEdgeGuard)
                         "bounds" -> {
                             lastBounds = data
                             updateHandle(view, data)
@@ -493,6 +511,7 @@ internal class EdgeNavigationHost(private val activity: Activity, private val hi
         val zones = data.optJSONArray("zones")
         if (!width.isFinite() || width < 1 || zones == null || zones.length() > 2) {
             view.systemGestureExclusionRects = emptyList()
+            albumSurface?.systemGestureExclusionRects = emptyList()
             return
         }
         val density = view.resources.displayMetrics.density
@@ -514,6 +533,7 @@ internal class EdgeNavigationHost(private val activity: Activity, private val hi
             if (!rect.isEmpty) rects.add(rect)
         }
         if (view.systemGestureExclusionRects != rects) view.systemGestureExclusionRects = rects
+        albumSurface?.systemGestureExclusionRects = rects
     }
 
     private fun invalidateSample() {
@@ -619,6 +639,37 @@ internal class EdgeNavigationHost(private val activity: Activity, private val hi
         pendingRecoveryRoute = null
     }
 
+    // Retain only the most recent exceptional releases. No page data or raw touch paths.
+    private fun recordEdgeGuard(event: JSONObject) {
+        val reason = event.optString("reason").takeIf { it in setOf("retract", "unfold", "early-switch") } ?: return
+        val side = event.optString("side").takeIf { it == "left" || it == "right" } ?: return
+        val initial = event.optInt("initial", -1).takeIf { it in 0..100 } ?: return
+        val visible = event.optInt("visible", -1).takeIf { it in 0..100 } ?: return
+        val source = if (event.optBoolean("album")) "album" else "rail"
+        val log = activity.getSharedPreferences("edge-gesture-diagnostics", Context.MODE_PRIVATE)
+        val slot = log.getInt("next", 0)
+        val line = "${System.currentTimeMillis()} $source $side $reason $initial% $visible%"
+        log.edit().putString("event$slot", line).putInt("next", (slot + 1) % 12).apply()
+    }
+
+    fun albumGripAt(rawX: Float, rawY: Float): String? {
+        val view = browser ?: return null
+        val bounds = lastBounds ?: return null
+        val grip = rectangle(bounds.optJSONArray("grip")) ?: return null
+        val width = bounds.optDouble("width").toFloat()
+        if (expanded || !width.isFinite() || width < 1 || view.width <= 0) return null
+        val origin = IntArray(2)
+        view.getLocationOnScreen(origin)
+        val scale = width / view.width
+        if (!grip.contains((rawX - origin[0]) * scale, (rawY - origin[1]) * scale)) return null
+        return if (grip.centerX() < width / 2) "left" else "right"
+    }
+
+    fun dragFromAlbum(side: String, inwardDp: Float?) {
+        channel?.postMessage(WebMessage(JSONObject().put("type", "albumEdge").put("side", side)
+            .put("inward", inwardDp ?: JSONObject.NULL).toString()))
+    }
+
     fun consumeSystemEdge(side: String): Boolean {
         val host = channel ?: return false
         if (directoryPickerOpen) return false // Back dismisses the picker before the rail handles the edge.
@@ -638,6 +689,8 @@ internal class EdgeNavigationHost(private val activity: Activity, private val hi
         main.removeCallbacks(iconRefresh)
         appearanceVisible = false
         ownedOrigin = null
+        railPalette = null
+        albumSurface = null
         lastBounds = null
         SugarDialog.updateDock(activity, false, 0)
         useFullEdges(false)
