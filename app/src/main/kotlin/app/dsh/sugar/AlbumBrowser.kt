@@ -35,8 +35,10 @@ internal class AlbumBrowser(
     }
     private val grid = GridView(context).apply {
         numColumns = 4
-        horizontalSpacing = context.albumDp(1)
-        verticalSpacing = horizontalSpacing
+        // GridView only resolves horizontalSpacing during measurement.
+        val gap = context.albumDp(1)
+        horizontalSpacing = gap
+        verticalSpacing = gap
         stretchMode = GridView.STRETCH_COLUMN_WIDTH
         setSelector(android.R.color.transparent)
         setOnScrollListener(object : AbsListView.OnScrollListener {
