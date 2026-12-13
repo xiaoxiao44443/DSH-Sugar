@@ -548,6 +548,7 @@ class WorkspaceActivity : Activity() {
     }
 
     private fun discardBrowser() {
+        splash.invalidateWorkspacePaint()
         pageRestore.close()
         edgeNavigation.detach()
         localFolders.detach()

@@ -49,7 +49,11 @@ internal class LaunchScreen(
     private val imageTimeout = Runnable { if (!painted && !ended) useNativeCover() }
     private val deadline = Runnable { exitCover() }
     private val readyExit = Runnable { if (ready && !ended && !ending) exitCover() }
+    private val workspaceReady by lazy {
+        activity.assets.open("sugar-workspace-ready.js").bufferedReader().use { it.readText() }
+    }
     private var paintTicket = 0L
+    private var paintTimeout: Runnable? = null
     private val guard = Runnable { finishExit() }
 
     init {
@@ -59,7 +63,7 @@ internal class LaunchScreen(
 
     fun begin() {
         dispose()
-        ++paintTicket
+        invalidateWorkspacePaint()
         // Another workspace may change its selection during startup. This cover's
         // config, native poster, animation and every video range must use one source.
         val source = synchronized(SplashSettings.selectionLock) {
@@ -142,7 +146,10 @@ internal class LaunchScreen(
         percent = if (ready) 100 else STAGE_PERCENT.find(message)?.groupValues?.get(1)?.toInt()?.coerceIn(0, 100)
         if (message != previousMessage || percent != previousPercent) ++coverRevision
         if (failed) {
-            if (!alreadyFailed) dispose()
+            if (!alreadyFailed) {
+                invalidateWorkspacePaint()
+                dispose()
+            }
             visibility = VISIBLE
             val panel = failureView ?: LaunchFailureView(activity, retry, paper, ink).also {
                 failureView = it
@@ -183,35 +190,42 @@ internal class LaunchScreen(
 
     private fun animateExit() = settings.randomExit && !reducedMotion()
 
-    fun invalidateWorkspacePaint() { ++paintTicket }
+    fun invalidateWorkspacePaint() {
+        ++paintTicket
+        paintTimeout?.let { removeCallbacks(it) }
+        paintTimeout = null
+    }
 
     fun whenWorkspacePainted(view: WebView, present: () -> Unit) {
-        val ticket = ++paintTicket
+        invalidateWorkspacePaint()
         if (visibility != VISIBLE) { present(); return }
-        // onPageCommitVisible can represent an empty HTML shell. Wait for actual
-        // workspace content and its compositor submission before revealing it.
+        val ticket = paintTicket
         fun current() = ticket == paintTicket && view.isAttachedToWindow && !activity.isDestroyed
-        val finish = Runnable { if (current()) { ++paintTicket; present() } }
+        val finish = Runnable {
+            if (current()) {
+                invalidateWorkspacePaint()
+                present()
+            }
+        }
         fun awaitVisualState() {
-            if (!current()) return
+            // Only start the compositor watchdog once the workspace has replaced the loader.
+            removeCallbacks(finish)
+            postDelayed(finish, 1_200)
             view.postVisualStateCallback(ticket, object : WebView.VisualStateCallback() {
-                override fun onComplete(requestId: Long) {
-                    removeCallbacks(finish)
-                    finish.run()
-                }
+                override fun onComplete(requestId: Long) = finish.run()
             })
         }
         fun probe() {
             if (!current()) return
-            view.evaluateJavascript("performance.getEntriesByName('first-contentful-paint','paint').length > 0") { ink ->
+            view.evaluateJavascript(workspaceReady) { mounted ->
                 if (!current()) return@evaluateJavascript
-                if (ink == "true") awaitVisualState() else postDelayed(::probe, 64)
+                if (mounted == "true") awaitVisualState() else postDelayed(::probe, 64)
             }
         }
-        postDelayed(finish, 1200) // Paint Timing may be suppressed on some WebViews.
-        // Reduced motion and immediate exits still need the prepared CSS to reach
-        // Chromium's compositor before the native cover is removed.
-        if (animateExit()) probe() else awaitVisualState()
+        // A stalled plugin or renderer must not trap the user behind the cover forever.
+        paintTimeout = finish
+        postDelayed(finish, 15_000)
+        probe()
     }
 
     private fun exitCover() {

@@ -3,9 +3,29 @@ const {createServer} = require('node:http');
 const {readFileSync} = require('node:fs');
 const {join} = require('node:path');
 
+// Run the same WebView probe against the phases of DSH boot on the blank test tab.
+async function checkWorkspaceHandoff(assets, evaluate, paint) {
+  const probe = readFileSync(join(assets, 'sugar-workspace-ready.js'), 'utf8');
+  await evaluate("document.body.innerHTML = '<div id=root></div>'");
+  const setRoot = html => evaluate("document.getElementById('root').innerHTML = " + JSON.stringify(html));
+  assert.equal(await evaluate(probe), false, 'empty HTML shell');
+  await setRoot('<div hidden></div><style>main { display: block }</style>');
+  assert.equal(await evaluate(probe), false, 'no visible workspace yet');
+  await setRoot('<div data-dsh-boot><div>HARNESS<i data-dsh-boot-spinner></i>Loading plugins…</div></div>');
+  await paint();
+  assert.equal(await evaluate(probe), false, 'painting the plugin loader must not dismiss Sugar');
+  await evaluate("document.querySelector('[data-dsh-boot]').textContent = 'Failed to load plugins'");
+  assert.equal(await evaluate(probe), true, 'plugin failures stay accessible');
+  await setRoot('<main>Workspace</main>');
+  assert.equal(await evaluate(probe), true, 'mounted workspace');
+  await setRoot('<div style="display:contents"><main style="display:grid">Workspace</main></div>');
+  assert.equal(await evaluate(probe), true, 'on Android the root child has no box of its own');
+}
+
 // Inspect pixels of the packaged launch document over a second, contrasting
 // surface. Checking WAAPI's list alone misses an opaque cover hiding the reveal.
 module.exports = async function checkSplashExit({assets, send, evaluate, paint}) {
+  await checkWorkspaceHandoff(assets, evaluate, paint);
   const paths = {
     '/': ['text/html', 'sugar-splash/index.html'],
     '/motion.js': ['application/javascript', 'sugar-page-motion.js'],
