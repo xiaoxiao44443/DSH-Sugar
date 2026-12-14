@@ -52,6 +52,13 @@ WebUI 更新后，还要在真机横竖屏查看预览说明页和登录页的�
 
 运行 `node scripts/check-mobile-navigation.cjs`、`node scripts/check-page-motion.cjs`、`node scripts/check-edge-nav.cjs --pane-deck` 和 `node scripts/check-edge-nav.cjs --shell-history`。真机分别进入上述三类页面，检查往返、拖过四分之一再反向拖回、取消、滚动后的预览，以及拖动中页面选择和输入内容不变。浏览器回归也覆盖未知第三方 panel ID 和缺少元素级 View Transition 的情况。
 
+## 0.3.0-rc.2 适配记录
+
+- [上游版本](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.3.0-rc.2) 沿用 Node.js 24.22.3。Linux ARM64 glibc 依赖锁包含 665 个包，上游移除了独立的 `dsh-cua-bundle`。同步更新开源组件清单。
+- 设置模块只变更了版本文字，客户端模块变更了注释和提交标识。更新两处 SHA-256，保留原有配置文件按钮和相册入口。启动模块重排后的两处路径解析补丁仍可应用。
+- 真实 Host 测试带上旧配置中的 `agent-loop.agents`，分别验证仅删除对话、清理附件、删除对话及附件，核对未选会话、共享附件和归档状态。页面测试使用 `node scripts/check-edge-nav.cjs --language`，覆盖长按、取消、同名工作区独立全选、分页、部分失败和横竖屏。
+- 真机分别在导航展开和收起时，轻点对侧中部空白处或向内短拉后松手，检查收起的竖线停在触摸侧。系统取消触摸和相册短滑取消仍保留原停靠侧。
+
 ## 0.3.0-rc.1 适配记录
 
 - [上游版本](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.3.0-rc.1) 沿用 Node.js 24.22.3。重新解析 Linux ARM64 glibc 目标的 666 个运行时包，同步更新版本锁和开源声明。

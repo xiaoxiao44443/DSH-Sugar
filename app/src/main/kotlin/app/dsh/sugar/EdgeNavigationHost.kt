@@ -183,7 +183,7 @@ internal class EdgeNavigationHost(private val activity: Activity, private val hi
                     if (raw.length > 262144) return
                     val data = try { JSONObject(raw) } catch (_: org.json.JSONException) { return }
                     if (raw.length > 2048 && data.optString("type") !in setOf("petSpeech", "state",
-                        "workspaceFilesQuery", "workspaceFilesDelete", "workspaceFilesOpen")) return
+                        "workspaceFilesQuery", "workspaceFilesDelete", "workspaceFilesOpen", "sessionStorageDelete")) return
                     when (data.optString("type")) {
                         "editingInteraction" -> if (view.isShown && view.hasWindowFocus()) editingInteraction()
                         "mobileConversation", "mobileScreenTitles", "mobileSettings", "mobilePreference", "mobileAccessibility", "mobilePreview" ->

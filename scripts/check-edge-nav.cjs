@@ -1856,15 +1856,35 @@ async function checkLandingPath({evaluate,send,center,paint,touch}) {
     })()`);
     if (undo.path.some(x=>x>undo.width*.3 && x<undo.width*.7)) jumps.push([side,'cancel',undo.path]);
     await paint();
-    // The same cancellation through a real page touch, away from the grip.
+    // Android cancelling the stream must preserve the old dock.
     const start=edge==='left'?6:undo.width-6;
     await touch('touchStart',start,72);
     await touch('touchMove',start+(edge==='left'?16:-16),72);
     await paint();
-    await touch('touchEnd');
+    await touch('touchCancel');
     await evaluate("Promise.allSettled(hostNav.shadowRoot.getAnimations().filter(a=>a.id==='sugar-rail-land').map(a=>a.finished)).then(()=>true)");
     await paint();
     assert.deepEqual(await evaluate('[hostNav.dataset.side,SugarEdgeNav.isExpanded(),logNav.slice()]'),[side,false,[]]);
+    for (const open of [false,true]) {
+      await evaluate(`SugarEdgeNav.configure({reducedMotion:true}); SugarEdgeNav.setExpanded(${open});
+        SugarEdgeNav.configure({reducedMotion:false})`);
+      await touch('touchStart',start,72);
+      await touch('touchMove',start+(edge==='left'?16:-16),72);
+      await paint();
+      await touch('touchEnd');
+      await evaluate("Promise.allSettled(hostNav.shadowRoot.getAnimations().filter(a=>a.id==='sugar-rail-land').map(a=>a.finished)).then(()=>true)");
+      await paint();
+      assert.deepEqual(await evaluate('[hostNav.dataset.side,SugarEdgeNav.isExpanded(),logNav.slice()]'),
+        [edge,false,[]], 'a short release leaves the grip on the touched side');
+      const [x,y]=await center('.other-grip');
+      await touch('touchStart',x,y);
+      await touch('touchEnd');
+      await paint();
+      assert.deepEqual(await evaluate('[hostNav.dataset.side,SugarEdgeNav.isExpanded(),logNav.slice()]'),
+        [side,false,[]], 'tapping the opposite edge moves only the collapsed grip');
+      const [mark]=await center('.tab');
+      assert(side==='left' ? mark<25 : mark>undo.width-25, 'grip stays at the edge during the switch');
+    }
     // Catch a partly open rail with a quick second pull. Its logical open flag
     // is already true, but it is still visibly unfolding under the finger.
     await evaluate(`el('.track').getBoundingClientRect(); SugarEdgeNav.setExpanded(true);
@@ -2575,6 +2595,7 @@ async function run() {
     edgeTarget.onclick=()=>++edgeTaps; document.body.append(edgeTarget);`);
   await tap(8,22); await tap(8,422);
   assert.equal(await evaluate('edgeTaps'), 2, 'real buttons under edge and transparent secondary handle receive taps');
+  assert.equal(await evaluate('hostNav.dataset.side'), 'right', 'a button tap must not move the rail');
   assert.equal(await evaluate('SugarEdgeNav.isExpanded()'), false);
   for (const [x,y,dx,side] of [[8,12,43,'left'], [382,12,-43,'right'],[8,832,43,'left'],[382,832,-43,'right']]) {
     await evaluate('SugarEdgeNav.setExpanded(false)');

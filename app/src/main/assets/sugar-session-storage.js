@@ -8,6 +8,22 @@
     '对话记录与会话附件':['Conversation history and attachments','会話履歴と添付ファイル'],
     '搜索对话或工作区':['Search conversations or workspaces','会話・ワークスペースを検索'],
     '会话状态':['Conversation status','会話の状態'],
+    '多选':['Select','複数選択'],
+    '全选':['Select all','すべて選択'],
+    '取消全选':['Deselect all','すべて解除'],
+    '全选本组':['Select group','グループ選択'],
+    '取消本组':['Clear group','グループ解除'],
+    '清理':['Clean up','整理'],
+    '清理中…':['Working…','整理中…'],
+    '清理方式':['Cleanup options','整理方法'],
+    '已清理 {n} 条记录的附件。':['Attachments cleared for {n} items.','{n} 件の添付を削除しました。'],
+    '另有 {n} 条对话已删除，附件未清理完成。':['Conversations deleted with attachments still pending: {n}.','ほかに {n} 件の会話が削除されましたが、添付の削除は未完了です。'],
+    '已删除 {n} 条对话及附件。':['Conversations and attachments deleted: {n}.','{n} 件の会話と添付を削除しました。'],
+    '有 {n} 项未完成，请查看刷新后的列表。':['{n} incomplete. Check the refreshed list.','{n} 件が未完了です。更新後の一覧を確認してください。'],
+    '已选 {n} 条':['{n} selected','{n} 件選択中'],
+    '删除':['Delete','削除'],
+    '已删除 {n} 条对话。':['Deleted conversations: {n}.','{n} 件の会話を削除しました。'],
+    '选择的对话过多，请分批清理。':['Select fewer conversations and try again.','選択件数を減らして再試行してください。'],
     '全部':['All','すべて'],
     '未归档':['Unarchived','未アーカイブ'],
     '已归档':['Archived','アーカイブ済み'],
@@ -48,7 +64,10 @@
   });
   const filters = {all:'全部', open:'未归档', archived:'已归档', active:'运行中', attachments:'仅剩附件'};
   const modes = {conversation:'仅删除对话', attachments:'清理附件', both:'删除对话及附件'};
+  const results = {conversation:'已删除 {n} 条对话。', attachments:'已清理 {n} 条记录的附件。', both:'已删除 {n} 条对话及附件。'};
   const paths = {
+    select:'M3 6h6 M3 12h4 M3 18h4 M10 14l3 3 8-9',
+    check:'m4.5 12 5 5 10-10',
     folder:'M3 7V5.5A1.5 1.5 0 0 1 4.5 4H9l2 2h8.5A1.5 1.5 0 0 1 21 7.5v10a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5V7Z',
     arrow:'m9 5 7 7-7 7', image:'M4 3.5h16v17H4z M4.5 17l5-5 4 4.2 2.5-2.5 4 4 M15.5 7.5h.1',
     info:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z M12 11v5 M12 7.8v.3',
@@ -114,20 +133,66 @@
     const fileStatus = detailPane.querySelector('[data-session-detail-status]'), choices = detailPane.querySelector('[data-session-choices]');
     const pager = detailPane.querySelector('[data-session-file-pager]');
     const prev = pager.querySelector('[data-session-file-prev]'), next = pager.querySelector('[data-session-file-next]');
-    const expanded = new Map(), counts = new Map();
+    const expanded = new Map(), counts = new Map(), groupButtons = new Map();
+    let selection = null, eligible = [], pressTimer, skipClick = null;
+    const select = button('session-select',null,() => beginSelection());
+    select.dataset.sessionSelect = '';
+    const all = button('session-select session-select-all',null,() => toggleGroup(eligible.map(row => row.id)));
+    all.hidden = true;
+    pane.querySelector('header').append(select,all);
+    const toolbar = node('div','session-batch');
+    const cancel = button('session-batch-cancel',null,() => cancelSelection());
+    const count = node('span','session-selection-count');
+    count.setAttribute('aria-live','polite');
+    const actions = node('div','session-batch-actions');
+    actions.id = 'sugar-session-batch-actions';
+    actions.setAttribute('role','group');
+    actions.hidden = true;
+    const cleanup = button('session-batch-toggle',null,() => setActionsOpen(actions.hidden));
+    cleanup.setAttribute('aria-controls',actions.id);
+    const actionButtons = Object.keys(modes).map(mode => {
+      const action = button('session-batch-mode',null,() => {
+        const ids = targets(mode);
+        if (request || actions.hidden || !ids.length || route !== listRoute || partial || listError) return;
+        notice = ''; issue('batch',null,mode,null,ids); paintSelection();
+      });
+      action.dataset.batchMode = mode;
+      actions.append(action);
+      return action;
+    });
+    pane.addEventListener('pointerdown',event => {
+      if (!actions.hidden && !toolbar.contains(event.target)) setActionsOpen(false);
+    });
+    pane.addEventListener('keydown',event => {
+      if (event.key !== 'Escape' || !selection) return;
+      event.preventDefault(); event.stopPropagation(); backFromSelection();
+    });
+    toolbar.hidden = true;
+    toolbar.append(cancel,count,cleanup,actions);
+    pane.querySelector('.settings-layout').append(toolbar);
     let route = null, selected = null, rows = [], partial = false, filter = 'all', notice = '';
     let report = null, offset = 0, detailError = false, listError = false, generation = 0;
     let request = null, listNeeded = true, filesNeeded = false, afterDelete = null;
     let cleanupExpanded = false;
     let displayedReport = null, displayedLanguage = null;
-    function issue(kind, id = null, mode = null, fileId = null) {
+    function issue(kind, id = null, mode = null, fileId = null, ids = null) {
       const token = ++generation;
-      request = {kind,token,id,mode,offset,fileId};
-      const msg = {type:kind === 'delete' ? 'sessionStorageDelete' : kind === 'open' ? 'sessionStorageOpen' : 'sessionStorageQuery',token};
+      const removing = kind === 'delete' || kind === 'batch';
+      const responseType = removing ? 'sessionStorageResult' : kind === 'open' ? 'sessionStorageOpened' : 'sessionStorage';
+      const msg = {type:removing ? 'sessionStorageDelete' : kind === 'open' ? 'sessionStorageOpen' : 'sessionStorageQuery',token};
+      if (kind === 'batch') msg.ids = ids;
+      request = {kind,token,id,mode,offset,fileId,responseType,ids:msg.ids};
       if (id) msg.id = id;
       if (kind === 'files') msg.offset = offset;
       if (fileId) msg.fileId = fileId;
       if (mode) msg.mode = mode;
+      // WebMessagePort drops messages exceeding the native shell's size limit.
+      if (kind === 'batch' && JSON.stringify(msg).length > 262144) {
+        request = null;
+        status.textContent = t('选择的对话过多，请分批清理。');
+        status.scrollIntoView({block:'nearest'});
+        return;
+      }
       // The shell publishes the new page authorization before requesting its data.
       setTimeout(() => { if (request?.token === token) post(msg); },0);
     }
@@ -136,13 +201,122 @@
       if ((route === listRoute || afterDelete) && listNeeded) { listNeeded = false; issue('list'); }
       else if (route === detailRoute && selected && filesNeeded) { filesNeeded = false; issue('files', selected); }
     }
+    function canSelect(row) {
+      // Selecting every conversation must not sweep in separately retained attachments.
+      return !partial && !listError && row.canDelete && !row.active &&
+        (!row.attachmentsOnly || (filter === 'attachments' && (row.imageCount || row.fileCount)));
+    }
+    function targets(mode) {
+      return eligible.filter(row => selection?.has(row.id) && (mode === 'attachments'
+        ? row.imageCount || row.fileCount : !row.attachmentsOnly)).map(row => row.id);
+    }
+    function toggleGroup(ids) {
+      if (request || !selection) return;
+      const full = ids.every(id => selection.has(id));
+      for (const id of ids) {
+        if (full) selection.delete(id); else selection.add(id);
+      }
+      paintSelection();
+    }
+    function setActionsOpen(open) {
+      actions.hidden = !open;
+      cleanup.setAttribute('aria-expanded',String(open));
+    }
+    function backFromSelection() {
+      if (actions.hidden) return cancelSelection();
+      setActionsOpen(false); cleanup.focus({preventScroll:true});
+      return true;
+    }
+    function beginSelection(id) {
+      if (request || !eligible.length || route !== listRoute) return;
+      selection = new Set(id ? [id] : []);
+      paintSelection();
+    }
+    function cancelSelection() {
+      if (!selection) return false;
+      if (!request) { selection = null; paintSelection(); }
+      return true;
+    }
+    function paintSelection() {
+      const busy = Boolean(request);
+      setActionsOpen(false);
+      pane.toggleAttribute('data-selecting',Boolean(selection));
+      select.hidden = Boolean(selection) || !eligible.length;
+      select.disabled = busy;
+      select.replaceChildren(icon('select'),t('多选'));
+      all.hidden = toolbar.hidden = !selection;
+      refresh.disabled = busy || Boolean(selection);
+      search.disabled = request?.kind === 'batch';
+      for (const b of pane.querySelectorAll('[data-session-filter]')) b.disabled = search.disabled;
+      if (selection) {
+        const full = eligible.length > 0 && selection.size === eligible.length;
+        all.replaceChildren(icon('select'),t(full ? '取消全选' : '全选'));
+        all.disabled = busy || !eligible.length;
+        cancel.textContent = t('取消');
+        cancel.disabled = busy;
+        count.textContent = numberLabel('已选 {n} 条',selection.size);
+        cleanup.replaceChildren(t(busy ? '清理中…' : '清理'),icon('arrow'));
+        cleanup.disabled = busy || !selection.size;
+        actions.setAttribute('aria-label',t('清理方式'));
+        for (const action of actionButtons) {
+          const mode = action.dataset.batchMode;
+          const n = targets(mode).length;
+          action.disabled = busy || !n;
+          action.hidden = filter === 'attachments' && mode !== 'attachments';
+          action.replaceChildren(icon(mode),node('span','',t(modes[mode])),node('small','',n.toLocaleString(i18n.language)));
+        }
+      }
+      for (const [toggle,{ids,indicator,total}] of groupButtons) {
+        toggle.hidden = !selection || !ids.length;
+        indicator.textContent = total;
+        if (toggle.hidden) continue;
+        const n = ids.filter(id => selection.has(id)).length;
+        const label = t(n === ids.length ? '取消本组' : '全选本组');
+        toggle.textContent = label;
+        toggle.disabled = busy;
+        toggle.setAttribute('aria-pressed',n === 0 ? 'false' : n === ids.length ? 'true' : 'mixed');
+        toggle.setAttribute('aria-label',label+' · '+toggle.dataset.workspaceName);
+        indicator.textContent = n+' / '+ids.length;
+      }
+      for (const item of list.querySelectorAll('[data-session-manage]')) {
+        item.disabled = Boolean(selection) && (busy || !item.querySelector('.session-check'));
+        if (selection) item.setAttribute('aria-pressed',String(selection.has(item.dataset.sessionManage)));
+        else item.removeAttribute('aria-pressed');
+      }
+    }
     function drawRow(row) {
-      const item = button('session-entry',null,() => openDetail(row.id));
+      const item = button('session-entry',null,event => {
+        if (skipClick === item && event.detail) { skipClick = null; return; }
+        if (!selection) return openDetail(row.id);
+        if (request || !canSelect(row)) return;
+        if (!selection.delete(row.id)) selection.add(row.id);
+        paintSelection();
+      });
       item.dataset.sessionManage = row.id;
+      if (canSelect(row)) {
+        const check = node('span','session-check');
+        check.append(icon('check')); item.append(check);
+        let down;
+        item.addEventListener('pointerdown',e => {
+          clearTimeout(pressTimer); skipClick = null;
+          if (selection || request || !e.isPrimary || e.button !== 0) return;
+          down = [e.clientX,e.clientY];
+          pressTimer = setTimeout(() => {
+            if (!item.isConnected || route !== listRoute || request) return;
+            skipClick = item;
+            beginSelection(row.id);
+          },480);
+        });
+        const release = () => { down = null; clearTimeout(pressTimer); };
+        item.addEventListener('pointermove',e => {
+          if (down && Math.hypot(e.clientX-down[0],e.clientY-down[1]) > 9) release();
+        });
+        for (const type of ['pointerup','pointerleave','pointercancel']) item.addEventListener(type,release);
+        item.addEventListener('contextmenu',e => e.preventDefault());
+      }
       const label = node('span','session-entry-label');
       label.append(node('strong','',title(row)),node('small','',meta(row)));
-      const count = (row.imageCount || 0)+(row.fileCount || 0);
-      if (count) {
+      if (row.imageCount || row.fileCount) {
         const parts = [];
         if (row.imageCount) parts.push(numberLabel('图片 {n}',row.imageCount));
         if (row.fileCount) parts.push(numberLabel('文件 {n}',row.fileCount));
@@ -161,9 +335,15 @@
       });
       head.dataset.sessionGroup = key;
       head.setAttribute('aria-expanded',String(isOpen));
-      head.append(icon('folder'),node('span','session-workspace-name',groupName(items[0])),
-        node('span','session-workspace-count',items.length.toLocaleString(i18n.language)),icon('arrow'));
-      section.append(head);
+      const indicator = node('span','session-workspace-count');
+      head.append(icon('folder'),node('span','session-workspace-name',groupName(items[0])),indicator,icon('arrow'));
+      const header = node('div','session-workspace-header');
+      const ids = items.filter(canSelect).map(row => row.id);
+      const toggle = button('session-group-select',null,() => toggleGroup(ids));
+      toggle.dataset.workspaceName = groupName(items[0]);
+      groupButtons.set(toggle,{ids,indicator,total:items.length.toLocaleString(i18n.language)});
+      header.append(head,toggle);
+      section.append(header);
       if (isOpen) {
         const limit = counts.get(key) ?? perGroup;
         section.append(...items.slice(0,limit).map(drawRow));
@@ -177,22 +357,25 @@
     }
     function paintList() {
       const busy = request?.kind === 'list';
-      refresh.disabled = Boolean(request);
       refresh.setAttribute('aria-busy',String(busy));
       status.textContent = [notice, listError && '无法读取会话。', busy && '正在统计…', partial && '部分数据未能读取。']
         .filter(Boolean).map(t).join(' ');
       for (const b of pane.querySelectorAll('[data-session-filter]')) b.setAttribute('aria-pressed',String(filter === b.dataset.sessionFilter));
       const needle = search.value.trim().toLocaleLowerCase();
       const groups = new Map();
+      groupButtons.clear();
+      eligible = [];
       for (const row of rows) {
         if (filter !== 'all' && category(row) !== filter && !(filter === 'active' && row.active)) continue;
         if (needle && ![title(row),row.id,groupName(row)].some(x => x.toLocaleLowerCase().includes(needle))) continue;
+        if (canSelect(row)) eligible.push(row);
         const key = row.workspaceKey || row.workspace || '';
         if (!groups.has(key)) groups.set(key,[]);
         groups.get(key).push(row);
       }
       list.replaceChildren(...Array.from(groups,([key,items],i) => drawGroup(key,items,i === 0 || Boolean(needle) || filter !== 'all')));
       if (!groups.size && !busy && !listError) list.append(node('p','storage-note',t('未找到匹配的对话。')));
+      paintSelection();
     }
     function metric(name,value) {
       const stat = node('div','session-metric');
@@ -325,16 +508,21 @@
     prev.addEventListener('click',() => changeFilePage(Math.max(0,offset-filePageSize)));
     next.addEventListener('click',() => changeFilePage(offset+report.files.length));
     refresh.addEventListener('click',() => { listNeeded = true; notice = ''; listError = false; sync(); paint(); });
-    function filterChanged() { expanded.clear(); counts.clear(); paintList(); }
+    function filterChanged() {
+      // A filter must never leave hidden conversations in the deletion request.
+      selection?.clear(); expanded.clear(); counts.clear(); paintList();
+    }
     search.addEventListener('input',filterChanged);
     for (const b of pane.querySelectorAll('[data-session-filter]')) b.addEventListener('click',() => {
       filter = b.dataset.sessionFilter; filterChanged();
     });
     return {
+      cancelSelection:backFromSelection,
       show(nextRoute, reconnect = false, id = null) {
         const nextView = nextRoute === listRoute || nextRoute === detailRoute ? nextRoute : null;
         const nextId = nextView === detailRoute ? id : null;
         if (!reconnect && nextView === route && nextId === selected) return;
+        clearTimeout(pressTimer); skipClick = null; selection = null;
         if (!route || !nextView || reconnect) {
           ++generation; request = null; listNeeded = true; afterDelete = null;
         }
@@ -351,7 +539,7 @@
       receive(msg) {
         if (!route || !request || msg.token !== request.token) return;
         const req = request;
-        if (msg.type !== (req.kind === 'delete' ? 'sessionStorageResult' : req.kind === 'open' ? 'sessionStorageOpened' : 'sessionStorage')) return;
+        if (msg.type !== req.responseType) return;
         request = null;
         if (req.kind === 'list') {
           listError = !Array.isArray(msg.rows);
@@ -376,6 +564,18 @@
           } else report = null;
         } else if (req.kind === 'open' && route === detailRoute && selected === req.id && req.offset === offset) {
           if (msg.success !== true || msg.id !== selected || msg.fileId !== req.fileId) notice = '无法打开附件。';
+        } else if (req.kind === 'batch' && !msg.cancelled) {
+          const removed = new Set(Array.isArray(msg.removed) ? msg.removed : []);
+          const deleted = req.ids.filter(id => removed.has(id));
+          if (req.mode !== 'attachments' && deleted.length) window.SugarNavigation?.sessionRemoved?.(deleted);
+          const completed = new Set(Array.isArray(msg.completed) ? msg.completed : []);
+          const done = req.ids.filter(id => completed.has(id)).length;
+          const pending = req.mode === 'both' ? deleted.filter(id => !completed.has(id)).length : 0;
+          const left = req.ids.length - done - pending;
+          notice = [done && numberLabel(results[req.mode],done),
+            pending && numberLabel('另有 {n} 条对话已删除，附件未清理完成。',pending),
+            left && numberLabel('有 {n} 项未完成，请查看刷新后的列表。',left)].filter(Boolean).join(' ');
+          selection = null; listNeeded = true;
         } else if (req.kind === 'delete' && !msg.cancelled) {
           notice = msg.success ? '删除完成。' : '删除失败，请刷新后重试。';
           if (msg.success && req.mode !== 'attachments') window.SugarNavigation?.sessionRemoved?.(req.id);

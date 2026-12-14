@@ -951,6 +951,9 @@
       if (direction) dispatch(direction,'swipe');
     } else if (inward >= 20 && (!startedOpen || passive)) {
       releaseDrag(side,true,false);
+    } else if (passive && inward > 0) {
+      // A short pull moves just the grip. Only a cancelled stream restores the old dock.
+      releaseDrag(side,false,false);
     } else if (startedOpen && (inward <= -20 || (edgeRelease && inward <= -7))) {
       releaseDrag(side,false,false);
     } else releaseDrag(prefs.side,expanded,false,Math.max(0,-speed/distance));
@@ -970,8 +973,7 @@
       e.preventDefault(); e.stopImmediatePropagation();
     }
   }, true);
-  // A document tap keeps its original target. Observe only touch sequences that start near either edge,
-  // and claim only an inward horizontal movement outside a scrollable or interactive gesture surface.
+  // The transparent grip leaves page controls and scrolling surfaces reachable.
   function ownsPan(path) {
     return path.some(node => {
       if (!(node instanceof Element)) return false;
@@ -1072,12 +1074,30 @@
   function pageEnd(e) {
     const t = Array.from(e.changedTouches).find(t => t.identifier === pageTouch?.id);
     if (!t) return;
-    if (drag && !drag.owner) {
+    const seed = pageTouch;
+    if (!drag?.swiping && !covered && seed.side !== prefs.side && e.cancelable &&
+        e.timeStamp - seed.at < 400 && Math.hypot(t.clientX-seed.x,t.clientY-seed.y) < 7 &&
+        seed.target.isConnected && isGripTap(seed)) {
+      e.preventDefault();
+      e.stopPropagation();
+      stopLanding();
+      // Switching the sign of the folded transform must not animate an open rail across the edge.
+      host.setAttribute('data-landing','');
+      dockAt(seed.side,false);
+      track.getBoundingClientRect();
+      stopLanding();
+    } else if (drag && !drag.owner) {
       if (e.cancelable) e.preventDefault();
       e.stopPropagation();
       finish({pointerId: t.identifier, clientX: t.clientX, clientY: t.clientY, timeStamp:e.timeStamp, pointerType: 'touch'});
     }
     detachPageTouch();
+  }
+  function isGripTap({x,y,path}) {
+    const rect = bounds(otherGrip);
+    return x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom &&
+      !path.some(node => node.matches?.('button, a[href], select, label, summary, [role="button"], [role="link"], [tabindex]:not([tabindex="-1"])')) &&
+      !ownsPan(path);
   }
   listen(document, 'touchstart', e => {
     if (pageTouch) pageCancel();

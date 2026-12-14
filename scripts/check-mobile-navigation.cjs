@@ -103,6 +103,25 @@ function fixture(host = '127.0.0.1', freshProfile = false) {
 }
 
 (async () => {
+  const cleanup = fixture();
+  const cleanupNav = cleanup.window.SugarNavigation;
+  let starts = 0, refreshes = 0;
+  cleanup.ctx.uiWorkspace.startSession = (_,options) => {
+    assert.equal(options.clearPreviousDraft,false);
+    starts++; cleanup.use('draft');
+  };
+  cleanup.ctx.sessions.refresh = async () => { refreshes++; };
+  cleanup.use('b'); cleanup.publish(); await settle();
+  cleanupNav.sessionRemoved(['a','b']);
+  assert.equal(cleanup.active(),'draft');
+  assert.equal(starts,1);
+  assert.equal(refreshes,1,'removing multiple conversations triggers a single refresh');
+  cleanup.publish(); await settle();
+  assert.equal(cleanupNav.state().canBack,false,'a delayed list refresh cannot reinsert a deleted route');
+  cleanupNav.sessionRemoved('a');
+  assert.equal(starts,1,'removing an inactive conversation must preserve the draft');
+  cleanup.dispose();
+
   const fresh = fixture('127.0.0.1',true), freshNav = fresh.window.SugarNavigation;
   assert.equal(freshNav.state().canBack,false);
   fresh.defaultWorkspaceReady();

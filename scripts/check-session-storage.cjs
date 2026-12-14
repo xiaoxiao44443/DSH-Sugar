@@ -13,7 +13,7 @@ async function verify(home) {
   const headers = new Map(), claims = new Set(), live = new Map(), retained = new Set();
   const callbacks = new Map(), destructors = [];
   const names = ['old','normal','resident','active','other','combined','interrupted','interrupted-before',
-    'archived-media','persist-changing','linked','starting'];
+    'archived-media','persist-changing','linked','starting','batch-a','batch-b','batch-fail'];
   const canonical = id => path.join(group, id, 'session.v4.jsonl.zstd');
   const actual = id => id === 'old' ? path.join(group, id, 'session.jsonl') : canonical(id);
   for (const [i, id] of names.entries()) {
@@ -91,7 +91,10 @@ async function verify(home) {
       return {revision};
     },
     finishDelete(id) {finalized.add(id);},
-    async clear(id) {cleared.add(id); return {bytesFreed:17};}
+    async clear(id) {
+      if (id === 'batch-fail') throw Error('Injected cleanup failure');
+      cleared.add(id); return {bytesFreed:17};
+    }
   };
   images.resolveAttachment = async (id,fileId,persistence) => {
     assert.equal(persistence,p);
@@ -142,7 +145,23 @@ async function verify(home) {
   await assert.rejects(remove('../../unknown'), /not found/);
   partial = true;
   await assert.rejects(remove('old'), /incomplete/);
+  const batch = (ids,mode='conversation') => api({op:'deleteConversations',ids,mode});
+  await assert.rejects(batch(['batch-a']), /incomplete/);
   partial = false;
+  for (const ids of [[],['batch-a','batch-a'],['batch-a',null],['']])
+    await assert.rejects(batch(ids), /Invalid/);
+  await assert.rejects(batch(['batch-a'],'unknown'), /Invalid/);
+  await assert.rejects(api({op:'deleteConversations',ids:['batch-a']}), /Invalid/);
+  assert(await p.stat('batch-a'));
+  assert.deepEqual(await batch(['batch-a','active','missing','batch-b']),
+    {success:false,completed:['batch-a','batch-b'],removed:['batch-a','batch-b']});
+  assert(await p.stat('active'));
+  assert.deepEqual(await batch(['batch-a']), {success:false,completed:[],removed:[]});
+  assert(retained.has('batch-a') && !cleared.has('batch-a'));
+  assert.deepEqual(await batch(['active'],'attachments'), {success:false,completed:[],removed:[]});
+  assert.deepEqual(await batch(['batch-fail','active','old'],'both'),
+    {success:false,completed:[],removed:['batch-fail']},'a removed transcript must leave history even if attachment cleanup failed');
+  assert(retained.has('batch-fail') && !cleared.has('batch-fail') && await p.stat('old'));
   await remove('archived-media','attachments');
   assert(registry.archivedSessionIds.includes('archived-media'));
   assert.equal(agents.get('archived-media'),undefined);

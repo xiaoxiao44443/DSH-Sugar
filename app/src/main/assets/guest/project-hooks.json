@@ -461,7 +461,7 @@
   },
   "dsh-client-modules/lib/index.js": {
     "name": "dsh-client-modules",
-    "hash": "2ba26a5b01c6b47296669d504e92c4eb287956d54e7697e017e2a2eb8fadfd62",
+    "hash": "4aaec1c078c539cfff3806d327b9a4dcef8337818227736227f4bf32391207ce",
     "edits": [
       [
         "const rev = artifactRevision(baseline);",

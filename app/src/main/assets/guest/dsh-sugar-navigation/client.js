@@ -560,16 +560,20 @@ window.__ModuleLoader__.load({
       const observer = new MutationObserver(schedule);
       observer.observe(document.documentElement, {subtree: true, attributes: true,
         attributeFilter: ['data-sidebar-right-open', 'data-sidebar-collapsed', 'data-sidebar-drawer', 'aria-selected']});
-      function sessionRemoved(id) {
-        if (!id || disposed) return;
+      function sessionRemoved(ids) {
+        if (!ids || disposed) return;
+        const removed = new Set(Array.isArray(ids) ? ids : [ids]);
         const selected = read();
-        if (selected?.id === id || sidebarRight.mounted.getSnapshot() === id) {
+        // Otherwise the next observer pass pushes the deleted visit back into history.
+        if (removed.has(current?.id)) current = undefined;
+        if (removed.has(selected?.id) || removed.has(sidebarRight.mounted.getSnapshot())) {
           uiWorkspace.startSession(selected?.workspace, {clearPreviousDraft:false});
         }
         for (const stack of [past, future]) {
-          for (let i = stack.length - 1; i >= 0; i--) if (stack[i].id === id) stack.splice(i, 1);
+          for (let i = stack.length - 1; i >= 0; i--) if (removed.has(stack[i].id)) stack.splice(i, 1);
         }
         void sessions.refresh().catch(error => console.warn('DSH session list refresh failed:', error));
+        schedule();
       }
       // Restore only route identities backed by current services, never resource content.
       // The initial DSH selection store restores the main session before this plugin runs;

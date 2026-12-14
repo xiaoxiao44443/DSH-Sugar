@@ -303,35 +303,71 @@ function createSessionStorage(ctx, makeImages = (...args) => require('./session-
       const offset = Math.min(request.offset ?? 0, files.length);
       return {id, row, offset, totalFiles: files.length, files: files.slice(offset, offset + 24), partial: inventory.partial};
     }
-    if (request.op !== 'delete' || !['conversation','attachments','both'].includes(request.mode) ||
-        typeof request.id !== 'string' || !request.id) throw new Error('Invalid conversation storage request.');
+    const batch = request.op === 'deleteConversations';
+    const {mode} = request;
+    if (!['conversation','attachments','both'].includes(mode)) throw new Error('Invalid cleanup mode.');
+    if (batch) {
+      const {ids} = request;
+      if (!Array.isArray(ids) || !ids.length || ids.some(id => typeof id !== 'string' || !id) ||
+          new Set(ids).size !== ids.length) throw new Error('Invalid conversation selection.');
+    } else if (request.op !== 'delete' || typeof request.id !== 'string' || !request.id) {
+      throw new Error('Invalid conversation storage request.');
+    }
     inventory = undefined;
     await recover(homeDir, persistence);
     const snapshot = await collect(persistence);
-    const id = request.id;
-    const row = snapshot.rows.find(item => item.id === id);
-    if (!row) throw new Error('Conversation not found. Refresh the list.');
     if (snapshot.partial) throw new Error('Conversation inventory is incomplete. Refresh the list.');
-    if (!row.canDelete || await active(id)) throw busyError();
-    if (row.attachmentsOnly && request.mode === 'conversation') throw new Error('This conversation was already removed.');
-    if (request.mode === 'attachments' || row.attachmentsOnly) {
-      const result = await images.clear(id, snapshot);
-      return {success: true, freedBytes: result.bytesFreed ?? 0};
-    }
-    deleting.add(id);
-    try {
-      await deleteRecord(id, row, snapshot, persistence, homeDir);
-      let freedBytes = row.transcriptBytes;
-      if (request.mode === 'both' && (row.imageCount || row.fileCount)) {
-        const latest = await collect(persistence);
-        if (latest.partial) throw new Error('Conversation removed. Refresh to finish clearing its attachments.');
-        const result = await images.clear(id, latest);
-        freedBytes += result.bytesFreed ?? 0;
+    const byId = new Map(snapshot.rows.map(row => [row.id, row]));
+    const removed = [];
+    // Single and bulk actions use the same per-conversation leases and attachment checks.
+    async function clean(row) {
+      const {id} = row;
+      if (!row.canDelete || row.active || await active(id)) throw busyError();
+      if (mode === 'attachments') {
+        const result = await images.clear(id, snapshot);
+        return result.bytesFreed ?? 0;
       }
-      return {success: true, freedBytes};
-    } finally {
-      deleting.delete(id);
+      if (row.attachmentsOnly) throw new Error('This conversation was already removed.');
+      deleting.add(id);
+      try {
+        await deleteRecord(id, row, snapshot, persistence, homeDir);
+        removed.push(id);
+        let freedBytes = row.transcriptBytes;
+        if (mode === 'both' && (row.imageCount || row.fileCount)) {
+          // Re-read ownership after detaching the transcript. Shared files must
+          // remain until the last selected owner has actually been removed.
+          const latest = await collect(persistence);
+          if (latest.partial || !latest.rows.some(item => item.id === id && item.attachmentsOnly))
+            throw new Error('Conversation removed. Refresh to finish clearing its attachments.');
+          const result = await images.clear(id, latest);
+          freedBytes += result.bytesFreed ?? 0;
+        }
+        return freedBytes;
+      } finally {
+        deleting.delete(id);
+      }
     }
+    if (!batch) {
+      const row = byId.get(request.id);
+      if (!row) throw new Error('Conversation not found. Refresh the list.');
+      return {success:true, freedBytes:await clean(row)};
+    }
+    // Deleting a transcript can succeed even if its attachment cleanup fails.
+    // Report both outcomes so the client invalidates exactly the removed routes.
+    const completed = [];
+    for (const id of request.ids) {
+      const row = byId.get(id);
+      if (!row?.canDelete || row.active || (row.attachmentsOnly && mode !== 'attachments')) continue;
+      if (mode === 'attachments' && !(row.imageCount || row.fileCount)) continue;
+      try {
+        await clean(row);
+        completed.push(id);
+      } catch {
+        // A failed journal needs recovery before any more removals.
+        break;
+      }
+    }
+    return {success:completed.length === request.ids.length, completed, removed};
   }
   return request => {
     const result = queue.then(() => handle(request));

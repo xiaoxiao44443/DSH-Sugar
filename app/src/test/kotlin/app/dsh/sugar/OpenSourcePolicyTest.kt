@@ -46,7 +46,7 @@ class OpenSourcePolicyTest {
     @Test fun correspondingSourceReleaseUsesInstalledVersion() {
         val base = "https://github.com/xiaoxiao44443/DSH-Sugar/releases/tag/v"
         assertEquals(base + "0.2.3", OpenSourcePolicy.releaseUrl("0.2.3"))
-        assertEquals(base + "0.3.0-rc.1", OpenSourcePolicy.releaseUrl("0.3.0-rc.1"))
+        assertEquals(base + "0.3.0-rc.2", OpenSourcePolicy.releaseUrl("0.3.0-rc.2"))
         for (version in listOf("", "latest", "v0.2.3", "0.2.3/../../other", "0.2.3?url=x", "0.2.3#x", " 0.2.3"))
             assertNull(OpenSourcePolicy.releaseUrl(version))
     }

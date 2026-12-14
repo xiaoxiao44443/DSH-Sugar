@@ -1,4 +1,11 @@
 <resources>
+    <string name="session_batch_attachments_title">選択した %1$d 件の添付を削除しますか？</string>
+    <string name="session_batch_attachments">会話の履歴は残ります。他の会話で使用中の添付とワークスペースの元ファイルは削除されません。</string>
+    <string name="session_batch_both_title">%1$d 件の会話と添付を削除しますか？</string>
+    <string name="session_batch_both">この操作は取り消せません。他の会話で使用中の添付とワークスペースの元ファイルは削除されません。</string>
+    <string name="session_clear_attachments">添付を削除</string>
+    <string name="session_confirm_batch_title">選択した %1$d 件の会話を削除しますか？</string>
+    <string name="session_confirm_batch">削除した会話は復元できません。添付ファイルは「添付のみ」に残ります。ワークスペースの元ファイルは削除されません。</string>
     <string name="storage_preview_empty">空のファイル</string>
     <string name="session_confirm_conversation">この会話を削除しますか？保存された添付は「添付のみ」に元の会話名で残り、後から削除できます。</string>
     <string name="session_confirm_attachments">この会話の添付を削除しますか？ほかの会話で使用中の添付と、ワークスペースの元ファイルは残ります。</string>

@@ -1,4 +1,11 @@
 <resources>
+    <string name="session_batch_attachments_title">清理所选 %1$d 项的附件？</string>
+    <string name="session_batch_attachments">保留对话记录，移除所选项目的附件。其他对话仍在使用的附件和工作区原文件会保留。</string>
+    <string name="session_batch_both_title">删除 %1$d 条对话及附件？</string>
+    <string name="session_batch_both">删除后无法恢复。其他对话仍在使用的附件和工作区原文件会保留。</string>
+    <string name="session_clear_attachments">清理附件</string>
+    <string name="session_confirm_batch_title">删除所选的 %1$d 条对话？</string>
+    <string name="session_confirm_batch">删除后无法恢复对话记录。附件会保留在「仅剩附件」中，工作区原文件不受影响。</string>
     <string name="storage_preview_empty">空文件</string>
     <string name="session_confirm_conversation">仅删除这条对话？系统保存的附件仍可在「仅剩附件」中按原对话名称清理。</string>
     <string name="session_confirm_attachments">清理这条对话的系统附件？其他对话仍在使用的附件和工作区原文件会保留。</string>

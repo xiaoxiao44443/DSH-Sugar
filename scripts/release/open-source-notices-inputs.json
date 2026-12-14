@@ -10,8 +10,8 @@
       "sha256": "a5a9f77d6b7f5b87ee99e2c014663b64f985451eab888308fb057dce3c5bbf0d"
     },
     "assets/guest/rootfs.zip": {
-      "files": 21704,
-      "sha256": "efa7fd0737972298522b4189c7db51d422a3c5d3d90aa0f108dc826e8cdfb475"
+      "files": 21710,
+      "sha256": "55ece6e7dabde5aaa1942036f454609a8de8972db78dcfb7faa499a3bdc23aef"
     },
     "assets/guest/zoneinfo.zip": {
       "files": 598,
@@ -25,7 +25,7 @@
       "files": 2049,
       "sha256": "0c296f70d619cc524a42aac45942538bfa060d588ab429523c6ff9e35e84c650"
     },
-    "dsh-lock": "123b1fdcd13c14df259f329af31dcb5aa9490ae3d9d3bb16ba91fb13e0eb395c",
+    "dsh-lock": "5f92266e866139b334e55fb6bf344941f0ad8241083f23f2413c2892e5c3c175",
     "native-third-party": {
       "files": 2,
       "sha256": "608f536b6c2705b42fa63510479dd1789e132b3d5dc1c6c24831fbc2094ebdee"
@@ -45,12 +45,12 @@
     ],
     "sucrune-source-commit": "6c479165f26fe9127611c90c9f0acd4bd533c4ab"
   },
-  "dshLockSha256": "123b1fdcd13c14df259f329af31dcb5aa9490ae3d9d3bb16ba91fb13e0eb395c",
+  "dshLockSha256": "5f92266e866139b334e55fb6bf344941f0ad8241083f23f2413c2892e5c3c175",
   "noticesArchive": {
-    "generatedBy": "scripts/release/package-companions.py --version 0.3.0",
-    "sha256": "8c0306a682eb204e213728ba475b6edcf83574b4d3bc3a28faaf6e7f8c1fc366"
+    "generatedBy": "scripts/release/package-companions.py --version 0.3.3",
+    "sha256": "c34be1357effb64beb02d50e5d557e009fc771e73907333e6e3479c0d6c1f9ae"
   },
-  "rootfsSha256": "d28d441e31adb117a94ebe36f93f7879f2904bdcd5e9ab2a257e54eecb04176a",
+  "rootfsSha256": "07174e4916ea4bc313137c9662154813d5b90469e5d5a16c5bd755cda39f28d8",
   "schema": 1,
   "supplementalSources": [
     {

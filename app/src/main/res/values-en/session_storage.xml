@@ -1,4 +1,11 @@
 <resources>
+    <string name="session_batch_attachments_title">Clear attachments for selected items (%1$d)?</string>
+    <string name="session_batch_attachments">Conversation history will stay. Attachments used by other conversations and original workspace files will be kept.</string>
+    <string name="session_batch_both_title">Delete selected conversations and attachments (%1$d)?</string>
+    <string name="session_batch_both">This cannot be undone. Attachments used by other conversations and original workspace files will be kept.</string>
+    <string name="session_clear_attachments">Clear attachments</string>
+    <string name="session_confirm_batch_title">Delete selected conversations (%1$d)?</string>
+    <string name="session_confirm_batch">Conversation history cannot be restored. Saved attachments will remain under “Attachments only”. Original workspace files will be kept.</string>
     <string name="storage_preview_empty">Empty file</string>
     <string name="session_confirm_conversation">Delete this conversation? Its saved attachments will remain under Attachments only, listed by the original conversation title.</string>
     <string name="session_confirm_attachments">Clear the saved attachments for this conversation? Attachments still in use by other conversations and original workspace files will be kept.</string>

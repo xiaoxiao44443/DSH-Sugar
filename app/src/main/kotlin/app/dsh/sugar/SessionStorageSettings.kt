@@ -3,6 +3,7 @@ package app.dsh.sugar
 import android.app.Activity
 import android.app.AlertDialog
 import app.dsh.sugar.runtime.SugarRuntime
+import org.json.JSONArray
 import org.json.JSONObject
 import java.util.concurrent.Executors
 
@@ -48,15 +49,48 @@ internal class SessionStorageSettings(private val activity: Activity) {
             .put("type", if (deleting) "sessionStorageResult" else "sessionStorage")
         fun failure() = reply(response().put("success", false))
         if (pending || token < 0) { failure(); return }
+        val batch = if (deleting && data.has("ids")) {
+            val array = data.optJSONArray("ids")
+            if (array == null || array.length() !in 1..listed.size || data.has("id") ||
+                detailId.isNotEmpty()) { failure(); return }
+            val selection = List(array.length()) { array.opt(it) as? String ?: "" }
+            SessionDeletionBatch.prepare(selection) { key ->
+                val row = listed[key]
+                row != null && row.optBoolean("canDelete") && !row.optBoolean("active") && when (mode) {
+                    "conversation", "both" -> !row.optBoolean("attachmentsOnly")
+                    "attachments" -> row.optInt("imageCount") > 0 || row.optInt("fileCount") > 0
+                    else -> false
+                }
+            } ?: return failure()
+        } else null
         val generation = epoch
+        val bridge = SugarRuntime.activeProjects
         fun execute() {
             openEpoch++
             opening = false
             pageFiles = emptySet()
             pending = true
-            val bridge = SugarRuntime.activeProjects
             worker.execute {
                 val result = runCatching {
+                    check(bridge === SugarRuntime.activeProjects)
+                    if (batch != null) {
+                        val removed = mutableSetOf<String>()
+                        val completed = batch.execute { ids ->
+                            val op = JSONObject().put("op", "deleteConversations").put("mode", mode).put("ids", JSONArray(ids))
+                            val result = checkNotNull(bridge).sessionStorage(op)
+                            if (mode != "attachments") {
+                                val deleted = result.getJSONArray("removed")
+                                for (i in 0 until deleted.length()) {
+                                    val key = deleted.getString(i)
+                                    if (key in ids) removed.add(key)
+                                }
+                            }
+                            val done = result.getJSONArray("completed")
+                            List(done.length()) { done.getString(it) }
+                        }
+                        return@runCatching JSONObject().put("success", completed.size == batch.size)
+                            .put("completed", JSONArray(completed)).put("removed", JSONArray(removed))
+                    }
                     val request = when {
                         deleting -> JSONObject().put("op", "delete").put("id", id).put("mode", mode)
                         detail -> JSONObject().put("op", "detail").put("id", id).put("offset", data.optLong("offset", 0))
@@ -91,7 +125,7 @@ internal class SessionStorageSettings(private val activity: Activity) {
                         } else {
                             val rows = output.optJSONArray("rows")
                             listed = buildMap {
-                                if (rows != null) for (i in 0 until rows.length()) {
+                                if (rows != null && !output.optBoolean("partial")) for (i in 0 until rows.length()) {
                                     val row = rows.optJSONObject(i) ?: continue
                                     put(row.optString("id"), row)
                                 }
@@ -107,28 +141,32 @@ internal class SessionStorageSettings(private val activity: Activity) {
         if (!deleting) { execute(); return }
         val row = listed[id]
         val message = when (mode) {
-            "attachments" -> R.string.session_confirm_attachments
-            "conversation" -> R.string.session_confirm_conversation
-            "both" -> R.string.session_confirm_both
+            "attachments" -> if (batch == null) R.string.session_confirm_attachments else R.string.session_batch_attachments
+            "conversation" -> if (batch == null) R.string.session_confirm_conversation else R.string.session_confirm_batch
+            "both" -> if (batch == null) R.string.session_confirm_both else R.string.session_batch_both
             else -> { failure(); return }
         }
-        if (!focused || activity.isFinishing || activity.isDestroyed || row == null ||
-            !row.optBoolean("canDelete") || row.optBoolean("active") ||
-            (row.optBoolean("attachmentsOnly") && mode != "attachments")) {
-            failure(); return
-        }
+        if (!focused || activity.isFinishing || activity.isDestroyed) { failure(); return }
+        if (batch == null && (row == null || !row.optBoolean("canDelete") || row.optBoolean("active") ||
+            (row.optBoolean("attachmentsOnly") && mode != "attachments"))) { failure(); return }
         pending = true
         fun cancel() {
             if (epoch != generation) return
             pending = false
             reply(response().put("success", false).put("cancelled", true))
         }
-        val title = row.optString("title").ifBlank { id }
+        val title = if (batch == null) checkNotNull(row).optString("title").ifBlank { id }
+        else activity.sugarString(when (mode) {
+            "attachments" -> R.string.session_batch_attachments_title
+            "both" -> R.string.session_batch_both_title
+            else -> R.string.session_confirm_batch_title
+        }, batch.size)
+        val positive = if (mode == "attachments") R.string.session_clear_attachments else R.string.ws_delete
         dialog = SugarDialog.builder(activity, landscapeMaxWidthDp = 390)
             .setTitle(title)
             .setMessage(activity.sugarString(message))
             .setNegativeButton(activity.sugarString(R.string.ws_cancel)) { _, _ -> cancel() }
-            .setPositiveButton(activity.sugarString(R.string.ws_delete)) { _, _ ->
+            .setPositiveButton(activity.sugarString(positive)) { _, _ ->
                 if (epoch == generation) execute()
             }
             .setOnCancelListener { cancel() }

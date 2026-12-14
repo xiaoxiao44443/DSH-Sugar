@@ -406,6 +406,145 @@ module.exports = async function checkLanguage({assets, send, evaluate, paint}) {
     assert.match(await get('[data-session-manage=one]'),/<b>Shared<\/b>/);
     assert.equal(await evaluate(find('[data-session-manage=one]')+".querySelector('b')===null"),true,'conversation names are plain text');
 
+    async function checkConversationSelection() {
+      const select = '[data-session-select]', firstRow = '[data-session-manage=one]';
+      const remove = '.session-batch-toggle', all = '.session-select-all', count = '.session-selection-count';
+      const cancel = '.session-batch-cancel', actions = '.session-batch-actions';
+      const choose = async (mode='conversation') => {
+        await click(remove);
+        assert.equal(await get(actions,'hidden'),false);
+        await click('[data-batch-mode="'+mode+'"]');
+      };
+      assert.equal(await get(select),'Select');
+      const railSide = 'rail.host.dataset.side';
+      assert.equal(await evaluate(railSide),'right');
+      await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:6,y:325}]});
+      await send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+      await paint();
+      assert.deepEqual(await evaluate('['+railSide+',SugarEdgeNav.isExpanded()]'),['left',false],
+        'the actual conversation pane accepts opposite-edge taps');
+      await evaluate("SugarEdgeNav.configure({side:'right'});SugarEdgeNav.setExpanded(true)");
+      await paint();
+      await click(select);
+      assert.equal(await get(remove,'disabled'),true);
+      await click(firstRow);
+      assert.equal(await get(count),'1 selected');
+      const originalSize = await evaluate('[innerWidth,innerHeight]');
+      for (const [width,height] of [[320,650],[390,844],[844,390],originalSize]) {
+        await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});
+        await paint();
+        assert(await evaluate(`(() => {
+          const pane=${find(listPane)}, scroll=pane.querySelector('.settings-content');
+          const box=s=>pane.querySelector(s).getBoundingClientRect();
+          const bar=box('.session-batch'), content=box('.settings-content'), del=box('.session-batch-toggle');
+          return scroll.scrollWidth<=scroll.clientWidth+1 && bar.top>=content.bottom-1 &&
+            bar.bottom<=innerHeight && del.right<=bar.right && Math.abs(bar.left-content.left)<4;
+        })()`),'selection toolbar fits below the list at '+width+'x'+height);
+      }
+      await click(remove);
+      await back();
+      assert.equal(await get(actions,'hidden'),true,'back closes choices first');
+      assert.equal(await get(count),'1 selected');
+      await back();
+      assert.equal(await get(listPane,'hidden'),false,'back exits selection before navigating');
+      assert.equal(await get('.session-batch','hidden'),true);
+      // Identically named workspaces use distinct keys. A collapsed group still selects all its pages.
+      const groups = [
+        {...sessionRows[0], workspaceKey:'A'},
+        ...Array.from({length:15},(_,i)=>({id:'b'+i,workspace:'aaa',workspaceKey:'B',canDelete:true})),
+        {...sessionRows[1],workspace:'aaa',workspaceKey:'B'}
+      ];
+      await click(refresh); await sessionReply({type:'sessionStorage',rows:groups});
+      await click(select);
+      const groupA = '[data-session-group=A] + .session-group-select';
+      const groupB = '[data-session-group=B] + .session-group-select';
+      await click(groupB);
+      assert.equal(await get(count),'15 selected');
+      assert.equal(await get(groupB),'Clear group');
+      assert.equal(await get(groupA),'Select group');
+      assert.equal(await evaluate(find('[data-session-group=B]')+".getAttribute('aria-expanded')"),'false');
+      await click(groupA); await click(groupB);
+      assert.equal(await get(count),'1 selected','deselecting one group preserves the other');
+      await click(groupB);
+      await choose('attachments');
+      assert.deepEqual(await evaluate(lastRequest+'.ids'),['one'],'skip conversations with no attachments');
+      assert.equal(await evaluate(lastRequest+'.mode'),'attachments');
+      await sessionReply({type:'sessionStorageResult',success:true,completed:['one'],removed:[]});
+      await sessionReply({type:'sessionStorage',rows:sessionRows});
+      assert.equal(await get(listPane,'hidden'),false);
+      assert.match(await get('[data-session-status]'),/Attachments cleared/);
+      const extra = Array.from({length:96},(_,i)=>({
+        id:i ? 'conversation-'+String(i).padStart(28,'0') : 'more0',workspace:'aaa',title:'Extra '+i,canDelete:true
+      }));
+      await click(refresh);
+      await sessionReply({type:'sessionStorage',rows:[...sessionRows,...extra]});
+      const [x,y] = await evaluate(`(() => {
+        const row=${find(firstRow)}; row.scrollIntoView({block:'center'});
+        const r=row.getBoundingClientRect(); return [r.x+r.width/2,r.y+r.height/2];
+      })()`);
+      await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+      await new Promise(done=>setTimeout(done,580));
+      await send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+      await paint();
+      assert.equal(await get(count),'1 selected','long press selects once and suppresses the detail click');
+      assert.equal(await get(listPane,'hidden'),false);
+      assert.equal(await get(cancel),'Cancel');
+      await click(cancel);
+      assert.equal(await get('.session-batch','hidden'),true,'visible cancel exits long-press selection without navigating');
+      assert.equal(await get(listPane,'hidden'),false);
+      await click(select);
+      await click(all);
+      assert.equal(await get(count),'97 selected','selection includes paged rows and excludes running and retained entries');
+      await choose();
+      const large = await evaluate(lastRequest);
+      assert(JSON.stringify(large).length>2048,'a large selection needs the expanded Android port budget');
+      assert.deepEqual(large.ids,['one',...extra.map(row=>row.id)]);
+      await sessionReply({type:'sessionStorageResult',cancelled:true,success:false});
+      const searchFor = async value => {
+        await evaluate(`(() => {const s=${find('[data-session-search]')};
+          s.value=${JSON.stringify(value)}; s.dispatchEvent(new Event('input')); })()`);
+      };
+      await searchFor('Extra 92');
+      await click(all);
+      assert.equal(await get(count),'1 selected','select all respects search');
+      await searchFor('');
+      await click(all);
+      await click('[data-session-filter=archived]');
+      assert.equal(await get(count),'0 selected','filter changes clear hidden selections');
+      await click(all);
+      await choose();
+      assert.deepEqual(await evaluate(lastRequest+'.ids'),['one']);
+      await sessionReply({type:'sessionStorageResult',cancelled:true,success:false});
+      assert.equal(await get(count),'1 selected','cancelling confirmation preserves checks');
+      await click('[data-session-filter=all]');
+      await click(firstRow); await click('[data-session-manage=more0]');
+      await choose();
+      const batch = await evaluate(lastRequest);
+      assert.deepEqual([batch.type,batch.ids,batch.mode],['sessionStorageDelete',['one','more0'],'conversation']);
+      assert.equal(await get(remove,'disabled'),true);
+      await sessionReply({type:'sessionStorageResult',success:false,completed:['more0'],removed:['more0']});
+      assert.equal(await evaluate(lastRequest+'.type'),'sessionStorageQuery');
+      await sessionReply({type:'sessionStorage',rows:sessionRows});
+      assert.match(await get('[data-session-status]'),/1 incomplete/);
+      assert.equal(await get('.session-batch','hidden'),true);
+      await click(select); await click(all); await choose('both');
+      assert.equal(await evaluate(lastRequest+'.mode'),'both');
+      assert.deepEqual(await evaluate(lastRequest+'.ids'),['one']);
+      await sessionReply({type:'sessionStorageResult',success:true,completed:['one'],removed:['one']});
+      await sessionReply({type:'sessionStorage',rows:sessionRows.slice(1)});
+      assert.equal(await evaluate(find(firstRow)+'===null'),true,'completed batch refreshes the list');
+      assert.equal(await get(select,'hidden'),true,'only running or retained rows remain');
+      await click('[data-session-filter=attachments]');
+      await click(select); await click(all);
+      await choose('attachments');
+      assert.deepEqual(await evaluate(lastRequest+'.ids'),['three'],'retained attachments can be cleaned separately');
+      await sessionReply({type:'sessionStorageResult',cancelled:true});
+      await click(cancel);
+      await click('[data-session-filter=all]');
+      await click(refresh); await sessionReply({type:'sessionStorage',rows:sessionRows});
+    }
+    await checkConversationSelection();
+
     async function openDetail(id, files = [], totalFiles = files.length, partial = false) {
       await click('[data-session-manage="' + id + '"]');
       assert.equal(await get(detailPane,'hidden'),false);
@@ -480,6 +619,7 @@ module.exports = async function checkLanguage({assets, send, evaluate, paint}) {
     await click(refresh);
     assert.equal(await busy(),true);
     await sessionReply({type:'sessionStorage',rows:sessionRows,partial:true});
+    assert.equal(await get('[data-session-select]','hidden'),true,'incomplete inventories must not offer batch deletion');
     assert.equal(await get('[data-session-status]'),'Some data could not be read.');
     await openDetail('one',[],0,true);
     assert.deepEqual(await modes(),[],'incomplete inventories allow inspection only');

@@ -756,6 +756,7 @@
   }
   function navigate(command, navigationTap = false) {
     if (closeNoticePicker()) return true;
+    if (command === 'back' && tab === 'storage-sessions' && sessionStoragePage?.cancelSelection()) return true;
     if (!tab && command === 'back' && !window.dispatchEvent(new Event('sugar-picker-back', {cancelable:true}))) return true;
     if (travelling) return false;
     if (command === 'settings') command = 'overview';

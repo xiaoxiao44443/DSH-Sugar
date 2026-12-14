@@ -11,7 +11,7 @@ import java.security.MessageDigest
 internal object SettingsDocumentPatch {
     private const val directory = "/opt/dsh/node_modules/@deepseek-ai/dsh-client-ui-settings-general/lib"
     private const val originalSize = 102080L
-    private const val originalDigest = "d94ce8a045e78f05cb7f0844c0e9d9b7dbd65d54d7c5276c674538d76753d6f4"
+    private const val originalDigest = "823a8616fdc04fb54e25078749967e2e73c0597911ca71eb8ce7b3fe895f3f65"
     private const val delegate = "onClick:openDocument,"
     private const val adapted = "onClick:()=>{if(typeof window.__dshSugarOpenProfile===\"function\")window.__dshSugarOpenProfile();else openDocument()},\"data-sugar-open-settings\":true,"
 

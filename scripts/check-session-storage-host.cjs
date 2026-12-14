@@ -40,7 +40,10 @@ test('DSH session inventory, archived details and retained attachments', async t
   await install('session-persistence-jsonl', {root:path.join(home, 'sessions')});
   await install('attachment-local', {dshHome:home});
   for (const name of ['session-data-persisted', 'session-store', 'session-projection', 'agent',
-    'system-prompt', 'tools', 'tool-registry-native', 'agent-loop', 'workspace']) await install(name);
+    'system-prompt', 'tools', 'tool-registry-native']) await install(name);
+  // Profiles created before 0.3 may still contain this deprecated option.
+  await install('agent-loop', {agents:[]});
+  await install('workspace');
   await install('session-projection-cache', {writeEveryEvents:200, writeIntervalMs:5000});
   await install('session-query-sqlite', {path:':memory:', openAt:'never'});
   await install('session-title', {fallbackMaxWords:5, fallbackMaxBytes:40, maxTitleBytes:80});
@@ -91,4 +94,44 @@ test('DSH session inventory, archived details and retained attachments', async t
   assert.equal((await manage({op:'resolveAttachment', id, fileId})).name, file.name);
   await manage({op:'delete', id, mode:'attachments'});
   assert.deepEqual(await list(), []);
+
+  const ids = ['batch-one','batch-two','both-one','both-two','clean-one','clean-two','kept'];
+  const shared = await ctx.attachments.saveFile({data:Buffer.from('shared attachment'), name:'shared.txt'});
+  const batchContent = [{type:'text', text:'Bulk example'}, {type:'file', attachment:shared}];
+  for (const sessionId of ids) {
+    const agent = await ctx.agents.create({sessionId, meta:{cwd:workspace.path},
+      agentOptions:{provider:'fixture', model:'offline'}});
+    const current = agent.agent.session;
+    current.append('user/message', pkg('dsh-llm').createUserMessage({source:{kind:'user'}, content:batchContent}), {surfaceOp:'append'});
+    await ctx.sessions.flush(current);
+    await workspace.attachSession(sessionId);
+    await agent.dispose();
+  }
+  await ctx.workspaceRegistry.archiveSession(ids[1]);
+  await ctx.workspaceRegistry.archiveSession('clean-two');
+  const batch = ids.slice(0,2);
+  const act = (mode,ids) => manage({op:'deleteConversations',ids,mode});
+  assert.deepEqual(await act('conversation',batch), {success:true,removed:batch,completed:batch});
+  const remaining = await list();
+  assert.deepEqual(remaining.filter(r => !r.attachmentsOnly).map(r => r.id).sort(), ids.slice(2).sort());
+  for (const id of batch) {
+    assert.equal(await ctx.sessionPersistence.stat(id), undefined);
+    assert.equal(remaining.find(row => row.id === id)?.attachmentsOnly,true);
+    assert.equal((await manage({op:'detail',id})).totalFiles,1);
+  }
+  const clear = ids.slice(4,6);
+  assert.deepEqual(await act('attachments',clear), {success:true,removed:[],completed:clear});
+  for (const id of clear) {
+    assert(await ctx.sessionPersistence.stat(id));
+    assert.equal((await manage({op:'detail',id})).totalFiles,0);
+  }
+  assert(ctx.workspaceRegistry.archivedSessionIds.includes('clean-two'));
+  const both = ids.slice(2,4);
+  assert.deepEqual(await act('both',both), {success:true,removed:both,completed:both});
+  assert(!(await list()).some(row => both.includes(row.id)));
+  assert.deepEqual(await act('attachments',batch), {success:true,removed:[],completed:batch});
+  assert(!(await list()).some(row => row.attachmentsOnly));
+  const kept = await manage({op:'detail',id:'kept'});
+  assert.equal(kept.totalFiles,1);
+  assert.equal((await manage({op:'resolveAttachment',id:'kept',fileId:kept.files[0].fileId})).name,'shared.txt');
 });
