@@ -17,6 +17,7 @@ const tools = new Map(), skills = new Map(), calls = [];
 let connected = true, statusReads = 0, failure, guideCheck;
 globalThis[Symbol.for('dsh.sugar.projects')] = {
   registerAdbGuide(check) { guideCheck=check; return () => { guideCheck=undefined; }; },
+  registerRootPolicy() { return () => {}; },
   async adbStatus() {
     statusReads++;
     return {supported:true, paired:true, enabled:connected, connected, busy:false,
@@ -31,7 +32,7 @@ globalThis[Symbol.for('dsh.sugar.projects')] = {
     return {stdout:'shell\n',stderr:'',exitCode:0,truncated:false};
   }
 };
-apply({effect:setup => setup(),tools:{register:t => tools.set(t.name,t)}, skills:{register:s => skills.set(s.name,s)}});
+apply({effect:setup => setup(),on() {},tools:{register:t => tools.set(t.name,t)}, skills:{register:s => skills.set(s.name,s)}});
 const guide = skills.get('android-adb');
 assert(guide.content.includes('adb_shell'));
 assert(guide.description.includes('mobile_use({})'));

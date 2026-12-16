@@ -1,5 +1,5 @@
 {
-  "appVersion": "0.3.3",
+  "appVersion": "0.3.4",
   "components": [
     {
       "documents": [
@@ -13,7 +13,7 @@
       "license": "MIT",
       "name": "DSH Sugar",
       "sourceUrl": "https://github.com/xiaoxiao44443/DSH-Sugar",
-      "version": "0.3.3"
+      "version": "0.3.4"
     },
     {
       "documents": [
@@ -190,8 +190,8 @@
       "id": "deepseek-harness",
       "license": "MIT",
       "name": "DeepSeek Harness",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/tree/dsh-v0.3.0-rc.2",
-      "version": "0.3.0-rc.2"
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/tree/dsh-v0.3.0-rc.3",
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -721,11 +721,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-de7c8eaa93dd132b8768",
+      "id": "npm-218b8d28f9952a30cf56",
       "license": "MIT",
       "name": "@deepseek-ai/cordis",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "4.2.0"
+      "version": "4.2.1"
     },
     {
       "documents": [
@@ -735,11 +735,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-1c32ecf359d3a8c3244f",
+      "id": "npm-c19b146cfa490e143ac8",
       "license": "MIT",
       "name": "@deepseek-ai/cordis-plugin-group",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "1.2.0"
+      "version": "1.2.1"
     },
     {
       "documents": [
@@ -749,11 +749,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-44c9fa340ea01ffeea5b",
+      "id": "npm-be42352ee4c2ba3f40b7",
       "license": "MIT",
       "name": "@deepseek-ai/cordis-plugin-include",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "1.2.0"
+      "version": "1.2.1"
     },
     {
       "documents": [
@@ -763,11 +763,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-52ac61792ff8b4225690",
+      "id": "npm-8c0dd74706947e7f6cae",
       "license": "MIT",
       "name": "@deepseek-ai/cordis-plugin-loader",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "1.2.0"
+      "version": "1.2.1"
     },
     {
       "documents": [
@@ -777,11 +777,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-c372f604b4c840f703f2",
+      "id": "npm-440fe167a820e9953141",
       "license": "MIT",
       "name": "@deepseek-ai/cordis-plugin-timer",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "1.3.0"
+      "version": "1.3.1"
     },
     {
       "documents": [
@@ -791,11 +791,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-8b6d7122058812d26939",
+      "id": "npm-e5cc343e771075c7694f",
       "license": "MIT",
       "name": "@deepseek-ai/cosmokit",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "1.10.0"
+      "version": "1.10.1"
     },
     {
       "documents": [
@@ -805,11 +805,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-cc15763db668662dde40",
+      "id": "npm-e1d31f7bdf90b04d7ff0",
       "license": "MIT",
       "name": "@deepseek-ai/dsh",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -819,11 +819,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-66e8dab0fb7d09b3fd99",
+      "id": "npm-94eae562983579032019",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-acp",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -833,11 +833,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-daa8fccd6c563ba67fda",
+      "id": "npm-8aaa0b1e4525f4c90976",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-acp-app",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -847,11 +847,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-f17428bf2dd812140d67",
+      "id": "npm-b4a2e0060d766e5a1bd4",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-action-cards",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -861,11 +861,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-c0fb69c839129377c41f",
+      "id": "npm-6fa32ff4800227d015f2",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-agent",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -875,11 +875,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-d0c13534a30e6f4e0786",
+      "id": "npm-6069a19328f78cd304f3",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-agent-default-model",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -889,11 +889,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-a1a2a159ced7e181ad6d",
+      "id": "npm-4fc0896e358d80afd9d0",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-agent-instructions",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -903,11 +903,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-9378765a5cbde22ac1e0",
+      "id": "npm-cff5ab5c06f4f2c1e637",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-agent-loop",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -917,11 +917,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-9df1c88a0577b13e8edf",
+      "id": "npm-55ca422d5d4e0b605bc6",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-agent-preset",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -931,11 +931,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-a136c79f11356c7d0301",
+      "id": "npm-41776d32c5858c347b75",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-agent-preset-registry",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -945,11 +945,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-d4966a1f542cb52030ba",
+      "id": "npm-dea34fd943179ff9972f",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-agent-team",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -959,11 +959,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-b2ee5c7dba7e7a3e9acb",
+      "id": "npm-895d45a9cdab642110aa",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-agent-tool-presentation",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -973,11 +973,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-d9e3b2c2c027a4a21ebe",
+      "id": "npm-a791e24a1a818d4d5faf",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-anonymous-user-id",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -987,11 +987,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-067a30486b5f36bf884e",
+      "id": "npm-04bd20be65efb215e71d",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-api-gateway",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -1001,11 +1001,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-ebbdb109e0c72feede39",
+      "id": "npm-201f37efcfd7b298e207",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-api-job-controller",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -1015,11 +1015,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-363a932e8bf661fa8108",
+      "id": "npm-2ca3e28de2ec2a319530",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-api-remote-access",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -1029,11 +1029,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-4d92555d3ea09d3369b3",
+      "id": "npm-96954b2cb6f0b24aaaf8",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-api-remotes",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -1043,11 +1043,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-1b99a12023968c9d7f83",
+      "id": "npm-d46217372dd86579bbb4",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-api-session-controller",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -1057,11 +1057,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-6896b2efebddc2ef5f5c",
+      "id": "npm-957001adeea72ab707b4",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-api-settings-controller",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -1071,11 +1071,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-eeece6d0f671bb5d11d2",
+      "id": "npm-9390f9e1840e11faafec",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-api-terminal-controller",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -1085,11 +1085,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-c38c3c6d23c7f09d46fb",
+      "id": "npm-68789ced8d7a5258a0e7",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-api-workspace-controller",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -1099,11 +1099,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-ed384ffbcf755da95796",
+      "id": "npm-3ac009d368a2bdca5f46",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-api-workspace-files",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -1113,11 +1113,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-49c771279a8aa496d7b3",
+      "id": "npm-0d39026e8298fb60f3c3",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-app-boot",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -1127,11 +1127,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-815a6674d2f85f34aaea",
+      "id": "npm-bf935f6b91958bb047f1",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-app-cast",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -1141,11 +1141,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-e741e3312f81041f28ea",
+      "id": "npm-cb3381aefba84bfa2b22",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-atomic-write",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -1155,11 +1155,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-c7c232fcdd21de1562aa",
+      "id": "npm-1584a7911113c02f2f0a",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-attachment",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -1169,11 +1169,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-2c2236a37bbd6badd129",
+      "id": "npm-c75b289b3f68fcbafb74",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-attachment-local",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -1183,11 +1183,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-a2133ca74f86d3e1806f",
+      "id": "npm-a5e60775e8b7e62ee135",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-authorization",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -1197,11 +1197,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-329f083009e534c21844",
+      "id": "npm-720cb18f3d012bc288bb",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-base",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -1211,11 +1211,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-f96bbe6f57c4e6bdf39a",
+      "id": "npm-709cd259e776b4319d2f",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-bash-local",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -1225,11 +1225,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-bb0075b3d6347816b3d3",
+      "id": "npm-809849ed6f96d6c37df4",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-bash-sandbox",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -1239,11 +1239,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-895daba996ba1d4ec441",
+      "id": "npm-7c0bd665171a77eecfd9",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-brand",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -1253,11 +1253,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-931d28c972e6c2d186d0",
+      "id": "npm-6fbfb239f2bf082e07b7",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-chunked-list",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -1267,11 +1267,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-052956e0143768f4b382",
+      "id": "npm-3a2db6d0952213e08590",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-cli-account",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -1281,11 +1281,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-db2441779c80644aa464",
+      "id": "npm-711698b5536cab1fccb4",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-connection",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -1295,11 +1295,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-26228ac18c07fe9ff45f",
+      "id": "npm-31993756b641a488ca7a",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-file-upload",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -1309,11 +1309,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-b07681c1973bfa704b77",
+      "id": "npm-9b726f61cdb590ba804d",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-hmr",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -1323,11 +1323,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-3eea9cf55b46570e4514",
+      "id": "npm-79e61b24e9fc0bbef81f",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-locale",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -1337,11 +1337,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-554835d7e18d00298303",
+      "id": "npm-150a3877431d3698e298",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-modules",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -1351,11 +1351,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-a1bc615d8d8923aac748",
+      "id": "npm-c301682dc13890322dc1",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-product-analytics",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -1365,11 +1365,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-79e12d2ed972149f1425",
+      "id": "npm-47d0689c31af6212253f",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-remote-connection",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -1379,11 +1379,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-76b1cc42b9bceca276c8",
+      "id": "npm-9174e715533967c02931",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-resources",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -1393,11 +1393,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-905818369cf0f6ea418e",
+      "id": "npm-fcbbd499b095b8f3760d",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-script-realm",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -1407,11 +1407,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-4839ba0216f71e775756",
+      "id": "npm-c1350696811c66ddc724",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-script-realm-iframe",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -1421,11 +1421,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-8143ffc76e1237bcd9e8",
+      "id": "npm-d5b6979429ad17917541",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-shortcuts",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -1435,11 +1435,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-e361277aff62d08bee2e",
+      "id": "npm-82c2f73e391787303674",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-ui-account-notifications",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -1449,11 +1449,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-d9cb8595ba34fcd1230d",
+      "id": "npm-6dd6f66b4823c4a946c3",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-ui-action-cards",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -1463,11 +1463,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-00f18c631d6b9b0a861b",
+      "id": "npm-5c3fa1ae0487deef68b8",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-ui-agent-preset",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -1477,11 +1477,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-2da15d33ec1458f25ae1",
+      "id": "npm-54c08d0d2a81e54d78fa",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-ui-agent-team",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -1491,11 +1491,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-cf5a862f84fca4153a5d",
+      "id": "npm-7cdc4ff8fe4e1f29b533",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-ui-approval",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -1505,11 +1505,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-4bef8c744101cadbc859",
+      "id": "npm-e6388e925a17bd720cd6",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-ui-attachment",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -1519,11 +1519,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-e2ce0287fd21f6eb63ed",
+      "id": "npm-cf6024129db399dcba08",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-ui-brand-official",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -1533,11 +1533,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-d6d9582cac17f6379551",
+      "id": "npm-8f9e11cfdb8707bf9ff1",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-ui-chat",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -1547,11 +1547,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-6ccb55328e8b10c6be0c",
+      "id": "npm-b00dd6b1bbe9202c0d63",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-ui-commands",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -1561,11 +1561,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-4ea7bf68b3486d551f75",
+      "id": "npm-aab6bdf8be056c79040f",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-ui-connector-account",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -1575,11 +1575,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-6de1e3b8e4b9759cc522",
+      "id": "npm-8d9cef02ff172471fca9",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-ui-connectors",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -1589,11 +1589,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-a31fa636d8db218e8c3e",
+      "id": "npm-6a7db94734378bc35b4a",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-ui-context-menu",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -1603,11 +1603,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-887845b76b0a888889f5",
+      "id": "npm-eee56be9bbf15f94d56f",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-ui-conversation",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -1617,11 +1617,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-8367160f5d0487c52ab6",
+      "id": "npm-cf16dbadd30dd7f9b401",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-ui-cordis",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -1631,11 +1631,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-7647c343f7bf989161cb",
+      "id": "npm-a4ba375b140da73efe0c",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-ui-creation-recommendations",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -1645,11 +1645,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-0dae56417d923d1ba829",
+      "id": "npm-94cf48813756d82a8abc",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-ui-deliverables",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -1659,11 +1659,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-798021727b03e33e16e9",
+      "id": "npm-0d3c3c28f504dc07d5e5",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-ui-device-info",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -1673,11 +1673,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-10b39515be6b82f8e47e",
+      "id": "npm-22051bc762b632321aa1",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-ui-directory-picker-browse",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -1687,11 +1687,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-60d702b728faa49af463",
+      "id": "npm-6d2dea45ec8c2f3d86c9",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-ui-directory-picker-native",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -1701,11 +1701,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-fd7b3c56349b294de049",
+      "id": "npm-ef8711d177bf2dd59065",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-ui-dockkit",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -1715,11 +1715,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-c452943c16567b2e6f64",
+      "id": "npm-939b9a94804c6811c246",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-ui-entry-customization",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -1729,11 +1729,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-8d31b5a135737f7e06cd",
+      "id": "npm-86788b4bcb4f02cd2631",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-ui-exec-host",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -1743,11 +1743,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-25be563c6d41b3f45fc5",
+      "id": "npm-6d50e8176567ebdedabe",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-ui-file-actions",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -1757,11 +1757,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-5463fe37ab722a75fe2f",
+      "id": "npm-44dc01ad11286fefd9a9",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-ui-file-drag",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -1771,11 +1771,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-034a19ceee186e35c884",
+      "id": "npm-395812c79838f3bf5429",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-ui-goal",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -1785,11 +1785,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-687d127fc3109e62a812",
+      "id": "npm-330cb5bba0ebf69a444f",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-ui-input-trigger",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -1799,11 +1799,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-d2d503963d4f4439c81a",
+      "id": "npm-3735fa4d75a9c782d51c",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-ui-jobs",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -1813,11 +1813,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-16666987b19ee8418c06",
+      "id": "npm-52567ff857dceddc48eb",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-ui-layout",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -1827,11 +1827,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-e5e1b76c2fead64592f7",
+      "id": "npm-58691d6a6c79733792df",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-ui-message-feedback",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -1841,11 +1841,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-f8c7150d71675f80891d",
+      "id": "npm-3c2f71303556e8ffb118",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-ui-model-selection",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -1855,11 +1855,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-a6d48c002b6acb37895b",
+      "id": "npm-38d9147d76620bfa4f8e",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-ui-office-frame-forwarding",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -1869,11 +1869,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-0255da5ab26f75d0af35",
+      "id": "npm-8e7017df75e6d7b35605",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-ui-open-in-app",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -1883,11 +1883,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-300835be4f36c2f0c765",
+      "id": "npm-9eff1e05ed8fd59f5b99",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-ui-permission-presets",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -1897,11 +1897,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-f24bc8321d07571e824c",
+      "id": "npm-e644dfd5328495bb4aab",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-ui-plan",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -1911,11 +1911,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-abb8b6978ec3609cf828",
+      "id": "npm-acac14694c7c51bc7e35",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-ui-plugin-manager",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -1925,11 +1925,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-c4d0770fa12978d4c1c0",
+      "id": "npm-48e856f2abb826835673",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-ui-plugin-market",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -1939,11 +1939,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-b5431323e74748cd16cd",
+      "id": "npm-556469a378f731b48f67",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-ui-plugin-recommendations",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -1953,11 +1953,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-7b2b94db43116ae30ce3",
+      "id": "npm-097338e5e89c1140cec6",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-ui-primitives",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -1967,11 +1967,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-87a96d02ff0adf2ff4c5",
+      "id": "npm-4c92739c89318438ecaf",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-ui-react",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -1981,11 +1981,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-dcdc0fc99e4c942a8b2a",
+      "id": "npm-3f15db221fd16cbe8d1e",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-ui-read-aloud",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -1995,11 +1995,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-46beb317ba5c7cad1801",
+      "id": "npm-18bdeeaf6eb4bd10521a",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-ui-reference",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -2009,11 +2009,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-20533ba65727a1a5c1df",
+      "id": "npm-bd1c59f6b2cc88c484e1",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-ui-renderer",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -2023,11 +2023,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-93b3c0cdeb9ecb24f4c1",
+      "id": "npm-b9b3bbb7b296040cd3c5",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-ui-responsive",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -2037,11 +2037,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-723e4a74e5f26b1f8445",
+      "id": "npm-05366dd72051b9dc737d",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-ui-schedule",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -2051,11 +2051,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-6cb49e5a57d4fe6361c6",
+      "id": "npm-d242e8ba4a662d1453d2",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-ui-secret-mask",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -2065,11 +2065,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-647c1e7386cc2360520e",
+      "id": "npm-e58a4c196ee1b7f8de4d",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-ui-session",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -2079,11 +2079,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-15daa073bf667e2c087e",
+      "id": "npm-ba313b1170cec0ea165b",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-ui-session-panel",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -2093,11 +2093,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-47840fad28efb4f932e5",
+      "id": "npm-d9d07a278e60d3341b21",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-ui-session-status",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -2107,11 +2107,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-eee53fc11768a2245241",
+      "id": "npm-db41ac1c12196242bc34",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-ui-settings",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -2121,11 +2121,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-ea738bb872ea9fa6d3e7",
+      "id": "npm-346615fd64ce504a1c78",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-ui-settings-account",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -2135,11 +2135,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-d7af09556f0efef2c5ae",
+      "id": "npm-baf84cd963e30007e8ad",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-ui-settings-agent-loop",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -2149,11 +2149,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-d897641b24de96263977",
+      "id": "npm-3f4637496c9972d8651f",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-ui-settings-general",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -2163,11 +2163,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-56e52eccfdbaa545a189",
+      "id": "npm-312215f2fc674dbb35d5",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-ui-settings-models",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -2177,11 +2177,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-67c9c011862e954193e8",
+      "id": "npm-dc0e4eed633e61ac1c5c",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-ui-settings-session-log",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -2191,11 +2191,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-3a9289f09ed2cfe4247d",
+      "id": "npm-f6461bb6809c14ed0c78",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-ui-settings-shell",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -2205,11 +2205,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-9d017917eaf4157eff62",
+      "id": "npm-787230704f3b81381645",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-ui-settings-subagent",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -2219,11 +2219,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-75b3789a6f94801e885c",
+      "id": "npm-edfb9f8a6351cc6dee0c",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-ui-settings-web-search",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -2233,11 +2233,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-7a890dd627203c1c7204",
+      "id": "npm-7b0286cfc994521c95af",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-ui-shortcuts",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -2247,11 +2247,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-b104f69e27e9cc42125e",
+      "id": "npm-d7b0168c3972833f88db",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-ui-sidebar",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -2261,11 +2261,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-174d7909b3888c19eaf0",
+      "id": "npm-305fb8916afb824f668c",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-ui-sidebar-browser",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -2275,11 +2275,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-5880afa4faae740ce65a",
+      "id": "npm-eb5c8bec13dcabc5c70c",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-ui-sidebar-documentpreview",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -2289,11 +2289,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-7deca57c4c98a3f75de0",
+      "id": "npm-cb919cb6879337a7305a",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-ui-sidebar-files",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -2303,11 +2303,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-872b63987e6cc6fe0104",
+      "id": "npm-10a96ab14987520d2cb6",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-ui-sidebar-right",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -2317,11 +2317,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-590ab1f7511f0236b340",
+      "id": "npm-4c26dfac3d95ead6e063",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-ui-sidebar-terminal",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -2331,11 +2331,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-cf18d1ee6555ff17a1b8",
+      "id": "npm-49fc71ad927c01fffc5d",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-ui-skill",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -2345,11 +2345,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-6495bd81c4036e07911a",
+      "id": "npm-901950ec3633e18a50a8",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-ui-slot-inspector",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -2359,11 +2359,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-1334f14df450a7b6619d",
+      "id": "npm-895227e48f5285f5784d",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-ui-slots",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -2373,11 +2373,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-9326836c628e7f64db6d",
+      "id": "npm-2d7b372e756fb2bc57b4",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-ui-subagent",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -2387,11 +2387,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-53de07e96d4cd41b19d9",
+      "id": "npm-fd74bb2bd6c5ce0f6d09",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-ui-theme",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -2401,11 +2401,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-1bc1f6bf4c351e612ac3",
+      "id": "npm-13f6c81fb4b4af095ec2",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-ui-tool",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -2415,11 +2415,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-22592177d9fa869f345c",
+      "id": "npm-a70a9122149e8d4d749b",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-ui-trajectory",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -2429,11 +2429,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-53e6e7508755886842e5",
+      "id": "npm-7de60a71c561583bfd36",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-ui-user-questions",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -2443,11 +2443,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-a399fc25cd456bc3d47d",
+      "id": "npm-b743c207b4cc8f1d420a",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-ui-workflow-run",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -2457,11 +2457,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-82f20952811cd42d378c",
+      "id": "npm-71431261ce18d848bc0f",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-client-ui-workspace",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -2471,11 +2471,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-3dd127d42160f2985e3a",
+      "id": "npm-0ee2d04e164c3845fb75",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-cmdline",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -2485,11 +2485,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-5511f39adb7c719c8f2b",
+      "id": "npm-e4fa2652c93bcfb18dcf",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-command-compact",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -2499,11 +2499,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-49141a795a0c69daa03c",
+      "id": "npm-ac20f35f38c81de056d1",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-command-feedback",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -2513,11 +2513,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-ccf26cbb5a5596cb7912",
+      "id": "npm-8652a4c5bc62edc6c869",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-command-goal",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -2527,11 +2527,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-f15919fb45ae1f72b768",
+      "id": "npm-7d7b6dfe48829d31424d",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-commands",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -2541,11 +2541,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-2e317462ae5edc1b5858",
+      "id": "npm-658f8dc0d1074ce0cd51",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-compaction",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -2555,11 +2555,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-853c6a69fb05486d4b02",
+      "id": "npm-fe4b6e077f23eb08c2b0",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-compaction-basic",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -2569,11 +2569,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-42b0ba6173603556b0a7",
+      "id": "npm-71a76cb049d3211eeb40",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-compaction-image-offload",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -2583,11 +2583,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-d14fbaf475fa2da42226",
+      "id": "npm-a4b7dcf23bf70ea4c91c",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-compaction-tool-result-pruner",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -2597,11 +2597,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-6ea9ff601c790c7e52de",
+      "id": "npm-597fbe2e888dca9943bd",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-computer-use",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -2611,11 +2611,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-a971c36dc54e3ee96259",
+      "id": "npm-80d09dc4cbf39dc9b92f",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-config-editor",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -2625,11 +2625,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-1580c4ff7d8f2a700b84",
+      "id": "npm-8316a85fdaf919ebe64a",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-cordis-client-runner",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -2639,11 +2639,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-cd0940ed601287056eae",
+      "id": "npm-4f7ee44eeb5dd5575f45",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-cordis-host-runner",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -2653,11 +2653,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-b2a44a59d345316f6ada",
+      "id": "npm-6eb034d37aa3eac15321",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-creation-recommendations",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -2667,11 +2667,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-ac5ea153147c1f278e55",
+      "id": "npm-e532be223dd6dfaaebc0",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-credentials",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -2681,11 +2681,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-f8262e267539e2dc8d40",
+      "id": "npm-09dbd41f976730448f27",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-credentials-local",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -2695,11 +2695,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-8fe7eb05764c540b3112",
+      "id": "npm-348ac6109764f8865508",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-cua",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -2709,11 +2709,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-3c147d796529f25c3df0",
+      "id": "npm-4c777244b0b96f0d2b7c",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-cua-animations",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -2723,11 +2723,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-073035ada8ba4f443aa4",
+      "id": "npm-1e13dd4b0c473b636bda",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-cua-mcp",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -2737,11 +2737,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-7f24978e30d461abfafc",
+      "id": "npm-e28b5460c0d910abfa94",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-cua-windows",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -2751,11 +2751,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-0e90ddcf904444560c27",
+      "id": "npm-d21e4bff9a54e412e49c",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-deepseek-account",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -2765,11 +2765,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-06be59381e2abe063fb1",
+      "id": "npm-84f2bac21cbfeef5737b",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-deepseek-auth",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -2779,11 +2779,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-7e126f901a349030039c",
+      "id": "npm-03cf99b8c73c9a39fac2",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-deepseek-chat-import",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -2793,11 +2793,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-cbd2b61972d4f5733e30",
+      "id": "npm-4e1ad77ad84eeb34d284",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-deepseek-llm-api-extensions",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -2807,11 +2807,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-d24e00e949a03630abe9",
+      "id": "npm-5d8aeeafeb2703851b19",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-deliverable-file-references",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -2821,11 +2821,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-3e81168870eaf8e51030",
+      "id": "npm-f3af7f44f2a356c5de33",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-deque",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -2835,11 +2835,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-1527fdc0dd4c8d0dd90b",
+      "id": "npm-5b7b4c289c5a0bdf5216",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-device-hub",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -2849,11 +2849,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-0e31cfb2dd2867ce06ed",
+      "id": "npm-d5a463d40b1799801e26",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-error",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -2863,11 +2863,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-3f8f3fc65585dbd9783e",
+      "id": "npm-96b3b2b4f3ab29223456",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-exec-host",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -2877,11 +2877,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-954af97427b40b0e598b",
+      "id": "npm-7bf3d349512e90da91e9",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-exec-host-ssh",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -2891,11 +2891,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-3b9c5d51579bb8caeec8",
+      "id": "npm-12eecb77e6df8182cc5c",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-exec-host-ssh-config",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -2905,11 +2905,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-b82abebd4e83b48e1c1f",
+      "id": "npm-111a80a93e5ad8f32565",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-experimental-api-speech-to-text",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -2919,11 +2919,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-6dea168c0d511097a445",
+      "id": "npm-2eed96e9d91e14b88093",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-experimental-auto-review",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -2933,11 +2933,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-ae1899b30a64d44343e7",
+      "id": "npm-b8177bc8d55c41655d03",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-experimental-badge-skill-bundle",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -2947,11 +2947,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-3393b311d33841e7fd80",
+      "id": "npm-e3512175ebaeb2709a08",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-experimental-client-ui-cot-translation",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -2961,11 +2961,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-826ad7769d4a10b22202",
+      "id": "npm-b9f2376576e69ba55d62",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-experimental-client-ui-forge",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -2975,11 +2975,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-457319af17c2a6b9fd9a",
+      "id": "npm-dd645faa04496fff0140",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-experimental-client-ui-stats",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -2989,11 +2989,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-bb9ba8aa5381a7555fbf",
+      "id": "npm-5636329efb7dfe0325e8",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-experimental-client-ui-voice-input",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -3003,11 +3003,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-8f24b61299b5e165b047",
+      "id": "npm-04e8777e263200d737da",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-experimental-cot-translation-bundle",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -3017,11 +3017,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-ef919050b5097320a4b2",
+      "id": "npm-00e7cdc0a00187624198",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-experimental-forge",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -3031,11 +3031,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-25076f37a4bdae665112",
+      "id": "npm-2ad2aaf80946d5a7b920",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-experimental-forge-bundle",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -3045,11 +3045,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-9b52c81cd6e8ca2eeb3f",
+      "id": "npm-bc9a91cd82e18d6c1b22",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-experimental-forge-github",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -3059,11 +3059,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-fecce758f469d16eb683",
+      "id": "npm-af78f011ae0abe4c73da",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-experimental-forge-session",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -3161,11 +3161,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-63d760669f5c87982e46",
+      "id": "npm-f3e14914943db500b11c",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-experimental-inspector",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -3175,11 +3175,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-658059112d7117fabf56",
+      "id": "npm-d31ffc9b2642f6f37f06",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-experimental-inspector-profile",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -3189,11 +3189,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-470e294d0893283dafb8",
+      "id": "npm-1159371e1c3bdc049390",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-experimental-liveshare",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -3203,11 +3203,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-6b424b0aa639c50beb2a",
+      "id": "npm-cba24eeae8c536d175ec",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-experimental-liveshare-protocol",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -3217,11 +3217,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-b15238afe55de100a46e",
+      "id": "npm-a6b04a18de8d15e5118f",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-experimental-plugin-market-bundle",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -3231,11 +3231,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-119d70c88c328fc16263",
+      "id": "npm-a05a576da6aa0c933208",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-experimental-ralph-bundle",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -3245,11 +3245,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-5d4073f1ba030698cbed",
+      "id": "npm-658f1964e6957acb9dcf",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-experimental-session-inspector",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -3259,11 +3259,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-2ec1a3bcb4f6ae4aaa36",
+      "id": "npm-c1c5703688addc08c706",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-experimental-session-search",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -3273,11 +3273,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-cbee115fe6dbb32cc79e",
+      "id": "npm-bae8c535069a6e7de45c",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-experimental-session-titles-bundle",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -3287,11 +3287,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-db7663fd345bfc40e79d",
+      "id": "npm-f390459b806c1ecc2a98",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-experimental-speech-to-text",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -3301,11 +3301,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-dfc726bc22ce051a6337",
+      "id": "npm-3fbfc861afb2d587c20f",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-experimental-speech-to-text-sensevoice",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -3315,11 +3315,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-a08550f1ebfc285289f7",
+      "id": "npm-0275b69fe4d97ba3e03e",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-experimental-terminal-bundle",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -3329,11 +3329,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-524229bb936a25f4c2b3",
+      "id": "npm-645e55d612a27e248c1b",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-experimental-tool-worktree",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -3343,11 +3343,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-d0b3be8d9c7ce46dfe8d",
+      "id": "npm-78a680574648c3477021",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-experimental-translator",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -3357,11 +3357,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-943081764bf78084984d",
+      "id": "npm-ab926336fa3d94823aad",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-experimental-voice-input-bundle",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -3371,11 +3371,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-4cb63a28b78942763547",
+      "id": "npm-f9ab07ee6727b3bdc4f3",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-experimental-worktree",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -3385,11 +3385,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-493ae273b4ee3bf157ac",
+      "id": "npm-176c93251e7b4025863e",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-file-reference",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -3399,11 +3399,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-e877a634f4eec8247f3c",
+      "id": "npm-78eeb2bf74944fe995fc",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-file-reference-local",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -3413,11 +3413,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-e9fe2ecf1c079618ecc5",
+      "id": "npm-359e9f2551f17eb68599",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-forge-gitlab",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -3427,11 +3427,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-59da306a5b615b9cb576",
+      "id": "npm-5f4e63582ebd8375ebe4",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-frame-forwarding",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -3441,11 +3441,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-16e7ad409826fc2e9247",
+      "id": "npm-79f803dab63796a9dea4",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-fs",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -3455,11 +3455,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-d2859667d2b55b778d10",
+      "id": "npm-d177081964c57d172dab",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-fs-exec-host",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -3469,11 +3469,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-afc9b3e4e9f543e99167",
+      "id": "npm-e88cb3c2c6b35eff2eb2",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-fs-local",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -3483,11 +3483,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-e5e80a6764f69133fa9f",
+      "id": "npm-5b4e1dcbed256130715f",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-fs-observation-policy",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -3497,11 +3497,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-9cc085949d40b3832a9f",
+      "id": "npm-faf14d4d3fc6f964009b",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-fs-patch",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -3511,11 +3511,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-fb08f0b8ebdb97c784b6",
+      "id": "npm-27504754292ac9399d91",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-fs-sandbox",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -3525,11 +3525,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-603cfbca050483e2cff9",
+      "id": "npm-99b3d6191b29adf35b36",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-goal",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -3539,11 +3539,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-8cad554c81980d97ff35",
+      "id": "npm-405e20ea553f03c911ab",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-goal-round-driver",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -3553,11 +3553,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-38d809325c87a9efab29",
+      "id": "npm-4a493585b232bf4cc89c",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-harness-dev-context",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -3567,11 +3567,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-a58b23bb70efaea9fcdd",
+      "id": "npm-aceb8e76dcd015564b5a",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-headless",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -3581,11 +3581,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-9d7dba9bfb9f993de8bb",
+      "id": "npm-bb753f68389210627991",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-hmr",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -3595,11 +3595,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-9979a5c3137873ec312b",
+      "id": "npm-9745dc1e85bc404acdc9",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-home-paths",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -3609,11 +3609,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-533a9151ec20afe350fe",
+      "id": "npm-7ad251187d5a9b10dff5",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-host-authentication-token",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -3623,11 +3623,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-366531fc59e69505aedf",
+      "id": "npm-0588b51d555143b898e8",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-host-directory-picker",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -3637,11 +3637,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-18828528ed78eab41680",
+      "id": "npm-50838eaa57a7fb1f1ad3",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-host-directory-picker-auto",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -3651,11 +3651,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-c03d5075cb02372bc64c",
+      "id": "npm-fec3c966f641e0567d06",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-host-directory-picker-browse",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -3665,11 +3665,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-520913feadef42f7d7c7",
+      "id": "npm-da32dfac8f258276a9b9",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-host-directory-picker-native",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -3679,11 +3679,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-9f171e8dd5ee00e64c05",
+      "id": "npm-798018497d27ec7f00f0",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-host-environment",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -3693,11 +3693,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-b5569e7054069784bef5",
+      "id": "npm-60d90bee41deccbcb221",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-host-frontend-static",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -3707,11 +3707,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-a2a5c454f935df1bc117",
+      "id": "npm-1f12b2427a6b899a1b00",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-host-open-in-app",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -3721,11 +3721,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-4b16cd10d116d77f7f02",
+      "id": "npm-fb8817f21ebad2626b23",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-host-plugin-inventory",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -3735,11 +3735,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-44ee71b2d466330b7f9b",
+      "id": "npm-61f7782b02dc7adfea44",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-host-product-telemetry-otel",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -3749,11 +3749,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-c683eee50e6bf5fde222",
+      "id": "npm-7a22d99b46d138304c22",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-host-webserver",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -3763,11 +3763,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-ad9de5b9b6b01d9b9eca",
+      "id": "npm-d1fa872b16eaea60511c",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-http-proxy",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -3777,11 +3777,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-ed3209839ada451811f7",
+      "id": "npm-5fbdbbc3d22bce45bff9",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-jobs",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -3791,11 +3791,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-55a1c46e7812d4a8b92b",
+      "id": "npm-c130fa4432c8c3121fa8",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-jobs-local",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -3805,11 +3805,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-192b893c73c0cfaeb5f5",
+      "id": "npm-b279227db03b97282c08",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-latest-reminder",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -3819,11 +3819,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-b75fec6a6c867c4f3052",
+      "id": "npm-54f344a75a1faa8930a2",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-launch-environment",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -3833,11 +3833,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-12e395bd9feabda06da2",
+      "id": "npm-a88bb8a51678ae3dd721",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-lazy-require",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -3847,11 +3847,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-9bccf19b4b0d732d538a",
+      "id": "npm-fa558a3779dd3fd5911b",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-llm",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -3861,11 +3861,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-a400ad57da6a4ff168de",
+      "id": "npm-fa6ba487b18269595c67",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-llm-deepseek",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -3875,11 +3875,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-8b91e456d104a2936257",
+      "id": "npm-17d7e183ecc78b796d6c",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-llm-deepseek-account",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -3889,11 +3889,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-3c27435ef449aa1779d0",
+      "id": "npm-9c5bb4e3a532916de7f0",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-llm-deepseek-api-key",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -3903,11 +3903,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-9bee9cf43a719850bf40",
+      "id": "npm-798fa6454836f25bedd3",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-llm-pi-ai",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -3917,11 +3917,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-f8cbf90fd8660dcbac2a",
+      "id": "npm-3e32eef49ea8a1b49e06",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-llm-retry",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -3931,11 +3931,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-75ed69db3b29e3b02c90",
+      "id": "npm-26d39c5b18a73bd977ce",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-mcp-account",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -3945,11 +3945,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-33a6e3bd6b5f8cb8188d",
+      "id": "npm-63a77707949d328a1a4c",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-mcp-client",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -3959,11 +3959,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-127e8b917eda41879c0e",
+      "id": "npm-a8f2e00e2b5c254b00d0",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-mcp-manager",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -3973,11 +3973,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-c648e73a2756eabc74a6",
+      "id": "npm-5c17e5d4b1aa305f0bc1",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-mcp-resources",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -3987,11 +3987,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-343f6f7c3ea80ea6284d",
+      "id": "npm-5b1eb1834569b5ef5aba",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-message-feedback",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -4001,11 +4001,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-0e2d89293eb665313674",
+      "id": "npm-fc01d3c9659831c14591",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-message-quotes",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -4015,11 +4015,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-800054420260bc71ab9d",
+      "id": "npm-81e6b3c3601f1e4f0c74",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-native-command",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -4029,11 +4029,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-b450d6fddbe7a5261cf7",
+      "id": "npm-3c56d63f69d60fba73e1",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-office-frame-forwarding-bundle",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -4043,11 +4043,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-1d04bec0f404254b8139",
+      "id": "npm-bdcee3d2678867c64fc6",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-office-kit",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -4057,11 +4057,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-34df83b98b872b70aea9",
+      "id": "npm-5a7cb9b1b7f870b1a737",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-official-bundles",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -4071,11 +4071,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-723dd2c287784a5b8b47",
+      "id": "npm-cb9e9ad97237a3a71dc4",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-otel",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -4085,11 +4085,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-1937f54d81dc089d1e1c",
+      "id": "npm-4f966a468d0ce5ef87ec",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-output-retention",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -4099,11 +4099,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-3849d4346b53832554f8",
+      "id": "npm-24bafb3becaf7f235dd1",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-package-manifest",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -4113,11 +4113,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-fc98cfa1fe43343cac19",
+      "id": "npm-a763b15ffd3486174700",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-permission-presets",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -4127,11 +4127,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-13d6df403e488a605366",
+      "id": "npm-4477456bc99a0cf8266d",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-persona",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -4141,11 +4141,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-3840915f4f24a6f7ed7f",
+      "id": "npm-a0261d9cb3639188a78a",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-plan-mode",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -4155,11 +4155,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-9ff55613ab0b4da09d41",
+      "id": "npm-a33bc96e49210435213a",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-plugin-detail",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -4169,11 +4169,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-c19b4188f4cc98e174fe",
+      "id": "npm-0b17ae0a85ea7f28fe17",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-plugin-manager",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -4183,11 +4183,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-152a544b3c15224ef3da",
+      "id": "npm-48e1f56850cc1ca3e066",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-plugin-market",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -4197,11 +4197,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-6d6637875676432ce965",
+      "id": "npm-527d780c3b40e87f227e",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-plugin-market-index",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -4211,11 +4211,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-7f65e8b7472f21144153",
+      "id": "npm-a646046c98f2d95f962d",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-plugin-package-inventory-deepseek",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -4225,11 +4225,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-3bec3c1b3049db58d292",
+      "id": "npm-17f3f2d373be8fb77294",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-plugin-recommendations",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -4239,11 +4239,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-038231a9816ad2d68ec4",
+      "id": "npm-1aaaffb245a43a814e52",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-ptc-runtime",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -4253,11 +4253,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-70089e2aa49a04fa19fe",
+      "id": "npm-14d7102f952726e4697b",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-ptc-runtime-node",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -4267,11 +4267,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-6fa64656eedf9b29412e",
+      "id": "npm-5a73f2be744b4e938587",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-pwsh-local",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -4281,11 +4281,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-96814d4818c4750d070b",
+      "id": "npm-3528abc72b16020d83d7",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-pwsh-sandbox",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -4295,11 +4295,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-c3f9bba4a7ae550dbd9f",
+      "id": "npm-be4068fa77d58dc95bbc",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-read-aloud",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -4309,11 +4309,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-84261a36e257c2d5037e",
+      "id": "npm-2cbadfc6c94a7ca1a568",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-read-aloud-bundle",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -4323,11 +4323,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-9fb16d0852d4748a7c50",
+      "id": "npm-731cc288a192d6557c17",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-repeat-tool-reminder",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -4337,11 +4337,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-73a8729f068b2b2f402e",
+      "id": "npm-cb931d63bace608a8854",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-sandbox",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -4351,11 +4351,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-80e0d0cfe4101a1e149d",
+      "id": "npm-7cd65cad8bbce168f689",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-sandbox-local",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -4365,11 +4365,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-888d56ff6c800e6ed750",
+      "id": "npm-7176b20c51204cbefa21",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-sandbox-policy",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -4379,11 +4379,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-9ba23a7961bd7e79626c",
+      "id": "npm-c30c292e77198f2c3fc0",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-sandbox-policy-git",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -4393,11 +4393,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-7d38486ba8b6b38302de",
+      "id": "npm-c633009d337ffbe24365",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-sandbox-windows-acl",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -4407,11 +4407,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-98d410620e197c6ec35b",
+      "id": "npm-c20a7e43e14daeeddd1b",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-schedule",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -4421,11 +4421,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-d3c6029c90b988256184",
+      "id": "npm-c4f66035658e2e485cd8",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-scope",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -4435,11 +4435,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-613a40bc408db0398fa0",
+      "id": "npm-0cae944bf617c3109eb8",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-sdk-app",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -4449,11 +4449,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-116c266756a155604739",
+      "id": "npm-97fba7ce16f2265c8df9",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-sdk-jsonrpc-server",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -4463,11 +4463,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-9541b117a90eb8d081fc",
+      "id": "npm-e8a54daf4c731d1fc7c9",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-sdk-minimal",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -4477,11 +4477,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-945a8d1d7e9b2bb37572",
+      "id": "npm-755064f8c3131af1144f",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-sdk-preset",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -4491,11 +4491,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-07a1a697d1160120a48d",
+      "id": "npm-2ee047cc1bf1a5b561db",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-sdk-protocol",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -4505,11 +4505,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-6e15d522dafd8f18732f",
+      "id": "npm-a9c7202d4583198f3cd7",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-session",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -4519,11 +4519,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-c168418b2f5c1fc2012b",
+      "id": "npm-92db92cf209e689e9d66",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-session-auto-resume",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -4533,11 +4533,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-7c2ac15c397cfd7e456c",
+      "id": "npm-61383c529dcfae1b3a76",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-session-checkpoint-policy",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -4547,11 +4547,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-e6b496ee6a3ec7ad858f",
+      "id": "npm-8180fcee1186a68d298a",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-session-data",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -4561,11 +4561,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-88aef47358a02d7f40e0",
+      "id": "npm-8a87e89db61ebafd762c",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-session-data-persisted",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -4575,11 +4575,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-146258b433c91536ed56",
+      "id": "npm-aab9fc8e173262898469",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-session-format",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -4589,11 +4589,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-0913b01360cbae975505",
+      "id": "npm-2502efcc1f58ae83226a",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-session-format-catalog",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -4603,11 +4603,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-db843c37dd905bc447b7",
+      "id": "npm-008964743473d9ebf7a2",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-session-format-v0-to-v1",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -4617,11 +4617,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-b98d45097055e0b76015",
+      "id": "npm-7015caabb96cdad12f9a",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-session-format-v1-to-v2",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -4631,11 +4631,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-58a44e3aba69030d6048",
+      "id": "npm-08be3e6fd0df2fa190c3",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-session-format-v2-to-v3",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -4645,11 +4645,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-760fd4ffb3ede9844070",
+      "id": "npm-cd4f70cf734917ebcefa",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-session-format-v3-to-v4",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -4659,11 +4659,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-57b4590be14a01f1ae0a",
+      "id": "npm-ff326755a3c4a197fa7f",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-session-log-deepseek",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -4673,11 +4673,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-7a484dd17715376f2e3e",
+      "id": "npm-f489a00ef4cc87ea4978",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-session-log-export",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -4687,11 +4687,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-48ed5a249e0096e385bf",
+      "id": "npm-24db9099ca25211a4f35",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-session-persistence",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -4701,11 +4701,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-8a61d63bdcf12f43ed04",
+      "id": "npm-aaf16fb2400b3a7247f7",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-session-persistence-jsonl",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -4715,11 +4715,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-f1c17598df1d443f2742",
+      "id": "npm-8000c4b8f0c7b04bcc01",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-session-persistence-sqlite",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -4729,11 +4729,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-e7e2e39e8ee3fe108b2c",
+      "id": "npm-21812d203a7e317a7789",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-session-projection",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -4743,11 +4743,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-aebb1d864f89fe27082d",
+      "id": "npm-97eabcc81d3f0ffe0eb7",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-session-projection-cache",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -4757,11 +4757,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-078f1aff7c7122c40aa1",
+      "id": "npm-e179c5238a4386e15c17",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-session-query",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -4771,11 +4771,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-23b8f6c470ff0ecb8f64",
+      "id": "npm-d52d4c6b32c2af530ba0",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-session-query-sqlite",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -4785,11 +4785,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-b9c7fb7991fea8e7ab83",
+      "id": "npm-943fb9e0da2768edb9ef",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-session-reference",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -4799,11 +4799,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-007146d864dca379649c",
+      "id": "npm-0d620d39d54bfb387212",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-session-stats",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -4813,11 +4813,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-1755248d724d350daa5c",
+      "id": "npm-e91a4800f99900f81337",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-session-store",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -4827,11 +4827,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-1735bf24e58da0fd413e",
+      "id": "npm-58f4127045b7ecdf4086",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-session-telemetry",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -4841,11 +4841,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-c7852effadddbc2a7372",
+      "id": "npm-1872792d08c29ed347ca",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-session-telemetry-otel",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -4855,11 +4855,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-aaf38f084e323ba515a8",
+      "id": "npm-a80c378f1b8fa34b4b0a",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-session-title",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -4869,11 +4869,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-543fd51d7cac2dd08583",
+      "id": "npm-0f583eabf6035184ec2a",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-session-title-all-prompts-llm",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -4883,11 +4883,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-8bf2d4c377efd7d2eb9f",
+      "id": "npm-c53c99d701cc67cc07d9",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-session-title-first-prompt-llm",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -4897,11 +4897,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-2276a2cc6baf12528a33",
+      "id": "npm-2b0d946947b80e0802ff",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-session-title-llm",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -4911,11 +4911,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-85e4e000eaa485693e87",
+      "id": "npm-7697ebfa55c942365593",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-session-turn-outline",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -4925,11 +4925,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-fcdea7421b2e9e7fdbab",
+      "id": "npm-5693c1771763341a6e11",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-settings",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -4939,11 +4939,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-e026e38654851b2f4d66",
+      "id": "npm-6cb7c5315ed22d664b13",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-shared-texture",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -4953,11 +4953,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-f0b2fc237afcbd73c325",
+      "id": "npm-840f54a376eabd45defe",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-shell",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -4967,11 +4967,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-021f53b152c7b69e5201",
+      "id": "npm-7edbe955373af6d93c04",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-shell-env",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -4981,11 +4981,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-d9cd342e0f0fdefa7ca6",
+      "id": "npm-58f983d225adff798a19",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-skill",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -4995,11 +4995,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-668a5ea542d3ebf53f06",
+      "id": "npm-8cb588ef82e9e4823e86",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-skill-badge",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -5009,11 +5009,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-18ea10d34d8b0a62197f",
+      "id": "npm-e02f52129f3fa625a26a",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-skill-filesystem",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -5023,11 +5023,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-be02f549ff6838f5d4a6",
+      "id": "npm-6003ed6fbbab2402f3ff",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-skill-office",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -5037,11 +5037,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-62138d6f34701a9e13fa",
+      "id": "npm-27dc6a0ccc00f9b08133",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-speech-to-text-deepseek",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -5051,11 +5051,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-9b0137b9be1bfbd19440",
+      "id": "npm-d31af470de2ab4ea7537",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-spill",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -5065,11 +5065,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-3e16b340b255360c5423",
+      "id": "npm-df0ee9cb911cae2275c9",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-spill-local",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -5079,11 +5079,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-39dbff8df332db1addb5",
+      "id": "npm-ba795625d012cee623cf",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-spill-policy",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -5093,11 +5093,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-8c30e17ca1a117bcf093",
+      "id": "npm-11ebe0ba81aca8465bec",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-storage",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -5107,11 +5107,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-b3e546e818cfab56b432",
+      "id": "npm-6bd52cddb8868056682e",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-storage-domain",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -5121,11 +5121,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-6a6daf6d09dd7e2adb63",
+      "id": "npm-e4dac3708c8c7bc6a398",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-storage-json",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -5135,11 +5135,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-abe56d5f0987c3043cad",
+      "id": "npm-07ace9136966028be736",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-subagent",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -5149,11 +5149,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-20dfdfb54b6d02e400b6",
+      "id": "npm-1989a4fcb1d182e1082a",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-subagent-fork-in-process",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -5163,11 +5163,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-d4a84151c2372cbe4dbc",
+      "id": "npm-07ca8727025e64da8577",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-subagent-spawn-in-process",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -5177,11 +5177,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-0f0c438a1fe57864592e",
+      "id": "npm-09a9a5ef47c9f4e7fd35",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-subprocess",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -5191,11 +5191,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-f98753b5d0b9434d1eb0",
+      "id": "npm-72d814e78e2e0d6601da",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-subprocess-local",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -5205,11 +5205,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-2f7dea5f8489665550ab",
+      "id": "npm-d0e0746952b84c9c7ad2",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-system-prompt",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -5219,11 +5219,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-07de70aae21c0c2ee83d",
+      "id": "npm-e8c295982948dea6a260",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-terminal",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -5233,11 +5233,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-b346218f07d7aecc0d12",
+      "id": "npm-903f0215d787103c9fae",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-terminal-bash",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -5247,11 +5247,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-41d688453110db8c5dc2",
+      "id": "npm-cc36d5b79bb6a99e2abb",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-terminal-panel",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -5261,11 +5261,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-7f66fc09fba708e01c73",
+      "id": "npm-a053656e1f6866f5b308",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-text-to-speech",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -5275,11 +5275,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-defa5a7bd97732bcfe67",
+      "id": "npm-0726a3cb57417483af93",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-text-to-speech-deepseek",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -5289,11 +5289,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-18a874ba19d276aed2de",
+      "id": "npm-8ca0af346a8c07e867ef",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-time-context",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -5307,11 +5307,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-2b95ea3833f677a0dbbc",
+      "id": "npm-40b5d54ffd44dfa4901d",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-timeline",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -5321,11 +5321,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-77eaa91f2d491c766cb6",
+      "id": "npm-64818296cb585ad1c751",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-timeout",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -5335,11 +5335,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-97342800ea299400fb33",
+      "id": "npm-e70f7bd34d26f0f86043",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-tmux-context",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -5349,11 +5349,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-806792259d96e28a4a92",
+      "id": "npm-6d2694d6f0ca2b9623b7",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-token-meter",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -5363,11 +5363,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-910a813cefbbea2740df",
+      "id": "npm-f576320041df511445e9",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-tool-agent-team",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -5377,11 +5377,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-a8d94773b79d796a63a8",
+      "id": "npm-acf31cf410b70d5df89a",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-tool-ask-user",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -5391,11 +5391,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-aa8014cb8bab27f71678",
+      "id": "npm-efd12b464f5d3f3217dd",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-tool-bash",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -5405,11 +5405,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-dcef1e03dd5e1a78d9bf",
+      "id": "npm-83f5cc03d0d062e8206b",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-tool-bash-persistent",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -5419,11 +5419,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-73aafa8a36c165a7bdb9",
+      "id": "npm-43ce510eff835c0482ee",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-tool-call-timeout-policy",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -5433,11 +5433,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-6744919c1332206a4ab1",
+      "id": "npm-70c1207a0b8b8151dd93",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-tool-cordis",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -5447,11 +5447,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-dfd2ce97859d0d73eedd",
+      "id": "npm-d0acb48a7fa497c4d053",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-tool-document",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -5461,11 +5461,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-fbf17791fecbf3f0cd1c",
+      "id": "npm-8fd242a1de52f787d8dc",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-tool-exec-host",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -5475,11 +5475,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-d200b9d5073d51e4b9b7",
+      "id": "npm-54292726e3b7819404a4",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-tool-fs",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -5489,11 +5489,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-77d2b44b8701488ae117",
+      "id": "npm-bc1c61abadef2a0ddbc8",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-tool-fs-search",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -5503,11 +5503,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-05a080bad48508a42db2",
+      "id": "npm-23862685a8faddf74348",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-tool-goal",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -5517,11 +5517,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-3830df1000cc8f95b534",
+      "id": "npm-9bd0756bbbade281d15c",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-tool-jobs",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -5531,11 +5531,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-a305d92c9f1b850af828",
+      "id": "npm-b1e4ead6cdaf09c103cf",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-tool-present",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -5545,11 +5545,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-9afc50536f7d5dee56c4",
+      "id": "npm-395155db4395a7de1bc5",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-tool-pwsh",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -5559,11 +5559,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-0f57544c9e25f3fd15ed",
+      "id": "npm-dd30cd5cc1aed538e1fb",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-tool-pwsh-persistent",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -5573,11 +5573,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-e3708283494d6ef9c60e",
+      "id": "npm-17f51b150fc39484ea61",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-tool-ralph",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -5587,11 +5587,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-f66744e30b05d8fd8369",
+      "id": "npm-60fe509c6f9be0b963d5",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-tool-registry-native",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -5601,11 +5601,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-b9ece69048573521d196",
+      "id": "npm-236cec1e80f2e6562a42",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-tool-registry-ptc",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -5615,11 +5615,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-03eca7b20e9bd2abb3c6",
+      "id": "npm-45fcf601688d3823f6f3",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-tool-schedule",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -5629,11 +5629,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-34e0970622feea4dbdc9",
+      "id": "npm-79c546729ec6a6fa2970",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-tool-session-control",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -5643,11 +5643,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-6deeaa92122edf748cd9",
+      "id": "npm-5c03220f53b5a5c712b3",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-tool-session-query",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -5657,11 +5657,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-5d0e3b6492695eeda031",
+      "id": "npm-13941662a36a098a3405",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-tool-skill",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -5671,11 +5671,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-9fcf5cb893a9ae45bfb8",
+      "id": "npm-6c7e6a08b7f9e5681686",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-tool-str-replace-editor",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -5685,11 +5685,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-a48243a5c9cd9f709528",
+      "id": "npm-09a6120abb317c70c910",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-tool-subagent",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -5699,11 +5699,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-450fe6a22819d5671daf",
+      "id": "npm-c8abcf3e829e9a1dc592",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-tool-subagent-control",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -5713,11 +5713,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-dab8038bfb2d1d273165",
+      "id": "npm-e522d1dc28df5ddb079f",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-tool-terminal",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -5727,11 +5727,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-5dca1c468083dbe3a5d3",
+      "id": "npm-98205085a425c3692c41",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-tool-todo",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -5741,11 +5741,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-c3996e4dd3971036edc1",
+      "id": "npm-8edc5b517922c0295e83",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-tool-web",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -5755,11 +5755,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-e528e7b0a3843d14a0e5",
+      "id": "npm-085c8b07ee4b6fe32747",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-tool-workflow",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -5769,11 +5769,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-8687a90d76e79bf6b2fa",
+      "id": "npm-65f427c196b41947c77e",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-tool-workspace-dependencies",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -5783,11 +5783,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-270195b15b9de5a026e3",
+      "id": "npm-2e1198292731d7da8fb4",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-tools",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -5797,11 +5797,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-1f8a517dfb26e497ad99",
+      "id": "npm-9215887d72bac08ba8c9",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-typert-loader",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -5811,11 +5811,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-ccd78e3d86af147938f8",
+      "id": "npm-b4f31ffb923458d53522",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-typert-protocol",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -5825,11 +5825,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-777ddf767a3798a8b7da",
+      "id": "npm-006dcb8e4872f03aff37",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-typert-registry",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -5839,11 +5839,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-124e808c8005ea3bda86",
+      "id": "npm-83cc865a0c6169b75407",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-upstream-skills",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -5853,11 +5853,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-24323e4c0674c8c10040",
+      "id": "npm-e08cbd9ab858fa19f96c",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-user-approval",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -5867,11 +5867,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-28bf1b9c123676a638d1",
+      "id": "npm-4b08914f446562641410",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-user-questions",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -5881,11 +5881,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-cd5bda7fe8c833a2b2fe",
+      "id": "npm-a74954ea7b262a1adb8b",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-util-bwrap",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -5895,11 +5895,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-ebf534cb302209fcc9db",
+      "id": "npm-f64309c49877e8f87a53",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-util-code-language",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -5909,11 +5909,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-467ca68b3d6dd038a9a7",
+      "id": "npm-b13f27c8cb7fd366d7d7",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-util-crypto",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -5923,11 +5923,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-7b0c719dc78a9ebec577",
+      "id": "npm-3d1c7e697f9b49daabbb",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-util-file-operations",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -5937,11 +5937,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-5a1eb1acd276c7c8e13d",
+      "id": "npm-95c4a2c2d3b0d8278260",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-util-ripgrep",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -5951,11 +5951,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-1ccf3e95f45df3cad5c9",
+      "id": "npm-9341c26029a6bc31b66f",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-util-text-search",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -5965,11 +5965,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-87966f23c0448ed6f3be",
+      "id": "npm-2592af6d1bdfa62d8254",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-util-time",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -5979,11 +5979,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-0281e3d4dd2380dd32ed",
+      "id": "npm-425b1eee0f93e0e8cb91",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-util-values",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -5993,11 +5993,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-9e7b04487d2895478ec4",
+      "id": "npm-922ec358395ba926e5c0",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-util-workspace-path",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -6007,11 +6007,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-7b75a8658a763496d36c",
+      "id": "npm-52c3679b9371b6c7fe12",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-web",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -6021,11 +6021,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-bb7d5a2cfb512bca0f07",
+      "id": "npm-d16fe952021b45b123d4",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-web-app",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -6035,11 +6035,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-ed86fb1493db60330b5f",
+      "id": "npm-c1d00f3e2f0499a39717",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-web-deepseek-api",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -6049,11 +6049,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-b38486f0441e575988e9",
+      "id": "npm-17604f5f6d14307df663",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-web-fetch-http",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -6063,11 +6063,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-b38589bea9f70dcafeec",
+      "id": "npm-1cdc7f187a95db96e9b9",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-web-frontend",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -6077,11 +6077,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-5ff5c7bb68d6c2b065e7",
+      "id": "npm-f995f1dafda79133b499",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-web-search-deepseek",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -6091,11 +6091,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-8acf12ac6c55bedab174",
+      "id": "npm-db0c768fdc98a3f23740",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-win32-process",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -6105,11 +6105,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-3af9452fc72e0fe1bdac",
+      "id": "npm-3371e4b817016617348e",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-workflow",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -6119,11 +6119,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-8db046d6071295dcda30",
+      "id": "npm-7bfdb5a95e776535bc9d",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-workflow-ptc",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -6133,11 +6133,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-5a1c5ad88c5eef794291",
+      "id": "npm-54ea17d1f01d41c8c7fc",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-working-directory",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -6147,11 +6147,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-8ab4e512284eae39c49f",
+      "id": "npm-8542cdb6fff735a63c3d",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-working-directory-context",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -6161,11 +6161,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-1cc7a0528ff0c60a8ec2",
+      "id": "npm-dfbc0b7a0f3ae68e5ee5",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-workspace",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -6175,11 +6175,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-63ceb1389318ee55de4b",
+      "id": "npm-a85c809aa47e8d1de5e5",
       "license": "MIT",
       "name": "@deepseek-ai/dsh-workspace-changes",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "0.3.0-rc.2"
+      "version": "0.3.0-rc.3"
     },
     {
       "documents": [
@@ -6261,11 +6261,11 @@
         }
       ],
       "group": "dependencies",
-      "id": "npm-8f145d1531b3f7edf64a",
+      "id": "npm-2fbd284d48b6709a2146",
       "license": "MIT",
       "name": "@deepseek-ai/schemastery",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness",
-      "version": "3.20.0"
+      "version": "3.20.1"
     },
     {
       "documents": [

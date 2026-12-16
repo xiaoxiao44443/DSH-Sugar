@@ -1,4 +1,4 @@
-"""Check Sugar's settings, sessions, local connection and recovery against the prepared DSH rootfs."""
+"""Check Sugar's settings, sessions, tool presets, local connection and recovery against the DSH rootfs."""
 import argparse
 import hashlib
 import json
@@ -109,6 +109,11 @@ def main():
             if not source or (args.host_dsh and source != (args.host_dsh / entry).read_bytes()):
                 raise ValueError(f"Missing or mismatched DSH session module: {entry}")
         if args.host_dsh:
+            for entry in ("dsh-web-app/presets/chat.patch.yml", "dsh-web-app/presets/standard.patch.yml",
+                          "dsh-tool-registry-native/lib/index.js", "dsh-tools/lib/index.js"):
+                file = "node_modules/@deepseek-ai/" + entry
+                if bundle.read("opt/dsh/" + file) != (args.host_dsh / file).read_bytes():
+                    raise ValueError(f"Host tool preset dependency differs from this rootfs: {file}")
             lib = MODULES + "@deepseek-ai/dsh-subprocess-local/lib/"
             for file in bundle.namelist():
                 if file.startswith(lib) and file.endswith(".js"):
@@ -124,6 +129,7 @@ def main():
     for check in ("check-plugin-files-worker.cjs", "check-plugin-files.cjs", "check-plugin-file-io.cjs", "check-plugin-copy.cjs", "check-plugin-directories.cjs", "check-plugin-glob.cjs", "check-plugin-watch.cjs", "check-plugin-routing.cjs", "check-plugin-workers.cjs", "check-plugin-process.cjs", "check-plugin-process-ipc.cjs", "check-plugin-process-end.cjs", "check-device-access-routing.mjs"):
         subprocess.run(["node", ROOT / "scripts" / check], check=True)
     if host:
+        subprocess.run(["node", ROOT / "scripts/check-mobile-presets.mjs", host], check=True)
         subprocess.run(["node", ROOT / "scripts/check-recovery-preset.mjs", host], check=True)
         subprocess.run(["node", ROOT / "scripts/check-workspace-picker.mjs", host], check=True)
         subprocess.run(["node", ROOT / "scripts/check-project-paths.cjs", host / "node_modules/@deepseek-ai"], check=True)

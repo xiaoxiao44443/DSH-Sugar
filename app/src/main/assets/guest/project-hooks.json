@@ -177,7 +177,7 @@
   },
   "dsh-working-directory/lib/index.js": {
     "name": "dsh-working-directory",
-    "hash": "50c9cb8c704c3ef5ef6477df660d151ae2b7f08e616e046d59001cef02ea166c",
+    "hash": "551a79b6f5c11f11e4b9a5b7c688b900b218ef399069097a8612c5ad4ad8f5f8",
     "edits": [
       [
         "\n\tensure(agent, signal) {",
@@ -461,7 +461,7 @@
   },
   "dsh-client-modules/lib/index.js": {
     "name": "dsh-client-modules",
-    "hash": "4aaec1c078c539cfff3806d327b9a4dcef8337818227736227f4bf32391207ce",
+    "hash": "65a8a0a4f76677831b394d12033fde2c2ecabc58fb87809279070ae4c9698f7a",
     "edits": [
       [
         "const rev = artifactRevision(baseline);",

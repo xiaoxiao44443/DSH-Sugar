@@ -52,6 +52,13 @@ WebUI 更新后，还要在真机横竖屏查看预览说明页和登录页的�
 
 运行 `node scripts/check-mobile-navigation.cjs`、`node scripts/check-page-motion.cjs`、`node scripts/check-edge-nav.cjs --pane-deck` 和 `node scripts/check-edge-nav.cjs --shell-history`。真机分别进入上述三类页面，检查往返、拖过四分之一再反向拖回、取消、滚动后的预览，以及拖动中页面选择和输入内容不变。浏览器回归也覆盖未知第三方 panel ID 和缺少元素级 View Transition 的情况。
 
+## 0.3.0-rc.3 适配记录
+
+- [上游版本](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.3.0-rc.3) 沿用 Node.js 24.22.3，Linux ARM64 glibc 依赖锁包含 665 个包。桌面自动电脑操作默认在 macOS、Windows 启用。Sugar 的 Linux 环境继续通过 `mobile_use` 操作主屏和虚拟屏。
+- 设置页版本文字、工作目录模块注释和客户端构建标识有变化。核对替换位置后更新三处 SHA-256，保留原有设置按钮、工作区路由和相册入口。
+- [聊天预设的工具规则](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.3.0-rc.3/docs/upgrade-guide/v0.3.0-rc.2/chat-tools/guide.zh.md) 限定为可用的网页搜索和抓取工具。使用 `--host-dsh` 时，[手机工具预设检查](../scripts/check-mobile-presets.mjs) 在临时配置中加载 Sugar 的手机和 ADB 插件，验证标准模式能列出并找到三个手机工具，聊天模式会过滤它们。离线测试用同名占位工具验证网页白名单，不访问网络。
+- 真机验收时用内置标准模式新建对话，检查主屏和虚拟屏的快速操作、教学标记和截图。另开内置聊天模式确认不会调用手机工具。自定义预设继续沿用用户的配置。
+
 ## 0.3.0-rc.2 适配记录
 
 - [上游版本](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.3.0-rc.2) 沿用 Node.js 24.22.3。Linux ARM64 glibc 依赖锁包含 665 个包，上游移除了独立的 `dsh-cua-bundle`。同步更新开源组件清单。
