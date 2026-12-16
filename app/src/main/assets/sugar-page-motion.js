@@ -345,6 +345,53 @@
   }
   const scrolled = new WeakSet();
   watch(document, 'scroll', event => scrolled.add(event.target), {capture:true, passive:true});
+  function inView(box) {
+    return box.width > 0 && box.height > 0 && box.bottom > 0 && box.top < innerHeight &&
+      box.right > 0 && box.left < innerWidth;
+  }
+  // Removing src turns a tall Markdown screenshot into one line of alt text,
+  // clamping scrollTop before the replica can restore it. Reserve every loaded
+  // image's box, but only copy visible message pixels, never its URL or an editor.
+  function snapshotImages(page, images, selected) {
+    const previewImages = [];
+    let pixels = 2 * 1024 * 1024; // At most 8 MiB of RGBA pixels per snapshot.
+    for (const [img, copy] of images) {
+      if (!page.contains(copy)) continue;
+      const box = img.getBoundingClientRect();
+      if (!box.width || !box.height) continue;
+      const css = getComputedStyle(img);
+      copy.removeAttribute('src');
+      Object.assign(copy.style, {boxSizing:'border-box', width:box.width+'px', height:box.height+'px',
+        display:css.display, verticalAlign:css.verticalAlign, objectFit:css.objectFit, objectPosition:css.objectPosition});
+      if (!pixels || !inView(box) || css.visibility !== 'visible') {
+        copy.style.visibility = 'hidden';
+        continue;
+      }
+      const frame = document.createElement('canvas');
+      const w = img.naturalWidth, h = img.naturalHeight;
+      const area = Math.min(pixels, box.width * box.height * Math.min(2, devicePixelRatio) ** 2);
+      const scale = Math.min(1, 2048 / Math.max(w,h), Math.sqrt(area / (w*h)));
+      frame.width = Math.min(pixels, Math.max(1, Math.floor(w*scale)));
+      frame.height = Math.min(Math.floor(pixels/frame.width), Math.max(1, Math.floor(h*scale)));
+      frame.className = copy.className;
+      frame.style.cssText = copy.style.cssText;
+      try {
+        frame.getContext('2d').drawImage(img, 0, 0, frame.width, frame.height);
+      } catch {
+        copy.style.visibility = 'hidden';
+        continue;
+      }
+      copy.replaceWith(frame);
+      pixels -= frame.width * frame.height;
+      // File URLs may change on remount. Identify the image by its message
+      // and ordinal so a different loaded thumbnail cannot end the preview.
+      const row = img.closest('[data-chat-node-key]');
+      const key = row?.getAttribute('data-chat-node-key');
+      const index = [...(key ? row : selected).querySelectorAll('img')].indexOf(img);
+      previewImages.push({key, index});
+    }
+    return previewImages;
+  }
   function snapshot(column, current, key) {
     // Copy into an inert template document. Strip behavior, editor contents and
     // external resources before any of this markup can return to a live document.
@@ -352,7 +399,7 @@
     const page = template.content.ownerDocument.importNode(column, true);
     // DOM cloning does not copy scroll offsets. Remember the visible scrollports
     // before removing other session trees or scrubbing the draft from the replica.
-    const scroll = [], selected = column.querySelectorAll('[data-conversation-content]')[current];
+    const scroll = [], images = [], selected = column.querySelectorAll('[data-conversation-content]')[current];
     // DSH may have restored its chat scroll before this script attached.
     // Seed just the message's ancestors, then consult actual scroll events
     // for nested code blocks and other manually scrolled containers.
@@ -360,15 +407,28 @@
       scrolled.add(node);
     const nodes = column.querySelectorAll('*'), copies = page.querySelectorAll('*');
     for (let i = 0; i < nodes.length; i++) {
-      if (current >= 0 && !scrolled.has(nodes[i])) continue;
-      const left = nodes[i].scrollLeft, top = nodes[i].scrollTop;
+      const node = nodes[i];
+      if (node.localName === 'img' && node.complete && node.naturalWidth && node.naturalHeight &&
+          selected?.contains(node) && node.closest(chatRow) && !node.closest('[data-composer-seat],[contenteditable]'))
+        images.push([node, copies[i]]);
+      if (current >= 0 && !scrolled.has(node)) continue;
+      const left = node.scrollLeft, top = node.scrollTop;
       if (left || top) scroll.push([copies[i], left, top]);
     }
     page.querySelectorAll('[data-conversation-content]').forEach((el,i) => { if (i !== current) el.remove(); });
     const omit = 'script,style,link,meta,base,audio,video,canvas,iframe,object,embed,source,picture,image,' +
       'foreignObject,template,[is],[hidden],input[type=password],[data-composer-seat] ._54WpYG_rail,' +
       '[role=dialog],[role=listbox],[role=menu],[role=tooltip]';
-    for (const node of page.querySelectorAll(omit)) node.remove();
+    for (const node of page.querySelectorAll(omit)) {
+      // DSH uses adjacent siblings to set the gap after a process header.
+      // Removing a folded row makes the answer adjacent and adds 4px per turn.
+      // Retain only the structural break, never the hidden text or resources.
+      if (node.matches('[data-chat-flow-key][hidden]')) {
+        const marker = page.ownerDocument.createElement('div');
+        marker.hidden = true;
+        node.replaceWith(marker);
+      } else node.remove();
+    }
     for (const node of [page, ...page.querySelectorAll('*')]) {
       if (node.localName.includes('-')) { node.remove(); continue; }
       if (node.matches('input,textarea,[contenteditable],[data-composer-input],[data-composer-overlay],[data-queue-dock]')) {
@@ -383,12 +443,13 @@
       if (node.hasAttribute('src') && !(node.localName === 'img' && /^data:image\/(?:png|webp|jpeg);/i.test(node.getAttribute('src'))))
         node.removeAttribute('src');
     }
+    const previewImages = snapshotImages(page, images, selected);
     page.inert = true;
     page.setAttribute('aria-hidden', 'true');
     // The replica has a different parent. DSH's Android safe-area selectors can
     // otherwise add the bottom inset twice and lift the whole hero at handoff.
     const layout = getComputedStyle(column);
-    return {key, page, scroll:scroll.filter(([node]) => page.contains(node)), bottom:layout.paddingBottom,
+    return {key, page, previewImages, scroll:scroll.filter(([node]) => page.contains(node)), bottom:layout.paddingBottom,
       viewportWidth:innerWidth, height:column.getBoundingClientRect().height, paper:pagePaper(column)};
   }
   // Only the most recent peer is retained, in this document's memory.
@@ -435,25 +496,48 @@
   }
   const chatRegion = '[data-conversation-region="chat"][data-conversation-session]';
   const chatRow = '[data-chat-node-key],[data-chat-turn],[data-message-bubble]';
-  function populatedSession(column, expected) {
+  function populatedChat(column, expected) {
     for (const region of column.querySelectorAll(chatRegion)) {
       const id = region.getAttribute('data-conversation-session');
       if (id && (expected === undefined || id === expected) &&
-          region.getBoundingClientRect().height && region.querySelector(chatRow)) return id;
+          region.getBoundingClientRect().height && region.querySelector(chatRow)) return region;
     }
     return null;
   }
-  function waitForConversation(column, session) {
+  function waitForConversation(column, session, previewImages = []) {
     if (!session || !column) return;
-    const ready = () => !column.isConnected || document.hidden || populatedSession(column, session);
-    if (ready()) return;
-    // The store can restore the conversation header and composer a frame or two before its rows.
-    // Keep the compositor's original picture until the real rows can replace it.
+    const stopped = () => disposed || !column.isConnected || document.hidden;
+    if (stopped() || !previewImages.length && populatedChat(column, session)) return;
+    // Rows can precede their lazy images. Keep the replica over the live chat
+    // through decode and scroll restoration, within the same bounded handoff.
     return new Promise(resolve => {
-      const done = () => { observer.disconnect(); clearTimeout(limit); resolve(); };
-      const observer = new MutationObserver(() => { if (ready()) done(); });
+      let frame = 0, finished = false;
+      const done = () => {
+        finished = true; observer.disconnect(); cancelAnimationFrame(frame); clearTimeout(limit); resolve();
+      };
+      function check() {
+        if (stopped()) return done();
+        const region = populatedChat(column, session);
+        if (!previewImages.length) {
+          if (region) done();
+          return;
+        }
+        const targets = previewImages.map(({key, index}) => {
+          const row = key ? region?.querySelector('[data-chat-node-key="' + CSS.escape(key) + '"]') : region;
+          return row?.querySelectorAll('img')[index];
+        });
+        if (targets.some(img => !img?.complete || !img.naturalWidth || !inView(img.getBoundingClientRect()))) {
+          frame = requestAnimationFrame(check);
+          return;
+        }
+        Promise.allSettled(targets.map(img => img.decode())).then(() => {
+          if (!finished) frame = requestAnimationFrame(() => targets.every(img => img.isConnected) ? done() : check());
+        });
+      }
+      const observer = new MutationObserver(check);
       const limit = setTimeout(done, 400);
-      observer.observe(column, {subtree:true,childList:true,attributes:true,
+      if (previewImages.length) check();
+      else observer.observe(column, {subtree:true,childList:true,attributes:true,
         attributeFilter:['data-conversation-session','data-content-phase','hidden']});
     });
   }
@@ -475,7 +559,7 @@
     const scope = canStage && !saved && captureScope === original && isMainSurface(original) &&
       typeof original.startViewTransition === 'function' ? original : null;
     const bounds = (scope || original).getBoundingClientRect();
-    const sourceSession = scope && populatedSession(scope);
+    const sourceSession = scope && populatedChat(scope)?.getAttribute('data-conversation-session');
     const quiet = () => disposed || reduced || media.matches || document.hidden;
     const tracks = [];
     let progress = 0, staged = false, pending, finishing, finishPromise, transition, style, snap = false;
@@ -565,7 +649,7 @@
     async function stage() {
       if (paperLayer) {
         await change();
-        if (applied && savedPeer) await waitForConversation(surface(), savedPeer.session);
+        if (applied && savedPeer) await waitForConversation(surface(), savedPeer.session, savedPeer.previewImages);
         if (applied && savedHome && !visibleHero(surface())) {
           // The route store can acknowledge before React paints its hero. Leave
           // the foreground in place through that handoff, with a bounded fallback.
@@ -677,13 +761,16 @@
               // At zero the old image fully covers the staged page. Put its real
               // route back underneath before removing that last compositor frame.
               try {
-                if (await restore()) await waitForConversation(surface(), sourcePaper?.session || sourceSession);
+                if (await restore()) await waitForConversation(surface(), sourcePaper?.session || sourceSession, originPaper?.previewImages);
               } finally { await cleanVisual(); }
             } else {
               await cleanVisual();
               if (rollback) await restore();
             }
           } finally {
+            // Starting a drag cached the origin for a possible return trip. On
+            // cancellation the same destination still needs to be previewable.
+            if (!disposed && savedPeer && !(commit && applied)) peerPaper = savedPeer;
             if (drag === gesture) drag = null;
           }
         }
@@ -693,8 +780,8 @@
     const gesture = {update, finish};
     drag = gesture;
     if (originKey && !quiet()) rememberPeer(original, originKey);
-    const source = canStage && !saved && !scope && originKey && (originKey === peerPaper?.key ? peerPaper :
-      originKey === homePaper?.key ? homePaper : null);
+    const originPaper = originKey && (originKey === peerPaper?.key ? peerPaper : originKey === homePaper?.key ? homePaper : null);
+    const source = canStage && !saved && !scope && originPaper;
     if ((saved || source) && !quiet() && original.animate) showPaper(saved || source, Boolean(saved));
     else if (!scope && !fixedSurface) showLive(original, false);
     return gesture;

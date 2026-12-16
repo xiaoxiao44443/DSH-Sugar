@@ -1441,6 +1441,127 @@ async function checkGlobalPages({evaluate, paint, send}) {
   assert.deepEqual(await evaluate('[missingCommit,globalSlot.firstElementChild.dataset.panelPage]'),[1,'uncached-panel']);
   await evaluate('SugarPageMotion.dispose();globalColumn.remove();document.body.style.removeProperty("background")');
 }
+// The folded process is still a sibling in DSH. Removing it changes the gap
+// from 12px to 16px for every answer above the current reading position.
+async function checkFoldedChatPreviews({evaluate, paint}) {
+  await evaluate(readFileSync(join(assets,'sugar-page-motion.js'),'utf8'));
+  await evaluate(`document.body.style.margin='0';
+    document.body.innerHTML='<main class="pI_x6G_centerCol" style="width:100vw;height:100vh"></main>';
+    window.foldStyle=document.head.appendChild(document.createElement('style'));
+    foldStyle.textContent='[data-chat-flow]{display:flex;flex-direction:column}'+
+      '[data-chat-group-part=response]{margin-top:12px}'+
+      '[data-chat-flow-kind=turn-process]+[data-chat-group-part=response]{margin-top:16px}';
+    window.foldPage=document.querySelector('main');
+    window.foldRows=count=>{
+      const turn='<div class="flowItem" data-chat-flow-kind="turn-process">Done</div>'+
+        '<div data-chat-flow-key="process" hidden="until-found">private process</div>'+
+        '<div class="flowItem" data-chat-group-part="response" data-chat-node-key="answer" style="height:120px">Answer</div>';
+      foldPage.innerHTML='<header style="height:60px">Title</header>'+
+        '<section data-conversation-content data-conversation-region="chat" data-conversation-session="fold">'+
+        '<div data-conversation-scroll style="height:720px;overflow:auto">'+
+        '<div class="column" data-chat-flow><div style="height:840px"></div>'+turn.repeat(count)+
+        '<div data-chat-anchor-key="end" style="height:270px">Closing paragraph</div></div>'+
+        '<div data-composer-seat style="height:90px;position:sticky;bottom:0">Input</div></div></section>';
+    };
+    window.foldPositions=el=>[...el.querySelectorAll('header,[data-chat-group-part],[data-chat-anchor-key],[data-composer-seat]')]
+      .map(item=>item.getBoundingClientRect().top);`);
+  for (const [count,direction,top] of [[1,'back',9999],[3,'forward',9999],[3,'back',820]]) {
+    const before=await evaluate(`foldRows(${count});foldPage.querySelector('[data-conversation-scroll]').scrollTop=${top};
+      window.foldBefore=foldPositions(foldPage);
+      SugarPageMotion.rememberPeer(foldPage,'fold');foldPage.textContent='other';
+      window.foldDrag=SugarPageMotion.beginDrag({direction:'${direction}',target:foldPage,peerTarget:'fold',
+        navigate:()=>{foldRows(${count});foldPage.querySelector('[data-conversation-scroll]').scrollTop=${top};return true}});
+      foldDrag.update(.7);foldBefore`);
+    await paint();
+    const preview=await evaluate(`foldPositions(document.querySelector('[data-sugar-peer-preview]'))`);
+    assert.deepEqual(preview,before,'folded turns keep the same message coordinates during '+direction);
+    assert.equal(await evaluate("document.querySelector('[data-sugar-peer-preview]').textContent.includes('private process')"),false);
+    await evaluate('foldDrag.finish(true,true)');
+    assert.deepEqual(await evaluate('foldPositions(foldPage)'),preview,'releasing the rail must not move the transcript');
+  }
+  await evaluate('SugarPageMotion.dispose();foldStyle.remove();foldPage.remove()');
+}
+// DSH restores the message row before its lazy Markdown image has decoded. A
+// collapsed image above the fold also clamps scrollTop in a bottom-pinned chat.
+async function checkChatImagePreviews({evaluate, paint, send}) {
+  await evaluate(readFileSync(join(assets,'sugar-page-motion.js'),'utf8'));
+  const original = await evaluate(`(async()=>{
+    document.body.style.margin='0';
+    document.body.innerHTML='<main class="pI_x6G_centerCol" style="width:100vw;height:100vh"></main>';
+    const main=document.querySelector('main');
+    const picture=document.createElement('canvas');
+    picture.width=360;picture.height=640;
+    const ctx=picture.getContext('2d');ctx.fillStyle='#256acd';ctx.fillRect(0,0,360,640);
+    const blob=await new Promise(resolve=>picture.toBlob(resolve));
+    const image='<img alt="Calculator screenshot" decoding="async" loading="lazy" style="display:block;max-height:360px;max-width:100%">';
+    function rows(){
+      main.innerHTML='<section data-conversation-content data-conversation-region="chat" data-conversation-session="media" style="height:100%">'+
+        '<div data-conversation-scroll style="height:100%;overflow:auto"><article data-chat-node-key="answer:1" data-chat-turn="one">'+image+
+        '<div style="height:900px"></div><div class="caption" style="height:34px">Calculator</div>'+
+        '<button style="padding:0;border:0;vertical-align:middle">'+image+'</button><div style="height:48px">End</div></article></div></section>';
+    }
+    window.loadPictures=async(firstOnly=false)=>{
+      const url=URL.createObjectURL(blob);
+      const targets=firstOnly?[main.querySelector('img')]:[...main.querySelectorAll('img')];
+      await Promise.all(targets.map(img=>{img.loading='eager';img.src=url;return img.decode()}));
+      if(!firstOnly)main.querySelector('[data-conversation-scroll]').scrollTop=9999;
+      URL.revokeObjectURL(url);
+    };
+    window.mediaPreview=()=>document.querySelector('[data-sugar-peer-preview]');
+    window.mediaPosition=el=>[el.querySelector('[data-conversation-scroll]').scrollTop,el.querySelector('.caption').getBoundingClientRect().top];
+    rows();await loadPictures();
+    const position=mediaPosition(main);
+    SugarPageMotion.rememberPeer(main,'media');
+    main.innerHTML='<section data-conversation-content data-conversation-region="chat" data-conversation-session="other"><article data-chat-turn>other</article></section>';
+    window.startMedia=direction=>SugarPageMotion.beginDrag({target:main,direction,peerTarget:'media',originKey:'other',
+      navigate:()=>{rows();return true}});
+    window.startMediaRollback=()=>{
+      main.startViewTransition=undefined;
+      return SugarPageMotion.beginDrag({target:main,direction:'back',originKey:'media',peerTarget:'uncached',
+        navigate:()=>{main.textContent='next';return true},restore:()=>{rows();return true}});
+    };
+    return position;
+  })()`);
+  for (const direction of ['back','forward']) {
+    await evaluate(`window.mediaDrag=startMedia('${direction}');mediaDrag.update(.84)`);
+    assert.equal(await evaluate("!!mediaPreview()?.querySelector('.caption')"),true,'a cancelled swipe keeps the destination preview for the next drag');
+    for (const progress of [.84,.25,.88]) {
+      assert.deepEqual(await evaluate(`mediaDrag.update(${progress});mediaPosition(mediaPreview())`),original,
+        'the screenshot and offscreen images keep the conversation at its original height');
+    }
+    assert.equal(await evaluate("!!mediaPreview().querySelector('[src],[srcset]')"),false,'no second request for the original image');
+    const {data}=await send('Page.captureScreenshot',{format:'png',clip:{x:120,y:650,width:4,height:4,scale:1}});
+    assert.deepEqual(await evaluate(`(async()=>{const img=new Image();img.src='data:image/png;base64,${data}';await img.decode();
+      const c=new OffscreenCanvas(4,4).getContext('2d');c.drawImage(img,0,0);
+      return [...c.getImageData(1,1,1,1).data]})()`),[37,106,205,255],'the preview paints the loaded image with its URL revoked');
+    if(direction==='back'){
+      await evaluate('mediaDrag.finish(false,true)');
+      assert.equal(await evaluate("document.querySelector('main').textContent"),'other');
+    }
+  }
+  await evaluate('window.mediaDone=mediaDrag.finish(true);void 0');
+  await evaluate(`new Promise((resolve,reject)=>{const until=performance.now()+2000;function poll(){
+    if(document.querySelector('body > main img'))return resolve();
+    if(performance.now()>until)return reject(Error('the media chat did not open'));
+    requestAnimationFrame(poll)}poll()})`);
+  await paint();
+  assert.equal(await evaluate('!!mediaPreview()'),true,'the preview stays up while the restored image is pending');
+  await evaluate('loadPictures(true)');
+  await paint();
+  assert.equal(await evaluate('!!mediaPreview()'),true,'an earlier screenshot cannot stand in for the visible one');
+  await evaluate('loadPictures().then(()=>mediaDone)');
+  assert.deepEqual(await evaluate("[!!mediaPreview(),mediaPosition(document.querySelector('main'))]"),[false,original],
+    'the handoff to decoded images leaves the caption at the same height');
+  await evaluate("window.oldWebView=startMediaRollback();oldWebView.update(.35)");
+  await paint();
+  assert.deepEqual(await evaluate("mediaPosition(mediaPreview())"),original,'older WebViews keep the outgoing chat anchored');
+  await evaluate('window.rollbackMedia=oldWebView.finish(false,true);void 0');
+  await paint();
+  assert.equal(await evaluate('!!mediaPreview()'),true,'rollback also covers the restored chat while its image is loading');
+  assert.equal(await evaluate(`Promise.race([rollbackMedia.then(()=>!!mediaPreview()),new Promise((_,fail)=>
+    setTimeout(()=>fail(Error('a missing image blocked rollback')),1500))])`),false,'a missing image cannot hold the preview indefinitely');
+  await evaluate('SugarPageMotion.dispose();document.body.replaceChildren()');
+}
 async function checkPaneDeck({evaluate, paint, send}) {
   await evaluate(readFileSync(join(assets,'sugar-page-motion.js'),'utf8'));
   await evaluate(readFileSync(join(assets,'sugar-pane-deck.js'),'utf8'));
@@ -2315,6 +2436,8 @@ async function run() {
   await evaluate(readFileSync(join(assets,'sugar-i18n.js'),'utf8'));
   if (historyMode) return checkShellHistory({evaluate,touch,tap,swipeAt,paint,screen,send});
   if (deckMode) {
+    await checkFoldedChatPreviews({evaluate,paint});
+    await checkChatImagePreviews({evaluate,paint,send});
     await checkGlobalPages({evaluate,paint,send});
     await checkScopedPages({evaluate,paint,send});
     return checkPaneDeck({evaluate,paint,send});
@@ -2770,7 +2893,7 @@ async function run() {
       splashSettingsMode ? 'PASS startup settings: explicit sources, saved media reuse, quiet preset changes, errors, video and independent layout controls' :
       recoveryMode ? 'PASS recovery rail: drag, glass, isolated history, four controls and explicit end request' :
       noticeMode ? 'PASS notification glass: text contrast, surfaces, shadows and filter fallback on plain and mixed backdrops' : languageMode ? 'PASS Sugar language: live controls, navigation, native preference restore and DSH isolation' : exitMode ? 'PASS splash exit: five composited reveals and reduced motion' : previewMode ? 'PASS splash preview: cross-origin layout, scaled drags, rotation, cancel and reset' :
-      deckMode ? 'PASS pane deck: prelayout, overlap pixels, reverse path, rollback, once-only commit, reduced motion':
+      deckMode ? 'PASS pane deck: folded chat positions, image geometry and pixels, delayed decode, prelayout, overlap pixels, reverse path, rollback, once-only commit, reduced motion':
       historyMode ? 'PASS shell history: settings, home, back/forward, inspector swipes and staged rollback' :
       'PASS edge rail: Chromium Android touch, history, contextual pages, active markers, clock, keyboard and landscape');
   } finally {
