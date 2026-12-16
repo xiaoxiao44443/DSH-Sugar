@@ -2,6 +2,7 @@ package app.dsh.sugar.mobile
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Canvas
 import android.graphics.Rect
 import android.util.Base64
 import org.json.JSONObject
@@ -106,6 +107,40 @@ internal object MobileImages {
         return mapping
     }
 
+    /** Draw onto a private copy of exactly the image the user/model saw. The task's
+     * source image, color samples, template matching and action mapping stay clean. */
+    fun markedImage(image: JSONObject, mapping: Mapping, mark: JSONObject, cue: TouchCue): JSONObject {
+        if (mapping.width.toLong() * mapping.height > 16_777_216L ||
+            cue.toX < mapping.offsetX || cue.toY < mapping.offsetY ||
+            cue.toX >= mapping.offsetX + mapping.width * mapping.scaleX ||
+            cue.toY >= mapping.offsetY + mapping.height * mapping.scaleY)
+            invalid("The target cannot be shown in this screenshot crop.")
+        val bytes = Base64.decode(image.getString("data"), Base64.DEFAULT)
+        val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, BitmapFactory.Options().apply {
+            inMutable = true
+            inPreferredConfig = Bitmap.Config.ARGB_8888
+        }) ?: throw ScreenProblem("image_unavailable", "Cannot decode the guide frame.")
+        try {
+            if (bitmap.width != mapping.width || bitmap.height != mapping.height)
+                invalid("Guide image dimensions changed.")
+            val canvas = Canvas(bitmap)
+            canvas.scale((1 / mapping.scaleX).toFloat(), (1 / mapping.scaleY).toFloat())
+            canvas.translate(-mapping.offsetX.toFloat(), -mapping.offsetY.toFloat())
+            TouchCuePainter(cue, mark.getDouble("density").toFloat(), 0).apply {
+                layout(mark.getInt("width"), mark.getInt("height"))
+                draw(canvas, 0L, motion = false)
+            }
+            val out = ByteArrayOutputStream()
+            if (!bitmap.compress(Bitmap.CompressFormat.PNG, 100, out))
+                throw ScreenProblem("image_unavailable", "Cannot encode the guide frame.")
+            return JSONObject().apply {
+                image.keys().forEach { key -> if (key != "data") put(key, image.get(key)) }
+                put("mime_type", "image/png")
+                put("data", Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP))
+            }
+        } finally { bitmap.recycle() }
+    }
+
     fun forAction(args: JSONObject, mapping: Mapping?): JSONObject {
         if (args.optString("space") != "image") return args
         if (mapping == null || mapping.observationId != args.optString("observation_id"))
@@ -117,6 +152,11 @@ internal object MobileImages {
         }
         mapPoint("x", "y")
         if (args.has("x2") || args.has("y2")) mapPoint("x2", "y2")
+        if (args.has("target_width") || args.has("target_height")) {
+            // A crop changes the origin of a point, never the size of a guide.
+            result.put("target_width", number(args, "target_width") * mapping.scaleX)
+            result.put("target_height", number(args, "target_height") * mapping.scaleY)
+        }
         return result.put("space", "display")
     }
 

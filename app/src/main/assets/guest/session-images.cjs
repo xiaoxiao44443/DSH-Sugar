@@ -267,6 +267,16 @@ function createSessionImages(dshHome, { ctx, sessionApi, writes } = {}) {
     }
     throw Error("Attachment is no longer available in this conversation.");
   }
+  // Never grant a read from a hash in model text alone. Resolve the actual
+  // attachment against this session's log, including its cleanup cutoff.
+  async function guideImage(id, hash, persistence) {
+    if (!digitHash.test(hash)) throw Error("Invalid guide image.");
+    const key = attachmentId(id, {kind:"image", hash, name:""});
+    const ref = await resolveAttachment(id, key, persistence);
+    if (ref.kind !== "image" || ref.name !== "sugar-guide.png" || !ref.mediaType || !ref.width || !ref.height)
+      throw Error("Guide image not available.");
+    return {attachmentId:"sha256:" + hash, mediaType:ref.mediaType, width:ref.width, height:ref.height, bytes:ref.bytes};
+  }
   async function snapshot(rows, persistence) {
     await persistence.flush();
     const ledgerState = readLedger();
@@ -473,7 +483,7 @@ function createSessionImages(dshHome, { ctx, sessionApi, writes } = {}) {
     };
     return isDetached ? execute() : withKeptConversation(id, state.refs, snap.persistence, execute);
   }
-  return { snapshot, resolveAttachment, retainBeforeDelete, finishDelete, clear };
+  return { snapshot, resolveAttachment, guideImage, retainBeforeDelete, finishDelete, clear };
 }
 
 module.exports = { createSessionImages, trackAttachmentWrites, loadSessionApi };

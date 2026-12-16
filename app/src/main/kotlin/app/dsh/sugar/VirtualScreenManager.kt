@@ -30,6 +30,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
+import app.dsh.sugar.mobile.VirtualPreviewImage
 import app.dsh.sugar.runtime.MobileUseTasks
 import app.dsh.sugar.runtime.MobileUseTasks.VirtualTask
 import org.json.JSONArray
@@ -61,7 +62,7 @@ internal class VirtualScreenManager(
     private val worker = Executors.newSingleThreadExecutor { Thread(it, "sugar-screen-preview").apply { isDaemon = true } }
     private val builder = SugarDialog.builder(activity, landscapeMaxWidthDp = 560)
     private val context = builder.context
-    private val image = ImageView(context).apply { scaleType = ImageView.ScaleType.FIT_CENTER }
+    private val image = VirtualPreviewImage(context).apply { scaleType = ImageView.ScaleType.FIT_CENTER }
     private val messageText = TextView(context).apply {
         gravity = Gravity.CENTER
         setPaddingRelative(dp(24), 0, dp(24), 0)
@@ -231,6 +232,7 @@ internal class VirtualScreenManager(
         selected = if (conversation == null && task == null) targets.singleOrNull()?.takeIf { it.viewable }
             else targets.find { it.conversation == conversation && it.taskId == task && it.viewable }
         dialog.setOnDismissListener {
+            image.cues = null
             cancelFrame()
             frame.removeCallbacks(paintTitles)
             frame.removeCallbacks(sizeOnFrame)
@@ -556,6 +558,8 @@ internal class VirtualScreenManager(
 
     private fun paint() {
         val target = selected
+        image.cues = target?.takeIf { it.previewCaptureAllowed && !changingControl }?.cues
+        target?.cues?.let { aspect = it.width.toFloat() / it.height }
         val caption = if (target?.displayId != null) "#${target.displayId}  ·  ${title(target)}"
             else target?.let(::title) ?: label(R.string.mobile_virtual_manager)
         heading.text = caption

@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const {createHash,createHmac,randomUUID} = require('node:crypto');
 const fs = require('node:fs');
 const http = require('node:http');
+const net = require('node:net');
 const path = require('node:path');
 const {createRequire} = require('node:module');
 const assets = path.join(__dirname,'../app/src/main/assets/guest');
@@ -12,7 +13,7 @@ const source = name => fs.readFileSync(path.join(assets,name),'utf8');
 const files = new Map();
 const projects = [{id:'one',path:'/workspace/aaa'},{id:'two',path:'/workspace/bbb'}];
 const mainToken = 'host-secret';
-let registration, onStart, workerPort, legacyAdb;
+let registration, onStart, workerPort, legacyAdb, mobilePort;
 const revokes = new Set();
 const rootRevokes = new Set();
 
@@ -42,7 +43,7 @@ async function management(_url,options) {
   let result;
   if (body.op === 'adbCliReady') {
     registration = body;
-    result = {port:41234};
+    result = {port:mobilePort};
   } else if (body.op === 'adbCliRevoke') {
     (body.rootOnly ? rootRevokes : revokes).add(body.token); result = {};
   }
@@ -88,6 +89,29 @@ async function main() {
   });
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   workerPort=server.address().port;
+  const mobileRequests = [];
+  const phone = net.createServer(socket => {
+    let pending = '';
+    socket.setEncoding('utf8');
+    socket.on('data', async text => {
+      pending += text;
+      if (!pending.endsWith('\n')) return;
+      const req = JSON.parse(pending);
+      mobileRequests.push(req);
+      const auth = await check({SUGAR_ADB_TOKEN:req.token},false,true,true);
+      assert.equal(auth.result.conversation,'a');
+      assert.equal(req.op,'mobileUse');
+      assert.equal(req.sessionId, req.method==='open'?null:'test-session');
+      const body=Buffer.from(JSON.stringify({ok:true,sessionId:'test-session',taskId:auth.result.taskId,echo:req.args}));
+      const header=Buffer.alloc(5);
+      header[0]=1;
+      header.writeUInt32BE(body.length,1);
+      socket.write(header.subarray(0,2));
+      setImmediate(()=>socket.end(Buffer.concat([header.subarray(2),body,Buffer.from([3,0,0,0,4,0,0,0,0])])));
+    });
+  });
+  await new Promise(resolve=>phone.listen(0,'127.0.0.1',resolve));
+  mobilePort=phone.address().port;
   try {
     new Function('require','process','fetch',source('project-routing.cjs'))(adapter,{
       argv:['node','/opt/dsh/node_modules/@deepseek-ai/dsh/lib/bin.js'],env:{SUGAR_MANAGEMENT_TOKEN:mainToken}
@@ -119,7 +143,7 @@ async function main() {
     const firstProc=await spawn(first,false,false);
     assert.equal(firstProc.env.TZ,'Asia/Kathmandu');
     assert.match(firstProc.env.SUGAR_ADB_TOKEN,/^[A-Za-z0-9_-]{43}$/);
-    assert.equal(firstProc.env.SUGAR_ADB_PORT,'41234');
+    assert.equal(firstProc.env.SUGAR_ADB_PORT,String(mobilePort));
     assert(!Object.values(firstProc.env).includes(mainToken));
     assert(!Object.values(firstProc.env).includes(registration.token));
     await check(firstProc.env,true,false);
@@ -143,7 +167,18 @@ async function main() {
     const otherProc=await spawn(other,false,true,true,{TZ:'UTC'});
     assert.equal(otherProc.env.TZ,'UTC');
     const taskId=randomUUID();
+    turn(first,'测试快速操作');
     await router.mobileTask(first,'begin',{taskId,screen:'main'});
+    const scope = new AbortController();
+    await assert.rejects(router.withMobileSession(first,'old',scope.signal,()=>{}),/no longer active/);
+    await router.withMobileSession(first,taskId,scope.signal,async (opened,call)=>{
+      assert.equal(opened.taskId,taskId);
+      assert.deepEqual((await call('observe',{image:true})).echo,{image:true});
+      scope.abort();
+      assert.throws(()=>call('tap',{}),{name:'AbortError'});
+    });
+    assert.deepEqual(mobileRequests.map(r=>r.method),['open','observe']);
+    assert.equal((await check({SUGAR_ADB_TOKEN:mobileRequests[0].token},false,true,true)).ok,false);
     const authorized=await spawn(first,false,false);
     assert.deepEqual((await check(authorized.env,false,true,true)).result,
       {id:'one',root:projects[0].path,conversation:'a',manual:false,taskId});
@@ -208,6 +243,6 @@ async function main() {
     otherProc.exit(); await otherProc.done;
     stop();
     console.log('PASS ADB CLI HMAC, project/session binding, forged env, manual vs agent PTY, guide and revocation');
-  } finally { server.closeAllConnections(); server.close(); }
+  } finally { phone.close(); server.closeAllConnections(); server.close(); }
 }
 main().catch(err=>{console.error(err);process.exitCode=1;});

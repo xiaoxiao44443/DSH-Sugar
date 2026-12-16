@@ -31,7 +31,7 @@ const work = await mkdtemp(join(tmpdir(),'sugar-device-routing-'));
 try {
   const pluginDir = join(work,'mobile');
   await mkdir(pluginDir);
-  for (const name of ['index.js','package.json'])
+  for (const name of ['index.js','package.json','quick.js'])
     await copyFile(join(assets,'dsh-sugar-mobile-use',name),join(pluginDir,name));
   await copyFile(join(assets,'mobile-use-guide.md'),join(pluginDir,'guide.md'));
   const {apply:applyMobile} = await import(pathToFileURL(join(pluginDir,'index.js')));

@@ -63,11 +63,15 @@ assert.equal(new URL(fileImages('two','/workspace/sub').resolve('image.png')).se
 const store = new AsyncLocalStorage();
 const rootFor = id => ({one:'/workspace/aaa', two:'/home/sugar/bbb'})[id];
 const routing = fs.readFileSync(path.join(assets, 'project-routing.cjs'), 'utf8');
-const hook = new Function('path', 'within',
+const guideHash = 'b'.repeat(64);
+const hook = new Function('path', 'within', 'sessionStorage',
   section(routing, 'function workspaceMediaPath(', 'function workingPath(') +
   'return {workspaceMediaPath,serveSessionFile}')(path.posix, async (root, fn, id) => {
   assert.equal(root, rootFor(id));
   return store.run(id, fn);
+}, async ({op,id,hash})=>{
+  if (op!=='guideImage' || id!=='one' || hash!==guideHash) throw Error('not owned');
+  return {attachmentId:'sha256:'+hash,mediaType:'image/png',bytes:5};
 });
 const provider = {
   async resolve(file) {
@@ -88,7 +92,10 @@ const media = new Function('SUGAR_HOOK', 'isAbsolute', 'mime', 'FsError',
   section(controller, 'const BASE_HEADERS = {', '//#endregion\n//#region lib/types/archived-session-gate') +
   'return SessionMediaReferences')(hook, path.posix.isAbsolute, {lookup:()=>'image/png'}, Error);
 media.apply({
-  attachments:{imageLimits:{maxImageBytes:12}},
+  attachments:{imageLimits:{maxImageBytes:12},async readImage(ref) {
+    assert.equal(ref.attachmentId,'sha256:'+guideHash);
+    return {data:Buffer.from('guide')};
+  }},
   fs:provider,
   get(name) {
     assert.equal(name, 'typert');
@@ -107,6 +114,15 @@ async function fetchPath(file, session, method='GET') {
   return serve(new Request(u,{method}));
 }
 (async () => {
+  const guidePath = '/workspace/.sugar-guide/'+guideHash+'.png';
+  const guide = await serve(new Request(stream.resolve(guidePath)));
+  assert.equal(guide.status,200);
+  assert.equal(guide.headers.get('content-type'),'image/png');
+  assert.match(guide.headers.get('cache-control'),/no-store/);
+  assert.equal(await guide.text(),'guide');
+  assert.equal(await (await fetchPath(guidePath,'one','HEAD')).text(),'');
+  assert.equal((await fetchPath(guidePath,'two')).status,404);
+  assert.equal((await fetchPath(guidePath.replace(guideHash,'a'.repeat(64)),'one')).status,404);
   for (const [session, payload] of [['one','one'],['two','two'],[undefined,'host']]) {
     const start = await fetchPath('/workspace/result.png', session);
     assert.equal(start.status, 302);

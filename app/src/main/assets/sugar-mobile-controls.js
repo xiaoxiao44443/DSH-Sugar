@@ -12,7 +12,7 @@
     '允许主屏操作':['Allow main screen control','メイン画面操作を許可'],
     '允许虚拟屏操作':['Allow virtual screen control','仮想画面操作を許可'],
     '显示触点':['Show touches','タップ位置を表示'],
-    '在主屏操作位置显示短暂的圆环':['Briefly highlight touches on the main screen','メイン画面の操作位置にリングを一時表示します'],
+    '点击时散开白星，滑动时留下星光轨迹':['Show white stars on taps and a sparkling trail on swipes','タップで白い星が広がり、スワイプで星の軌跡が残ります'],
     '系统无障碍服务':['System accessibility service','システムのユーザー補助サービス'],
     '已开启':['Enabled','有効'],
     '未开启':['Off','無効'],
@@ -25,13 +25,13 @@
     '管理虚拟屏':['Manage virtual screens','仮想画面の管理'],
   });
   const row = (key, label, hint='') => '<div class="row"><span id="mobile-pref-' + key + '">' + label +
-    (hint ? '<small>' + hint + '</small>' : '') + '</span><button type="button" role="switch" data-mobile-pref="' +
+    (hint ? '<br><small>' + hint + '</small>' : '') + '</span><button type="button" role="switch" data-mobile-pref="' +
     key + '" aria-checked="false" aria-labelledby="mobile-pref-' + key + '" disabled></button></div>';
   const controls = {
-    main:'<div class="group">' + row('main','允许主屏操作') + row('touches','显示触点','在主屏操作位置显示短暂的圆环') +
+    main:'<div class="group">' + row('main','允许主屏操作') + row('touches','显示触点','点击时散开白星，滑动时留下星光轨迹') +
       '</div><div class="links"><button type="button" data-mobile-system><span>系统无障碍服务<small data-mobile-grant></small></span><i aria-hidden="true">›</i></button>' +
       '<button type="button" data-go="adb"><span>手机连接<small data-mobile-connection></small></span><i aria-hidden="true">›</i></button></div>',
-    virtual:'<div class="group">' + row('virtual','允许虚拟屏操作') +
+    virtual:'<div class="group">' + row('virtual','允许虚拟屏操作') + row('virtualTouches','显示触点','点击时散开白星，滑动时留下星光轨迹') +
       '</div><div class="links"><button type="button" data-go="adb"><span>手机连接<small data-mobile-connection></small></span><i aria-hidden="true">›</i></button>' +
       '<button type="button" data-mobile-preview><span>管理虚拟屏</span><i aria-hidden="true">›</i></button></div>'
   };
@@ -67,8 +67,8 @@
       if (!prefs || !root) return;
       for (const button of root.querySelectorAll('[data-mobile-pref]')) {
         const key = button.dataset.mobilePref;
-        button.disabled = key === 'touches' && !prefs.mainEnabled;
-        button.setAttribute('aria-checked',String(Boolean(prefs[{main:'mainEnabled',virtual:'virtualEnabled',touches:'showTouches'}[key]])));
+        button.disabled = (key === 'touches' && !prefs.mainEnabled) || (key === 'virtualTouches' && !prefs.virtualEnabled);
+        button.setAttribute('aria-checked',String(Boolean(prefs[{main:'mainEnabled',virtual:'virtualEnabled',touches:'showTouches',virtualTouches:'virtualTouches'}[key]])));
       }
       root.querySelector('[data-mobile-grant]').textContent = i18n.text(prefs.accessibilityEnabled ? '已开启' : '未开启');
       root.querySelectorAll('[data-mobile-connection]').forEach(node => {

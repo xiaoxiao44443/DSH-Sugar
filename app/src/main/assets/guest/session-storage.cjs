@@ -278,6 +278,8 @@ function createSessionStorage(ctx, makeImages = (...args) => require('./session-
       images = makeImages(homeDir, {ctx, writes});
       inventory = undefined;
     }
+    if (request.op === 'guideImage' && typeof request.id === 'string' && request.id && typeof request.hash === 'string')
+      return images.guideImage(request.id, request.hash, persistence);
     if (request.op === 'list' || request.op === 'detail' || request.op === 'resolveAttachment') {
       if (request.op === 'resolveAttachment' && (typeof request.id !== 'string' || !request.id ||
           typeof request.fileId !== 'string' || !/^[0-9a-f]{64}$/.test(request.fileId)))

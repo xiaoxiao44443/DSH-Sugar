@@ -71,8 +71,9 @@ internal object MobileScreen {
 
     fun usesRoot(sessionId: String): Boolean = synchronized(gate) { active?.let { it.id == sessionId && it.root } == true }
 
-    fun close(sessionId: String) = synchronized(gate) {
+    fun close(sessionId: String, completed: Boolean = false) = synchronized(gate) {
         if (active?.id == sessionId) {
+            active?.driver?.finishTouchHints(completed)
             active?.takeIf { it.root }?.let { VirtualScreen.close(it.rootKey) }
             active = null
         }
@@ -114,7 +115,7 @@ internal object MobileScreen {
                     observation.json
                 } else {
                     val previous = session.observation
-                    if (op !in setOf("tap", "long_press", "input", "swipe", "drag", "home", "back", "launch", "open_app", "recents"))
+                    if (op !in setOf("tap", "long_press", "input", "swipe", "drag", "home", "back", "launch", "open_app", "recents", "guide"))
                         throw ScreenProblem("unsupported", "Unsupported main screen operation.")
                     val requiresObservation = op !in setOf("back", "home", "launch", "open_app", "recents") || args.has("observation_id")
                     if (requiresObservation && (previous == null || previous.id != args.optString("observation_id") ||

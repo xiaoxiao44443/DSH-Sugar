@@ -37,6 +37,10 @@ class MobileAccessibilityService : AccessibilityService() {
     private val windowChanges = MainWindowChanges()
     private val touchHint by lazy { MainTouchHint(this) }
 
+    internal fun finishTouchHints(completed: Boolean) {
+        if (completed) touchHint.finish() else touchHint.dismiss()
+    }
+
     override fun onServiceConnected() {
         super.onServiceConnected()
         MobileScreen.connected(this)
@@ -109,8 +113,14 @@ class MobileAccessibilityService : AccessibilityService() {
         if (!treeRequested && !imageRequested) throw ScreenProblem("invalid_argument", "Request a tree or a screenshot.")
         if (imageRequested && !supportsScreenshot())
             throw ScreenProblem("unsupported", "This accessibility service does not have screenshot capability.")
-        touchHint.beforeObservation(imageRequested && args.optBoolean("await_feedback_redraw"))
-        checkActive()
+        return touchHint.observing(imageRequested, imageRequested && args.optBoolean("await_feedback_redraw")) { resume ->
+            checkActive()
+            readFrame(args, historyPreview, treeRequested, imageRequested, resume)
+        }
+    }
+
+    private fun readFrame(args: JSONObject, historyPreview: Boolean, treeRequested: Boolean, imageRequested: Boolean,
+                          resume: () -> Unit): MainObservation {
         val id = UUID.randomUUID().toString()
         val time = SystemClock.elapsedRealtime()
         val tree = MainTree()
@@ -122,6 +132,8 @@ class MobileAccessibilityService : AccessibilityService() {
         }
         fun validateWindow() = withWindow { current, _ ->
             if (window != current) throw ScreenProblem("stale_observation", "The active window changed during observation.")
+            // capture() validates after acquiring the pixels, before encoding.
+            resume()
         }
         if (imageRequested && Build.VERSION.SDK_INT >= 30) {
             val image = MainScreenImage.capture(this, window, ::validateWindow, args, historyPreview)
@@ -146,7 +158,21 @@ class MobileAccessibilityService : AccessibilityService() {
         if (op == "open_app" || op == "launch") return@withWindow launchApp(args, op == "open_app", submit)
         var gestureResult: CompletableFuture<Boolean>? = null
         var gestureTimeoutMs = 0L
-        var touchLocation: Pair<Float, Float>? = null
+        var cue: TouchCue? = null
+        fun hint(mark: TouchCue) {
+            if (MobileUseTasks.showTouches(this)) {
+                cue = mark
+                touchHint.prepare(mark, current.packageName)
+            }
+        }
+        fun dispatch(action: () -> Boolean): Boolean {
+            val sent = try { submit(action) } catch (e: Exception) {
+                cue?.let(touchHint::cancel)
+                throw e
+            }
+            if (sent) cue?.let(touchHint::accepted) else cue?.let(touchHint::cancel)
+            return sent
+        }
         fun startGesture(stroke: GestureDescription.StrokeDescription,
                          movement: GestureDescription.StrokeDescription? = null, holdMs: Long = 0): Boolean {
             val completion = CompletableFuture<Boolean>()
@@ -156,7 +182,7 @@ class MobileAccessibilityService : AccessibilityService() {
             }
             gestureResult = completion
             gestureTimeoutMs = stroke.duration + holdMs + (movement?.duration ?: 0L) + 1500
-            if (movement == null) return submit { dispatchStroke(stroke, listener) }
+            if (movement == null) return dispatch { dispatchStroke(stroke, listener) }
 
             val held = object : GestureResultCallback() {
                 override fun onCompleted(gestureDescription: GestureDescription?) {
@@ -187,7 +213,7 @@ class MobileAccessibilityService : AccessibilityService() {
                 }
                 override fun onCancelled(gestureDescription: GestureDescription?) { completion.complete(false) }
             }
-            return submit { dispatchStroke(stroke, held) }
+            return dispatch { dispatchStroke(stroke, held) }
         }
         fun gesture(path: Path, duration: Long) = startGesture(GestureDescription.StrokeDescription(path, 0, duration))
         fun point(xKey: String, yKey: String): Pair<Float, Float> {
@@ -213,6 +239,11 @@ class MobileAccessibilityService : AccessibilityService() {
                 throw ScreenProblem("invalid_argument", "Invalid gesture duration.")
             return value
         }
+        if (op == "guide") {
+            val mark = GuideMarks.resolve(args, current.width, current.height, root)
+            touchHint.guide(mark, current.packageName, active)
+            return@withWindow GuideMarks.receipt(mark, current.width, current.height, resources.displayMetrics.density)
+        }
         val sent = when (op) {
             "back" -> submit { performGlobalAction(GLOBAL_ACTION_BACK) }
             "home" -> submit { performGlobalAction(GLOBAL_ACTION_HOME) }
@@ -220,7 +251,9 @@ class MobileAccessibilityService : AccessibilityService() {
             "swipe" -> {
                 val (x, y) = point("x", "y")
                 val (x2, y2) = point("x2", "y2")
-                gesture(Path().apply { moveTo(x, y); lineTo(x2, y2) }, duration(350))
+                val travel = duration(350)
+                hint(TouchCue(x, y, x2, y2, travel))
+                gesture(Path().apply { moveTo(x, y); lineTo(x2, y2) }, travel)
             }
             "drag" -> {
                 if (args.has("node_id")) throw ScreenProblem("invalid_argument", "Drag requires start and end coordinates.")
@@ -237,6 +270,7 @@ class MobileAccessibilityService : AccessibilityService() {
                 val travel = dragTime("duration_ms", 350)
                 val start = GestureDescription.StrokeDescription(Path().apply { moveTo(x, y) }, 0, 1, true)
                 val path = Path().apply { moveTo(x, y); lineTo(x2, y2) }
+                hint(TouchCue(x, y, x2, y2, travel, hold))
                 startGesture(start, start.continueStroke(path, 0, travel, false), hold)
             }
             "tap", "long_press", "input" -> {
@@ -245,7 +279,8 @@ class MobileAccessibilityService : AccessibilityService() {
                         ?: throw ScreenProblem("stale_target", "The node is not part of this observation.")
                     withTarget(root, ref) { target ->
                         if (op == "tap" || op == "long_press")
-                            touchLocation = ref.bounds.exactCenterX() to ref.bounds.exactCenterY()
+                            hint(TouchCue(ref.bounds.exactCenterX(), ref.bounds.exactCenterY(),
+                                hold = if (op == "long_press") duration(650) else 55))
                         when {
                             op == "input" -> {
                                 if (!target.isEditable) throw ScreenProblem("invalid_target", "This node is not editable.")
@@ -253,9 +288,9 @@ class MobileAccessibilityService : AccessibilityService() {
                                 val bundle = Bundle().apply { putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, text) }
                                 submit { target.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, bundle) }
                             }
-                            op == "tap" && target.isClickable -> submit { target.performAction(AccessibilityNodeInfo.ACTION_CLICK) }
+                            op == "tap" && target.isClickable -> dispatch { target.performAction(AccessibilityNodeInfo.ACTION_CLICK) }
                             op == "long_press" && target.isLongClickable && !args.has("duration_ms") ->
-                                submit { target.performAction(AccessibilityNodeInfo.ACTION_LONG_CLICK) }
+                                dispatch { target.performAction(AccessibilityNodeInfo.ACTION_LONG_CLICK) }
                             else -> {
                                 val visible = Rect(ref.bounds)
                                 if (!visible.intersect(0, 0, current.width, current.height))
@@ -268,16 +303,14 @@ class MobileAccessibilityService : AccessibilityService() {
                 } else {
                     if (op == "input") throw ScreenProblem("invalid_argument", "Input requires an editable node.")
                     val (x, y) = point("x", "y")
-                    touchLocation = x to y
-                    gesture(Path().apply { moveTo(x, y) }, duration(if (op == "long_press") 650 else 55))
+                    val hold = duration(if (op == "long_press") 650 else 55)
+                    hint(TouchCue(x, y, hold = hold))
+                    gesture(Path().apply { moveTo(x, y) }, hold)
                 }
             }
             else -> throw ScreenProblem("unsupported", "Unknown phone operation.")
         }
         if (!sent) throw ScreenProblem("dispatch_rejected", "Android did not accept the action.")
-        if (touchLocation != null && MobileUseTasks.showTouches(this)) {
-            touchLocation?.let { (x, y) -> touchHint.show(x, y, current.packageName) }
-        }
         val receipt = JSONObject().put("ok", true).put("dispatch", "sent").put("verification", "unknown")
             .put("action_id", UUID.randomUUID().toString())
         gestureResult?.let { completion ->
@@ -287,6 +320,7 @@ class MobileAccessibilityService : AccessibilityService() {
                 completion.complete(false)
                 "unknown"
             }
+            if (status != "completed") cue?.let(touchHint::cancel)
             receipt.put("gesture", status)
         }
         receipt

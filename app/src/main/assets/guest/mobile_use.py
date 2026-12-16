@@ -153,6 +153,10 @@ class HistoryFrame(dict):
     __repr__ = Observation.__repr__
 
 
+class GuideFrame(HistoryFrame):
+    """A marked copy for display or export. Use the original observation for actions."""
+
+
 _evaluation = threading.local()
 _action_methods = {"tap", "long_press", "swipe", "drag", "input", "launch", "open_app", "back", "home", "recents"}
 
@@ -405,6 +409,25 @@ class Phone:
 
     def tap(self, observation, node=None, *, x=None, y=None, space="display", feedback=False):
         return self._call("tap", self._point(observation, node, x, y, space), feedback=feedback)
+
+    @staticmethod
+    def _guide_size(size):
+        if size is None:
+            return {}
+        if not isinstance(size, (tuple, list)) or len(size) != 2 or any(
+                type(v) is not int or v <= 0 for v in size):
+            raise ValueError("Guide size must be a positive (width, height) pair.")
+        return {"target_width": size[0], "target_height": size[1]}
+
+    def circle(self, observation, x, y, *, label="", space="display", size=None):
+        """Mark a point without touching. An image observation returns a marked copy."""
+        args = self._point(observation, None, x, y, space)
+        return GuideFrame(self._call("guide", {**args, **self._guide_size(size), "shape": "circle", "label": label}))
+
+    def arrow(self, observation, x, y, x2, y2, *, label="", space="display", size=None):
+        """Point from (x,y) at (x2,y2) without injecting a gesture."""
+        args = self._point(observation, None, x, y, space)
+        return GuideFrame(self._call("guide", {**args, **self._guide_size(size), "shape": "arrow", "x2": x2, "y2": y2, "label": label}))
 
     def long_press(self, observation, node=None, *, x=None, y=None, space="display", duration_ms=650, feedback=False):
         args = self._point(observation, node, x, y, space)

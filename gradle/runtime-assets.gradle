@@ -18,7 +18,10 @@ clientScripts.each { plugin, clients ->
     def hostFiles = plugin == 'dsh-sugar-notifications' ? ['package.json', 'index.js', 'pet-replies.js', 'pet-voice.js'] :
         plugin == 'dsh-sugar-adb' ? ['package.json', 'index.js', 'root-permissions.js'] : ['package.json', 'index.js']
     hostFiles.each { name -> runtimeRecipes["/opt/sugar/$plugin/$name".toString()] = ["$plugin/$name".toString()] }
-    if (plugin == 'dsh-sugar-mobile-use') runtimeRecipes['/opt/sugar/dsh-sugar-mobile-use/guide.md'] = ['mobile-use-guide.md']
+    if (plugin == 'dsh-sugar-mobile-use') {
+        runtimeRecipes['/opt/sugar/dsh-sugar-mobile-use/guide.md'] = ['mobile-use-guide.md']
+        runtimeRecipes['/opt/sugar/dsh-sugar-mobile-use/quick.js'] = ['dsh-sugar-mobile-use/quick.js']
+    }
     if (!clients.empty) {
         String path = "/opt/sugar/$plugin/client.js"
         runtimeRecipes[path] = clients.collect { "$plugin/$it".toString() }
@@ -36,7 +39,7 @@ clientScripts.each { plugin, clients ->
  'plugin-global-worker.cjs', 'project-process-worker.cjs', 'android-workspace.patch.yml', 'web-host.cjs'].each { name ->
     runtimeRecipes["/opt/sugar/$name".toString()] = [name]
 }
-if (runtimeRecipes.size() != 57) throw new GradleException('Unexpected Sugar runtime asset inventory')
+if (runtimeRecipes.size() != 58) throw new GradleException('Unexpected Sugar runtime asset inventory')
 
 def prepareRuntimeAssets = tasks.register('prepareRuntimeAssets') {
     dependsOn tasks.named('prepareProjectProcessAssets')

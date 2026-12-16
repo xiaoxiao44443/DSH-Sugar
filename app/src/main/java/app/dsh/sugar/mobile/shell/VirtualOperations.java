@@ -5,6 +5,7 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Point;
+import android.graphics.Rect;
 import android.hardware.input.InputManager;
 import android.os.SystemClock;
 import android.view.Display;
@@ -14,6 +15,8 @@ import android.view.MotionEvent;
 import android.view.Surface;
 import android.view.accessibility.AccessibilityNodeInfo;
 import android.view.accessibility.AccessibilityWindowInfo;
+import app.dsh.sugar.mobile.GuideMarks;
+import app.dsh.sugar.mobile.ScreenProblem;
 import org.json.JSONObject;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
@@ -81,7 +84,11 @@ final class VirtualOperations implements AutoCloseable {
             previousScope=null;
             if (windows!=null) windows.tree(null);
         }
-        return taskControl.execute(op);
+        long beforeMove = SystemClock.uptimeMillis();
+        JSONObject result = taskControl.execute(op);
+        if ("restore".equals(op) && "agent".equals(result.optString("control_state")) &&
+                "sent".equals(result.optString("dispatch"))) frames.restored(beforeMove);
+        return result;
     }
     private static JSONObject ok() throws Exception { return new JSONObject().put("ok",true); }
     private static JSONObject error(String code,String message) throws Exception {
@@ -90,11 +97,13 @@ final class VirtualOperations implements AutoCloseable {
     JSONObject ready() throws Exception {
         if (frames.mainDisplay && windows == null)
             return error("root_screen_unavailable", "Android did not allow Root screen observation. Enable Sugar Accessibility or close other UI automation sessions.");
-        return ok().put("display",frames.mainDisplay ? "main" : "virtual").put("display_id",display)
+        JSONObject result = ok().put("display",frames.mainDisplay ? "main" : "virtual").put("display_id",display)
                 .put("driver",android.os.Process.myUid() == 0 ? "root" : "adb")
                 .put("capabilities",new JSONObject().put("tree",windows!=null).put("image",!frames.mainDisplay || windows!=null)
                         .put("node_action",windows!=null).put("gesture",true).put("drag",inject!=null).put("text",windows!=null)
                         .put("launch",true).put("open_app",true).put("home",frames.mainDisplay).put("recents",frames.mainDisplay));
+        if (!frames.mainDisplay) result.put("width",frames.width).put("height",frames.height).put("dpi",frames.dpi);
+        return result;
     }
     private static int taskDisplay(ActivityManager.RunningTaskInfo t) throws Exception {
         return t.getClass().getField("displayId").getInt(t);
@@ -140,10 +149,10 @@ final class VirtualOperations implements AutoCloseable {
             }
         } finally { p.destroy(); }
     }
-    private String number(JSONObject args,String key,int limit) throws Exception {
+    private int number(JSONObject args,String key,int limit) throws Exception {
         double value=args.getDouble(key);
         if(!Double.isFinite(value)||value<0 || value>=limit) throw new IllegalArgumentException("Coordinate outside virtual display.");
-        return Integer.toString((int)value);
+        return (int)value;
     }
     private void input(String... args) throws Exception {
         List<String> cmd=new ArrayList<>(Arrays.asList("/system/bin/cmd","input","-d",Integer.toString(display)));
@@ -185,7 +194,14 @@ final class VirtualOperations implements AutoCloseable {
         return millis >= 1 && millis <= 3000 && millis == (int) millis ? (int) millis : -1;
     }
 
-    private JSONObject drag(JSONObject args, Point size) throws Exception {
+    interface Touch { void start(JSONObject cue) throws Exception; }
+
+    private static void hint(Touch touch, float x, float y, float endX, float endY, int travel, int hold) throws Exception {
+        if(touch!=null) touch.start(new JSONObject().put("x",x).put("y",y).put("x2",endX).put("y2",endY)
+                .put("travel",travel).put("hold",hold));
+    }
+
+    private JSONObject drag(JSONObject args, Point size, Touch touch) throws Exception {
         if (inject == null) return error("unsupported", "Continuous drag is unavailable on this display.");
         if (args.has("node_id")) return error("invalid_argument", "Drag requires start and end coordinates.");
         int hold = dragTime(args, "hold_ms", 650);
@@ -208,6 +224,7 @@ final class VirtualOperations implements AutoCloseable {
         observation = null;
         try {
             sendTouch(pointer, coords, down, MotionEvent.ACTION_DOWN, x, y);
+            hint(touch,x,y,x2,y2,duration,hold);
             waitForDragTime(down + hold);
             long moveStart = SystemClock.uptimeMillis();
             long end = moveStart + duration;
@@ -298,13 +315,13 @@ final class VirtualOperations implements AutoCloseable {
         }
         return "";
     }
-    JSONObject execute(String op,JSONObject args) throws Exception {
-        JSONObject receipt = executeOne(op, args);
+    JSONObject execute(String op,JSONObject args, Touch touch) throws Exception {
+        JSONObject receipt = executeOne(op, args, touch);
         if (!args.has("feedback") || !"sent".equals(receipt.optString("dispatch"))) return receipt;
         long dispatchedAt = SystemClock.uptimeMillis();
         try {
             JSONObject query = new JSONObject().put("tree", false).put("image", true).put("feedback_after_uptime_ms", dispatchedAt);
-            JSONObject shot = executeOne("observe", query);
+            JSONObject shot = executeOne("observe", query, null);
             if (shot.optBoolean("ok")) receipt.put("feedback", shot);
             else receipt.put("feedback_error", shot.getJSONObject("error"));
         } catch (Exception e) {
@@ -314,12 +331,13 @@ final class VirtualOperations implements AutoCloseable {
         return receipt;
     }
 
-    private JSONObject executeOne(String op,JSONObject args) throws Exception {
+    private JSONObject executeOne(String op,JSONObject args, Touch touch) throws Exception {
         if(!frames.display.isValid() || frames.display.getDisplayId()!=display || (!frames.mainDisplay && display<=Display.DEFAULT_DISPLAY))
             return error("display_lost","Virtual display is gone.");
         Point size=new Point(); frames.display.getRealSize(size);
         if(!frames.mainDisplay && (size.x!=frames.width || size.y!=frames.height || frames.display.getRotation()!=Surface.ROTATION_0))
             return error("unsupported_geometry","The virtual display changed orientation or size; reopen the task.");
+        if(!frames.mainDisplay && (op.equals("preview") || op.equals("observe"))) frames.awaitReturn();
         if(op.equals("preview")) return ok().put("image",frames.capture()).put("width",size.x).put("height",size.y)
                 .put("rotation",frames.display.getRotation()).put("display",frames.mainDisplay ? "main" : "virtual").put("display_id",display);
         if(op.equals("check_foreground"))
@@ -379,29 +397,47 @@ final class VirtualOperations implements AutoCloseable {
             observation=null;
             input("keyevent","4"); return sent();
         }
+        if(op.equals("guide")) {
+            if(frames.mainDisplay) return error("unsupported","Main screen guides require Accessibility.");
+            if(component.isEmpty()) return error("no_window","No app to mark on this virtual display.");
+            try {
+                return GuideMarks.virtual(args,size.x,size.y,frames.dpi,
+                        args.optBoolean("anchor_label") && window!=null ? window.getRoot() : null);
+            } catch(ScreenProblem invalid) { return error(invalid.getCode(),invalid.getMessage()); }
+        }
         if(!Arrays.asList("tap","long_press","input","swipe","drag").contains(op)) return error("unsupported","Unknown virtual action.");
         if(component.isEmpty()) return error("no_window","Launch an application on this virtual display first.");
-        if(op.equals("drag")) return drag(args, size);
+        if(op.equals("drag")) return drag(args, size, touch);
         if(args.has("node_id")) {
             AccessibilityNodeInfo node=windows==null || window==null ? null : windows.resolve(window.getRoot(),args.getString("node_id"));
             if(node==null) return error("stale_node","Node no longer matches this display.");
             observation=null;
             boolean done;
             if(op.equals("input")) done=windows.input(node,args.getString("text"));
-            else if(op.equals("tap") || op.equals("long_press")) done=node.performAction(op.equals("tap") ?
-                    AccessibilityNodeInfo.ACTION_CLICK : AccessibilityNodeInfo.ACTION_LONG_CLICK);
+            else if(op.equals("tap") || op.equals("long_press")) {
+                Rect bounds = new Rect();
+                if(touch!=null) node.getBoundsInScreen(bounds);
+                done=node.performAction(op.equals("tap") ? AccessibilityNodeInfo.ACTION_CLICK : AccessibilityNodeInfo.ACTION_LONG_CLICK);
+                if(done && bounds.intersect(0,0,size.x,size.y))
+                    hint(touch,bounds.exactCenterX(),bounds.exactCenterY(),bounds.exactCenterX(),bounds.exactCenterY(),
+                            0,op.equals("tap") ? 0 : 650);
+            }
             else return error("invalid_argument","Swipe requires coordinates.");
             if(!done) return error("action_rejected","Node rejected the requested action.");
         } else {
             if(op.equals("input")) return error("invalid_argument","Text entry requires an editable node.");
-            String x=number(args,"x",size.x), y=number(args,"y",size.y);
+            int x=number(args,"x",size.x), y=number(args,"y",size.y);
             observation=null;
-            if(op.equals("tap")) input("tap",x,y);
+            if(op.equals("tap")) {
+                input("tap",Integer.toString(x),Integer.toString(y));
+                hint(touch,x,y,x,y,0,0);
+            }
             else {
                 int duration=args.optInt("duration_ms",op.equals("long_press")?650:350);
                 if(duration<1 || duration>3000) return error("invalid_argument","Gesture duration outside 1–3000 ms.");
-                String x2=op.equals("swipe")?number(args,"x2",size.x):x, y2=op.equals("swipe")?number(args,"y2",size.y):y;
-                input("swipe",x,y,x2,y2,Integer.toString(duration));
+                int x2=op.equals("swipe")?number(args,"x2",size.x):x, y2=op.equals("swipe")?number(args,"y2",size.y):y;
+                hint(touch,x,y,x2,y2,op.equals("swipe")?duration:0,op.equals("long_press")?duration:0);
+                input("swipe",Integer.toString(x),Integer.toString(y),Integer.toString(x2),Integer.toString(y2),Integer.toString(duration));
             }
         }
         return sent();

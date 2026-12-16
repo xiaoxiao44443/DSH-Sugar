@@ -1,6 +1,7 @@
 'use strict';
 
 const http = require('node:http');
+const net = require('node:net');
 const {createHmac, randomBytes, timingSafeEqual} = require('node:crypto');
 const capability = () => randomBytes(32).toString('base64url');
 
@@ -129,5 +130,42 @@ module.exports.create = function create(management, authorizeOwner, authorizeRoo
       }
     }
   }
-  return {start, issue, revokeProject, revokeRootSession};
+  return {start, issue, mobile, revokeProject, revokeRootSession};
 };
+
+// ProjectAdbCli frames are channel + big-endian length + body. The client
+// keeps its write half open until exit. Disconnecting cancels the native call.
+async function mobile(lease, method, sessionId, args, signal) {
+  const {SUGAR_ADB_PORT:port, SUGAR_ADB_TOKEN:token} = lease.env;
+  const request = JSON.stringify({op:'mobileUse', token, method, sessionId, args}) + '\n';
+  if (Buffer.byteLength(request) > 65536) throw Error('Oversized phone command.');
+  signal.throwIfAborted();
+  const socket = net.createConnection({host:'127.0.0.1', port:Number(port),
+    signal:AbortSignal.any([signal,AbortSignal.timeout(30000)])});
+  try {
+    const out = [], err = [];
+    let data = Buffer.alloc(0), total = 0;
+    socket.write(request);
+    for await (const part of socket) {
+      total += part.length;
+      if (total > 64*1024*1024) throw Error('Oversized phone response.');
+      data = data.length ? Buffer.concat([data, part]) : part;
+      while (data.length >= 5) {
+        const channel = data[0], size = data.readUInt32BE(1);
+        if (size > 65536) throw Error('Invalid phone frame size.');
+        if (data.length < 5 + size) break;
+        const body = data.subarray(5, 5 + size);
+        data = data.subarray(5 + size);
+        if (channel === 1) out.push(body);
+        else if (channel === 2) err.push(body);
+        else if (channel === 3 && size === 4) {
+          if (body.readInt32BE()) throw Error(Buffer.concat(err).toString().slice(0,240) || 'Phone bridge error.');
+          const reply = JSON.parse(Buffer.concat(out).toString());
+          if (reply?.ok !== true) throw Error(reply?.error?.message || 'Phone command failed.');
+          return reply;
+        } else throw Error('Invalid phone response frame.');
+      }
+    }
+    throw Error('Phone connection ended before the action was confirmed.');
+  } finally { socket.destroy(); }
+}

@@ -9,14 +9,22 @@ internal class VirtualDisplayReplies<T> {
     private var sequence = 0L
     private var closed: IOException? = null
     private val pending = mutableMapOf<Long, CompletableFuture<T>>()
+    private val listeners = mutableMapOf<Long, (T) -> Unit>()
 
-    @Synchronized fun begin(): Ticket<T> {
+    @Synchronized fun begin(onProgress: ((T) -> Unit)? = null): Ticket<T> {
         closed?.let { throw it }
         val id = ++sequence
         val result = CompletableFuture<T>()
         pending[id] = result
-        result.whenComplete { _, _ -> synchronized(this) { pending.remove(id) } }
+        if (onProgress != null) listeners[id] = onProgress
+        result.whenComplete { _, _ -> synchronized(this) { pending.remove(id); listeners.remove(id) } }
         return Ticket(id,result)
+    }
+
+    // Gesture start is an optional, one-shot notification, never an action receipt.
+    fun progress(id: Long, value: T) {
+        val listener = synchronized(this) { listeners.remove(id)?.takeIf { pending.containsKey(id) } }
+        listener?.invoke(value)
     }
 
     fun complete(id: Long, value: T) {

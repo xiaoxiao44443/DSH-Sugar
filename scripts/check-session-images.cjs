@@ -64,6 +64,28 @@ function fixture(t, { useDSH = false } = {}) {
   const snap = s => s.snapshot(rows(), persistence);
   return { home, logs, broken, api, sessions, agents, ctx, projections, persistence, put, canonical, alias, rows, service, snap, make, leases };
 }
+test("guide links only resolve marked images owned by this session and expire on cleanup", async t => {
+  const f = fixture(t), service = f.service();
+  const mark = image(black), ordinary = image(red);
+  for (const item of [mark, ordinary]) Object.assign(item.attachment,{mediaType:'image/png',width:720,height:1584});
+  mark.attachment.name = 'sugar-guide.png';
+  f.put(black,'image',256);
+  f.put(red,'image',120);
+  const event = {type:'tool/result',seq:1,data:{message:{content:[ordinary,mark]}}};
+  f.logs.set('a',[event]);
+  f.logs.set('b',[user(1,[ordinary])]);
+  const read = (id,hash) => service.guideImage(id,hash,f.persistence);
+  assert.deepEqual(await read('a',black),{attachmentId:'sha256:'+black,mediaType:'image/png',width:720,height:1584,bytes:256});
+  await assert.rejects(read('b',black));
+  await assert.rejects(read('a',red));
+  await assert.rejects(read('a','../image'));
+  f.logs.get('b').push({...event,seq:2});
+  const ledger = f.make('sugar-session-storage','attachments-v1.json');
+  fs.writeFileSync(ledger, JSON.stringify({version:1,sessions:[{id:'a',clearedThrough:1,refs:[]}]}));
+  await assert.rejects(read('a',black));
+  assert.equal((await read('b',black)).bytes,256);
+});
+
 test("removed conversations survive restart by title; duplicate names, namespaces, unknown objects and project files are protected", async t => {
   const f = fixture(t);
   const photo = f.put(black, "image", 23);

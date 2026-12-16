@@ -11,6 +11,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
 import android.util.Base64;
+import android.util.DisplayMetrics;
 import android.view.Display;
 import org.json.JSONObject;
 import java.io.ByteArrayOutputStream;
@@ -19,7 +20,8 @@ import java.nio.ByteBuffer;
 
 /** Each virtual Surface is owned here. The explicitly selected main display uses UiAutomation. */
 final class VirtualFrames implements AutoCloseable {
-    final int width = 720, height = 1280, dpi = 300;
+    final int width = VirtualGeometry.WIDTH, height, dpi;
+    private final ReturnFrames returning = new ReturnFrames();
     final VirtualDisplay virtualDisplay;
     final Display display;
     final boolean mainDisplay;
@@ -33,8 +35,15 @@ final class VirtualFrames implements AutoCloseable {
 
     VirtualFrames(Context context, Runnable onStopped, boolean mainDisplay) throws Exception {
         this.mainDisplay = mainDisplay;
+        DisplayManager manager = context.getSystemService(DisplayManager.class);
+        Display phone = manager.getDisplay(Display.DEFAULT_DISPLAY);
+        DisplayMetrics metrics = new DisplayMetrics();
+        if (phone != null) phone.getRealMetrics(metrics);
+        VirtualGeometry geometry = new VirtualGeometry(metrics.widthPixels, metrics.heightPixels, metrics.densityDpi);
+        height = geometry.height;
+        dpi = geometry.dpi;
         if (mainDisplay) {
-            display = context.getSystemService(DisplayManager.class).getDisplay(Display.DEFAULT_DISPLAY);
+            display = phone;
             if (display == null) throw new IOException("The main display is unavailable.");
             virtualDisplay = null;
             reader = null;
@@ -64,7 +73,6 @@ final class VirtualFrames implements AutoCloseable {
             for (String name : new String[]{"SUPPORTS_TOUCH","TRUSTED","OWN_DISPLAY_GROUP","OWN_FOCUS"}) {
                 flags |= DisplayManager.class.getField("VIRTUAL_DISPLAY_FLAG_" + name).getInt(null);
             }
-            DisplayManager manager = context.getSystemService(DisplayManager.class);
             virtualDisplay = manager.createVirtualDisplay("DSH Sugar",width,height,dpi,reader.getSurface(),flags,
                     new VirtualDisplay.Callback() {
                         @Override public void onStopped() { onStopped.run(); }
@@ -79,6 +87,22 @@ final class VirtualFrames implements AutoCloseable {
             reader.close();
             throw e;
         }
+    }
+
+    synchronized void restored(long beforeMove) {
+        returning.begin(beforeMove);
+    }
+
+    synchronized void awaitReturn() throws Exception {
+        long deadline = SystemClock.uptimeMillis() + 1500;
+        while (!closed) {
+            long now = SystemClock.uptimeMillis();
+            long delay = returning.waitMs(now, acquiredAt);
+            if (delay == 0) return;
+            if (now >= deadline) break;
+            wait(Math.min(delay, deadline - now));
+        }
+        throw new IOException("The returned app has not drawn on its virtual display.");
     }
 
     synchronized JSONObject capture() throws Exception {

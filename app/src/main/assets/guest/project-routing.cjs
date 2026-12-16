@@ -279,6 +279,18 @@ async function serveSessionFile(ctx, request, serve) {
   if (!lookup) return unavailable(503);
   const scope = await lookup.resolve(id);
   if (scope?.sessionId !== id || !scope.workspaceRoot) return unavailable(404);
+  // A session-bound Markdown alias, never a second file in the project.
+  const guide = /^\/workspace\/\.sugar-guide\/([a-f0-9]{64})\.png$/.exec(params.get('path'));
+  if (guide) {
+    try {
+      const ref = await sessionStorage({op:'guideImage', id, hash:guide[1]});
+      if (ref.bytes > ctx.attachments.imageLimits.maxImageBytes) return unavailable(413);
+      const bytes = request.method === 'HEAD' ? null : (await ctx.attachments.readImage(ref, request.signal)).data;
+      return new Response(bytes, {headers:{'Content-Type':ref.mediaType, 'Content-Length':String(ref.bytes),
+        'Content-Security-Policy':"sandbox; default-src 'none'", 'X-Content-Type-Options':'nosniff',
+        'Cache-Control':'private, no-store'}});
+    } catch { return unavailable(request.signal.aborted ? 499 : 404); }
+  }
   try {
     return await within(scope.workspaceRoot, serve, id);
   } catch {
@@ -478,6 +490,31 @@ const api = { within, withinStream, workspaceMediaPath, serveSessionFile,
     },agent.id);
   }, routeFs, setRegistry, syncRegistry, removeWorkspace, retainedWorkspace, isWorkspaceRoot, exportBundle, prepareCreator, sessionRoot, workingPath, childDirectory, deliveryPath, pin,
   adbStatus(agent, signal) { return adbRequest(agent, {op:'adbStatus'}, signal); },
+  // The host's short gesture stream uses the same revocable, conversation-bound
+  // mobileUse transport as mobile_use.py. Never pass the lease to model code.
+  async withMobileSession(agent, taskId, signal, run) {
+    const record = binding(agent.session.header.cwd);
+    pin(agent.id, record);
+    const turn = currentTurnId(agent.session);
+    const check = () => {
+      signal.throwIfAborted();
+      if (!taskId || turn < 0 || currentTurnId(agent.session) !== turn || mobileBindings.get(agent.id) !== taskId)
+        throw Error('The selected phone task is no longer active.');
+    };
+    check();
+    await adbCli.start();
+    check();
+    const lease = adbCli.issue({agent, manual:false}, {id:record.id,root:record.path}, taskId);
+    if (!lease) throw Error('The phone bridge is unavailable.');
+    try {
+      const opened = await adbCli.mobile(lease, 'open', null, {}, signal);
+      if (opened.taskId !== taskId || !opened.sessionId) throw Error('The phone task changed.');
+      return await run(opened, (method, args) => {
+        check();
+        return adbCli.mobile(lease, method, opened.sessionId, args, signal);
+      });
+    } finally { lease.revoke(); }
+  },
   async mobileTask(agent, method, options = {}, signal) {
     const record = binding(agent.session.header.cwd);
     pin(agent.id, record);

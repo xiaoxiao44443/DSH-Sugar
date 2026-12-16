@@ -159,11 +159,13 @@ internal class SugarMobileUi(private val activity: Activity, private val openSet
                         "main" -> MobileUseTasks.setMainEnabled(activity, enabled)
                         "virtual" -> MobileUseTasks.setVirtualEnabled(activity, enabled)
                         "touches" -> MobileUseTasks.setShowTouches(activity, enabled)
+                        "virtualTouches" -> MobileUseTasks.setVirtualTouches(activity, enabled)
                     }
                 }
                 reply(JSONObject().put("type", "mobileSettings").put("mainEnabled", MobileUseTasks.mainEnabled(activity))
                     .put("accessibilityEnabled", MobileUseTasks.accessibilityEnabled())
                     .put("virtualEnabled", MobileUseTasks.virtualEnabled(activity)).put("showTouches", MobileUseTasks.showTouches(activity))
+                    .put("virtualTouches", MobileUseTasks.showVirtualTouches(activity))
                     .put("rootAvailable", RootAccess.get(activity).isAvailable())
                     .put("adbConnected", WirelessAdb.get(activity).status().optBoolean("connected")))
             }

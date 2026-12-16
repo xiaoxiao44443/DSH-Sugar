@@ -6,6 +6,25 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class VirtualDisplayRepliesTest {
+    @Test fun touchStartIsIsolatedAndDoesNotCompleteOrOutliveTheGesture() {
+        val link = VirtualDisplayReplies<String>()
+        val seen = mutableListOf<String>()
+        val swipe = link.begin { seen.add("swipe $it") }
+        val tap = link.begin { seen.add("tap $it") }
+        link.progress(swipe.id, "start")
+        link.progress(swipe.id, "duplicate")
+        assertFalse(swipe.result.isDone)
+        link.complete(swipe.id, "feedback")
+        link.progress(swipe.id, "late")
+        tap.result.cancel(false)
+        link.progress(tap.id, "late")
+        val drag = link.begin { seen.add("drag $it") }
+        link.close(IOException("lost"))
+        link.progress(drag.id, "late")
+        assertEquals(listOf("swipe start"), seen)
+        assertEquals("feedback", swipe.result.get())
+    }
+
     @Test fun interleavedFramesAndCloseResponsesReturnToTheirOwnRequest() {
         val link = VirtualDisplayReplies<String>()
         val previewA = link.begin()

@@ -57,6 +57,10 @@ public final class VirtualAgent {
 
         // Enqueue in wire order. Only this worker touches the observations or the Surface.
         void command(long request, String op, JSONObject args) {
+            command(request, op, args, false);
+        }
+
+        void command(long request, String op, JSONObject args, boolean touch) {
             final long admittedGeneration = generation;
             final boolean control = isControl(op);
             final boolean foregroundQuery = "foreground_status".equals(op);
@@ -77,10 +81,13 @@ public final class VirtualAgent {
                         else if (userBlocked || admittedGeneration != generation)
                             result = failed("user_control_active",new IOException("The user has control of this display. Wait for its return."))
                                     .put("control_state",controlState);
-                        else result = operations.execute(op,args);
+                        else result = operations.execute(op,args, !touch || mainDisplay ? null : cue -> {
+                            if (!userBlocked && !stopped && generation == admittedGeneration)
+                                write(new JSONObject().put("event","touch").put("request",request).put("result",cue));
+                        });
                     } catch (Exception e) {
                         result = failed("open".equals(op) ? "virtual_display_unavailable" : "driver_error",e);
-                        if (!"open".equals(op) && !"observe".equals(op) && !"preview".equals(op))
+                        if (!"open".equals(op) && !"observe".equals(op) && !"preview".equals(op) && !"guide".equals(op))
                             result.put("dispatch","unknown").put("verification","unknown");
                     }
                     if ("close".equals(op)) {
@@ -244,7 +251,7 @@ public final class VirtualAgent {
             slot.controlPending=true;
             slot.command(request,op,message.getJSONObject("args"));
         }
-        else slot.command(request,op,message.getJSONObject("args"));
+        else slot.command(request,op,message.getJSONObject("args"),message.optBoolean("touch"));
     }
 
     private void run() {

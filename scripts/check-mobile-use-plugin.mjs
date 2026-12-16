@@ -35,6 +35,7 @@ const post = message => {
   if (message.type === 'mobileConversation') reports.push(message.conversation);
   else if (message.type === 'mobileScreenTitles') titleReports.push(JSON.parse(JSON.stringify(message)));
 };
+assert.match(window.SugarMobileControls.controls.virtual,/data-mobile-pref="virtualTouches"/);
 const controls = window.SugarMobileControls.mount(post, () => {});
 assert.equal(reports.at(-1),'a');  // The plugin can arrive before the shell.
 controls.sendConversation();       // A newly connected port replays the current view.
@@ -105,6 +106,18 @@ watch('closed',[]);
 const titlesOnClose = titleReports.length;
 list.set({phase:'ready',byId:{...screenTitles,b:{blank:false,title:'After closing'}}});
 assert.equal(titleReports.length,titlesOnClose);
+const touchSwitch = key => ({dataset:{mobilePref:key},setAttribute(name,value){this[name]=value;}});
+const mainTouch = touchSwitch('touches'), virtualTouch = touchSwitch('virtualTouches');
+window.SugarI18n.text = label => label;
+const panel = new EventTarget();
+panel.querySelector = () => ({});
+panel.querySelectorAll = selector => selector==='[data-mobile-pref]' ? [mainTouch,virtualTouch] : [];
+controls.attach(panel);
+controls.receive({type:'mobileSettings',mainEnabled:false,virtualEnabled:true,showTouches:false,virtualTouches:true});
+assert.equal(mainTouch.disabled,true);
+assert.equal(virtualTouch.disabled,false);
+assert.equal(virtualTouch['aria-checked'],'true');
+assert.equal(mainTouch['aria-checked'],'false');
 controls.dispose();
 assert.equal(reports.at(-1),'');
 const count = reports.length;
@@ -118,7 +131,7 @@ try {
   // The runtime installs the skill as a sibling of the Cordis plugin.
   const pluginDir = join(work,'dsh-sugar-mobile-use');
   await mkdir(pluginDir);
-  for (const name of ['index.js','package.json']) await copyFile(join(assets,'dsh-sugar-mobile-use',name), join(pluginDir,name));
+  for (const name of ['index.js','package.json','quick.js']) await copyFile(join(assets,'dsh-sugar-mobile-use',name), join(pluginDir,name));
   await copyFile(join(assets,'mobile-use-guide.md'),join(pluginDir,'guide.md'));
   const actual = process.env.DSH_TEST_NODE_MODULES;
   const sdk = actual ? pathToFileURL(join(actual,'@deepseek-ai/dsh-tools/lib/index.js')).href
@@ -142,7 +155,8 @@ try {
     } else if (method === 'stop') states.get(key).phase = 'stopped';
     return {...states.get(key)};
   }};
-  apply({systemPrompt:{getSectionOrder:name => {assert.equal(name,'TOOL_COMPUTER_USE'); return 3000;},
+  const llm = {}, attachments = {};
+  apply({llm,attachments,systemPrompt:{getSectionOrder:name => {assert.equal(name,'TOOL_COMPUTER_USE'); return 3000;},
     section:spec => {phonePolicy=spec;}}, tools:{register:t => {tool=t;}}, skills:{register(s) {
       assert.equal(s.name,'mobile-use');
       assert(s.content.includes('read_image') && s.content.includes('screen.nodes'));
@@ -181,6 +195,174 @@ try {
   assert.deepEqual(shape.screen.enum, ['ask','main','virtual']);
   assert.equal(shape.screen.default, 'ask');
   assert.equal(shape.companion.type, 'boolean');
+  assert.equal(shape.quick.type, 'string');
+  assert.equal(shape.guide.type, 'string');
+  {
+    const agent = createAgent([start,user('试试快速操作')]);
+    agent.session.id = 'quick-test';
+    agent.session.requestHeader = () => ({config:{provider:'chosen-provider',model:'chosen-model'}});
+    const exec = {agent,signal:controller.signal};
+    const router = globalThis[Symbol.for('dsh.sugar.projects')];
+    const selected = await tool.execute({screen:'main'}, exec);
+    const state = states.get(agent.session);
+    state.driver = 'accessibility';
+    const history = [];
+    const frame = id => ({observation_id:id,package:'demo',width:1080,height:1920,
+      image:{width:540,height:960,data:Buffer.from(id).toString('base64'),mime_type:'image/png'}});
+    let gesture, captured, markId = 's1';
+    router.withMobileSession = async (who,id,signal,use) => {
+      assert.equal(who,agent);
+      assert.equal(id,selected.taskId);
+      return use(state, async (method,args) => {
+        signal.throwIfAborted();
+        history.push([method,args]);
+        if (method==='observe') return frame('s1');
+        if (method==='guide') return {...frame('annotated'),observation_id:markId,ok:true,marked:true};
+        return gesture(method,args);
+      });
+    };
+    llm.resolveModelInfo = async () => ({reasoning:{efforts:[{id:'off'}]}});
+    const markedId = 'sha256:'+'a'.repeat(64);
+    attachments.saveImage = async ({data,name}) => {
+      if (data.toString()==='annotated') assert.equal(name,'sugar-guide.png');
+      return {attachmentId:name ? markedId : data.toString(),width:270,height:480};
+    };
+    const delta = text => ({type:'text-delta',text});
+    const finish = {type:'finish',reason:{kind:'stop'}};
+    const stream = (...chunks) => {
+      history.length = 0;
+      llm.stream = async function*(options) {
+        captured = options;
+        yield* chunks.map(c=>typeof c === 'string' ? delta(c) : c);
+      };
+    };
+    const quick = () => tool.execute({quick:'点亮星标'},exec);
+    const guide = () => tool.execute({guide:'教我操作'},exec);
+    const ready = Promise.withResolvers(), release = Promise.withResolvers();
+    gesture = async (method,args) => {
+      if (method==='tap') {
+        ready.resolve();
+        await release.promise;
+        return {dispatch:'sent',feedback:frame('s2')};
+      }
+      return {dispatch:'sent',feedback:frame('s3')};
+    };
+    llm.stream = async function*(options) {
+      captured = options;
+      yield {type:'reasoning-delta',text:'tap 0 0\n'};
+      yield delta('tap 10 2');
+      assert.equal(history.length,1);
+      yield delta('0\nswi');
+      await ready.promise;
+      yield delta('pe 10 80 10 5 200\nlook\ntap 1 1\n');
+      assert.equal(history.length,2,'swipe must wait for tap feedback');
+      release.resolve();
+      yield finish;
+    };
+    const sequence = await quick();
+    assert.equal(captured.provider,'chosen-provider');
+    assert.equal(captured.model,'chosen-model');
+    assert.equal(captured.sessionId,'quick-test');
+    assert.equal(captured.reasoningEffort,'off');
+    assert.equal(captured.messages[0].content[1].attachment.attachmentId,'s1');
+    assert.deepEqual(history.map(([name])=>name),['observe','tap','swipe']);
+    assert.equal(history[1][1].x,20);
+    assert.equal(history[1][1].y,40);
+    assert.equal(history[2][1].observation_id,'s2');
+    assert.equal(history[2][1].y2,10);
+    const content = tool.output.render({},sequence);
+    assert.equal(content[1].attachment.attachmentId,'s1');
+    assert.equal(content[1].offloaded,true);
+    assert.equal(content[2].attachment.attachmentId,'s3');
+    assert.equal(sequence.actions.length,2);
+    for (const invalid of ['tap 270 1\n','wait 0\n','tap 10','tap 0 480\n','do tap 1 1\n','arrow 0 1 3 4\n']) {
+      stream(invalid,finish);
+      assert.equal((await quick()).ok,false);
+      assert.equal(history.length,1);
+    }
+    stream('tap 10 10\ndone',finish);
+    assert.equal((await guide()).ok,false);
+    assert.equal(history.length,1);
+    stream('arrow 5 6 10 20 这里',finish);
+    const guided = await guide();
+    assert.equal(guided.ok,true);
+    assert.equal(guided.frame.attachmentId,markedId);
+    assert.equal(guided.source.attachmentId,'s1');
+    assert.equal(guided.markdown,'![操作标记](/workspace/.sugar-guide/'+'a'.repeat(64)+'.png)');
+    assert.match(guided.next,/Do not take another screenshot/);
+    assert.deepEqual(history.map(([op])=>op),['observe','guide']);
+    assert.deepEqual(history[1],['guide',{shape:'arrow',label:'这里',anchor_label:true,observation_id:'s1',
+      x:10,y:12,x2:20,y2:40,space:'image'}]);
+    stream('circle 20 20\n',finish);
+    assert.equal((await guide()).ok,true);
+    assert.equal(history[1][1].shape,'circle');
+    assert.equal(Object.hasOwn(history[1][1],'anchor_label'),false);
+    stream('arrow_box 132 160 20 210 100 290 7',finish);
+    assert.equal((await guide()).ok,true);
+    assert.deepEqual(history[1],['guide',{shape:'arrow',label:'7',anchor_label:true,observation_id:'s1',
+      x:264,y:320,x2:120,y2:500,target_width:160,target_height:160,space:'image'}]);
+    stream('circle_box 110 450 270 480',finish);
+    assert.equal((await guide()).ok,true);
+    assert.deepEqual(history[1],['guide',{shape:'circle',label:'',observation_id:'s1',
+      x:380,y:930,target_width:320,target_height:60,space:'image'}]);
+    for (const bad of ['circle_box 3 4 3 6','arrow_box 1 2 10 20 11 19','circle_box 1 2 271 480']) {
+      stream(bad,finish);
+      assert.equal((await guide()).ok,false);
+      assert.equal(history.length,1);
+    }
+    stream('circle_box 10 20 30 40',finish);
+    assert.equal((await quick()).ok,false);
+    assert.equal(history.length,1);
+    state.screen='virtual';
+    state.driver='root';
+    stream('circle_box 15 20 50 60 7',finish);
+    const virtualMark=await guide();
+    assert.equal(virtualMark.frame.attachmentId,markedId);
+    assert.deepEqual(history.map(([op])=>op),['observe','guide']);
+    assert.equal(virtualMark.screen,'virtual');
+    markId='different';
+    stream('circle 10 15',finish);
+    const staleMark=await guide();
+    assert.ok(!staleMark.frame && !staleMark.markdown);
+    assert.match(staleMark.next,/unavailable/);
+    markId='s1';
+    stream('look',finish);
+    const noMark=await guide();
+    assert.ok(!noMark.markdown);
+    assert.match(noMark.next,/No mark/);
+    state.screen='main';
+    stream('circle 10 15',finish);
+    assert.equal((await guide()).ok,false);
+    assert.equal(history.length,0);
+    state.driver='accessibility';
+    await assert.rejects(tool.execute({quick:'a',guide:'b'},exec));
+    stream('tap 10 2',{type:'finish',reason:{kind:'max-tokens'}});
+    assert.equal((await quick()).ok,false);
+    assert.equal(history.length,1);
+    gesture = () => ({dispatch:'sent',feedback_error:{message:'capture failed'}});
+    stream('tap 1 2\ntap 3 4\nlook',finish);
+    const failed = await quick();
+    assert.equal(failed.ok,false);
+    assert.equal(failed.actions[0].dispatch,'sent');
+    assert.equal(history.length,2);
+    gesture = () => ({dispatch:'sent',feedback:{...frame('s2'),package:'different'}});
+    stream('tap 1 2\ntap 3 4\ndone',finish);
+    assert.equal((await quick()).frame.attachmentId,'s2');
+    assert.equal(history.length,2);
+    gesture = () => {
+      hooks.get('session/event')(agent.session,{type:'agent/inbox/spliced',data:{
+        target:'next-step',inserted:[{source:{kind:'user'}}]}});
+      return {dispatch:'sent',feedback:frame('s2')};
+    };
+    stream('tap 1 2\ntap 3 4\ndone',finish);
+    assert.equal((await quick()).ok,false);
+    assert.equal(history.length,2);
+    await hooks.get('session/event')(agent.session,{type:'turn/end',data:{reason:{kind:'completed'}}});
+    calls.length = 0;
+    states.delete(agent.session);
+    delete router.withMobileSession;
+    console.log('PASS mobile_use: scoped quick stream, feedback chaining, image mapping, guide isolation, user interruption and partial failures');
+  }
   assert.match(tool.description, /打开计算器.*mobile_use\(\{\}\)/);
   assert(!tool.parameters.required?.includes('screen'));
   for (const [prompt, screen, expected] of [

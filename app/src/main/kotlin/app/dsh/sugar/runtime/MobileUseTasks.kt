@@ -8,6 +8,9 @@ import android.os.SystemClock
 import app.dsh.sugar.WirelessAdb
 import app.dsh.sugar.RootAccess
 import app.dsh.sugar.mobile.LauncherAppNames
+import app.dsh.sugar.mobile.GuideMarks
+import app.dsh.sugar.mobile.TouchCue
+import app.dsh.sugar.mobile.VirtualCues
 import app.dsh.sugar.mobile.MobileScreen
 import app.dsh.sugar.mobile.MobileColors
 import app.dsh.sugar.mobile.MobileImages
@@ -34,7 +37,7 @@ internal object MobileUseTasks {
     data class Owner(val host: Any, val project: String, val root: String, val conversation: String)
     data class VirtualTask(val conversation: String, val taskId: String, val displayId: Int?, val phase: String, val project: String,
         val controlState: String = "agent", val controlError: String? = null, val controlPackage: String? = null,
-        val controlForeground: Boolean? = null)
+        val controlForeground: Boolean? = null, val cues: VirtualCues? = null)
     data class NoticeTask(val id: String, val screen: String, val displayId: Int?, val parked: Boolean,
         val conversation: String, val caption: String? = null, val waiting: Boolean = false,
         val lastObservation: Long = 0L, val lastDispatch: Long = 0L, val captionAt: Long = 0L,
@@ -52,6 +55,7 @@ internal object MobileUseTasks {
         var capabilities = JSONObject()
         var driver: String? = null
         var virtualKey = id
+        var cues: VirtualCues? = null
         var displayId: Int? = null
         var observationId: String? = null
         var imageMapping: MobileImages.Mapping? = null
@@ -104,6 +108,8 @@ internal object MobileUseTasks {
     fun virtualEnabled(app: Context) = preferences(app).getBoolean("virtual", false)
     fun showTouches(app: Context) = preferences(app).getBoolean("touches", false)
     fun setShowTouches(app: Context, enabled: Boolean) = preferences(app).edit().putBoolean("touches",enabled).apply()
+    fun showVirtualTouches(app: Context) = preferences(app).getBoolean("virtualTouches", showTouches(app))
+    fun setVirtualTouches(app: Context, enabled: Boolean) = preferences(app).edit().putBoolean("virtualTouches", enabled).apply()
     fun setMainEnabled(app: Context, enabled: Boolean) = setEnabled(app, "main", enabled)
     fun setVirtualEnabled(app: Context, enabled: Boolean) = setEnabled(app, "virtual", enabled)
     fun accessibilityEnabled() = MobileScreen.available()
@@ -245,6 +251,7 @@ internal object MobileUseTasks {
     /** Called with this object's lock held. Never wait for native task migration on the UI thread. */
     private fun closeVirtualTask(task: Task, phase: String) {
         if (!task.control.beginClose()) return
+        task.cues?.clear()
         task.terminalPhase = task.terminalPhase ?: phase
         task.phase = "closing"
         val version = task.control.generation
@@ -290,7 +297,7 @@ internal object MobileUseTasks {
         task.control.close()
         if (mainReservation === task.control) mainReservation = null
         task.phase = phase
-        if (task.screen == "main") MobileScreen.close(task.id)
+        if (task.screen == "main") MobileScreen.close(task.id, completed = phase == "completed")
     }
 
     private fun refresh(task: Task) {
@@ -322,6 +329,7 @@ internal object MobileUseTasks {
                 if (stillOpen(previous)) {
                     parked.remove(task.owner, previous)
                     task.virtualKey = previous.virtualKey
+                    task.cues = previous.cues
                     task.displayId = previous.displayId
                     task.capabilities = previous.capabilities
                     task.driver = previous.driver
@@ -357,6 +365,7 @@ internal object MobileUseTasks {
                     task.capabilities = opened.optJSONObject("capabilities") ?: JSONObject()
                     task.driver = opened.optString("driver").takeIf { it.isNotBlank() }
                     task.displayId = opened.optInt("display_id", -1).takeIf { virtual && it > 0 }
+                    if (virtual) task.cues = VirtualCues(opened.getInt("width"), opened.getInt("height"), opened.getInt("dpi") / 160f)
                     task.phase = "active"
                     changed()
                 } else {
@@ -437,7 +446,7 @@ internal object MobileUseTasks {
     }
     private val Task.hasDisplay get() = screen == "virtual" && phase in setOf("starting", "active", "parked", "closing", "close_failed")
     @Synchronized fun activeVirtualScreens(): List<VirtualTask> = allTasks().filter { it.hasDisplay }
-        .map { VirtualTask(it.owner.conversation, it.virtualKey, it.displayId, it.phase, it.owner.project, it.control.state, it.control.error, it.control.packageName, it.control.foregroundAt(SystemClock.elapsedRealtime())) }
+        .map { VirtualTask(it.owner.conversation, it.virtualKey, it.displayId, it.phase, it.owner.project, it.control.state, it.control.error, it.control.packageName, it.control.foregroundAt(SystemClock.elapsedRealtime()), it.cues) }
     @Synchronized fun stopVirtualScreen(conversation: String, taskId: String) {
         allTasks().singleOrNull { it.hasDisplay && it.owner.conversation == conversation && it.virtualKey == taskId }
             ?.let { end(it, "stopped") }
@@ -549,6 +558,7 @@ internal object MobileUseTasks {
             if (!selected.control.begin(restore)) return failure("screen_busy", "A control transfer is already pending or is not needed.")
             phoneControlGeneration++
             mainReservation = selected.control
+            selected.cues?.clear()
             selected.observationId = null
             selected.imageMapping = null
             selected.observedImage = null
@@ -608,7 +618,7 @@ internal object MobileUseTasks {
         input.put("borrow_allowed", mayBorrow)
         val version = task.control.generation
         return try {
-            val result = VirtualScreen.execute(task.virtualKey, method, input, allowed)
+            val result = VirtualScreen.execute(task.virtualKey, method, input, allowed = allowed)
             val uncertain = (result.has("control_state") && result.optString("control_state") != "agent") ||
                 (mayBorrow && !result.optBoolean("ok") && result.optString("dispatch") == "unknown" && result.optString("verification") == "unknown")
             if (uncertain) synchronized(this) {
@@ -628,6 +638,48 @@ internal object MobileUseTasks {
                 if (mayBorrow && mainReservation === task.control && task.control.state == "agent") mainReservation = null
             }
         }
+    }
+
+    private fun virtualCommand(task: Task, method: String, input: JSONObject, allowed: () -> Boolean): JSONObject {
+        val cues = task.cues
+        val touches = method in setOf("tap", "long_press", "swipe", "drag")
+        if (cues == null || !touches || context?.let(::showVirtualTouches) != true)
+            return VirtualScreen.execute(task.virtualKey, method, input, allowed = allowed)
+        val gate = task.control
+        val generation = gate.generation
+        var pending: TouchCue? = null
+        val result = VirtualScreen.execute(task.virtualKey, method, input, touch = { point ->
+            if (allowed()) {
+                val cue = TouchCue(point.getDouble("x").toFloat(), point.getDouble("y").toFloat(),
+                    point.getDouble("x2").toFloat(), point.getDouble("y2").toFloat(),
+                    point.getLong("travel"), point.getLong("hold"))
+                pending = cue
+                cues.show(cue) { gate.allows(generation) }
+            }
+        }, allowed = allowed)
+        if (result.optString("dispatch") != "sent" || !allowed()) pending?.let(cues::cancel)
+        return result
+    }
+
+    private fun guideFrame(task: Task, result: JSONObject, allowed: () -> Boolean): JSONObject {
+        val gate = task.control
+        val generation = gate.generation
+        val mark = result.remove("guide") as? JSONObject ?: return failure("guide_unavailable", "Missing guide geometry.")
+        val cue = GuideMarks.decode(mark)
+        val mapping = task.imageMapping
+        val image = task.observedImage
+        if (mapping != null && image != null) {
+            result.put("observation_id", mapping.observationId)
+            try {
+                result.put("image", MobileImages.markedImage(image, mapping, mark, cue))
+            } catch (_: Exception) {
+                // The live mark is still valid. Never substitute the unmarked source.
+                result.put("image_error", "The marked screenshot could not be prepared.")
+            }
+        }
+        if (!allowed()) return failure("stale_observation", "Phone control changed while marking the screen.")
+        task.cues?.show(cue) { gate.allows(generation) }
+        return result
     }
 
     fun command(owner: Owner, token: String, manual: Boolean, boundTask: String, request: JSONObject, canceled: ()->Boolean): JSONObject {
@@ -708,7 +760,7 @@ internal object MobileUseTasks {
                         val captureAllowed = { current() && task.control.allows(captureVersion) &&
                             (task.screen != "main" || mainReservation == null) }
                         controlFailure(task) ?: if (task.screen == "main") MobileScreen.preview(task.id, captureAllowed)
-                        else VirtualScreen.execute(task.virtualKey, "preview", JSONObject(), captureAllowed)
+                        else VirtualScreen.execute(task.virtualKey, "preview", JSONObject(), allowed = captureAllowed)
                     }
                     "companion_history" -> return@withPhoneDispatchLock task.companion.read(args)
                 }
@@ -731,6 +783,8 @@ internal object MobileUseTasks {
                     return@withPhoneDispatchLock if (allowed()) result.put("observation_id",id) else failure("session_closed", "This task has ended.")
                 }
                 val observation = method == "observe"
+                if (method == "guide" && task.screen == "main" && MobileScreen.usesRoot(task.id))
+                    return@withPhoneDispatchLock failure("unsupported", "Main screen guides require accessibility.")
                 if (!observation && args.has("observation_id") && args.optString("observation_id") != task.observationId)
                     return@withPhoneDispatchLock failure("stale_observation", "Observe the selected screen again in this task.")
                 val input = when {
@@ -746,14 +800,18 @@ internal object MobileUseTasks {
                     observation -> args
                     else -> MobileImages.forAction(args, task.imageMapping)
                 }
+                if (observation || method in setOf("launch", "open_app", "back", "input", "tap", "long_press", "swipe", "drag"))
+                    task.cues?.clear(guidesOnly = true)
                 val result = if (task.screen == "main") MobileScreen.execute(task.id, method, input, allowed)
                     else if (method in setOf("launch", "open_app")) launchVirtual(task, method, input, allowed)
-                    else VirtualScreen.execute(task.virtualKey, method, input, allowed)
+                    else virtualCommand(task, method, input, allowed)
                 if (!allowed()) {
                     val interrupted = controlFailure(task) ?: failure("stale_observation", "Phone control changed during this operation. Observe again; do not retry the old action.")
                     if (result.has("dispatch")) interrupted.put("dispatch", result.optString("dispatch"))
                     return@withPhoneDispatchLock interrupted.put("verification", "unknown")
                 }
+                if (method == "guide" && result.optBoolean("ok"))
+                    return@withPhoneDispatchLock guideFrame(task, result, allowed)
                 if (method == "open_app" && result.optBoolean("ok")) {
                     result.put("label", input.getString("label")).put("package", input.getString("package"))
                 }

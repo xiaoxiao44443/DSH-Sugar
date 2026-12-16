@@ -14,6 +14,20 @@ Keep actions on the selected screen. For virtual ADB input use `input -d ID ...`
 
 Use ordinary project Bash or a persistent project terminal. Bash 的 `description`、`phone.wait(..., description=...)` 和 `phone.status(...)` 都是给用户看的，使用用户当前的语言和本对话口吻；用户用中文就写中文。例如查询型号时写「查看手机型号」，计算器任务写「打开计算器并验证结果」。命令、代码、API 名和包名保持原样。 `mobile_use run task.py` runs a saved script. Use `mobile_use run -` with a pipe or quoted heredoc for a one-off script. `mobile_use repl` keeps Python definitions alive within one terminal. In an authorized manual terminal, `mobile_use run --screen main task.py` or `--screen virtual` explicitly selects the target. The supervised project provides CPython and the standard library. Do not install uiautomator2 or OCR for this API. Keep temporary actions in the current session; write a reusable script in the workspace when requested.
 
+### 快速操作与教学标记
+
+用户希望「快速操作」「帮我连点」时，当前屏幕上已经能确定的简单手势可以用 `mobile_use({quick:"依次点击当前可见的三个星标，最后看一下结果"})`。目标用用户的语言简述，只包含用户授权的操作。沿用本轮所选屏幕，也可以在首次调用时让用户选屏。每次会向当前模型发起一次独立的截图请求，收到一条完整指令就按顺序执行，最多六步。每个手势的截图反馈留在本机，遇到 `look` 才将结果图交给当前对话。下一步依赖界面变化时要先看结果。若操作中断、反馈丢失或用户接管，核对已派发的动作，不能自动重放。
+
+精确计时、游戏连招、重复流程和输入文字继续使用 Python。需要确认的发送、删除、支付、授权等操作不要交给快速模式。
+
+用户希望「教我操作」「圈出位置」时用 `mobile_use({guide:"指出右上角的筛选入口"})`。主屏无障碍模式和虚拟屏都支持。只标记当前一步，等用户自己操作。虚拟屏的标记在预览里显示。标记不会点击或拦截触摸，约六秒后或下一次观察时消失。主屏仅有 Root 驱动时给出文字指引。
+
+成功后返回的图片已经包含 Sugar 实际绘制的标记。直接把返回值的 `markdown` 原样放进回复，用户可以在对话里回看。引用由会话附件提供，无需读写工作区、重新截图或用 Python 重画。没有生成标记时如实说明。后续新步骤请重新观察。
+
+需要按精确坐标标记时可用 `mark = phone.circle(shot, 240, 360, label="筛选", space="image")` 或 `mark = phone.arrow(shot, 80, 280, 240, 360, label="筛选", space="image")`。若 shot 含图片，直接返回 mark 或用 `mark.save_image("guide.png")` 保存标记图。
+
+教学模式根据目标范围画圈或圆角框。能读到唯一同名按钮时，Sugar 会在本机对齐该按钮。用 Python 指定位置时，以目标中心为坐标，可传入同一坐标系下目标的宽高，例如 `phone.arrow(shot, 80, 280, 240, 360, size=(96, 48), label="筛选", space="image")`。箭头起点应在标记范围外。
+
 ### 虚拟屏中的应用任务
 
 在已选择的虚拟屏内，用 `phone.open_app(...)` 或 `phone.launch(...)` 打开应用。Sugar 可以将该应用在主屏已有的合适 Android 任务借入当前虚拟屏；不用先切换到主屏、关闭原应用或强制停止它。若没有可借入的任务，才创建新的任务。成功回执的 `task_origin` 区分 `borrowed`（借入）与 `created`（新建），`task_id` 是实际 Android 任务 ID，`user_id` 标识其 Android 用户；借入时还会返回 `source_display_id`。这些是结果说明，不是操作参数，也不改变本轮选屏和权限。只采用实际返回的来源信息，不按包名或任务 ID 自行猜测。

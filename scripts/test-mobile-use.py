@@ -442,6 +442,37 @@ for kwargs in ({"timeout": -1}, {"until": 0}, {"interval": 0}, {"description": "
         self.assertIn(b"starting", completed.stderr)
         self.assertEqual([c["method"] for c in self.server.calls], ["open", "open", "open", "tap", "close"])
 
+    def test_teaching_marks_never_dispatch_a_gesture(self):
+        code = ('phone.circle(phone.observe(), 20, 40, label="menu")\n'
+                'phone.arrow(phone.observe(image=True), 60, 30, 15, 12, space="image", size=(28, 18))\n')
+        result = subprocess.run([sys.executable, str(MODULE), "run", "-"], env=self.env,
+                                input=code.encode(), capture_output=True, timeout=10)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual([r["method"] for r in self.server.calls],
+                         ["open", "observe", "guide", "observe", "guide", "close"])
+        circle, arrow = (self.server.calls[i]["args"] for i in (2, 4))
+        self.assertEqual(circle, {"observation_id": "s1", "space": "display", "shape": "circle",
+                                  "x": 20, "y": 40, "label": "menu"})
+        self.assertEqual(arrow, {"observation_id": "s1", "space": "image", "shape": "arrow",
+                                 "x": 60, "y": 30, "x2": 15, "y2": 12, "label": "",
+                                 "target_width": 28, "target_height": 18})
+
+    def test_save_marked_frame_without_reobserving(self):
+        encoded = base64.b64encode(b"already marked").decode()
+        self.server.action_replies["guide"] = {"ok": True, "marked": True, "observation_id": "s1",
+            "image": {"mime_type": "image/png", "width": 8, "height": 4, "data": encoded}}
+        code = ('shot = phone.observe(image=True)\n'
+                'mark = phone.circle(shot, 2, 1, label="7", space="image")\n'
+                'mark.save_image("guide.png")\nshot.save_image("source.png")\nprint(mark)\n')
+        with tempfile.TemporaryDirectory() as folder:
+            result = subprocess.run([sys.executable, str(MODULE), "run", "-"], env=self.env, cwd=folder,
+                                    input=code.encode(), capture_output=True, timeout=10)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertNotIn(encoded.encode(), result.stdout)
+            self.assertEqual(Path(folder, "guide.png").read_bytes(), b"already marked")
+            self.assertEqual(Path(folder, "source.png").read_bytes(), b"image bytes")
+        self.assertEqual([r["method"] for r in self.server.calls], ["open", "observe", "guide", "close"])
+
     def test_drag_uses_one_observation_and_one_dispatch(self):
         cases = [
             ("main", "phone.observe()", "", {"space": "display", "hold_ms": 650, "duration_ms": 350}),

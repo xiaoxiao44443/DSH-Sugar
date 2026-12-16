@@ -25,7 +25,7 @@ internal object VirtualScreen {
     private val sessions = mutableMapOf<String, Session>()
     private var current: Link? = null
     private val cleanup = Executors.newCachedThreadPool { Thread(it, "sugar-virtual-stop").apply { isDaemon = true } }
-    private val operations = setOf("observe","preview","check_foreground","tap","long_press","swipe","drag","input","launch","open_app","home","back","recents")
+    private val operations = setOf("observe","preview","check_foreground","tap","long_press","swipe","drag","input","launch","open_app","home","back","recents","guide")
     private class Session(val id: String, val link: Link, val main: Boolean) {
         val wireId: String = UUID.randomUUID().toString()
         val revoked = AtomicBoolean()
@@ -67,8 +67,11 @@ internal object VirtualScreen {
             while (!ended.get()) {
                 channel.awaitNextPacket()
                 val reply = read(channel.input)
-                if (reply.optString("event") == "removed") removed(this, reply.getString("task"))
-                else replies.complete(reply.getLong("request"), reply.getJSONObject("result"))
+                when (reply.optString("event")) {
+                    "removed" -> removed(this, reply.getString("task"))
+                    "touch" -> replies.progress(reply.getLong("request"), reply.getJSONObject("result"))
+                    else -> replies.complete(reply.getLong("request"), reply.getJSONObject("result"))
+                }
             }
         }
 
@@ -93,13 +96,15 @@ internal object VirtualScreen {
         }
 
         /** Only the short frame write is serialized. Each display waits on its own response. */
-        fun submit(session: Session, op: String, args: JSONObject, allowed: () -> Boolean): CompletableFuture<JSONObject> {
+        fun submit(session: Session, op: String, args: JSONObject, touch: ((JSONObject) -> Unit)? = null,
+                   allowed: () -> Boolean): CompletableFuture<JSONObject> {
             val channel = ready.get(18, TimeUnit.SECONDS)
             synchronized(sendLock) {
                 if (ended.get() || !allowed()) return CompletableFuture.completedFuture(closed())
-                val ticket = replies.begin()
+                val ticket = replies.begin(touch)
                 try {
                     val bytes = JSONObject().put("request", ticket.id).put("task", session.wireId).put("op", op)
+                        .put("touch", touch != null)
                         .put("args", args).toString().toByteArray(Charsets.UTF_8)
                     if (bytes.size > 65536) replies.complete(ticket.id, screenError("invalid_argument","Request is too large."))
                     else channel.write(ByteBuffer.allocate(4 + bytes.size).putInt(bytes.size).put(bytes).array())
@@ -227,9 +232,9 @@ internal object VirtualScreen {
 
     fun preview(id: String) = execute(id,"preview",JSONObject()) { true }
 
-    fun execute(id: String, op: String, args: JSONObject, allowed: () -> Boolean): JSONObject {
+    fun execute(id: String, op: String, args: JSONObject, touch: ((JSONObject) -> Unit)? = null, allowed: () -> Boolean): JSONObject {
         if (op !in operations) return screenError("unsupported","Unknown virtual screen operation.")
-        return request(id, op, args, allowed)
+        return request(id, op, args, allowed, touch = touch)
     }
 
     /** Not in the agent operation whitelist. Only native user controls can transfer a display lease. */
@@ -247,12 +252,13 @@ internal object VirtualScreen {
         return request(id, "foreground_status", args, allowed, 1500L)
     }
 
-    private fun request(id: String, op: String, args: JSONObject, allowed: () -> Boolean, timeoutMs: Long = 20000L): JSONObject {
+    private fun request(id: String, op: String, args: JSONObject, allowed: () -> Boolean, timeoutMs: Long = 20000L,
+                        touch: ((JSONObject) -> Unit)? = null): JSONObject {
         if (op !in operations && op !in setOf("takeover", "restore", "focus", "control_status", "foreground_status")) return screenError("unsupported","Unknown virtual screen operation.")
         val session = synchronized(lock) { sessions[id] } ?: return closed()
         return try {
             val response = synchronized(session.sendLock) {
-                session.link.submit(session, op, args) { !session.revoked.get() && !session.closing.get() && allowed() }
+                session.link.submit(session, op, args, touch) { !session.revoked.get() && !session.closing.get() && allowed() }
             }
             val result = await(response, timeoutMs)
             if (session.revoked.get() || !allowed()) closed().put("dispatch","unknown").put("verification","unknown")

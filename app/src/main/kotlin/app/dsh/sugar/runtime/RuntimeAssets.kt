@@ -39,6 +39,7 @@ internal object RuntimeAssets {
         add("/opt/sugar/dsh-sugar-notifications/pet-voice.js")
         add("/opt/sugar/dsh-sugar-adb/root-permissions.js")
         add("/opt/sugar/dsh-sugar-mobile-use/guide.md")
+        add("/opt/sugar/dsh-sugar-mobile-use/quick.js")
         for (name in listOf("project-routing.cjs", "workspace-root.cjs", "adb-cli-sessions.cjs", "sugar-user-turn.cjs",
             "root-agents.mjs", "project-hooks.json", "project-creator-hooks.json", "project-process.cjs", "project-runner.cjs", "picker-folders.cjs",
             "workspace-directory-picker.mjs", "session-storage.cjs", "session-images.cjs", "plugin-module-view.cjs",

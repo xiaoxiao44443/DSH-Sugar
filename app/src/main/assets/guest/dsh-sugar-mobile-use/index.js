@@ -2,8 +2,9 @@ import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { setTimeout as delay } from 'node:timers/promises';
 import { defineTool } from '/opt/dsh/node_modules/@deepseek-ai/dsh-tools/lib/index.js';
+import { runQuick } from './quick.js';
 
-export const inject = ['tools', 'skills', 'systemPrompt'];
+export const inject = ['tools', 'skills', 'systemPrompt', 'llm', 'attachments'];
 
 export function apply(ctx) {
   const router = globalThis[Symbol.for('dsh.sugar.projects')];
@@ -12,7 +13,7 @@ export function apply(ctx) {
   ctx.systemPrompt.section({
     name:'sugar:phone-operation',
     order:ctx.systemPrompt.getSectionOrder('TOOL_COMPUTER_USE'),
-    text:'Use the user’s current language for all user-facing text, including Bash description, phone.wait description and phone.status; use Chinese for Chinese requests. Keep commands, code, API names and package names unchanged. Prefer mobile_use for requested UI interaction: if the user only asks to open or operate an app, call mobile_use({}) so they can choose the screen. Use connected ADB when the user requests ADB, or when the selected driver lacks the required action. For diagnostics (model, SoC, RAM or Android version), transfers and other non-UI tasks, check adb_status or adb get-state first; if unavailable, check sugar-root --status and use only already enabled, authorized Root. If neither is available for a non-UI/background task, stop and explain how to connect ADB in Sugar. Accessibility can be an alternative, but occupies the current screen with visible actions. Ask before switching to it through mobile_use, unless the user already approved this route for the task. Do not automatically request Root authorization. During user takeover, do not retry user_control errors or bypass the selected screen through ADB or Root. After control returns, observe the current screen before any new input; never replay interrupted actions automatically. During multi-step phone tasks, use phone.status in the action script to tell the user why the next step serves their goal, in the voice of this conversation. For an explicit request to stay with the user, keep watching or wait for further messages, open or update mobile_use({companion:true}). It keeps the selected screen between replies, even after the observer script exits. Use companion:false when that ongoing request finishes. See the mobile-use skill for progress, accompanying play and waiting for screen cues or user messages.'
+    text:'Use the user’s current language for all user-facing text, including Bash description, phone.wait description and phone.status; use Chinese for Chinese requests. Keep commands, code, API names and package names unchanged. Prefer mobile_use for requested UI interaction: if the user only asks to open or operate an app, call mobile_use({}) so they can choose the screen. On an already visible screen, use mobile_use({quick:goal}) for requested quick gestures, or mobile_use({guide:goal}) for a visible teaching mark without performing the action. Guides work on the virtual display and on the main accessibility driver. Include the returned markdown image as-is. Never redraw a guide or recapture its screenshot. Do not use quick for guidance. Both use a separate screenshot request to the selected model. Use connected ADB when the user requests ADB, or when the selected driver lacks the required action. For diagnostics (model, SoC, RAM or Android version), transfers and other non-UI tasks, check adb_status or adb get-state first; if unavailable, check sugar-root --status and use only already enabled, authorized Root. If neither is available for a non-UI/background task, stop and explain how to connect ADB in Sugar. Accessibility can be an alternative, but occupies the current screen with visible actions. Ask before switching to it through mobile_use, unless the user already approved this route for the task. Do not automatically request Root authorization. During user takeover, do not retry user_control errors or bypass the selected screen through ADB or Root. After control returns, observe the current screen before any new input; never replay interrupted actions automatically. During multi-step phone tasks, use phone.status in the action script to tell the user why the next step serves their goal, in the voice of this conversation. For an explicit request to stay with the user, keep watching or wait for further messages, open or update mobile_use({companion:true}). It keeps the selected screen between replies, even after the observer script exits. Use companion:false when that ongoing request finishes. See the mobile-use skill for progress, accompanying play and waiting for screen cues or user messages.'
   });
   ctx.skills.register({
     name:'mobile-use', provider:'dsh-sugar-mobile-use', source:'bundled',
@@ -24,6 +25,7 @@ export function apply(ctx) {
     const task = tasks.get(session);
     if (!task) return ending.get(session);
     tasks.delete(session);
+    task.quick?.abort();
     task.waiter?.abort();
     task.controlWaiter?.abort();
     const release = router.mobileTask(task.agent, method, {taskId:task.id});
@@ -169,8 +171,10 @@ export function apply(ctx) {
         record.chunk?.type === 'finish' && record.chunk.reason?.kind === 'max-tokens')) task.truncated = true;
     if (task && event.type === 'agent/inbox/spliced' && event.data.target === 'next-step' && event.data.inserted?.length) {
       task.waiter?.abort();
-      if (event.data.inserted.some(message => message.source?.kind === 'user'))
+      if (event.data.inserted.some(message => message.source?.kind === 'user')) {
+        task.quick?.abort();
         return router.mobileTask(task.agent, 'wake', {taskId:task.id}).catch(() => {});
+      }
     }
     if (event.type === 'turn/end')
       return end(session, event.data.reason.kind === 'completed' ? 'finish' : 'stop').catch(() => {});
@@ -183,11 +187,19 @@ export function apply(ctx) {
     description:'Open or resume phone control. If the user only asks to open or operate an app (e.g. “打开计算器”), call mobile_use({}) or use screen="ask" to show Sugar’s native chooser. Use main or virtual only for an explicitly requested screen. An active task keeps its chosen screen. For ongoing companionship or watching until the user stops, set companion=true even when starting from an already selected screen.',
     parameters:{screen:{type:'string', enum:['ask','main','virtual'], default:'ask',
       description:'Default ask: omit or set ask when the user has not named a screen. Do not infer main from an app name. Use main or virtual only if the user specified that screen.'},
+      quick:{type:'string', description:'For simple reversible gestures on the visible screen, supply the precise user-authorized goal. Uses a separate screenshot request to the current model and acts as it streams. No sensitive decisions, text entry, payments, deleting or sending. Use Python for exact timing or scripts.'},
+      guide:{type:'string', description:'For teaching only. Mark the next visible target with a circle or arrow, without touching it. Describe the requested step in the user’s language. Supports virtual screen and main accessibility. Reuse the returned marked image. Do not combine with quick.'},
       companion:{type:'boolean', description:'true keeps this turn available for pet replies and background observer results until the ongoing task ends. false releases that hold so the turn can finish. Omit for an ordinary phone task or to keep the current setting.'}},
     output:{schema:{type:'object', additionalProperties:true, properties:{}},
-      render:(_args, state) => [{type:'text', text:JSON.stringify(state)}]},
-    async execute({screen = 'ask', companion}, {agent, signal}) {
+      render:(_args, {source,frame,...state}) => [{type:'text', text:JSON.stringify(state)},
+        ...(source ? [{type:'image',attachment:source,offloaded:true}] : []),
+        ...(frame ? [{type:'image',attachment:frame}] : [])]},
+    async execute({screen = 'ask', companion, quick, guide}, {agent, signal}) {
       if (!agent?.session) throw Error('Invalid mobile_use session.');
+      const goal = quick ?? guide;
+      if ((quick !== undefined && guide !== undefined) ||
+          (goal !== undefined && (!goal.trim() || goal.length > 500)))
+        throw Error('Supply one concise quick or guide goal (1–500 characters).');
       // A quick follow-up must not inherit the preceding turn's input authorization.
       const releasing = ending.get(agent.session);
       if (releasing) await releasing;
@@ -230,9 +242,13 @@ export function apply(ctx) {
             task.needsObserve = true;
             return {...state, next:'The user is controlling this screen. Do not retry phone actions or switch drivers. Sugar will wait between model steps until control returns, then require a fresh observation.'};
           }
+          if (goal !== undefined) {
+            const result = await runQuick(ctx, router, task, state, goal.trim(), guide !== undefined, signal);
+            return {screen:state.screen, mode:guide !== undefined ? 'guide' : 'quick', ...result};
+          }
           const driverHint = state.screen === 'main' ? 'Use phone.recents() for Recent apps. An already open system floating window is part of main. Inspect screen.get("window") for its display-coordinate bounds; after a window moves or resizes, observe again before acting. Use node bounds or coordinates from the viewed screenshot, not window-local offsets.'
             : 'For ADB input on this virtual screen, target its current displayId. Opening an app can borrow its existing main-screen task or create one; use the returned task_origin. Do not switch to main or close an existing app first. An app_on_other_display, app_busy or ambiguous_task error requires resolving the conflict, not taking another conversation’s task or automatically retrying. Normal completion keeps this screen parked. See the mobile-use skill for task ownership and explicit screen closure.';
-          return {...state, next:`The ${state.screen} screen is active. Start a fresh workspace Bash call or terminal and run mobile_use run task.py. Use phone.open_app("计算器") with the launcher name, phone.launch(package) with a known package, or phone.observe() when already there. ${driverHint} Use screen.get("package") for an observation's foreground package. For screenshot taps, use coordinates from the image you viewed with space="image". Group familiar actions in one script while you can check progress locally. At a meaningful choice or change of plan, use phone.status(text) in that same script to say what comes next and why. Use the user’s current language for all user-facing text, including Bash description, phone.wait description and phone.status; use Chinese for Chinese requests. Keep commands, code, API names and package names unchanged. Speak to the user in this conversation's voice, including in the descriptions the pet can show. When action feedback or a later observation confirms a new stage, replace the previous caption in that same script before waiting. Use phone.wait(..., description="…") to describe what you are waiting for and the cue that ends the wait. For a custom polling loop set phone.status(text) once before the loop. Poll for verified outcomes (including failure) and a cue that the original phase is still in progress. If that cue stays absent across samples and the new screen is unknown, return its image for model review immediately, before any tap or new wait. If the screen changed but you cannot identify it yet, say what you are checking. If it times out, inspect the last observation and tell the user what you can verify and what you will try before retrying. Return the current observation when a new choice or unexpected screen needs your judgment. For sustained observation, choose the script lifetime and your next review separately. Run a read-only Bash job in the background and use bounded job_output waits so you can inspect the screen or update the pet while it runs. Before taking over, stop the observer and take a fresh observation. See the mobile-use skill for the job and screen APIs.`};
+          return {...state, next:`The ${state.screen} screen is active. For requested quick gestures use mobile_use({quick:goal}); to show where to tap without acting use mobile_use({guide:goal}). For apps, scripts and precise timing, use Python. Start a fresh workspace Bash call or terminal and run mobile_use run task.py. Use phone.open_app("计算器") with the launcher name, phone.launch(package) with a known package, or phone.observe() when already there. ${driverHint} Use screen.get("package") for an observation's foreground package. For screenshot taps, use coordinates from the image you viewed with space="image". Group familiar actions in one script while you can check progress locally. At a meaningful choice or change of plan, use phone.status(text) in that same script to say what comes next and why. Use the user’s current language for all user-facing text, including Bash description, phone.wait description and phone.status; use Chinese for Chinese requests. Keep commands, code, API names and package names unchanged. Speak to the user in this conversation's voice, including in the descriptions the pet can show. When action feedback or a later observation confirms a new stage, replace the previous caption in that same script before waiting. Use phone.wait(..., description="…") to describe what you are waiting for and the cue that ends the wait. For a custom polling loop set phone.status(text) once before the loop. Poll for verified outcomes (including failure) and a cue that the original phase is still in progress. If that cue stays absent across samples and the new screen is unknown, return its image for model review immediately, before any tap or new wait. If the screen changed but you cannot identify it yet, say what you are checking. If it times out, inspect the last observation and tell the user what you can verify and what you will try before retrying. Return the current observation when a new choice or unexpected screen needs your judgment. For sustained observation, choose the script lifetime and your next review separately. Run a read-only Bash job in the background and use bounded job_output waits so you can inspect the screen or update the pet while it runs. Before taking over, stop the observer and take a fresh observation. See the mobile-use skill for the job and screen APIs.`};
         }
         return state;
       } catch (error) {
