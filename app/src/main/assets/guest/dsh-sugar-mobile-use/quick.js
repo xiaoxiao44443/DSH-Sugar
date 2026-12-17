@@ -1,3 +1,4 @@
+import {createRequire} from 'node:module';
 import {setTimeout as delay} from 'node:timers/promises';
 
 // Only this separate, tool-scoped request speaks the line protocol. Ordinary
@@ -61,6 +62,48 @@ async function saveFrame(ctx, frame, name) {
 function sameSurface(a,b) {
   return ['display','display_id','rotation','width','height','package','window_id'].every(k=>a[k]===b[k])
     && a.image.width === b.image.width && a.image.height === b.image.height;
+}
+
+// A fresh ID validates the new window, not the coordinates planned on the
+// original image. Check both that image and the feedback just before the wait.
+async function sameTargets(first, before, fresh, args) {
+  // The first tap may attach Sugar's touch overlay. Compare window versions
+  // across the wait itself, after that gesture's feedback has been captured.
+  if (before.window?.geometry_signature !== fresh.window?.geometry_signature ||
+      before.window?.window_id !== fresh.window?.window_id) return false;
+  for (const frame of [first,before]) {
+    if (!frame.image?.data || !sameSurface(frame,fresh) || frame.task_id !== fresh.task_id ||
+        ['offset_x','offset_y','scale_x','scale_y'].some(k=>frame.image[k] !== fresh.image[k])) return false;
+  }
+  const images = [...new Set([fresh.image.data,before.image.data,first.image.data])];
+  if (images.length === 1) return true;
+  const {width,height} = fresh.image;
+  const radius = Math.max(4,Math.round(width/48));
+  const points = [[args.x,args.y]];
+  if (args.x2 !== undefined) points.push([args.x2,args.y2]);
+  try {
+    // Reuse DSH's attachment decoder only for waits with differing frames.
+    const sharp = createRequire('/opt/dsh/package.json')('sharp');
+    const inputs = images.map(data=>Buffer.from(data,'base64'));
+    for (const [x,y] of points) {
+      const left = Math.max(0,x-radius), top = Math.max(0,y-radius);
+      const box = {left,top,width:Math.min(width,x+radius+1)-left,height:Math.min(height,y+radius+1)-top};
+      const [now,...earlier] = await Promise.all(inputs.map(data=>
+        sharp(data,{limitInputPixels:width*height}).extract(box).removeAlpha().raw().toBuffer()));
+      // Ignore small colour jitter and sparse noise, not a changed control.
+      for (const old of earlier) {
+        let different = 0;
+        for (let i=0;i<now.length;i+=3) {
+          if (Math.max(Math.abs(now[i]-old[i]),Math.abs(now[i+1]-old[i+1]),Math.abs(now[i+2]-old[i+2])) > 32)
+            different++;
+        }
+        if (different >= box.width*box.height*0.06) return false;
+      }
+    }
+    return true;
+  } catch {
+    return false; // Unreadable pixels cannot authorize a queued gesture.
+  }
 }
 
 // A bounded chain lets the provider keep streaming while Android finishes a
@@ -128,11 +171,15 @@ export async function runQuick(ctx, router, task, state, goal, guide, parentSign
   const cancel = () => controller.abort(Error('Phone control interrupted.'));
   parentSignal.addEventListener('abort',cancel,{once:true});
   let timer;
+  const checkControl = async () => {
+    const live = await router.mobileTask(agent,'status',{taskId:task.id},signal);
+    if (live.phase !== 'active' || live.taskId !== task.id || live.controlState !== 'agent' ||
+        live.controlGeneration !== state.controlGeneration) cancel();
+    signal.throwIfAborted();
+  };
   const monitor = async () => {
     try {
-      const live = await router.mobileTask(agent,'status',{taskId:task.id},signal);
-      if (live.phase !== 'active' || live.taskId !== task.id || live.controlState !== 'agent' ||
-          live.controlGeneration !== state.controlGeneration) return cancel();
+      await checkControl();
       if (!signal.aborted) timer = setTimeout(monitor,750);
     } catch { cancel(); }
   };
@@ -160,10 +207,10 @@ export async function runQuick(ctx, router, task, state, goal, guide, parentSign
         ]}]
       });
       let current = first, waited = false, look = false, changed = false;
-      let marked;
+      let marked, blocked;
       const map = (v,axis) => Math.floor(v*current.image[axis]/attachment[axis]);
       await consume(stream,controller,line=>parse(line,guide,width,height),async (cmd,line) => {
-        if (changed) return;
+        if (changed || blocked) return;
         const {op,ms} = cmd;
         if (op === 'look' || op === 'done') { look = op === 'look'; return; }
         if (op === 'wait') { await delay(ms,undefined,{signal}); waited = true; return; }
@@ -187,6 +234,25 @@ export async function runQuick(ctx, router, task, state, goal, guide, parentSign
           }
           return;
         }
+        if (waited) {
+          const before = current;
+          current = await phone('observe',shotOptions);
+          waited = false;
+          signal.throwIfAborted();
+          if (!current?.image?.data || !current.observation_id || current.ok === false ||
+              current.image.captured_elapsed_ms < before.image.captured_elapsed_ms ||
+              current.observation_id === before.observation_id || current.observation_id === first.observation_id)
+            throw Error('Fresh screenshot unavailable after waiting.');
+          // Observing can satisfy Android's post-takeover gate. A brief handoff
+          // between monitor ticks must still cancel this entire command stream.
+          await checkControl();
+          if (!await sameTargets(first,before,current,args)) {
+            blocked = 'The window or target changed or could not be verified after waiting. The remaining gestures were not sent.';
+            return;
+          }
+          signal.throwIfAborted();
+          args.observation_id = current.observation_id;
+        }
         if (ms !== undefined) args.duration_ms = ms;
         args.feedback = {max_width:maxWidth};
         const record = {line,dispatch:'unknown'};
@@ -196,11 +262,10 @@ export async function runQuick(ctx, router, task, state, goal, guide, parentSign
         if (receipt.dispatch !== 'sent' || !receipt.feedback?.observation_id || !receipt.feedback.image)
           throw Error(receipt.feedback_error?.message || 'Gesture feedback unavailable.');
         current = receipt.feedback;
-        waited = false;
         // An app/window switch invalidates coordinates, even without pixel changes.
         changed = !sameSurface(first,current);
       });
-      const result = {ok:true, actions};
+      const result = blocked ? {ok:false, actions, reason:blocked, retryable:false} : {ok:true, actions};
       if (marked) {
         result.frame = marked;
         const hash = /^sha256:([0-9a-f]{64})$/.exec(marked.attachmentId)?.[1];
@@ -208,7 +273,7 @@ export async function runQuick(ctx, router, task, state, goal, guide, parentSign
         result.next = 'The returned image already includes the actual Sugar teaching mark. No touch was sent. ' +
           (hash ? 'Include markdown verbatim in the reply to show this image. It is a conversation attachment, not a workspace file. ' : '') +
           'Do not take another screenshot or draw the mark again.';
-      } else if (look || changed) {
+      } else if (look || changed || blocked) {
         if (waited) current = await phone('observe',shotOptions);
         result.frame = current===first ? attachment : await saveFrame(ctx,current);
         result.next = guide ? 'No mark was placed. Give text guidance only. No touch was sent.' :

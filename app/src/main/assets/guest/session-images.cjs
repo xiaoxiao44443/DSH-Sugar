@@ -7,6 +7,7 @@ const path = require("node:path");
 const crypto = require("node:crypto");
 
 const digitHash = /^[0-9a-f]{64}$/;
+const guideName = "sugar-guide.png";
 function validName(name) {
   return typeof name === "string" && name.length > 0 && Buffer.byteLength(name) <= 255 &&
     !/[<>:"|?*\/\\\x00-\x1f\x7f]/.test(name) && !/[. ]$/.test(name) && name !== ".";
@@ -33,13 +34,18 @@ function fromBlock(block, seq) {
   }
   return ref;
 }
-function collect(blocks, seq, refs) {
+function collect(blocks, seq, refs, toolResult = false) {
   if (!Array.isArray(blocks)) return;
   for (const block of blocks) {
     const ref = fromBlock(block, seq);
     if (ref) {
       const key = aliasKey(ref);
-      refs.set(key, Object.assign(refs.get(key) || {}, ref));
+      const previous = refs.get(key);
+      // Image aliases share one blob. The latest name is for the file list, but
+      // only a guide result can advance the mark past a cleanup cutoff.
+      if (ref.displayName === guideName) ref.guideSeq = toolResult ? seq : (previous?.guideSeq ?? -1);
+      // A live tail can extend a cached journal snapshot. Never modify the cache.
+      refs.set(key, {...previous, ...ref});
     }
   }
 }
@@ -50,7 +56,7 @@ function collectEvent(event, refs) {
   switch (event.type) {
     case "user/message": case "tool/ptc-dispatch": return collect(data.content, seq, refs);
     case "system/message": case "developer/message": case "tool/result": case "team/message/queued":
-      return collect(data.message?.content, seq, refs);
+      return collect(data.message?.content, seq, refs, event.type === "tool/result");
     case "agent/inbox/spliced":
       for (const message of data.inserted || []) collect(message?.content, seq, refs);
       return;
@@ -68,6 +74,7 @@ function collectEvent(event, refs) {
 function checkRef(ref) {
   return ref && (ref.kind === "image" || ref.kind === "file") && digitHash.test(ref.hash) &&
     Number.isSafeInteger(ref.seq) && ref.seq >= 0 &&
+    (ref.guideSeq === undefined || (Number.isSafeInteger(ref.guideSeq) && ref.guideSeq >= -1 && ref.guideSeq <= ref.seq)) &&
     (ref.kind === "file" ? validName(ref.name) : ref.name === "");
 }
 function checkedPath(root, components, directory = false) {
@@ -245,7 +252,7 @@ function createSessionImages(dshHome, { ctx, sessionApi, writes } = {}) {
       return scan;
     } finally { await handle.close(); }
   }
-  async function resolveAttachment(id, fileId, persistence) {
+  async function findAttachment(id, fileId, persistence) {
     // Revalidate a single owner at open time. A shared blob may survive cleanup
     // even after this particular conversation has lost its reference to it.
     const record = await persistence.stat(id);
@@ -263,19 +270,25 @@ function createSessionImages(dshHome, { ctx, sessionApi, writes } = {}) {
     }
     for (const ref of refs.values()) if (attachmentId(id, ref) === fileId) {
       const current = canonical(ref) || (ref.kind === "file" && alias(ref));
-      if (current) return { id, ...describe(id, ref, current) };
+      if (current) return { ref, current, cutoff };
     }
     throw Error("Attachment is no longer available in this conversation.");
+  }
+  async function resolveAttachment(id, fileId, persistence) {
+    const {ref, current} = await findAttachment(id, fileId, persistence);
+    return { id, ...describe(id, ref, current) };
   }
   // Never grant a read from a hash in model text alone. Resolve the actual
   // attachment against this session's log, including its cleanup cutoff.
   async function guideImage(id, hash, persistence) {
     if (!digitHash.test(hash)) throw Error("Invalid guide image.");
     const key = attachmentId(id, {kind:"image", hash, name:""});
-    const ref = await resolveAttachment(id, key, persistence);
-    if (ref.kind !== "image" || ref.name !== "sugar-guide.png" || !ref.mediaType || !ref.width || !ref.height)
+    const {ref, current, cutoff} = await findAttachment(id, key, persistence);
+    // Retained attachments from before guideSeq only have their original name.
+    const guideSeq = ref.guideSeq ?? (ref.displayName === guideName ? ref.seq : -1);
+    if (ref.kind !== "image" || guideSeq <= cutoff || !ref.mediaType || !ref.width || !ref.height)
       throw Error("Guide image not available.");
-    return {attachmentId:"sha256:" + hash, mediaType:ref.mediaType, width:ref.width, height:ref.height, bytes:ref.bytes};
+    return {attachmentId:"sha256:" + hash, mediaType:ref.mediaType, width:ref.width, height:ref.height, bytes:current.info.size};
   }
   async function snapshot(rows, persistence) {
     await persistence.flush();

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {mkdtemp, mkdir, copyFile, readFile, rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {registerHooks} from 'node:module';
+import {createRequire, registerHooks} from 'node:module';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {runInNewContext} from 'node:vm';
 
@@ -209,14 +209,14 @@ try {
     const history = [];
     const frame = id => ({observation_id:id,package:'demo',width:1080,height:1920,
       image:{width:540,height:960,data:Buffer.from(id).toString('base64'),mime_type:'image/png'}});
-    let gesture, captured, markId = 's1';
+    let gesture, captured, markId = 's1', observe = () => frame('s1');
     router.withMobileSession = async (who,id,signal,use) => {
       assert.equal(who,agent);
       assert.equal(id,selected.taskId);
       return use(state, async (method,args) => {
         signal.throwIfAborted();
         history.push([method,args]);
-        if (method==='observe') return frame('s1');
+        if (method==='observe') return observe();
         if (method==='guide') return {...frame('annotated'),observation_id:markId,ok:true,marked:true};
         return gesture(method,args);
       });
@@ -275,6 +275,83 @@ try {
     assert.equal(content[1].offloaded,true);
     assert.equal(content[2].attachment.attachmentId,'s3');
     assert.equal(sequence.actions.length,2);
+    // The provider can already have queued the entire tail when a wait ends.
+    const still = id => ({...frame('s1'),observation_id:id});
+    const afterWait = async (end, fresh, before=still('s2'), first=frame('s1')) => {
+      observe = () => history.length === 1 ? first : fresh;
+      gesture = () => ({dispatch:'sent',feedback:history.length === 2 ? before : frame('s4')});
+      stream('tap 10 20\nwait 1\n'+end,finish);
+      return quick();
+    };
+    const methods = () => history.map(([op])=>op);
+    for (const [line,method] of [['tap 90 100','tap'],['wait 1\npress 90 100 200','long_press'],['swipe 90 100 150 170 200','swipe']]) {
+      const result = await afterWait(line+'\nlook',still('s3'));
+      assert.deepEqual(methods(),['observe','tap','observe',method]);
+      assert.equal(history[3][1].observation_id,'s3');
+      assert.equal(history[3][1].x,180);
+      assert.equal(result.frame.attachmentId,'s4');
+    }
+    assert.equal((await afterWait('look',frame('s3'))).frame.attachmentId,'s3');
+    assert.deepEqual(methods(),['observe','tap','observe']);
+    assert.equal((await afterWait('done',frame('s3'))).frame,undefined);
+    assert.deepEqual(methods(),['observe','tap']);
+    const tail = 'tap 90 100\ntap 3 4\ndone';
+    for (const fresh of [{...still('s3'),window_id:7},{...still('s3'),window:{geometry_signature:'moved'}},
+                         {...still('s3'),image:{...still('s3').image,offset_y:1}},frame('unreadable')]) {
+      const result = await afterWait(tail,fresh);
+      assert.deepEqual(methods(),['observe','tap','observe']);
+      assert.deepEqual(result.actions,[{line:'tap 10 20',dispatch:'sent'}]);
+      assert.equal(result.ok,false);
+      assert.equal(result.retryable,false);
+      assert.ok(result.frame);
+    }
+    for (const stale of [still('s2'),{observation_id:'s3'}]) {
+      assert.equal((await afterWait(tail,stale)).ok,false);
+      assert.deepEqual(methods(),['observe','tap','observe']);
+    }
+    const timed = (id,time) => ({...still(id),image:{...still(id).image,captured_elapsed_ms:time}});
+    assert.equal((await afterWait(tail,timed('s3',59),timed('s2',60))).ok,false);
+    assert.deepEqual(methods(),['observe','tap','observe']);
+    observe = () => {
+      if (history.length === 1) return frame('s1');
+      state.controlGeneration++;
+      return still('s3');
+    };
+    stream('tap 10 20\nwait 1\n'+tail,finish);
+    assert.equal((await quick()).ok,false,'brief user takeover cancels even an identical refreshed frame');
+    assert.deepEqual(methods(),['observe','tap','observe']);
+    state.controlGeneration--;
+    if (process.argv.includes('--read-image')) {
+      const sharp = createRequire('/opt/dsh/package.json')('sharp');
+      const png = async (id,x,y,value=255) => {
+        const f = frame(id);
+        const raw = {width:540,height:960,channels:3};
+        const data = Buffer.alloc(raw.width*raw.height*3);
+        for (let row=y-6;row<y+6;row++)
+          data.fill(value,(row*raw.width+x-6)*3,(row*raw.width+x+6)*3);
+        f.image.data = (await sharp(data,{raw}).png().toBuffer()).toString('base64');
+        return f;
+      };
+      const first = await png('p1',40,40), before = await png('p2',40,50);
+      for (const fresh of [await png('p3',90,100),await png('p3',180,200,5)]) {
+        assert.equal((await afterWait(tail,fresh,before,first)).ok,true);
+        assert.deepEqual(methods(),['observe','tap','observe','tap','tap']);
+        assert.equal(history[3][1].observation_id,'p3');
+      }
+      for (const [line,x,y] of [[tail,180,200],['press 90 100 200\nlook',180,200],['swipe 90 100 150 170 200\ndone',300,340]]) {
+        const fresh = await png('p3',x,y);
+        const result = await afterWait(line,fresh,before,first);
+        assert.deepEqual(methods(),['observe','tap','observe']);
+        assert.equal(result.ok,false);
+        assert.equal(result.frame.attachmentId,Buffer.from(fresh.image.data,'base64').toString());
+      }
+      const moved = await png('p2',180,200);
+      assert.equal((await afterWait(tail,{...moved,observation_id:'p3'},moved,first)).ok,false,
+        'the first gesture already replaced the next target before the wait');
+      assert.deepEqual(methods(),['observe','tap','observe']);
+      console.log('PASS mobile_use: post-wait PNG target checks, scaled coordinates, swipe endpoint and unrelated changes');
+    }
+    observe = () => frame('s1');
     for (const invalid of ['tap 270 1\n','wait 0\n','tap 10','tap 0 480\n','do tap 1 1\n','arrow 0 1 3 4\n']) {
       stream(invalid,finish);
       assert.equal((await quick()).ok,false);

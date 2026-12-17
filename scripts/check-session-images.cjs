@@ -86,6 +86,44 @@ test("guide links only resolve marked images owned by this session and expire on
   assert.equal((await read('b',black)).bytes,256);
 });
 
+test("a renamed copy shares one image without replacing the guide or leaking it past cleanup", async t => {
+  const f = fixture(t), service = f.service();
+  const named = name => ({type:"image", attachment:{...image(black).attachment, name,
+    mediaType:"image/png", width:720, height:1584}});
+  const mark = seq => ({type:"tool/result", seq, data:{message:{content:[named("sugar-guide.png")]}}});
+  const copy = seq => user(seq, [named("saved-copy.png")]);
+  const read = (s, id = "a") => s.guideImage(id, black, f.persistence);
+  f.put(black, "image", 256);
+  f.logs.set("a", [mark(0)]);
+  f.logs.set("b", [copy(0), user(1, [named("sugar-guide.png")])]);
+  assert.equal((await read(service)).bytes, 256);
+  f.sessions.set("a", {snapshotEvents: start => [copy(1)].filter(e => e.seq >= start)});
+  assert.equal((await read(service)).bytes, 256, "unflushed copy");
+  f.sessions.delete("a");
+  assert.equal((await f.snap(service)).filesBySession.get("a")[0].name, "sugar-guide.png", "cache stays immutable");
+  f.logs.get("a").push(copy(1));
+  assert.equal((await read(f.service())).bytes, 256, "reopened journal");
+  await assert.rejects(read(service, "b"), /Guide image/, "same bytes and user filename do not create a tool result");
+  const snap = await f.snap(service);
+  assert.deepEqual(snap.filesBySession.get("a").map(x => [x.name,x.bytes]), [["saved-copy.png",256]]);
+  await service.retainBeforeDelete(snap.rows.find(row => row.id === "a"), snap);
+  f.logs.delete("a");
+  assert.equal((await read(f.service())).bytes, 256, "retained attachment");
+
+  const ledger = f.make("sugar-session-storage","attachments-v1.json");
+  const legacy = JSON.parse(fs.readFileSync(ledger, "utf8"));
+  const ref = legacy.sessions[0].refs[0];
+  delete ref.guideSeq;
+  ref.displayName = "sugar-guide.png";
+  fs.writeFileSync(ledger, JSON.stringify(legacy));
+  assert.equal((await read(f.service())).bytes, 256, "legacy retained guide");
+  fs.writeFileSync(ledger, JSON.stringify({version:1,sessions:[{id:"a",clearedThrough:0,refs:[]}]}));
+  f.logs.set("a", [mark(0), copy(1)]);
+  await assert.rejects(read(f.service()), /Guide image/, "a later copy cannot revive a cleared mark");
+  f.logs.get("a").push(mark(2), copy(3));
+  assert.equal((await read(f.service())).bytes, 256, "an actual new mark can restore the link");
+});
+
 test("removed conversations survive restart by title; duplicate names, namespaces, unknown objects and project files are protected", async t => {
   const f = fixture(t);
   const photo = f.put(black, "image", 23);
