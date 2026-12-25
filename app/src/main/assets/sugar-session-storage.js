@@ -13,8 +13,13 @@
     '取消全选':['Deselect all','すべて解除'],
     '全选本组':['Select group','グループ選択'],
     '取消本组':['Clear group','グループ解除'],
+    '批量操作':['Actions','操作'],
+    '取消归档':['Unarchive','アーカイブ解除'],
+    '正在取消归档…':['Unarchiving…','アーカイブ解除中…'],
+    '已取消归档 {n} 条对话。':['Conversations unarchived: {n}.','{n} 件の会話のアーカイブを解除しました。'],
+    '有 {n} 条未能取消归档，请重试。':['Failed to unarchive {n}. Please try again.','{n} 件のアーカイブを解除できませんでした。再試行してください。'],
     '清理':['Clean up','整理'],
-    '清理中…':['Working…','整理中…'],
+    '正在清理附件…':['Clearing attachments…','添付を削除中…'],
     '清理方式':['Cleanup options','整理方法'],
     '已清理 {n} 条记录的附件。':['Attachments cleared for {n} items.','{n} 件の添付を削除しました。'],
     '另有 {n} 条对话已删除，附件未清理完成。':['Conversations deleted with attachments still pending: {n}.','ほかに {n} 件の会話が削除されましたが、添付の削除は未完了です。'],
@@ -64,6 +69,7 @@
   });
   const filters = {all:'全部', open:'未归档', archived:'已归档', active:'运行中', attachments:'仅剩附件'};
   const modes = {conversation:'仅删除对话', attachments:'清理附件', both:'删除对话及附件'};
+  const batchModes = {unarchive:'取消归档', ...modes};
   const results = {conversation:'已删除 {n} 条对话。', attachments:'已清理 {n} 条记录的附件。', both:'已删除 {n} 条对话及附件。'};
   const paths = {
     select:'M3 6h6 M3 12h4 M3 18h4 M10 14l3 3 8-9',
@@ -72,6 +78,7 @@
     arrow:'m9 5 7 7-7 7', image:'M4 3.5h16v17H4z M4.5 17l5-5 4 4.2 2.5-2.5 4 4 M15.5 7.5h.1',
     info:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z M12 11v5 M12 7.8v.3',
     file:'M6 3.5h8l4 4v13H6z M14 3.5v4.8h4 M9 12h6 M9 16h4',
+    unarchive:'M3 4h18v4H3z M5 8v12h14V8 M12 17v-6m-3 3 3-3 3 3',
     conversation:'M4 4.5h16v12H9l-5 4z M8 9h8 M8 12h5',
     attachments:'m8 13.5 7-7a2.4 2.4 0 0 1 3.4 3.4l-9.2 9.2A4.1 4.1 0 0 1 3.4 13.3l10-10',
     both:'M4 6h16 M9 6V3.5h6V6 M6.5 6l1 14h9l1-14 M10 10v6 M14 10v6',
@@ -126,7 +133,54 @@
   const numberLabel = (key,n) => t(key).replace('{n}',n.toLocaleString(i18n.language));
   const listRoute = 'storage-sessions', detailRoute = 'storage-session-detail';
   const perGroup = 12, filePageSize = 24;
+  function createFeedback(main) {
+    // Both session pages share this live region outside the scrolling pane deck.
+    const slot = node('div','session-feedback');
+    slot.setAttribute('role','status');
+    slot.setAttribute('aria-atomic','true');
+    main.append(slot);
+    let timer;
+    function clear() {
+      clearTimeout(timer);
+      slot.replaceChildren();
+    }
+    function show(state, text) {
+      clearTimeout(timer);
+      const pill = slot.firstElementChild || node('div','session-toast');
+      const from = pill.offsetWidth;
+      const mark = node('span','session-toast-mark');
+      const label = node('span','session-toast-text',text);
+      mark.setAttribute('aria-hidden','true');
+      if (state !== 'busy') mark.append(icon(state === 'success' ? 'check' : 'info'));
+      pill.dataset.state = state;
+      pill.replaceChildren(mark,label);
+      if (!pill.parentNode) slot.append(pill);
+      if (from && !main.getRootNode().host.hasAttribute('data-reduced') && !matchMedia('(prefers-reduced-motion:reduce)').matches) {
+        // Let the capsule expand around the new text without wrapping it on every frame.
+        const minWidth = Math.ceil(parseFloat(getComputedStyle(label).width))+'px';
+        const timing = {duration:280,easing:'cubic-bezier(.22,.8,.28,1)'};
+        pill.animate([{width:from+'px'},{width:pill.offsetWidth+'px'}],timing);
+        label.animate([{minWidth,opacity:0,transform:'translateY(4px)'},{minWidth,opacity:1,transform:'none'}],timing);
+      }
+      if (state !== 'busy') {
+        timer = setTimeout(() => {
+          pill.classList.add('leaving');
+          timer = setTimeout(clear,200);
+        },state === 'success' ? 2400 : 6000);
+      }
+    }
+    return {
+      clear,
+      pending(key) {
+        clear();
+        // Fast operations go straight to the result without flashing a spinner.
+        timer = setTimeout(() => show('busy',t(key)),160);
+      },
+      result(text, warning = false) { show(warning ? 'warning' : 'success',text); },
+    };
+  }
   function mount(pane, detailPane, post, openDetail, goList) {
+    const feedback = createFeedback(pane.closest('main'));
     const list = pane.querySelector('[data-session-rows]'), status = pane.querySelector('[data-session-status]');
     const search = pane.querySelector('[data-session-search]'), refresh = pane.querySelector('[data-session-refresh]');
     const overview = detailPane.querySelector('[data-session-overview]'), files = detailPane.querySelector('[data-session-files]');
@@ -148,13 +202,14 @@
     actions.id = 'sugar-session-batch-actions';
     actions.setAttribute('role','group');
     actions.hidden = true;
-    const cleanup = button('session-batch-toggle',null,() => setActionsOpen(actions.hidden));
-    cleanup.setAttribute('aria-controls',actions.id);
-    const actionButtons = Object.keys(modes).map(mode => {
+    const toggleActions = button('session-batch-toggle',null,() => setActionsOpen(actions.hidden));
+    toggleActions.setAttribute('aria-controls',actions.id);
+    const actionButtons = Object.keys(batchModes).map(mode => {
       const action = button('session-batch-mode',null,() => {
         const ids = targets(mode);
         if (request || actions.hidden || !ids.length || route !== listRoute || partial || listError) return;
-        notice = ''; issue('batch',null,mode,null,ids); paintSelection();
+        if (mode === 'unarchive') return unarchive(ids);
+        issue('batch',null,mode,null,ids); paintSelection();
       });
       action.dataset.batchMode = mode;
       actions.append(action);
@@ -168,16 +223,17 @@
       event.preventDefault(); event.stopPropagation(); backFromSelection();
     });
     toolbar.hidden = true;
-    toolbar.append(cancel,count,cleanup,actions);
+    toolbar.append(cancel,count,toggleActions,actions);
     pane.querySelector('.settings-layout').append(toolbar);
-    let route = null, selected = null, rows = [], partial = false, filter = 'all', notice = '';
+    let route = null, selected = null, rows = [], partial = false, filter = 'all';
     let report = null, offset = 0, detailError = false, listError = false, generation = 0;
-    let request = null, listNeeded = true, filesNeeded = false, afterDelete = null;
+    let request = null, listNeeded = true, filesNeeded = false, refreshDetailId = null;
     let cleanupExpanded = false;
     let displayedReport = null, displayedLanguage = null;
     function issue(kind, id = null, mode = null, fileId = null, ids = null) {
       const token = ++generation;
       const removing = kind === 'delete' || kind === 'batch';
+      if (removing || kind === 'open') feedback.clear();
       const responseType = removing ? 'sessionStorageResult' : kind === 'open' ? 'sessionStorageOpened' : 'sessionStorage';
       const msg = {type:removing ? 'sessionStorageDelete' : kind === 'open' ? 'sessionStorageOpen' : 'sessionStorageQuery',token};
       if (kind === 'batch') msg.ids = ids;
@@ -189,8 +245,7 @@
       // WebMessagePort drops messages exceeding the native shell's size limit.
       if (kind === 'batch' && JSON.stringify(msg).length > 262144) {
         request = null;
-        status.textContent = t('选择的对话过多，请分批清理。');
-        status.scrollIntoView({block:'nearest'});
+        feedback.result(t('选择的对话过多，请分批清理。'),true);
         return;
       }
       // The shell publishes the new page authorization before requesting its data.
@@ -198,17 +253,48 @@
     }
     function sync() {
       if (!route || request) return;
-      if ((route === listRoute || afterDelete) && listNeeded) { listNeeded = false; issue('list'); }
+      if ((route === listRoute || refreshDetailId) && listNeeded) { listNeeded = false; issue('list'); }
       else if (route === detailRoute && selected && filesNeeded) { filesNeeded = false; issue('files', selected); }
     }
+    function canUnarchive(row) {
+      return !partial && !listError && row.archived && !row.active && !row.attachmentsOnly &&
+        typeof window.SugarNavigation?.unarchiveSession === 'function';
+    }
     function canSelect(row) {
+      if (partial || listError || row.active) return false;
       // Selecting every conversation must not sweep in separately retained attachments.
-      return !partial && !listError && row.canDelete && !row.active &&
-        (!row.attachmentsOnly || (filter === 'attachments' && (row.imageCount || row.fileCount)));
+      if (row.attachmentsOnly) return row.canDelete && filter === 'attachments' && (row.imageCount || row.fileCount);
+      return row.canDelete || canUnarchive(row);
     }
     function targets(mode) {
-      return eligible.filter(row => selection?.has(row.id) && (mode === 'attachments'
-        ? row.imageCount || row.fileCount : !row.attachmentsOnly)).map(row => row.id);
+      return eligible.filter(row => {
+        if (!selection?.has(row.id)) return false;
+        if (mode === 'unarchive') return canUnarchive(row);
+        return row.canDelete && (mode === 'attachments' ? row.imageCount || row.fileCount : !row.attachmentsOnly);
+      }).map(row => row.id);
+    }
+    async function unarchive(ids) {
+      const nav = window.SugarNavigation;
+      const op = {kind:'unarchive',token:++generation};
+      request = op;
+      feedback.pending('正在取消归档…');
+      paint();
+      const restored = new Set(), failed = new Set();
+      // Each DSH response replaces the entire archive set. Keep these calls in order.
+      for (const id of ids) {
+        if (request !== op) return;
+        try { await nav.unarchiveSession(id); restored.add(id); }
+        catch { failed.add(id); }
+      }
+      if (request !== op) return;
+      request = null;
+      feedback.result([restored.size && numberLabel('已取消归档 {n} 条对话。',restored.size),
+        failed.size && numberLabel('有 {n} 条未能取消归档，请重试。',failed.size)].filter(Boolean).join(' '),failed.size > 0);
+      if (selection) selection = failed.size ? failed : null;
+      rows = rows.map(row => restored.has(row.id) ? {...row,archived:false} : row);
+      // The host caches detail rows until its next inventory query.
+      refreshDetailId = selected; listNeeded = true; filesNeeded = Boolean(selected);
+      sync(); paint();
     }
     function toggleGroup(ids) {
       if (request || !selection) return;
@@ -219,12 +305,13 @@
       paintSelection();
     }
     function setActionsOpen(open) {
+      if (open) feedback.clear();
       actions.hidden = !open;
-      cleanup.setAttribute('aria-expanded',String(open));
+      toggleActions.setAttribute('aria-expanded',String(open));
     }
     function backFromSelection() {
       if (actions.hidden) return cancelSelection();
-      setActionsOpen(false); cleanup.focus({preventScroll:true});
+      setActionsOpen(false); toggleActions.focus({preventScroll:true});
       return true;
     }
     function beginSelection(id) {
@@ -246,7 +333,7 @@
       select.replaceChildren(icon('select'),t('多选'));
       all.hidden = toolbar.hidden = !selection;
       refresh.disabled = busy || Boolean(selection);
-      search.disabled = request?.kind === 'batch';
+      search.disabled = (Boolean(selection) && busy) || request?.kind === 'unarchive';
       for (const b of pane.querySelectorAll('[data-session-filter]')) b.disabled = search.disabled;
       if (selection) {
         const full = eligible.length > 0 && selection.size === eligible.length;
@@ -255,16 +342,19 @@
         cancel.textContent = t('取消');
         cancel.disabled = busy;
         count.textContent = numberLabel('已选 {n} 条',selection.size);
-        cleanup.replaceChildren(t(busy ? '清理中…' : '清理'),icon('arrow'));
-        cleanup.disabled = busy || !selection.size;
-        actions.setAttribute('aria-label',t('清理方式'));
+        let showActions = filter === 'archived';
         for (const action of actionButtons) {
           const mode = action.dataset.batchMode;
           const n = targets(mode).length;
           action.disabled = busy || !n;
-          action.hidden = filter === 'attachments' && mode !== 'attachments';
-          action.replaceChildren(icon(mode),node('span','',t(modes[mode])),node('small','',n.toLocaleString(i18n.language)));
+          action.hidden = mode === 'unarchive' ? !n : filter === 'attachments' && mode !== 'attachments';
+          if (mode === 'unarchive' && n) showActions = true;
+          action.replaceChildren(icon(mode),node('span','',t(batchModes[mode])),node('small','',n.toLocaleString(i18n.language)));
         }
+        const label = showActions ? (i18n.language === 'zh' ? '操作' : t('批量操作')) : t('清理');
+        toggleActions.replaceChildren(label,icon('arrow'));
+        toggleActions.disabled = busy || !selection.size;
+        actions.setAttribute('aria-label',t(showActions ? '批量操作' : '清理方式'));
       }
       for (const [toggle,{ids,indicator,total}] of groupButtons) {
         toggle.hidden = !selection || !ids.length;
@@ -358,7 +448,7 @@
     function paintList() {
       const busy = request?.kind === 'list';
       refresh.setAttribute('aria-busy',String(busy));
-      status.textContent = [notice, listError && '无法读取会话。', busy && '正在统计…', partial && '部分数据未能读取。']
+      status.textContent = [listError && '无法读取会话。', busy && !rows.length && '正在统计…', partial && '部分数据未能读取。']
         .filter(Boolean).map(t).join(' ');
       for (const b of pane.querySelectorAll('[data-session-filter]')) b.setAttribute('aria-pressed',String(filter === b.dataset.sessionFilter));
       const needle = search.value.trim().toLocaleLowerCase();
@@ -406,7 +496,7 @@
       const canOpen = typeof file.fileId === 'string' && /^[a-f0-9]{64}$/.test(file.fileId);
       const entry = canOpen ? button('session-file-open',null,() => {
         if (request || route !== detailRoute || !report?.files.includes(file)) return;
-        notice = ''; issue('open',selected,null,file.fileId); paintDetail();
+        issue('open',selected,null,file.fileId); paintDetail();
       }) : node('div','session-file-open');
       if (canOpen) {
         entry.dataset.sessionOpen = file.fileId;
@@ -430,11 +520,11 @@
     }
     function deleteRow(row,mode) {
       if (request || route !== detailRoute || selected !== row.id || !report || report.partial || row.active || !row.canDelete) return;
-      notice = ''; issue('delete',row.id,mode); paintDetail();
+      issue('delete',row.id,mode); paintDetail();
     }
     function drawActions(row) {
       choices.replaceChildren();
-      if (!row || !report || report.partial) return;
+      if (!row || !report || report.partial || (!row.canDelete && canUnarchive(row))) return;
       if (row.active || !row.canDelete) {
         choices.append(node('p','session-footnote',t(row.active ? '会话运行中，结束后可清理。' : '暂不可管理')));
         return;
@@ -476,7 +566,18 @@
         const stats = node('dl','session-metrics');
         if (!row.attachmentsOnly && Number.isFinite(row.transcriptBytes)) stats.append(metric('对话记录',size(row.transcriptBytes)));
         if (Number.isFinite(row.attachmentBytes)) stats.append(metric('附件占用',size(row.attachmentBytes)));
-        overview.append(group,node('h2','session-detail-title',title(row)),node('p','session-detail-meta',meta(row)),stats);
+        const state = node('p','session-detail-meta',meta(row));
+        if (report && !report.partial && canUnarchive(row)) {
+          const restore = button('session-unarchive',null,() => {
+            if (!request && route === detailRoute && selected === row.id && report?.row === row && canUnarchive(row)) {
+              unarchive([row.id]);
+            }
+          });
+          restore.disabled = Boolean(request);
+          restore.append(icon('unarchive'),t('取消归档'));
+          state.append(restore);
+        }
+        overview.append(group,node('h2','session-detail-title',title(row)),state,stats);
       }
       const count = report?.totalFiles;
       detailPane.querySelector('[data-session-file-count]').textContent = count == null ? '' : String(count);
@@ -495,8 +596,8 @@
         prev.disabled = Boolean(request) || !report.offset;
         next.disabled = Boolean(request) || report.offset+report.files.length >= count;
       }
-      fileStatus.textContent = [notice, detailError && '无法读取附件。',request?.kind === 'delete' ? '正在删除…' :
-        (request?.kind === 'files' || request?.kind === 'list') && '读取附件中…', report?.partial && '部分数据未能读取。'].filter(Boolean).map(t).join(' ');
+      fileStatus.textContent = [detailError && '无法读取附件。', !report && (request?.kind === 'files' || request?.kind === 'list') &&
+        '读取附件中…', report?.partial && '部分数据未能读取。'].filter(Boolean).map(t).join(' ');
       drawActions(row);
     }
     function paint() { if (route === listRoute) paintList(); else if (route === detailRoute) paintDetail(); }
@@ -507,7 +608,7 @@
     }
     prev.addEventListener('click',() => changeFilePage(Math.max(0,offset-filePageSize)));
     next.addEventListener('click',() => changeFilePage(offset+report.files.length));
-    refresh.addEventListener('click',() => { listNeeded = true; notice = ''; listError = false; sync(); paint(); });
+    refresh.addEventListener('click',() => { listNeeded = true; feedback.clear(); listError = false; sync(); paint(); });
     function filterChanged() {
       // A filter must never leave hidden conversations in the deletion request.
       selection?.clear(); expanded.clear(); counts.clear(); paintList();
@@ -524,12 +625,13 @@
         if (!reconnect && nextView === route && nextId === selected) return;
         clearTimeout(pressTimer); skipClick = null; selection = null;
         if (!route || !nextView || reconnect) {
-          ++generation; request = null; listNeeded = true; afterDelete = null;
+          ++generation; request = null; listNeeded = true; refreshDetailId = null;
         }
         if (request?.kind === 'open' && selected !== nextId) request = null;
         route = nextView; selected = nextId; report = null; offset = 0; cleanupExpanded = false;
         files.replaceChildren(); displayedReport = null;
-        detailError = false; filesNeeded = Boolean(selected); notice = '';
+        detailError = false; filesNeeded = Boolean(selected);
+        if (!route || reconnect || (selected && !request)) feedback.clear();
         if (!route) {
           rows = []; partial = false; listError = false; filter = 'all'; search.value = ''; expanded.clear(); counts.clear();
           return;
@@ -539,14 +641,23 @@
       receive(msg) {
         if (!route || !request || msg.token !== request.token) return;
         const req = request;
+        if (msg.type === 'sessionStorageDeleting' && (req.kind === 'batch' || req.kind === 'delete')) {
+          feedback.pending(req.mode === 'attachments' ? '正在清理附件…' : '正在删除…');
+          return;
+        }
         if (msg.type !== req.responseType) return;
         request = null;
         if (req.kind === 'list') {
           listError = !Array.isArray(msg.rows);
           partial = !listError && msg.partial === true;
           if (!listError) rows = msg.rows.slice().sort((a,b) => (b.updatedAt || 0)-(a.updatedAt || 0));
-          if (afterDelete && !listError) {
-            const id = afterDelete; afterDelete = null;
+          if (selection) {
+            // A failed request may still have taken effect before its reply was lost.
+            selection = new Set(rows.filter(row => selection.has(row.id) && canUnarchive(row)).map(row => row.id));
+            if (!selection.size) selection = null;
+          }
+          if (refreshDetailId && !listError) {
+            const id = refreshDetailId; refreshDetailId = null;
             if (route === detailRoute && selected === id && !rows.some(row => row.id === id)) {
               goList(id); return;
             }
@@ -563,8 +674,10 @@
             offset = report.offset;
           } else report = null;
         } else if (req.kind === 'open' && route === detailRoute && selected === req.id && req.offset === offset) {
-          if (msg.success !== true || msg.id !== selected || msg.fileId !== req.fileId) notice = '无法打开附件。';
-        } else if (req.kind === 'batch' && !msg.cancelled) {
+          if (msg.success !== true || msg.id !== selected || msg.fileId !== req.fileId) feedback.result(t('无法打开附件。'),true);
+        } else if (msg.cancelled) {
+          feedback.clear();
+        } else if (req.kind === 'batch') {
           const removed = new Set(Array.isArray(msg.removed) ? msg.removed : []);
           const deleted = req.ids.filter(id => removed.has(id));
           if (req.mode !== 'attachments' && deleted.length) window.SugarNavigation?.sessionRemoved?.(deleted);
@@ -572,15 +685,15 @@
           const done = req.ids.filter(id => completed.has(id)).length;
           const pending = req.mode === 'both' ? deleted.filter(id => !completed.has(id)).length : 0;
           const left = req.ids.length - done - pending;
-          notice = [done && numberLabel(results[req.mode],done),
+          feedback.result([done && numberLabel(results[req.mode],done),
             pending && numberLabel('另有 {n} 条对话已删除，附件未清理完成。',pending),
-            left && numberLabel('有 {n} 项未完成，请查看刷新后的列表。',left)].filter(Boolean).join(' ');
+            left && numberLabel('有 {n} 项未完成，请查看刷新后的列表。',left)].filter(Boolean).join(' '),pending + left > 0);
           selection = null; listNeeded = true;
-        } else if (req.kind === 'delete' && !msg.cancelled) {
-          notice = msg.success ? '删除完成。' : '删除失败，请刷新后重试。';
+        } else if (req.kind === 'delete') {
+          feedback.result(msg.success ? numberLabel(results[req.mode],1) : t('删除失败，请刷新后重试。'),!msg.success);
           if (msg.success && req.mode !== 'attachments') window.SugarNavigation?.sessionRemoved?.(req.id);
-          // Re-read the list even on failure: the transcript may already have been removed.
-          afterDelete = req.id; listNeeded = true; filesNeeded = Boolean(selected); report = null; offset = 0;
+          // Keep the current detail still until we have replacement data or return to the list.
+          refreshDetailId = req.id; listNeeded = true; filesNeeded = Boolean(selected); offset = 0;
         }
         sync(); paint();
       },

@@ -52,6 +52,14 @@ WebUI 更新后，还要在真机横竖屏查看预览说明页和登录页的�
 
 运行 `node scripts/check-mobile-navigation.cjs`、`node scripts/check-page-motion.cjs`、`node scripts/check-edge-nav.cjs --pane-deck` 和 `node scripts/check-edge-nav.cjs --shell-history`。真机分别进入上述三类页面，检查往返、拖过四分之一再反向拖回、取消、滚动后的预览，以及拖动中页面选择和输入内容不变。浏览器回归也覆盖未知第三方 panel ID 和缺少元素级 View Transition 的情况。
 
+## 0.4.0-alpha.1 适配记录
+
+[上游版本](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.4.0-alpha.1) 将工作区登记升级到 v3。Sugar 通过 `defaultEnvironmentId` 查询主目录，使用 `resolveBySession` 和会话成员列表确定项目。DSH 环境 ID 与 Sucrune 环境 ID 分开保存。对话管理按工作区 ID 分组，旧附件只在匹配唯一时归组。手机目录的授权和解除方式见[项目与文件](projects-and-files.md#在工作区间共享手机文件夹)。
+
+`check-session-storage-host.cjs` 默认生成 v2 登记和带附件的对话。设置 `DSH_LEGACY_HOST` 指向 0.3.0-rc.3 解包后的 `opt/dsh` 可由旧宿主写入工作区和对话。新宿主连续启动两次，检查归档、恢复、首次操作、环境记录回放、定时任务和附件。测试使用临时目录，不调用模型。
+
+真机升级前请备份原应用数据。首次启动会更新工作区和定时任务存储，旧对话继续运行会写入 `environment/change`。降级时需恢复配套的升级前备份。另在测试机检查同一手机目录创建两个工作区、独立终端、附加目录的文件读写及移除任一工作区后的剩余授权。
+
 ## 0.3.0-rc.3 适配记录
 
 - [上游版本](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.3.0-rc.3) 沿用 Node.js 24.22.3，Linux ARM64 glibc 依赖锁包含 665 个包。桌面自动电脑操作默认在 macOS、Windows 启用。Sugar 的 Linux 环境继续通过 `mobile_use` 操作主屏和虚拟屏。

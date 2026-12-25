@@ -5,6 +5,7 @@ import android.os.ParcelFileDescriptor
 import android.system.OsConstants
 import app.dsh.sugar.workspace.LocalFolderWorkspaces
 import app.dsh.sugar.workspace.LocalDocumentDirectory
+import app.dsh.sugar.workspace.mountedPath
 import app.dsh.sugar.workspace.checkedName
 import android.system.Os
 import com.sucrune.probe.NativeProbe
@@ -47,9 +48,12 @@ internal object ProjectBundleExport {
                 if (fromProfile) {
                     ProjectTreeCopy.copy(control, input, stage)
                 } else {
-                    val tree = LocalFolderWorkspaces.treeFor(context, project.workspaceId, project.root)
+                    val links = LocalFolderWorkspaces.links(context, project.workspaceId)
+                    val source = mountedPath(input.removePrefix("/workspace/"),links.keys)
+                    val link = links[source.alias]
+                    val tree = link?.tree ?: LocalFolderWorkspaces.treeFor(context, project.workspaceId, project.root)
                     if (tree == null) ProjectTreeCopy.copy(project.workspace.parentFile!!.toPath(), input, stage)
-                    else copyLocalBundle(LocalDocumentDirectory(context, tree), input.removePrefix("/workspace/"), stage)
+                    else copyLocalBundle(LocalDocumentDirectory(context, tree, link), source.relative, stage)
                 }
                 require(Files.isRegularFile(stage.resolve("package.json"), NOFOLLOW_LINKS)) { "插件目录缺少 package.json。" }
                 val hash = digest(stage)
@@ -75,7 +79,7 @@ internal object ProjectBundleExport {
         val names = directory.list(source).sorted()
         for (name in names) {
             val target = destination.resolve(checkedName(name))
-            val path = "$source/$name"
+            val path = if (source.isEmpty()) name else "$source/$name"
             val before = directory.stat(path)
             if (OsConstants.S_ISDIR(before[0].toInt())) {
                 Files.createDirectory(target)

@@ -123,6 +123,8 @@ def main():
     host_args = [host] if host else []
     subprocess.run(["node", ROOT / "scripts/check-project-process.cjs", *host_args], check=True)
     subprocess.run(["node", ROOT / "scripts/check-session-storage.cjs"], check=True)
+    subprocess.run(["node", ROOT / "scripts/check-recovery-workspace.cjs"], check=True)
+    subprocess.run(["node", ROOT / "scripts/check-file-actions.cjs"], check=True)
     subprocess.run(["node", ROOT / "scripts/check-session-images.cjs", *host_args], check=True)
     if host:
         subprocess.run(["node", ROOT / "scripts/check-session-storage-host.cjs", host], check=True)

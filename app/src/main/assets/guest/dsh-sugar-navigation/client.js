@@ -560,6 +560,13 @@ window.__ModuleLoader__.load({
       const observer = new MutationObserver(schedule);
       observer.observe(document.documentElement, {subtree: true, attributes: true,
         attributeFilter: ['data-sidebar-right-open', 'data-sidebar-collapsed', 'data-sidebar-drawer', 'aria-selected']});
+      async function unarchiveSession(id) {
+        if (disposed || typeof id !== 'string' || !id || workspaces.list.getSnapshot().phase !== 'ready') {
+          throw new Error('Workspace service unavailable');
+        }
+        // The workspace service updates the sidebar and persists the archive set together.
+        await workspaces.unarchiveSession(id);
+      }
       function sessionRemoved(ids) {
         if (!ids || disposed) return;
         const removed = new Set(Array.isArray(ids) ? ids : [ids]);
@@ -642,7 +649,7 @@ window.__ModuleLoader__.load({
       }
 
       const navigation = {exportPage, restorePage, restorationBackBookmarks, action, state, dispose, canStage, previewTarget, checkpoint, bookmark, beginPanelDrag, sessionRemoved,
-        openNotification, openConversation, openPetVoiceSettings};
+        unarchiveSession, openNotification, openConversation, openPetVoiceSettings};
       window.SugarNavigation = navigation;
       window.__SugarPageRestore?.connect(navigation);
       observe();

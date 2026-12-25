@@ -167,7 +167,10 @@ internal class SessionStorageSettings(private val activity: Activity) {
             .setMessage(activity.sugarString(message))
             .setNegativeButton(activity.sugarString(R.string.ws_cancel)) { _, _ -> cancel() }
             .setPositiveButton(activity.sugarString(positive)) { _, _ ->
-                if (epoch == generation) execute()
+                if (epoch == generation) {
+                    reply(JSONObject().put("type", "sessionStorageDeleting").put("token", token))
+                    execute()
+                }
             }
             .setOnCancelListener { cancel() }
             .show().also { alert -> alert.setOnDismissListener { if (dialog === alert) dialog = null } }

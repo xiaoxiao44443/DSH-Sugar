@@ -353,6 +353,7 @@ internal class ProjectSandboxes(
         val previousDates = before?.let { runCatching { JSONObject(it).optJSONObject("createdAt") }.getOrNull() }
         val items = JSONObject()
         val external = org.json.JSONArray()
+        val externalTitles = JSONObject()
         val createdAt = JSONObject()
         for (index in 0 until rows.length()) {
             val row = rows.getJSONObject(index)
@@ -361,14 +362,18 @@ internal class ProjectSandboxes(
             val stamp = row.optLong("createdAt").takeIf { it > 0L } ?: previousDates?.optLong(id) ?: 0L
             if (stamp > 0L) createdAt.put(id, stamp)
             val root = row.getString("root")
-            if (externalRoot.matches(root)) { external.put(root); continue }
+            if (externalRoot.matches(root)) {
+                external.put(root)
+                externalTitles.put(id,row.optString("title"))
+                continue
+            }
             if (!isWorkspaceRoot(root)) continue
             items.put(id, JSONObject().put("root", root)
                 .put("title", row.optString("title").ifBlank { root.substringAfterLast('/') }))
         }
         // Phone workspaces have registration dates too, but are not roots of our DocumentsProvider.
         val value = JSONObject().put("control", controlEnvId).put("items", items)
-            .put("external", external).put("createdAt", createdAt).toString()
+            .put("external", external).put("externalTitles",externalTitles).put("createdAt", createdAt).toString()
         if (before != value) {
             val stream = file.startWrite()
             try {
@@ -451,7 +456,9 @@ internal class ProjectSandboxes(
                 val root = state?.getString("root") ?: doc?.getString("root") ?: folder?.first ?: continue
                 val location = folder?.takeIf { it.first == root }?.second.orEmpty()
                 val title = doc?.takeIf { it.getString("root") == root }?.optString("title").orEmpty().ifBlank {
-                    location.substringAfterLast(':').substringAfterLast('/').ifBlank { root.substringAfterLast('/') }
+                    index.optJSONObject("externalTitles")?.optString(id).orEmpty().ifBlank {
+                        location.substringAfterLast(':').substringAfterLast('/').ifBlank { root.substringAfterLast('/') }
+                    }
                 }
                 rows.put(id, JSONObject().put("title", title).put("root", root).put("location", location)
                     .put("createdAt", index.optJSONObject("createdAt")?.opt(id))

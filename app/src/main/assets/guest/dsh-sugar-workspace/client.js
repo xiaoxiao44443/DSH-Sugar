@@ -10,8 +10,10 @@ window.__ModuleLoader__.load({
       async function registerLocal(slug, title, existing) {
         if (!/^local-[0-9a-f]{64}$/.test(slug)) throw Error('无效的手机工作区。');
         const path = '/workspace/' + slug;
-        let row = rows().find(item => item.path === path);
-        if (existing && (!row || row.workspaceId !== existing)) throw Error('原工作区已移除。');
+        const matching = rows().filter(item => item.path === path);
+        let row = existing ? matching.find(item => item.workspaceId === existing) : matching[0];
+        if (existing && !row) throw Error('原工作区已移除。');
+        if (!existing && matching.length > 1) throw Error('无法确定工作区，请重新选择。');
         if (!row) {
           try { await uiWorkspace.createDirectory('/workspace', slug); }
           catch (error) {

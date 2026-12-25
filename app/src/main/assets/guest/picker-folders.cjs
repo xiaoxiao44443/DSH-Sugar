@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const http = require('node:http');
 const { randomBytes, timingSafeEqual } = require('node:crypto');
 const { performance } = require('node:perf_hooks');
-const { isWorkspaceRoot } = require('./workspace-root.cjs');
+const { isWorkspaceRoot, mainDirectory, overlaps } = require('./workspace-root.cjs');
 
 const ticketLifetime = 120_000;
 const maxTickets = 8;
@@ -23,7 +23,7 @@ function inspectPath(path, registry) {
       /^\/workspace\/(?:phone|local)-[a-f0-9]{64}(?:\/|$)/.test(path)) {
     throw new FolderError('此路径受保护，不能删除。');
   }
-  if (registry.list().some(row => contains(row.path, path) || contains(path, row.path))) {
+  if (registry.list().some(row => overlaps(mainDirectory(registry,row),path))) {
     throw new FolderError('该文件夹与已登记的工作区重叠，不能在这里删除。');
   }
   const parts = path.slice(1).split('/');

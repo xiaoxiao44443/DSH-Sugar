@@ -28,7 +28,7 @@ const {currentTurnId} = require('./sugar-user-turn.cjs');
 let hasReadAdbGuide;
 let rootPolicy;
 const adbCli = require('./adb-cli-sessions.cjs').create(management, (owner, project, needGuide, ui) => {
-  const record = binding(owner.agent.session.header.cwd);
+  const record = binding(owner.agent.session.header.cwd, owner.agent.id);
   pin(owner.agent.id, record);
   if (record.id !== project.id || record.path !== project.root) throw Error('此终端的原工作区已移除。');
   if (needGuide && !owner.manual && !hasReadAdbGuide?.(owner.agent.session))
@@ -43,7 +43,7 @@ const latestWorker = new Map();
 const sessionPins = new Map();
 const routingState = '/home/sugar/.sugar-project-state';
 const pinDir = path.join(routingState, 'sugar-session-projects');
-const {isWorkspaceRoot} = require('./workspace-root.cjs');
+const {isWorkspaceRoot,mainDirectory,projectRecord,overlaps} = require('./workspace-root.cjs');
 let registry;
 let pickerServer;
 let petReplies;
@@ -73,17 +73,22 @@ function worker(record) {
   opening.set(record.id, task);
   return task;
 }
-function registeredRoot(canonical) {
-  const records = registry.list();
-  const exact = records.find(item => item.path === canonical);
-  if (exact) return exact;
-  const owners = records.filter(item => canonical.startsWith(item.path + '/'));
+function registeredRoot(canonical, sessionId) {
+  const member = sessionId && registry.resolveBySession?.(sessionId);
+  const matches = item => canonical === item.path || canonical.startsWith(item.path + '/');
+  if (member) {
+    const project = projectRecord(registry, member);
+    return matches(project) ? project : undefined;
+  }
+  // Some calls precede attachment, and subagents are not in the sidebar.
+  // A path alone can never choose between two owners.
+  const owners = registry.list().map(item => projectRecord(registry,item)).filter(matches);
   return owners.length === 1 ? owners[0] : undefined;
 }
-function binding(root) {
+function binding(root, sessionId) {
   if (!registry) throw Error('Workspace registry is not ready');
   if (typeof root !== 'string' || !path.isAbsolute(root)) throw Error('Missing original workspace');
-  const owner = registeredRoot(path.resolve(root));
+  const owner = registeredRoot(path.resolve(root), sessionId);
   if (!owner) throw Error('The original workspace is unavailable or ambiguous.');
   return owner;
 }
@@ -116,7 +121,7 @@ function syncRegistry(firstSnapshotOnly = false, settledRetainedId) {
     if (!registry || (firstSnapshotOnly && firstRegistrySent)) return;
     try {
       // Tuples keep dated registry snapshots within the existing management request budget.
-      const items = registry.list().map(({id,path,title,createdAt}) => [id,path,title,Date.parse(createdAt)]);
+      const items = registry.list().map(item => [item.id,mainDirectory(registry,item),item.title,Date.parse(item.createdAt)]);
       await management({op:'registry',items,settledRetainedId});
       firstRegistrySent = true;
       clearTimeout(registryRetry);
@@ -179,7 +184,7 @@ async function setRegistry(value) {
 async function removeWorkspace(id, action) {
   const entity = registry?.get(id);
   if (!entity) return action();
-  const record = {id,path:entity.path,title:entity.title};
+  const record = projectRecord(registry, entity);
   for (const sessionId of entity.sessionIds) pin(sessionId,record,false);
   const receipt = cleanupFile(id);
   await fs.promises.mkdir(cleanupDir,{recursive:true,mode:0o700});
@@ -195,18 +200,21 @@ async function removeWorkspace(id, action) {
   }
 }
 
-async function retainedWorkspace(root, sessionPaths, entities) {
+async function retainedWorkspace(root, owner) {
   const stored = await management({op:'retainedWorkspace', root});
   if (!stored.id) return;
   // Wait for createCanonical's registry operation (including a rejected create). Publish its
   // actual result before releasing the native reservation for an explicit file-manager deletion.
   if (registry) void registry.enqueueOperation(() => syncRegistry(false, stored.id)).catch(() => {});
-  if (!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(stored.id) || entities.has(stored.id))
+  if (!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(stored.id) || owner.entities.has(stored.id))
     throw Error('Invalid retained workspace identity');
-  const assigned = new Set(Array.from(entities.values()).flatMap(entity => entity.sessionIds));
+  // An initialized, empty v3 registry skips the startup header scan. This can
+  // happen after removing the last workspace and restarting before restoration.
+  owner.indexHeaders(await owner.listStoredHeaders());
+  owner.indexLiveSessions();
   const sessionIds = [];
-  for (const [session, cwd] of sessionPaths) {
-    if (cwd !== root || assigned.has(session)) continue;
+  for (const [session, {cwd}] of owner.headers) {
+    if (cwd !== root || owner.resolveBySession(session)) continue;
     const file = path.join(pinDir,createHash('sha256').update(session).digest('hex'));
     try { if (fs.readFileSync(file,'utf8') === stored.id) sessionIds.push(session); }
     catch (error) { if (error.code !== 'ENOENT') throw error; }
@@ -227,14 +235,14 @@ async function prepareCreator(root, directory) {
   return remoteFs(current || await worker(record),'prepareCreator',[directory],undefined,Error);
 }
 async function within(root, fn, sessionId) {
-  const record = binding(root);
+  const record = binding(root,sessionId);
   if (sessionId) pin(sessionId,record);
   if (active.getStore()?.id === record.id) return fn();
   const endpoint = await worker(record);
   return active.run(endpoint, fn);
 }
 async function* withinStream(root, make, sessionId) {
-  const record = binding(root);
+  const record = binding(root,sessionId);
   if (sessionId) pin(sessionId,record);
   const endpoint = await worker(record);
   const iterator = active.run(endpoint, make)[Symbol.asyncIterator]();
@@ -423,7 +431,7 @@ function routeFs(type, FsError) {
 // Some DSH tool executors supply their caller without inheriting the project's
 // async scope. Bind device operations to the caller's immutable session header.
 function adbRequest(agent, action, signal) {
-  const record = binding(agent?.session?.header?.cwd);
+  const record = binding(agent?.session?.header?.cwd,agent?.id);
   pin(agent.id, record);
   const timeout = AbortSignal.timeout(20_000);
   const requestSignal = signal ? AbortSignal.any([signal, timeout]) : timeout;
@@ -455,7 +463,7 @@ const api = { within, withinStream, workspaceMediaPath, serveSessionFile,
     // Only renew a running worker. In particular, a model-only turn in a cold project stays lazy.
     if (!registry || typeof root !== 'string' || !path.isAbsolute(root)) return;
     try {
-      const record = registeredRoot(path.resolve(root));
+      const record = registeredRoot(path.resolve(root),sessionId);
       const ep = record && latestWorker.get(record.id);
       if (!ep || ep.root !== record.path) return;
       pin(sessionId, record); // A removed project's old session must not renew its replacement.
@@ -489,11 +497,21 @@ const api = { within, withinStream, workspaceMediaPath, serveSessionFile,
       return deviceOwner.run({agent, manual, id:ep.id, root:ep.root}, run);
     },agent.id);
   }, routeFs, setRegistry, syncRegistry, removeWorkspace, retainedWorkspace, isWorkspaceRoot, exportBundle, prepareCreator, sessionRoot, workingPath, childDirectory, deliveryPath, pin,
+  checkNewProject(service, root) {
+    if (service.list().some(item => {
+      const other = mainDirectory(service,item);
+      return isWorkspaceRoot(other) && overlaps(root,other);
+    })) throw Error('Workspace folders cannot overlap');
+  },
+  checkResources(current, resources) {
+    if (resources.length !== 1 || resources[0].path !== current.resources[0].path)
+      throw Error('当前项目需要保留原工作目录。');
+  },
   adbStatus(agent, signal) { return adbRequest(agent, {op:'adbStatus'}, signal); },
   // The host's short gesture stream uses the same revocable, conversation-bound
   // mobileUse transport as mobile_use.py. Never pass the lease to model code.
   async withMobileSession(agent, taskId, signal, run) {
-    const record = binding(agent.session.header.cwd);
+    const record = binding(agent.session.header.cwd,agent.id);
     pin(agent.id, record);
     const turn = currentTurnId(agent.session);
     const check = () => {
@@ -516,7 +534,7 @@ const api = { within, withinStream, workspaceMediaPath, serveSessionFile,
     } finally { lease.revoke(); }
   },
   async mobileTask(agent, method, options = {}, signal) {
-    const record = binding(agent.session.header.cwd);
+    const record = binding(agent.session.header.cwd,agent.id);
     pin(agent.id, record);
     const timeout = AbortSignal.timeout(10000);
     const task = await management({op:'mobileTask', id:record.id, root:record.path, conversation:agent.id,
@@ -580,7 +598,7 @@ const api = { within, withinStream, workspaceMediaPath, serveSessionFile,
   ownsPath(value) {
     if (!registry || typeof value !== 'string' || !path.isAbsolute(value)) return false;
     const name = path.resolve(value);
-    return registry.list().filter(({path: root}) =>
+    return registry.list().map(item => mainDirectory(registry,item)).filter(root =>
       isWorkspaceRoot(root) && (name === root || name.startsWith(root + '/'))).length === 1;
   },
   async fileMention(method, name, signal) {

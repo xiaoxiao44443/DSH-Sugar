@@ -77,6 +77,14 @@ async function main() {
   const fileMenu = providers.get('file');
   const resolve = () => fileMenu.resolve(target,controller.signal);
   const byId = (actions,id) => actions.find(action => action.id === id);
+  const workspace = providers.get('workspace');
+  const actionTarget = {workspaceId:'second-project'};
+  assert.equal(byId(workspace.resolve(actionTarget),'folders'), undefined);
+  let managed;
+  win.__dshSugarManageFolders = id => { managed = id; return true; };
+  byId(workspace.resolve(actionTarget),'folders').run();
+  assert.equal(managed,'second-project');
+  assert.ok(byId(workspace.resolve(actionTarget),'reveal'));
   const actions = await resolve();
   await byId(actions,'download').run();
   assert.deepEqual(exports,[{mode:'download',name:'原件.bin',digest:createHash('sha256').update(bytes).digest('hex')}]);

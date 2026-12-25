@@ -93,7 +93,38 @@ try {
     assert.deepEqual(listing.entries, []);
   }
   await assert.rejects(hero.listDirectory(undefined, AbortSignal.abort()), {name:'AbortError'});
-  console.log('PASS: six alternating picker openings, refreshed folder names, explicit paths and aborted listings');
+
+  // The Android bridge gives each independent registration a fresh slug, even
+  // though both grants may point to the same directory on the phone.
+  const items = [];
+  const clientWindow = {__ModuleLoader__:{load:entry=>{ui = entry.factory();}}};
+  runInNewContext(await readFile(new URL('../app/src/main/assets/guest/dsh-sugar-workspace/client.js',import.meta.url),'utf8'), {
+    window:clientWindow, installSugarDirectoryPicker(){}, installWorkspaceUiExtras(){}
+  });
+  ui.apply({
+    effect:fn=>fn(),
+    remoteAccess:{whenAccess:(_,fn)=>fn(),source:()=>({getSnapshot:()=>true})},
+    uiWorkspace:{async createDirectory(parent){assert.equal(parent,'/workspace');}},
+    workspaces:{
+      list:{getSnapshot:()=>({items})},
+      async create({path}) {
+        const row = {workspaceId:'w' + items.length,path,title:path.slice('/workspace/'.length)};
+        items.push(row);
+        return row;
+      },
+      async rename(id,name) { items.find(row=>row.workspaceId===id).title=name; }
+    }
+  });
+  const register = clientWindow.__dshSugarRegisterLocal;
+  const slugA = 'local-' + 'a'.repeat(64), slugB = 'local-' + 'b'.repeat(64);
+  assert.equal(await register(slugA,'Photos'), 'w0');
+  assert.equal(await register(slugB,'Photos'), 'w1');
+  assert.deepEqual(items.map(row=>row.title),['Photos','Photos (2)']);
+  assert.equal(await register(slugB,'Photos','w1'), 'w1');
+  await assert.rejects(register(slugB,'Photos','w0'));
+  await assert.rejects(register('../escape','Photos'));
+  assert.equal(items.length,2);
+  console.log('PASS: six picker openings, refreshed folders, explicit paths and independent Android registrations');
 } finally {
   try { await ctx?.fiber.dispose(); } finally { await rm(scratch, {recursive:true, force:true}); }
 }

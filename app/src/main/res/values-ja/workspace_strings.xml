@@ -49,4 +49,16 @@
     <string name="ws_refresh_retry">フォルダサービスが操作を完了できませんでした。更新して、もう一度お試しください。</string>
     <string name="ws_invalid_result">フォルダサービスから無効な応答が返されました。</string>
     <string name="ws_action_failed">フォルダの操作に失敗しました。</string>
+    <string name="ws_link_folder">フォルダを追加</string>
+    <string name="ws_link_explain">端末のフォルダを追加すると、このワークスペースの /workspace 以下でファイルを読み書きできます。</string>
+    <string name="ws_unlink_folder">「%1$s」を解除しますか？</string>
+    <string name="ws_unlink_explain">このワークスペースの実行中のプロセスを停止します。端末のファイルと他のワークスペースからのアクセスは維持されます。</string>
+    <string name="ws_unlink">解除</string>
+    <string name="ws_link_to">「%1$s」に追加しますか？</string>
+    <string name="ws_link_confirm">このワークスペースのプロセスを停止し、選択したフォルダの読み書きを許可します。変更や削除は端末の元のファイルと他のワークスペースにも反映されます。</string>
+    <string name="ws_linked">/workspace/%1$s に追加しました</string>
+    <string name="ws_already_linked">このフォルダはすでに使用中です。</string>
+    <string name="ws_reuse_folder">元のファイルを共有します</string>
+    <string name="ws_open_existing">「%1$s」を開く</string>
+    <string name="ws_new_shared">このフォルダを共有して新規作成</string>
 </resources>

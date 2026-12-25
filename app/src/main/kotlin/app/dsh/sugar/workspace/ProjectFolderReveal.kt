@@ -34,8 +34,11 @@ internal class ProjectFolderReveal(private val activity: Activity) {
                 } else folderRevealComponents(path, directory)
                 // Resolves the live project ID, rechecks the disk root and opens every ancestor without symlinks.
                 val root = checkNotNull(SugarRuntime.activeProjects?.registeredRoot(id))
-                val local = LocalFolderWorkspaces.treeFor(activity, id, root)
-                if (local != null) LocalDocumentDirectory(activity, local).directoryUri(parent)
+                val links = LocalFolderWorkspaces.links(activity,id)
+                val link = links[parent.firstOrNull()]
+                val local = link?.let { LocalFolderWorkspaces.verify(activity,it) }
+                    ?: LocalFolderWorkspaces.treeFor(activity, id, root)
+                if (local != null) LocalDocumentDirectory(activity, local, link).directoryUri(if (link == null) parent else parent.drop(1))
                 else WorkspaceDocumentsProvider.uriForDirectory(activity, id, parent)
             }
             activity.runOnUiThread {

@@ -4,7 +4,7 @@
 
 **在 Android 手机上运行 DeepSeek Harness。** 在熟悉的 DSH 对话里写代码、开终端、交付文件，也可以把当前屏幕或一块独立的虚拟屏交给 Agent 操作。DSH 和项目的 Linux 环境都运行在手机上，首次使用时在 WebUI 中配置模型供应商即可。
 
-**[下载 v0.3.4 APK](https://github.com/xiaoxiao44443/DSH-Sugar/releases/tag/v0.3.4)**　·　适用于 Android 10 及以上的 ARM64 手机，无需 root。
+**[下载 v0.4.0 APK](https://github.com/xiaoxiao44443/DSH-Sugar/releases/tag/v0.4.0)**　·　适用于 Android 10 及以上的 ARM64 手机，无需 root。
 
 [开始使用](#开始使用)　·　[从源码构建](#从源码构建)　·　[交流群](#交流群)
 
@@ -19,7 +19,8 @@
 | 能力 | 使用方式 |
 | --- | --- |
 | **在项目里工作** | 每个工作区有自己的 `/workspace`、终端和项目进程。同一项目的多个对话接着用原来的文件，Bash、Git、curl、Python 和 Node.js 都可在本机执行。所有工作区共用一份 DSH，模型配置、已安装插件和会话记录按会话权限访问。 |
-| **把文件留在合适的地方** | 可以用 Sugar 内部目录做项目，也可以通过 Android 系统选择器把手机目录直接设为工作区。系统「文件」能浏览内部项目，产物可下载到手机或交给其他应用。存储页按工作区列出文件和会话，能查看图片、阅读代码，也能按工作区多选对话，批量删除记录或清理附件。 |
+| **管理项目文件** | 可以用 Sugar 内部目录做项目，也可以让多个工作区共用同一个手机文件夹。通过工作区菜单的「管理手机文件夹」可添加其他目录。共用目录里的改动会直接影响手机原文件。系统「文件」能浏览内部项目，产物可下载到手机或交给其他应用。 |
+| **整理对话和附件** | 在「存储占用 → 会话管理」中按工作区多选对话，批量取消归档、删除记录或清理附件。可以只选当前工作区，也可以全选搜索和筛选结果。 |
 | **从相册添加图片和视频** | 在对话里点「＋ → 相册」，横滑最近的照片和视频，或点「全部相册」按目录浏览。点右上角圆圈可依次多选。点缩略图全屏预览，轻点画面显隐工具栏，暂停时保留中央播放键。左右滑动切换，上下或斜向拖动退出。图片和视频都支持双指缩放和双击放大。点「添加」把原文件放入草稿，确认后再发送。 |
 | **按自己的习惯使用** | 在「个性装扮」里一键更换图标、启动画面和手机操作插画，也可逐项搭配。启动画面支持自选图片、动图或视频，并可调整摆放、文字颜色和视频音量。侧边导航的透明度、磨砂、停靠位置和转场，以及桌宠大小均可设置。DSH 启动异常时，可从「诊断与恢复」用临时配置排查，或用内置版本修复正在使用的 DSH。 |
 
@@ -57,7 +58,7 @@
 
 也可以直接使用 **[GitHub Actions 云端打包](https://github.com/xiaoxiao44443/DSH-Sugar/actions/workflows/android-release.yml)**：手动运行生成已签名 APK，推送版本标签自动发布 Release。详见 [打包与发布说明](docs/github-builds.md)。
 
-项目包含 Android App、Kotlin Multiplatform 共享模块，以及将 DSH 与 Linux 工具打包到手机的脚本。当前打包的 DeepSeek Harness 版本为 **0.3.0-rc.3**。[DeepSeek Harness 上游](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.3.0-rc.3) · [Sucrune 运行时](https://github.com/xiaoxiao44443/Sucrune)
+项目包含 Android App、Kotlin Multiplatform 共享模块，以及将 DSH 与 Linux 工具打包到手机的脚本。当前打包的 DeepSeek Harness 版本为 **0.4.0-alpha.1**。[DeepSeek Harness 上游](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.4.0-alpha.1) · [Sucrune 运行时](https://github.com/xiaoxiao44443/Sucrune)
 
 <details>
 <summary><strong>Windows 构建步骤</strong></summary>
@@ -102,7 +103,7 @@ python scripts/prepare-toolbox-fixture.py
 
 ## 许可证
 
-DSH Sugar 的项目代码采用 MIT 许可证。DeepSeek Harness、Sucrune 和 APK 随附的 Linux 工具沿用各自的许可证。发布页随 APK 提供第三方告示和组件来源。[MIT 许可证](LICENSE) · [v0.3.4 发布页](https://github.com/xiaoxiao44443/DSH-Sugar/releases/tag/v0.3.4)
+DSH Sugar 的项目代码采用 MIT 许可证。DeepSeek Harness、Sucrune 和 APK 随附的 Linux 工具沿用各自的许可证。发布页随 APK 提供第三方告示和组件来源。[MIT 许可证](LICENSE) · [v0.4.0 发布页](https://github.com/xiaoxiao44443/DSH-Sugar/releases/tag/v0.4.0)
 
 ## 交流群
 

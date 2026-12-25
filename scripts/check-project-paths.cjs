@@ -42,6 +42,7 @@ function adapterRequire(name) {
   return fromAssets(name);
 }
 let adbTransport;
+const retainedId = 'd939a94c-ac25-4e26-b669-71acf75b021c';
 const activity = [];
 async function transport(url,opts) {
   if (new URL(url).pathname === '/activity') {
@@ -52,6 +53,7 @@ async function transport(url,opts) {
   }
   const body = JSON.parse(opts.body);
   if (url === 'http://127.0.0.1:9000') {
+    if (body.op === 'retainedWorkspace') return Response.json({ok:true,result:{id:retainedId}});
     if (adbTransport && (body.op === 'adbShell' || body.op === 'adbStatus')) return adbTransport(body, opts);
     const port = body.id === 'one' ? 9001 : 9002;
     return Response.json({ok:true,result:{id:body.id,root:body.root,url:'http://127.0.0.1:' + port,token:body.id,envId:'env-' + body.id}});
@@ -79,6 +81,35 @@ async function main(imageHome) {
     env:{SUGAR_MANAGEMENT_TOKEN:'test'},
   },transport);
   const router = globalThis[Symbol.for('dsh.sugar.projects')];
+  const same = projects.map(({id}) => ({id,title:'Same',defaultEnvironmentId:'env-' + id}));
+  await router.setRegistry({list:()=>same, enqueueOperation:async run=>run(),
+    environments:{mainDirectory:()=>projects[0].path},
+    resolveBySession:id=>same.find(item=>'member-' + item.id === id)});
+  const probe = (id, cwd = projects[0].path) => router.adbStatus({id,session:{header:{cwd}}});
+  assert.equal((await probe('member-two')).id,'two');
+  assert.equal((await probe('member-one')).id,'one');
+  assert.throws(()=>probe('unassigned'), /ambiguous/);
+  assert.throws(()=>probe('member-one', projects[1].path), /unavailable/);
+  assert.throws(()=>router.checkNewProject({list:()=>projects},projects[0].path + '/child'), /overlap/);
+  const resources = [{kind:'dir',path:projects[0].path}];
+  router.checkResources({resources},resources);
+  assert.throws(()=>router.checkResources({resources},[...resources,{kind:'dir',path:'/opt/dsh'}]));
+  assert.throws(()=>router.checkResources({resources},[{kind:'dir',path:projects[1].path}]));
+  // On restart with an empty registry, the v3 header index starts empty.
+  // Only pin-matched, unowned conversations may return to a restored folder.
+  const retained = {id:retainedId,path:'/workspace/retained'};
+  for (const id of ['orphan','reassigned','other-dir']) router.pin(id,retained);
+  const headers = new Map();
+  const restored = await router.retainedWorkspace(retained.path,{
+    headers, entities:new Map(),
+    listStoredHeaders:async()=>['orphan','reassigned','other-dir','unrelated'].map(id=>({
+      id, cwd:id === 'other-dir' ? projects[0].path : retained.path
+    })),
+    indexHeaders:rows=>rows.forEach(row=>headers.set(row.id,row)),
+    indexLiveSessions() {},
+    resolveBySession:id=>id === 'reassigned' ? projects[1] : undefined
+  });
+  assert.deepEqual(restored,{id:retainedId,sessionIds:['orphan']});
   await router.setRegistry({list:()=>projects});
   await require('./check-project-turns.cjs')(packages, assets, router, projects, activity);
   const knownRoot = projects[0].path;

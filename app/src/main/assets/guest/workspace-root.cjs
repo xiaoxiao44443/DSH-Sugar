@@ -10,4 +10,20 @@ function isWorkspaceRoot(path) {
   return !/^\/workspace\/(?:local|phone)-[a-f0-9]{64}\//u.test(path);
 }
 
-module.exports = {isWorkspaceRoot};
+// The DSH registry owns the ordered resources. Its environment ID is unrelated
+// to the Sucrune environment used to run this project.
+function mainDirectory(registry, workspace) {
+  return workspace.defaultEnvironmentId == null ? workspace.path :
+    registry.environments.mainDirectory(workspace.defaultEnvironmentId);
+}
+
+function projectRecord(registry, workspace) {
+  const {id,title,createdAt} = workspace;
+  return {id,title,createdAt,path:mainDirectory(registry,workspace)};
+}
+
+function overlaps(a, b) {
+  return a === b || a.startsWith(b + '/') || b.startsWith(a + '/');
+}
+
+module.exports = {isWorkspaceRoot, mainDirectory, projectRecord, overlaps};

@@ -103,6 +103,22 @@ function fixture(host = '127.0.0.1', freshProfile = false) {
 }
 
 (async () => {
+  const archive = fixture(), archiveNav = archive.window.SugarNavigation;
+  const current = archive.active();
+  archive.archived.push('b','c');
+  archive.ctx.workspaces.unarchiveSession = async id => {
+    if (id === 'c') throw new Error('Unavailable');
+    assert.equal(id,'b');
+    archive.archived.splice(archive.archived.indexOf(id),1);
+    archive.publish();
+  };
+  await archiveNav.unarchiveSession('b');
+  await assert.rejects(archiveNav.unarchiveSession('c'),/Unavailable/);
+  assert.deepEqual(archive.archived,['c']);
+  assert.equal(archive.active(),current,'unarchiving must not switch away from the current chat');
+  archive.dispose();
+  await assert.rejects(archiveNav.unarchiveSession('b'),/unavailable/);
+
   const cleanup = fixture();
   const cleanupNav = cleanup.window.SugarNavigation;
   let starts = 0, refreshes = 0;

@@ -10,8 +10,8 @@ import java.security.MessageDigest
 /** Adapt the pinned general-settings plugin when it is installed, including upgraded devices. */
 internal object SettingsDocumentPatch {
     private const val directory = "/opt/dsh/node_modules/@deepseek-ai/dsh-client-ui-settings-general/lib"
-    private const val originalSize = 102080L
-    private const val originalDigest = "e3652e85705f34221938b962fbcec64e23ded4f3de0ed25f12156d3f5eb8661e"
+    private const val originalSize = 101020L
+    private const val originalDigest = "8042c600929f5aa94bd5459f9c439b5bcf18051bbb53f43b8fa15553fda79b38"
     private const val delegate = "onClick:openDocument,"
     private const val adapted = "onClick:()=>{if(typeof window.__dshSugarOpenProfile===\"function\")window.__dshSugarOpenProfile();else openDocument()},\"data-sugar-open-settings\":true,"
 

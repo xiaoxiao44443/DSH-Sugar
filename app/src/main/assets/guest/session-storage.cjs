@@ -3,6 +3,7 @@
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const {createHash} = require('node:crypto');
+const {mainDirectory} = require('./workspace-root.cjs');
 
 const cordisOriginal = Symbol.for('cordis.original');
 const busyError = () => new Error('This conversation still has active work.');
@@ -169,15 +170,16 @@ function createSessionStorage(ctx, makeImages = (...args) => require('./session-
 
   async function collect(persistence) {
     const archived = new Set(ctx.workspaceRegistry.archivedSessionIds);
-    const workspaceById = new Map();
+    const ownerBySession = new Map();
     const workspaces = ctx.workspaceRegistry.list();
     const workspaceByPath = new Map();
     const workspaceByTitle = new Map();
     for (const workspace of workspaces) {
-      if (workspace.path) workspaceByPath.set(workspace.path, workspace);
-      const title = workspace.title || workspace.path;
-      workspaceByTitle.set(title, workspaceByTitle.has(title) ? null : workspace);
-      for (const id of workspace.sessionIds) workspaceById.set(id, workspace);
+      const root = mainDirectory(ctx.workspaceRegistry, workspace);
+      const info = {title: workspace.title || root, key: workspace.id ? 'workspace:' + workspace.id : root};
+      if (root) workspaceByPath.set(root, workspaceByPath.has(root) ? null : info);
+      workspaceByTitle.set(info.title, workspaceByTitle.has(info.title) ? null : info);
+      for (const id of workspace.sessionIds) ownerBySession.set(id, info);
     }
     const stored = new Map((await persistence.list()).map(record => [record.header.id, record]));
     const headers = new Map([...stored].map(([id, record]) => [id, record.header]));
@@ -192,10 +194,12 @@ function createSessionStorage(ctx, makeImages = (...args) => require('./session-
         || projections?.getProjectionsFromCache(header, ['title'], {acceptLowerFormatVersion: true});
       const values = block?.values ?? {};
       const running = await active(id);
-      const workspace = workspaceById.get(id) || workspaceByPath.get(header.cwd);
+      // A scheduled or detached session can have the same cwd as a project
+      // without being a member. Never include it in that project's bulk actions.
+      const workspace = ownerBySession.get(id);
       rows.push({
-        id, title: values.title || id, workspace: workspace?.title || workspace?.path || header.cwd || '',
-        workspaceKey: workspace?.path || header.cwd || '',
+        id, title: values.title || id, workspace: workspace?.title || header.cwd || '',
+        workspaceKey: workspace?.key || 'unassigned:' + (header.cwd || ''),
         archived: archived.has(id), active: running, attachmentsOnly: false,
         updatedAt: Math.max(header.createdAt, values.sessionListMetadata?.lastPromptAt ?? 0),
         transcriptBytes: stored.get(id)?.sizeBytes ?? 0,
@@ -204,9 +208,11 @@ function createSessionStorage(ctx, makeImages = (...args) => require('./session-
     }
     const snapshot = await images.snapshot(rows, persistence);
     // Older retained records saved a display title or path without a workspace key.
-    for (const row of snapshot.rows) if (row.attachmentsOnly && row.workspaceKey == null) {
-      const workspace = workspaceByPath.get(row.workspace) || workspaceByTitle.get(row.workspace);
-      row.workspaceKey = workspace?.path || row.workspace || '';
+    for (const row of snapshot.rows) if (row.attachmentsOnly && !row.workspaceKey?.startsWith('workspace:')) {
+      const key = row.workspaceKey ?? row.workspace;
+      const workspace = workspaceByPath.has(key) ? workspaceByPath.get(key) :
+        row.workspaceKey == null ? workspaceByTitle.get(key) : null;
+      row.workspaceKey = workspace?.key || row.workspaceKey || 'retained:' + row.id;
     }
     return snapshot;
   }

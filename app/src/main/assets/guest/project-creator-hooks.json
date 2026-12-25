@@ -1,7 +1,7 @@
 {
   "dsh-creation-recommendations/lib/index.js": {
     "name": "dsh-creation-recommendations",
-    "hash": "c916bb2ab8f8acc50c969b67e70884e010968690ff63118a1440e72709f9ce89",
+    "hash": "0b523a9b85a0340ddb2001ebfe212f43b03ea43876b0f88bc025fc641bf3f43f",
     "edits": [
       [
         "join(agent.session.header.cwd ?? this.ctx.profileContext.cwd, \".dsh-created-plugins\", id)",
@@ -12,11 +12,11 @@
         "await SUGAR_HOOK.prepareCreator(agent.session.header.cwd, sourceDirectory);"
       ],
       [
-        "await validateGeneratedBundle(sourceDirectory, bundleName);",
-        "const snapshot = await SUGAR_HOOK.exportBundle(sourceDirectory, agent.session.header.cwd);\n\t\t\tawait validateGeneratedBundle(snapshot, bundleName);"
+        "await validateGeneratedBundle(bundleDirectory, bundleName);",
+        "const snapshot = await SUGAR_HOOK.exportBundle(bundleDirectory, agent.session.header.cwd);\n\t\t\tawait validateGeneratedBundle(snapshot, bundleName);"
       ],
       [
-        "await cp(sourceDirectory, directory, {",
+        "await cp(bundleDirectory, directory, {",
         "await cp(snapshot, directory, {"
       ],
       [
@@ -27,7 +27,7 @@
   },
   "dsh-plugin-manager/lib/index.js": {
     "name": "dsh-plugin-manager",
-    "hash": "f5cc9ebb8ff779909e35db23778420ab43629d013bce2b2c4e1f2fa5cbcb0fcc",
+    "hash": "9b06b8fd91faf6b1c5dffc4808d00fc217e238b4144f363815190e80eb12d073",
     "edits": [
       [
         "installBundle(spec, options) {\n\t\t\tconst requestId",

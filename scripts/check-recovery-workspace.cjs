@@ -9,6 +9,7 @@ async function check() {
   const {apply} = await import(pathToFileURL(path.join(directory,'index.js')).href);
   class Registry {
     items = [];
+    environments = {async setResources() { return 'writable'; }};
     async initializeDefault() { return this.items[0] ?? (this.items[0] = '/workspace/deepseek-harness/default-workspace'); }
     async create(name) { this.items.push(name); }
     async delete(name) { this.items = this.items.filter(item => item !== name); }
@@ -23,6 +24,8 @@ async function check() {
   const home = await registry.initializeDefault();
   await assert.rejects(registry.create('/workspace/second'), /single fixed workspace/);
   await assert.rejects(registry.delete(home), /single fixed workspace/);
+  await assert.rejects(registry.environments.setResources('id',[]), /single fixed workspace/);
+  assert.equal(await normal.environments.setResources(), 'writable');
   assert.equal(await registry.initializeDefault(),home);
   assert.deepEqual(registry.items,[home]);
   await normal.create('unrelated');
@@ -63,6 +66,7 @@ async function check() {
   assert.equal(Object.hasOwn(access,'source'),false);
   assert.equal(Object.hasOwn(registry,'create'),false);
   assert.equal(Object.hasOwn(registry,'delete'),false);
+  assert.equal(await registry.environments.setResources(), 'writable');
   assert.equal(services.directoryPicker,undefined);
   await registry.delete(home);
   assert.deepEqual(registry.items,[]);

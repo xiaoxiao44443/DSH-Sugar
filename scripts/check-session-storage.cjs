@@ -21,10 +21,11 @@ async function verify(home) {
     await fs.mkdir(path.dirname(actual(id)), {recursive: true});
     await fs.writeFile(actual(id), 'test transcript');
   }
-  const work = {title: 'Workspace', path: '/workspace/one', sessionIds: [...names], async detachSession(id) {
+  const work = {id:'one', title: 'Workspace', defaultEnvironmentId:'env-one', sessionIds: [...names], async detachSession(id) {
     this.sessionIds = this.sessionIds.filter(other => other !== id);
   }};
   const registry = {archivedSessionIds: ['old','archived-media'], pinnedSessionIds: ['normal','interrupted-before'], list: () => [work],
+    environments:{mainDirectory: () => '/workspace'},
     async archiveSession(id) {
       if (!this.archivedSessionIds.includes(id)) this.archivedSessionIds.push(id);
       await this.unpinSession(id);
@@ -113,17 +114,19 @@ async function verify(home) {
   p.tracker.name = 'session-persistence-jsonl';
   assert((await api({op:'list'})).rows.some(r=>r.id === 'active' && r.active && !r.canDelete));
   const byWorkspace = registry.list;
-  registry.list = () => [work, {title:work.title, path:'/workspace/two', sessionIds:['other']}];
+  registry.list = () => [{...work,sessionIds:work.sessionIds.filter(id=>!['other','normal'].includes(id))},
+    {id:'two',title:work.title, defaultEnvironmentId:'env-two', sessionIds:['other']}];
   const grouped = (await api({op:'list'})).rows;
   const firstWorkspace = grouped.find(r => r.id === 'active');
   const secondWorkspace = grouped.find(r => r.id === 'other');
   assert.equal(firstWorkspace.workspace, secondWorkspace.workspace);
   assert.notEqual(firstWorkspace.workspaceKey, secondWorkspace.workspaceKey);
+  assert.equal(grouped.find(r=>r.id==='normal').workspaceKey,'unassigned:/workspace');
   registry.list = byWorkspace;
   const scansBeforeDetail = scans;
   const detail = (id, offset) => api({op:'detail',id,offset});
   const firstPage = await detail('old',0);
-  assert.equal(firstPage.row.workspaceKey,work.path);
+  assert.equal(firstPage.row.workspaceKey,'workspace:one');
   assert.equal(firstPage.totalFiles,53);
   assert.equal(firstPage.files.length,24);
   assert.deepEqual([...(firstPage.files), ...(await detail('old',24)).files, ...(await detail('old',48)).files], files);
@@ -178,7 +181,7 @@ async function verify(home) {
   assert(!registry.archivedSessionIds.includes('old'));
   assert(!work.sessionIds.includes('old'));
   assert((await api({op:'list'})).rows.find(r=>r.id === 'old').attachmentsOnly);
-  assert.equal((await detail('old')).row.workspaceKey, work.path);
+  assert.equal((await detail('old')).row.workspaceKey, 'workspace:one');
   await remove('old','attachments');
   assert(!(await api({op:'list'})).rows.some(r=>r.id === 'old'));
   await remove('resident');

@@ -1,7 +1,7 @@
 {
   "dsh-workspace/lib/index.js": {
     "name": "dsh-workspace",
-    "hash": "cfdcbf33f6b672a99d07447db36b7bb6a6eb18848813ba4854f4ed9a5b11cda5",
+    "hash": "a7aa19103dfc09981b0e1a1f16587393d3f3b2191822828bcd6d637247809ab1",
     "edits": [
       [
         "async createCanonical(canonical, title, firstUse = false) {",
@@ -24,22 +24,26 @@
         "\t\tawait SUGAR_HOOK.syncRegistry();\n\t\treturn entity;\n\t}\n\tasync deleteKnown(id) {"
       ],
       [
-        "const workspaceName = title ?? defaultWorkspaceTitle(canonical);",
-        "if (Array.from(this.entities.values()).some(item => SUGAR_HOOK.isWorkspaceRoot(item.path) && (canonical.startsWith(item.path + \"/\") || item.path.startsWith(canonical + \"/\")))) throw Error(\"Workspace folders cannot overlap\");\n\t\tconst workspaceName = title ?? defaultWorkspaceTitle(canonical);"
+        "const id = brandString(randomUUID());\n\t\tconst environmentId = this.environmentRecords.newId();\n\t\tconst now = (/* @__PURE__ */ new Date()).toISOString();\n\t\tconst record = {\n\t\t\ttitle: title ?? defaultWorkspaceTitle(canonical),\n\t\t\tdefaultEnvironmentId: environmentId,\n\t\t\tsessionIds: [],",
+        "SUGAR_HOOK.checkNewProject(this, canonical);\n\t\tconst retained = await SUGAR_HOOK.retainedWorkspace(canonical, this);\n\t\tconst id = brandString(retained?.id ?? randomUUID());\n\t\tconst environmentId = this.environmentRecords.newId();\n\t\tconst now = (/* @__PURE__ */ new Date()).toISOString();\n\t\tconst record = {\n\t\t\ttitle: title ?? defaultWorkspaceTitle(canonical),\n\t\t\tdefaultEnvironmentId: environmentId,\n\t\t\tsessionIds: retained?.sessionIds ?? [],"
       ],
       [
-        "const id = brandString(randomUUID());\n\t\tconst now = (/* @__PURE__ */ new Date()).toISOString();\n\t\tconst record = {\n\t\t\tpath: canonical,\n\t\t\ttitle: workspaceName,\n\t\t\tsessionIds: [],",
-        "const retained = await SUGAR_HOOK.retainedWorkspace(canonical, this.sessionPaths, this.entities);\n\t\tconst id = brandString(retained?.id ?? randomUUID());\n\t\tconst now = (/* @__PURE__ */ new Date()).toISOString();\n\t\tconst record = {\n\t\t\tpath: canonical,\n\t\t\ttitle: workspaceName,\n\t\t\tsessionIds: retained?.sessionIds ?? [],"
+        "\t\t\ttitle\n\t\t}));\n\t}\n\tasync attachSession(sessionId) {",
+        "\t\t\ttitle\n\t\t}));\n\t\tawait SUGAR_HOOK.syncRegistry();\n\t}\n\tasync attachSession(sessionId) {"
       ],
       [
-        "await this.mutate((record) => record.sessionIds.includes(sessionId) ? record : {",
-        "SUGAR_HOOK.pin(sessionId,this);\n\t\tawait this.mutate((record) => record.sessionIds.includes(sessionId) ? record : {"
+        "throw new WorkspaceSessionOwnedError(sessionId, ownerId);",
+        "throw new WorkspaceSessionOwnedError(sessionId, ownerId);\n\t\t\tSUGAR_HOOK.pin(sessionId,this);"
+      ],
+      [
+        "const tuple = resourceTuple(physical);",
+        "const tuple = resourceTuple(physical);\n\t\t\tSUGAR_HOOK.checkResources(current, tuple);"
       ]
     ]
   },
   "dsh-tools/lib/index.js": {
     "name": "dsh-tools",
-    "hash": "836457f3df579106bf98dd8ce63771e0648531f2a55a03803b79841a60d7b1b2",
+    "hash": "eb3d4e10ef64681bb37c9a21d3756e58034779292d3a10f4b962e93da9950c87",
     "edits": [
       [
         "async execute(input) {",
@@ -103,7 +107,7 @@
   },
   "dsh-api-workspace-files/lib/index.js": {
     "name": "dsh-api-workspace-files",
-    "hash": "0bf07ad8b77c31026207cfcb9ed716b38afc4ae033d6cdf08983c88de93211dc",
+    "hash": "9b682e2028d2216aaa95c9b157393fa139a6a91b4f25dccd494ab732c1804f71",
     "edits": [
       [
         "if (live !== void 0) return {\n\t\tsessionId,\n\t\tworkspaceRoot: ctx.sandboxPolicy.resolve({ session: live }).workspaceRoot\n\t};",
@@ -167,7 +171,7 @@
   },
   "dsh-fs-sandbox/lib/index.js": {
     "name": "dsh-fs-sandbox",
-    "hash": "e0a22cbb4cbd04c10f2b2ca6b223c9956afcd32fdfe0d0b83959a34de8c6841a",
+    "hash": "5f37a11fa2629cc5d4d168c14abd5a2332c8978e55528aff864a3d9aaa477208",
     "edits": [
       [
         "if (await isPathUnder(fresh.targetKey, root))",
@@ -177,15 +181,15 @@
   },
   "dsh-working-directory/lib/index.js": {
     "name": "dsh-working-directory",
-    "hash": "551a79b6f5c11f11e4b9a5b7c688b900b218ef399069097a8612c5ad4ad8f5f8",
+    "hash": "e29d27e15745e87987357e67e58f4314ad8fb54a67fdeb6969f9eaf7b0e96c7e",
     "edits": [
       [
         "\n\tensure(agent, signal) {",
         "\n\tensure(agent, signal) {\n\t\treturn SUGAR_HOOK.within(agent.session.header.cwd, () => this.sugarensure(agent, signal),agent.id);\n\t}\n\tsugarensure(agent, signal) {"
       ],
       [
-        "\n\tset(agent, path, signal) {",
-        "\n\tset(agent, path, signal) {\n\t\treturn SUGAR_HOOK.within(agent.session.header.cwd, () => this.sugarset(agent, path, signal),agent.id);\n\t}\n\tsugarset(agent, path, signal) {"
+        "\n\tset(agent, path, signal, host) {",
+        "\n\tset(agent, path, signal, host) {\n\t\treturn SUGAR_HOOK.within(agent.session.header.cwd, () => this.sugarset(agent, path, signal, host),agent.id);\n\t}\n\tsugarset(agent, path, signal, host) {"
       ],
       [
         "stateVersion: 3,\n\t\t\tstateSchema: directorySchema,",
@@ -223,7 +227,7 @@
   },
   "dsh-agent-instructions/lib/index.js": {
     "name": "dsh-agent-instructions",
-    "hash": "c625ce069a08949d4e9e14f47587815a27416df91c2ac8c4cf05a365fb67a89d",
+    "hash": "e5b1f69a74b76d6e7a7c89a11e52fc4200106262a94d8e0b18e5e57b36b34522",
     "edits": [
       [
         "const compose = async (agent, signal, claimed, pending, touches = []) => {",
@@ -237,21 +241,21 @@
   },
   "dsh-file-reference-local/lib/index.js": {
     "name": "dsh-file-reference-local",
-    "hash": "432b70aa344d952124ee56012021416861afa102bb139ad1c8f1cba5b471124c",
+    "hash": "11e2560e632a3d12afd31887df634e38dc0f28c87787acdad01c3e95aedc2dc0",
     "edits": [
       [
         "async list(agent, query, signal) {",
         "async list(agent, query, signal) {\n\t\t\treturn SUGAR_HOOK.within(agent.session.header.cwd, () => this.sugarList(agent, query, signal), agent.id);\n\t\t}\n\t\tasync sugarList(agent, query, signal) {"
       ],
       [
-        "import { lstat, readdir } from \"node:fs/promises\";",
-        "const lstat = name => SUGAR_HOOK.fileMention(\"lstat\",name);\nconst readdir = name => SUGAR_HOOK.fileMention(\"readdir\",name);"
+        "import * as fs from \"node:fs/promises\";",
+        "const fs = {lstat: name => SUGAR_HOOK.fileMention(\"lstat\",name), readdir: name => SUGAR_HOOK.fileMention(\"readdir\",name)};"
       ]
     ]
   },
   "dsh-skill-filesystem/lib/index.js": {
     "name": "dsh-skill-filesystem",
-    "hash": "b001247494978632a39f3e98e1d9f7c5e9635f5a0d6115d852bee4770f199e8a",
+    "hash": "c6ba4be05884cf864c6353178fa757f47425b0cc7a536527bdf46e423b592587",
     "edits": [
       [
         "async list(options) {",
@@ -281,7 +285,7 @@
   },
   "dsh-skill/lib/index.js": {
     "name": "dsh-skill",
-    "hash": "a7dc8c31224ab381044c06d3d8e151e982ad64fff86cc38b5eb3d0d47b4e4313",
+    "hash": "8b226e8a59c71eb9f56e1e5a035e040cd79152022992ca13841dd1e5487108e0",
     "edits": [
       [
         "if (cached !== void 0) return {\n\t\t\t\tentries: cached,",
@@ -291,7 +295,7 @@
   },
   "dsh-sandbox-policy/lib/index.js": {
     "name": "dsh-sandbox-policy",
-    "hash": "0dedd0d9392852c604a06d0c7aa195a39cf47a47f2f96e5243ab8ba175fedfc5",
+    "hash": "1038d04da6adadb7bb9e81980ef95d445c32ef1964d09647031b207fb4607df1",
     "edits": [
       [
         "return {\n\t\t\tmode: request.mode ??",
@@ -319,7 +323,7 @@
   },
   "dsh-subagent/lib/index.js": {
     "name": "dsh-subagent",
-    "hash": "08166fa893b8634cc4f1ff4554251aefb8bdd25623ae2479f950c31475745509",
+    "hash": "a0d4b954b71408e099d59946f9e64b7520b3b9948d3316018a86e2f11eba037f",
     "edits": [
       [
         "signal.throwIfAborted();\n\t\treturn cwd;",
@@ -327,9 +331,19 @@
       ]
     ]
   },
+  "dsh-client-ui-workspace/lib/client.js": {
+    "name": "dsh-client-ui-workspace",
+    "hash": "4b73504dc86cca46eead9047aa3358f8fd9412fee5f9439a7271dfa5f7cb7f57",
+    "edits": [
+      [
+        "const foldersEditable=useRemoteAccess(`workspace/updateEnvironment`)&&savedResources!==void 0;",
+        "const foldersEditable=false;"
+      ]
+    ]
+  },
   "dsh-client-ui-directory-picker-browse/lib/client.js": {
     "name": "dsh-client-ui-directory-picker-browse",
-    "hash": "caa8be7cb8edccd9c0a9787fecf3840e2f05d4c78220e6bc718dc3edc3282104",
+    "hash": "737959e5cc5834ed10a69a44f145aff29c59362409345732442be535acaa34e7",
     "edits": [
       [
         "function BrowseDirectoryFlow(props){",
@@ -351,7 +365,7 @@
   },
   "dsh-api-session-controller/lib/index.js": {
     "name": "dsh-api-session-controller",
-    "hash": "b01d403a8519fe3f1b18fd7f4a1733b345c0465582776f594d8d13b3b0310c28",
+    "hash": "21f09ea0038ae70ae6b148c9c26b112b66a4ed41a4a297f9748289f96874d936",
     "edits": [
       [
         "\t\t\"connection\",\n\t\t\"fs\",\n\t\t\"attachments\"",
@@ -373,7 +387,7 @@
   },
   "dsh-client-ui-commands/lib/client.js": {
     "name": "dsh-client-ui-commands",
-    "hash": "9ec3e252edff9dd2555b740c69997752576389297683b40db33739f1e00c4e95",
+    "hash": "374f073544994e7003edbbf5acf945a44f1bf586e646cfd991899488b6b552b8",
     "edits": [
       [
         "const SECTION_ROWS={add:[`file`,`goal`,",
@@ -383,7 +397,7 @@
   },
   "dsh-client-ui-conversation/lib/client.js": {
     "name": "dsh-client-ui-conversation",
-    "hash": "6bc8a50d7032c42eca5ba2b16b73777a5cf3624fb1586ee1b98f0df95b623d53",
+    "hash": "a6e9c22ad56105d9e54b4313bc43968857041b7a9a4dda77f426698153e2984d",
     "edits": [
       [
         "const InputBar=(0,react.memo)(function InputBar(",
@@ -401,7 +415,7 @@
   },
   "dsh-client-ui-chat/lib/client.js": {
     "name": "dsh-client-ui-chat",
-    "hash": "e5d7810390247698b94119560f46708b095d2c3901925c7118b583634f322e7a",
+    "hash": "e60b18e60ff588cc374791e76ee329b238c4450b43a3af5adf6bf211eac410d5",
     "edits": [
       [
         "function fileMediaUrl(base,path){",
@@ -440,14 +454,14 @@
         "const { fileImages } = (0, _deepseek_ai_dsh_client_ui_primitives_client.useMarkdownDelegate)();\n\t\t\tconst pathImages = (0, react.useMemo)(() => {\n\t\t\t\treturn { resolve: (value) => localPathMediaUrl(document.baseURI, value, fileImages) };\n\t\t\t}, [fileImages]);"
       ],
       [
-        "const url=fileAddressFor(sessionId,sessionDirectory(ctx.sessions,sessionId),path);",
-        "const target = options?.workspaceRelative ? path : resolveWorkspacePath(sessionDirectory(ctx.sessions, sessionId), path);\n\t\t\t\t\t\t\t\tconst origin = session.projections.faceOf(\"sugarWorkspaceRoot\").getSnapshot() ?? void 0;\n\t\t\t\t\t\t\t\tconst url = fileAddressFor(sessionId, origin, target);"
+        "const url=fileAddressFor(sessionId,session.workingDirectory(),path);",
+        "const target = options?.workspaceRelative ? path : resolveWorkspacePath(session.workingDirectory(), path);\n\t\t\t\t\t\t\t\tconst origin = session.projections.faceOf(\"sugarWorkspaceRoot\").getSnapshot() ?? void 0;\n\t\t\t\t\t\t\t\tconst url = fileAddressFor(sessionId, origin, target);"
       ]
     ]
   },
   "dsh-client-ui-deliverables/lib/client.js": {
     "name": "dsh-client-ui-deliverables",
-    "hash": "26ca972fad8cf9c4f5d49d2387e5aeb8ec40faaedf58080c089989ed7847f822",
+    "hash": "abafcb6cd7154263373ee657e35b089ea45690c4c9faad1c4d7b4899a73a37cb",
     "edits": [
       [
         "openFile(file.path)",
@@ -461,7 +475,7 @@
   },
   "dsh-client-modules/lib/index.js": {
     "name": "dsh-client-modules",
-    "hash": "65a8a0a4f76677831b394d12033fde2c2ecabc58fb87809279070ae4c9698f7a",
+    "hash": "10f58061a647db90a863c604305364de261eb8a52b7cc229c2dc4fc515191311",
     "edits": [
       [
         "const rev = artifactRevision(baseline);",
@@ -483,7 +497,7 @@
   },
   "dsh-client-ui-sidebar-files/lib/client.js": {
     "name": "dsh-client-ui-sidebar-files",
-    "hash": "41a853471a596dbbe9b7d1f6988fdabb47a95629c4ba4826499ba80ec87a70fd",
+    "hash": "f589ad9232262cf56c05a47222c1f29a76de05cdcab049a62d78fc4e8b139855",
     "edits": [
       [
         "function relativePathUnder(root,path){",
@@ -513,7 +527,7 @@
   },
   "dsh-tool-bash/lib/index.js": {
     "name": "dsh-tool-bash",
-    "hash": "2327fb5282a574cee7e6bad849b45a8b21de49c5531e7984986547cf8661ecf0",
+    "hash": "fd473e46806db2197f1f13429696b0b5ff6c0b2ddc7289c1f353602cab857fa3",
     "edits": [
       [
         "proc = await ctx.shell.execute({\n\t\t\t\t\t\t\t\t...spec,\n\t\t\t\t\t\t\t\tsignal\n\t\t\t\t\t\t\t});",
@@ -527,7 +541,7 @@
   },
   "dsh-session-reference/lib/index.js": {
     "name": "dsh-session-reference",
-    "hash": "111160feaccd86c0d68b2b3db87818194830e74a99e14065aaffba78aa29d51b",
+    "hash": "5dd6950003479a804624776efeff29cca10a5a91c9a5f48a5b38e18f57225451",
     "edits": [
       [
         "cwd: snapshot.session.cwd ?? null,",
@@ -537,7 +551,7 @@
   },
   "dsh-tool-schedule/lib/index.js": {
     "name": "dsh-tool-schedule",
-    "hash": "250dd597be2c9c0e4b948d3261e691030ef2dea4f2611f30bccd3d46c5282a77",
+    "hash": "ffdeba4c04f76d4a5effba0b5e211a5488fbfcf23113ca7508888c6c394a59d0",
     "edits": [
       [
         "...record,\n\t\tscheduledAtLocal: formatScheduleLocalTime(task, task.scheduledAt),",

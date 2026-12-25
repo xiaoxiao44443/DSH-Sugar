@@ -1500,7 +1500,7 @@
             storage?.receive(message);
           } else if (['workspaceFiles', 'workspaceFilesResult', 'workspaceFilesOpened'].includes(message.type)) {
             workspaceFilesPage?.receive(message);
-          } else if (['sessionStorage', 'sessionStorageResult', 'sessionStorageOpened'].includes(message.type)) {
+          } else if (['sessionStorage', 'sessionStorageDeleting', 'sessionStorageResult', 'sessionStorageOpened'].includes(message.type)) {
             sessionStoragePage?.receive(message);
           } else if (message.type === 'petState' || message.type === 'petVoiceStatus' || message.type === 'petVoiceNavigation') {
             pets?.receive(message);

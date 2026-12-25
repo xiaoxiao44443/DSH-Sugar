@@ -22,12 +22,15 @@ internal class WorkspaceFileStore(context: Context) {
     fun list(workspaceId: String, relativePath: String): JSONObject {
         val parts = workspaceFilePath(relativePath)
         val project = registered(workspaceId)
-        val phone = phoneTree(workspaceId, project)
+        val links = LocalFolderWorkspaces.links(app,workspaceId)
+        val path = mountedPath(relativePath,links.keys)
+        val phone = phoneTree(workspaceId, project, links[path.alias])
         val rows = if (phone == null) {
             withPrivate(workspaceId) { tree ->
                 tree.inDocumentDirectory(relativePath) { directory ->
                     val contents = JSONArray()
                     for ((name, stat) in tree.documentChildren(directory)) {
+                        if (parts.isEmpty() && name in links) continue
                         val kind = when {
                             OsConstants.S_ISDIR(stat.st_mode) -> "directory"
                             OsConstants.S_ISREG(stat.st_mode) -> "file"
@@ -49,7 +52,8 @@ internal class WorkspaceFileStore(context: Context) {
             }
         } else {
             val contents = JSONArray()
-            for (entry in phoneChildren(phone, parts)) {
+            for (entry in phoneChildren(phone, workspaceFilePath(path.relative))) {
+                if (parts.isEmpty() && entry.name in links) continue
                 val kind = if (entry.mime == Document.MIME_TYPE_DIR) "directory" else "file"
                 val row = row(parts, entry.name, kind, entry.canDelete)
                 if (kind == "file") {
@@ -61,15 +65,18 @@ internal class WorkspaceFileStore(context: Context) {
             }
             contents
         }
+        if (parts.isEmpty()) for (name in links.keys.sorted()) rows.put(row(parts,name,"directory",false))
         return JSONObject().put("project", workspaceId).put("path", relativePath)
             .put("title", project.getString("title")).put("projectName", project.getString("title"))
             .put("phoneFolder", phone != null).put("rows", rows)
     }
 
     fun openUri(workspaceId: String, relativePath: String): Uri {
-        val parts = workspaceFilePath(relativePath)
+        val links = LocalFolderWorkspaces.links(app,workspaceId)
+        val path = mountedPath(relativePath,links.keys)
+        val parts = workspaceFilePath(path.relative)
         require(parts.isNotEmpty())
-        val phone = phoneTree(workspaceId, registered(workspaceId))
+        val phone = phoneTree(workspaceId, registered(workspaceId),links[path.alias])
         if (phone != null) {
             val entry = phoneEntry(phone, parts)
             require(entry.mime != Document.MIME_TYPE_DIR)
@@ -82,10 +89,12 @@ internal class WorkspaceFileStore(context: Context) {
     }
 
     fun delete(workspaceId: String, relativePath: String, expectedKind: String) {
-        val parts = workspaceFilePath(relativePath)
+        val links = LocalFolderWorkspaces.links(app,workspaceId)
+        val path = mountedPath(relativePath,links.keys)
+        val parts = workspaceFilePath(path.relative)
         require(parts.isNotEmpty())
         require(expectedKind in setOf("directory", "file", "link"))
-        val phone = phoneTree(workspaceId, registered(workspaceId))
+        val phone = phoneTree(workspaceId, registered(workspaceId),links[path.alias])
         if (phone == null) {
             val uri = projectUri(workspaceId, relativePath)
             if (expectedKind == "directory") {
@@ -116,7 +125,7 @@ internal class WorkspaceFileStore(context: Context) {
                 check(DocumentsContract.deleteDocument(resolver, uri))
             } else {
                 // A regular-file selection must never turn into a recursive SAF deletion.
-                LocalDocumentDirectory(app, phone).remove(relativePath, false)
+                LocalDocumentDirectory(app, phone).remove(path.relative, false)
             }
         }
     }
@@ -125,7 +134,8 @@ internal class WorkspaceFileStore(context: Context) {
         ProjectSandboxes.storageRegistry(app).getJSONObject("items").optJSONObject(id)
             ?: throw FileNotFoundException()
 
-    private fun phoneTree(id: String, project: JSONObject): Uri? {
+    private fun phoneTree(id: String, project: JSONObject, binding: LocalFolderWorkspaces.Binding?): Uri? {
+        if (binding != null) return LocalFolderWorkspaces.verify(app,binding)
         if (!project.getBoolean("external")) return null
         return checkNotNull(LocalFolderWorkspaces.verifiedRoot(app, id, project.getString("root"))).tree
     }

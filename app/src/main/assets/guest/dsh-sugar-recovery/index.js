@@ -13,15 +13,16 @@ export function apply(ctx) {
   }
   // DSH's first-use initializeDefault registers via its own queued operation. Leave
   // that operation and the entire session/file API usable in the repair workspace.
-  for (const name of ['create','delete','remove']) {
-    if (typeof registry[name] !== 'function') continue;
+  for (const [owner, name] of [[registry,'create'], [registry,'delete'], [registry,'remove'],
+    [registry.environments,'setResources']]) {
+    if (typeof owner?.[name] !== 'function') continue;
     ctx.effect(() => {
-      const previous = Object.getOwnPropertyDescriptor(registry,name);
-      Object.defineProperty(registry,name,{value:rejectMutation,writable:true,configurable:true});
+      const previous = Object.getOwnPropertyDescriptor(owner,name);
+      Object.defineProperty(owner,name,{value:rejectMutation,writable:true,configurable:true});
       return () => {
-        if (Object.getOwnPropertyDescriptor(registry,name)?.value !== rejectMutation) return;
-        if (previous) Object.defineProperty(registry,name,previous);
-        else delete registry[name];
+        if (Object.getOwnPropertyDescriptor(owner,name)?.value !== rejectMutation) return;
+        if (previous) Object.defineProperty(owner,name,previous);
+        else delete owner[name];
       };
     }, 'Sugar recovery: fixed workspace ' + name);
   }

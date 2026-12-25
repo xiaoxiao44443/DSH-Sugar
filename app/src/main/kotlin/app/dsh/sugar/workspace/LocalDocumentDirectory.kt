@@ -20,7 +20,8 @@ import java.io.IOException
 import java.util.UUID
 
 /** Sucrune's external mount, backed directly by the user's local DocumentsUI grant. */
-internal class LocalDocumentDirectory(context: Context, private val tree: Uri) : GuestDirectory {
+internal class LocalDocumentDirectory(context: Context, private val tree: Uri,
+                                      expected: LocalFolderWorkspaces.Binding? = null) : GuestDirectory {
     private val resolver = context.applicationContext.contentResolver
     private val removals = context.applicationContext.getSharedPreferences("local-regular-file-removals", Context.MODE_PRIVATE)
     private val rootId: String
@@ -34,6 +35,8 @@ internal class LocalDocumentDirectory(context: Context, private val tree: Uri) :
             fail("mount", OsConstants.EACCES)
         }
         rootIdentity = currentRootIdentity()
+        if (expected != null && (expected.tree != tree || rootIdentity != (expected.device to expected.inode)))
+            fail("mount", OsConstants.ESTALE)
     }
 
     private data class Entry(val id: String, val name: String, val directory: Boolean,

@@ -89,11 +89,12 @@ window.__ModuleLoader__.load({
     function apply(ctx) {
       const t = ctx.locale.bind('sugarFileActions');
       ctx.effect(() => ctx.locale.register('sugarFileActions', {
-        zh:{open:'使用默认应用打开', download:'下载', reveal:'在文件夹显示', failed:'无法导出此文件', revealFailed:'无法打开文件夹', noViewer:'手机上没有可打开此类文件的应用。', saved:'已保存到手机的下载目录'},
-        en:{open:'Open with default app', download:'Download', reveal:'Show in folder', failed:'Could not export file', revealFailed:'Could not open folder', noViewer:'No installed app can open this file type.', saved:'Saved to Downloads'}
+        zh:{folders:'管理手机文件夹', open:'使用默认应用打开', download:'下载', reveal:'在文件夹显示', failed:'无法导出此文件', revealFailed:'无法打开文件夹', noViewer:'手机上没有可打开此类文件的应用。', saved:'已保存到手机的下载目录'},
+        en:{folders:'Manage device folders', open:'Open with default app', download:'Download', reveal:'Show in folder', failed:'Could not export file', revealFailed:'Could not open folder', noViewer:'No installed app can open this file type.', saved:'Saved to Downloads'}
       }), 'Sugar: file action labels');
       ctx.slots.inject('contextMenu.icon', function* () {
-        for (const [mode, Icon] of Object.entries({open:IconRightUpOutlineRegular, download:IconDownloadOutlineRegular, reveal:IconFolderOpenOutlineRegular})) {
+        for (const [mode, Icon] of Object.entries({open:IconRightUpOutlineRegular, download:IconDownloadOutlineRegular,
+          reveal:IconFolderOpenOutlineRegular, folders:IconFolderOpenOutlineRegular})) {
           yield ctx.slots.register({name:'contextMenu.icon', key:'sugar-file.' + mode},
             () => React.createElement('span', {'data-sugar-file-action':mode, style:{display:'inline-flex'}}, React.createElement(Icon)));
         }
@@ -182,10 +183,16 @@ window.__ModuleLoader__.load({
         remove.push(ctx.contextMenus.register({
           id:'sugar-file-actions.workspace', target:'workspace', order:190,
           resolve({workspaceId}) {
-            if (typeof window.__dshSugarRevealFolder !== 'function') return [];
-            return [{id:'reveal', icon:{key:'sugar-file.reveal'}, label:t('reveal'), failureLabel:t('revealFailed'),
+            const actions = [];
+            if (typeof window.__dshSugarManageFolders === 'function') actions.push({
+              id:'folders', icon:{key:'sugar-file.folders'}, label:t('folders'), failureLabel:t('revealFailed'),
+              run() { if (!window.__dshSugarManageFolders(workspaceId)) throw Error('Workspace unavailable'); }
+            });
+            if (typeof window.__dshSugarRevealFolder === 'function') actions.push({
+              id:'reveal', icon:{key:'sugar-file.reveal'}, label:t('reveal'), failureLabel:t('revealFailed'),
               run() { if (!window.__dshSugarRevealFolder(workspaceId,'')) throw Error('Workspace unavailable'); }
-            }];
+            });
+            return actions;
           }
         }));
         const stopWatching = watchStockRows(ctx);

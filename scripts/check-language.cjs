@@ -388,6 +388,19 @@ module.exports = async function checkLanguage({assets, send, evaluate, paint}) {
     assert.equal(queryState.sessionStorage,true,'page authorization must precede the query');
     const detailPane = '[data-pane=storage-session-detail]';
     const listPane = '[data-pane=storage-sessions]';
+    const feedback = '.session-feedback';
+    const feedbackState = () => evaluate(find('.session-toast')+'?.dataset.state ?? ""');
+    const positionY = selector => evaluate(find(selector)+'.getBoundingClientRect().top');
+    await evaluate(`window.unarchived=[];
+      window.SugarNavigation={state:()=>({}),action:()=>false};
+      SugarNavigation.unarchiveSession = async id => {
+        unarchived.push(id);
+        if (window.holdFirstRestore) {
+          window.holdFirstRestore=false;
+          await new Promise(resolve => {window.finishRestore=resolve;});
+        }
+        if (id===window.failRestore) throw Error('Unavailable');
+      }`);
     const back = async () => {
       await evaluate("rail.querySelector('[data-action=back]').click()");
       await paint();
@@ -423,12 +436,16 @@ module.exports = async function checkLanguage({assets, send, evaluate, paint}) {
       await paint();
       assert.deepEqual(await evaluate('['+railSide+',SugarEdgeNav.isExpanded()]'),['left',false],
         'the actual conversation pane accepts opposite-edge taps');
-      await evaluate("SugarEdgeNav.configure({side:'right'});SugarEdgeNav.setExpanded(true)");
+      await evaluate("rail.querySelector('.other-grip').click()");
       await paint();
+      assert.deepEqual(await evaluate('[rail.host.dataset.side,settings().host.dataset.side,SugarEdgeNav.isExpanded()]'),
+        ['right','right',true],'keep the settings layout aligned with the navigation rail');
       await click(select);
       assert.equal(await get(remove,'disabled'),true);
       await click(firstRow);
       assert.equal(await get(count),'1 selected');
+      assert.equal(await get(remove),'Actions');
+      await click(remove);
       const originalSize = await evaluate('[innerWidth,innerHeight]');
       for (const [width,height] of [[320,650],[390,844],[844,390],originalSize]) {
         await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});
@@ -436,12 +453,13 @@ module.exports = async function checkLanguage({assets, send, evaluate, paint}) {
         assert(await evaluate(`(() => {
           const pane=${find(listPane)}, scroll=pane.querySelector('.settings-content');
           const box=s=>pane.querySelector(s).getBoundingClientRect();
-          const bar=box('.session-batch'), content=box('.settings-content'), del=box('.session-batch-toggle');
+          const bar=box('.session-batch'), content=box('.settings-content'), del=box('.session-batch-toggle'), menu=box('.session-batch-actions');
           return scroll.scrollWidth<=scroll.clientWidth+1 && bar.top>=content.bottom-1 &&
-            bar.bottom<=innerHeight && del.right<=bar.right && Math.abs(bar.left-content.left)<4;
+            bar.bottom<=innerHeight && del.right<=bar.right && Math.abs(bar.left-content.left)<4 &&
+            menu.top>=0 && menu.bottom<=bar.top && menu.left>=0 && menu.right<=rail.querySelector('.band').getBoundingClientRect().left &&
+            pane.querySelector('.session-batch-actions').scrollWidth<=menu.width+1;
         })()`),'selection toolbar fits below the list at '+width+'x'+height);
       }
-      await click(remove);
       await back();
       assert.equal(await get(actions,'hidden'),true,'back closes choices first');
       assert.equal(await get(count),'1 selected');
@@ -472,7 +490,8 @@ module.exports = async function checkLanguage({assets, send, evaluate, paint}) {
       await sessionReply({type:'sessionStorageResult',success:true,completed:['one'],removed:[]});
       await sessionReply({type:'sessionStorage',rows:sessionRows});
       assert.equal(await get(listPane,'hidden'),false);
-      assert.match(await get('[data-session-status]'),/Attachments cleared/);
+      assert.match(await get(feedback),/Attachments cleared/);
+      assert.equal(await get('[data-session-status]'),'');
       const extra = Array.from({length:96},(_,i)=>({
         id:i ? 'conversation-'+String(i).padStart(28,'0') : 'more0',workspace:'aaa',title:'Extra '+i,canDelete:true
       }));
@@ -525,13 +544,32 @@ module.exports = async function checkLanguage({assets, send, evaluate, paint}) {
       await sessionReply({type:'sessionStorageResult',success:false,completed:['more0'],removed:['more0']});
       assert.equal(await evaluate(lastRequest+'.type'),'sessionStorageQuery');
       await sessionReply({type:'sessionStorage',rows:sessionRows});
-      assert.match(await get('[data-session-status]'),/1 incomplete/);
+      assert.match(await get(feedback),/1 incomplete/);
+      assert.equal(await feedbackState(),'warning');
       assert.equal(await get('.session-batch','hidden'),true);
       await click(select); await click(all); await choose('both');
       assert.equal(await evaluate(lastRequest+'.mode'),'both');
       assert.deepEqual(await evaluate(lastRequest+'.ids'),['one']);
+      const rowsTop = await positionY('[data-session-rows]');
+      assert.equal(await get(feedback),'','the confirmation dialog does not start deletion');
+      await sessionReply({type:'sessionStorageDeleting'});
+      await new Promise(resolve => setTimeout(resolve,220));
+      assert.equal(await feedbackState(),'busy');
+      assert.equal(await get(feedback),'Deleting…');
+      assert.equal(await positionY('[data-session-rows]'),rowsTop);
+      assert(await evaluate(`(() => {
+        const pill=${find('.session-toast')}, box=pill.getBoundingClientRect();
+        return getComputedStyle(pill).pointerEvents==='none' && !pill.getAnimations({subtree:true}).length &&
+          box.bottom<=${find('.session-batch')}.getBoundingClientRect().top &&
+          box.right<=rail.querySelector('.band').getBoundingClientRect().left;
+      })()`),'reduced motion keeps the toast still, clear of both the toolbar and rail');
       await sessionReply({type:'sessionStorageResult',success:true,completed:['one'],removed:['one']});
+      assert.equal(await feedbackState(),'success');
+      assert.equal(await evaluate(find('.session-toast')+'.getAnimations({subtree:true}).length'),0);
+      assert.equal(await positionY('[data-session-rows]'),rowsTop,'the inventory refresh also stays out of the list flow');
       await sessionReply({type:'sessionStorage',rows:sessionRows.slice(1)});
+      assert.equal(await positionY('[data-session-rows]'),rowsTop);
+      assert.match(await get(feedback),/Conversations and attachments deleted: 1/);
       assert.equal(await evaluate(find(firstRow)+'===null'),true,'completed batch refreshes the list');
       assert.equal(await get(select,'hidden'),true,'only running or retained rows remain');
       await click('[data-session-filter=attachments]');
@@ -554,6 +592,82 @@ module.exports = async function checkLanguage({assets, send, evaluate, paint}) {
       assert.equal(query.type,'sessionStorageQuery');
       await sessionReply({type:'sessionStorage',id,files,offset:0,totalFiles,partial,success:true});
     }
+    async function checkUnarchive() {
+      const archived = '[data-session-filter=archived]', select = '[data-session-select]';
+      const toggle = '.session-batch-toggle', restore = '[data-batch-mode=unarchive]';
+      const rows = [{...sessionRows[0]},{...sessionRows[0],id:'again',updatedAt:25,canDelete:false},
+        {...sessionRows[0],id:'other',workspace:'bbb',updatedAt:20},
+        {...sessionRows[0],id:'open',archived:false,updatedAt:15},
+        {...sessionRows[1],archived:true},sessionRows[2]];
+      const refreshList = async () => {
+        const request = await evaluate(lastRequest);
+        assert.equal(request.type,'sessionStorageQuery');
+        assert.equal(request.id,undefined,'the list refresh invalidates cached detail rows');
+        await sessionReply({type:'sessionStorage',rows});
+      };
+      const deletes = "sessionMessages.filter(m=>m.type==='sessionStorageDelete').length";
+      const originalDeletes = await evaluate(deletes);
+      await click(refresh); await refreshList();
+      await click(archived); await click(select);
+      await evaluate("SugarI18n.setLanguage('zh')");
+      assert.equal(await get(toggle),'操作','the archived filter offers actions even before a selection');
+      assert.equal(await get(toggle,'disabled'),true);
+      await evaluate("SugarI18n.setLanguage('en')");
+      await click('[data-session-group=aaa] + .session-group-select');
+      await click(toggle);
+      assert.equal(await get(restore+' small'),'2');
+      assert.equal(await get('[data-batch-mode=both] small'),'1','restore permission does not grant deletion');
+      await evaluate("window.holdFirstRestore=true;window.failRestore='again'");
+      await click(restore);
+      assert.deepEqual(await evaluate('unarchived'),['one'],'DSH writes run sequentially');
+      assert.equal(await get(toggle,'disabled'),true);
+      assert.equal(await get('[data-session-search]','disabled'),true);
+      await evaluate('finishRestore()'); await paint();
+      assert.deepEqual(await evaluate('unarchived'),['one','again']);
+      assert.equal(await evaluate(find('[data-session-manage=one]')+'===null'),true,'hide restored rows while reloading');
+      rows[0].archived=false;
+      await refreshList();
+      assert.equal(await evaluate(find('[data-session-manage=one]')+'===null'),true);
+      assert.equal(await get('.session-selection-count'),'1 selected');
+      assert.equal(await evaluate(find('[data-session-manage=again]')+".getAttribute('aria-pressed')"),'true');
+      assert.match(await get(feedback),/Failed to unarchive 1/);
+      await evaluate('window.failRestore=null');
+      await click(toggle); await click(restore);
+      assert.deepEqual(await evaluate('unarchived'),['one','again','again']);
+      rows[1].archived=false;
+      await refreshList();
+      assert.equal(await get('.session-batch','hidden'),true);
+      await click('[data-session-filter=all]'); await click(select); await click('.session-select-all');
+      assert.equal(await get('.session-selection-count'),'3 selected');
+      await click(toggle);
+      assert.equal(await get(restore+' small'),'1','only restorable conversations count in a mixed selection');
+      await click(restore);
+      assert.deepEqual(await evaluate('unarchived'),['one','again','again','other']);
+      rows[2].archived=false;
+      await refreshList();
+      await click(select); await click('.session-select-all');
+      assert.equal(await get(toggle),'Clean up');
+      assert.equal(await get(restore,'hidden'),true);
+      await click('.session-batch-cancel');
+      rows[0].archived=true;
+      await click(refresh); await refreshList();
+      await click(archived); await openDetail('one');
+      assert.equal(await get('.session-unarchive'),'Unarchive');
+      await click('.session-unarchive');
+      assert.equal(await evaluate('unarchived.at(-1)'),'one');
+      rows[0].archived=false;
+      await refreshList();
+      assert.equal(await evaluate(lastRequest+'.id'),'one');
+      await sessionReply({type:'sessionStorage',id:'one',files:[],success:true});
+      assert.match(await get('.session-detail-meta'),/Unarchived/);
+      assert.equal(await evaluate(find('.session-unarchive')+'===null'),true);
+      await back();
+      assert.equal(await evaluate(find('[data-session-manage=one]')+'===null'),true);
+      assert.equal(await evaluate(deletes),originalDeletes,'unarchive never sends a cleanup request');
+      await click('[data-session-filter=all]');
+      await click(refresh); await sessionReply({type:'sessionStorage',rows:sessionRows});
+    }
+    await checkUnarchive();
     await click('[data-session-manage=one]');
     const previousDetail = await evaluate(lastRequest);
     await back();
@@ -588,7 +702,7 @@ module.exports = async function checkLanguage({assets, send, evaluate, paint}) {
     await sessionReply({type:'sessionStorageOpened',success:true,id:'one',fileId:imageId});
     await click('[data-session-open="'+fileId+'"]');
     await sessionReply({type:'sessionStorageOpened',success:false,id:'one',fileId});
-    assert.match(await get('[data-session-detail-status]'),/Could not open/);
+    assert.match(await get(feedback),/Could not open/);
     await evaluate(find('[data-session-files] img')+".dispatchEvent(new Event('error'))");
     assert.equal(await evaluate(find('[data-session-files]')+".querySelectorAll('img').length"),0,'failed thumbnails fall back to icons');
     await click('[data-session-file-next]');
@@ -601,13 +715,24 @@ module.exports = async function checkLanguage({assets, send, evaluate, paint}) {
 
     await click('[data-session-cleanup]');
     assert.equal(await get('#sugar-session-cleanup-panel','hidden'),false);
+    const filesHeading = detailPane+' .session-section-head';
+    const filesTop = await positionY(filesHeading);
     await click('[data-session-mode=both]');
     const firstRemove = await evaluate(lastRequest);
     assert.deepEqual([firstRemove.type,firstRemove.id,firstRemove.mode],['sessionStorageDelete','one','both']);
+    assert.equal(await positionY(filesHeading),filesTop);
+    await sessionReply({type:'sessionStorageDeleting',token:firstRemove.token-1});
+    await new Promise(resolve => setTimeout(resolve,200));
+    assert.equal(await get(feedback),'','stale progress events are ignored while awaiting confirmation');
     await sessionReply({type:'sessionStorageResult',success:false,cancelled:true});
+    assert.equal(await get(feedback),'');
     assert.equal(await get('[data-session-mode=both]','disabled'),false,'canceling native confirmation preserves the detail');
     await click('[data-session-mode=attachments]');
+    await sessionReply({type:'sessionStorageDeleting'});
     await sessionReply({type:'sessionStorageResult',id:'one',success:true});
+    assert.equal(await positionY(filesHeading),filesTop,'the attachment list remains in place while refreshing');
+    assert.match(await get('[data-session-files]'),/last\.txt/);
+    assert.equal(await feedbackState(),'success');
     assert.equal(await evaluate(lastRequest+'.type'),'sessionStorageQuery','successful cleanup refreshes inventory');
     await sessionReply({type:'sessionStorage',rows:[{...sessionRows[0],imageCount:0,fileCount:0,attachmentBytes:0,reclaimableBytes:0}]});
     if (!await get(detailPane,'hidden')) {
@@ -616,6 +741,25 @@ module.exports = async function checkLanguage({assets, send, evaluate, paint}) {
     }
     assert.equal(await get(listPane,'hidden'),false);
     assert.match(await get('[data-session-manage=one]'),/<b>Shared<\/b>/,'attachment cleanup keeps the conversation');
+    await openDetail('one');
+    await click('[data-session-cleanup]');
+    await click('[data-session-mode=conversation]');
+    await evaluate("settings().host.removeAttribute('data-reduced')");
+    await sessionReply({type:'sessionStorageDeleting'});
+    await new Promise(resolve => setTimeout(resolve,210));
+    assert.equal(await feedbackState(),'busy');
+    const motion = await evaluate("matchMedia('(prefers-reduced-motion:no-preference)').matches");
+    if (motion) assert.equal(await evaluate('getComputedStyle('+find('.session-toast-mark')+').animationName'),'storage-refresh-turn');
+    assert.equal(await get('[data-session-detail-status]'),'');
+    await sessionReply({type:'sessionStorageResult',id:'one',success:true});
+    if (motion) assert.equal(await evaluate('getComputedStyle('+find('.session-toast path')+').animationName'),'session-draw-check');
+    assert.equal(await get('.session-toast','offsetHeight'),46,'a quick completion keeps the result on one line');
+    await sessionReply({type:'sessionStorage',rows:sessionRows.slice(1)});
+    assert.equal(await get(listPane,'hidden'),false);
+    assert.match(await get(feedback),/Deleted conversations: 1/,'the result survives the return from a deleted detail');
+    await new Promise(resolve => setTimeout(resolve,2800));
+    assert.equal(await get(feedback),'','success dismisses itself');
+    await evaluate("settings().host.setAttribute('data-reduced','')");
     await click(refresh);
     assert.equal(await busy(),true);
     await sessionReply({type:'sessionStorage',rows:sessionRows,partial:true});
@@ -623,6 +767,7 @@ module.exports = async function checkLanguage({assets, send, evaluate, paint}) {
     assert.equal(await get('[data-session-status]'),'Some data could not be read.');
     await openDetail('one',[],0,true);
     assert.deepEqual(await modes(),[],'incomplete inventories allow inspection only');
+    assert.equal(await evaluate(find('.session-unarchive')+'===null'),true);
     await back();
     await back();
     assert.equal(await get(summary,'hidden'),false);

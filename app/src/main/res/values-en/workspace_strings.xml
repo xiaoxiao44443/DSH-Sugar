@@ -49,4 +49,16 @@
     <string name="ws_refresh_retry">The folder service could not complete the action. Refresh and try again.</string>
     <string name="ws_invalid_result">The folder service returned an invalid result.</string>
     <string name="ws_action_failed">The folder action failed.</string>
+    <string name="ws_link_folder">Add folder</string>
+    <string name="ws_link_explain">Add device folders to read and write their files under /workspace in this workspace.</string>
+    <string name="ws_unlink_folder">Disconnect %1$s?</string>
+    <string name="ws_unlink_explain">Running processes in this workspace will stop. Files stay on your device and other workspaces keep their access.</string>
+    <string name="ws_unlink">Disconnect</string>
+    <string name="ws_link_to">Add to %1$s?</string>
+    <string name="ws_link_confirm">Running processes in this workspace will stop. This workspace will be able to read, change and delete the original files. Other workspaces using these files will see the changes.</string>
+    <string name="ws_linked">Added as /workspace/%1$s</string>
+    <string name="ws_already_linked">This workspace already uses this folder.</string>
+    <string name="ws_reuse_folder">Workspaces will share the original files</string>
+    <string name="ws_open_existing">Open %1$s</string>
+    <string name="ws_new_shared">New workspace using this folder</string>
 </resources>

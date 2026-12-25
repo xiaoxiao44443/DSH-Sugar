@@ -41,9 +41,10 @@ internal class ProjectBridge(val context: Context, private val client: RuntimeCl
     private val listener = ServerSocket(0, 16, InetAddress.getByName("127.0.0.1"))
     private val threads = ThreadPoolExecutor(2, 8, 30, TimeUnit.SECONDS, ArrayBlockingQueue<Runnable>(16))
     private data class Worker(val envId: String, val execution: String, val port: Int, val token: String,
-                              val mount: LocalFolderWorkspaces.Binding?)
+                              val mount: LocalFolderWorkspaces.Mounts)
     private val workers = mutableMapOf<String, Worker>()
     @Volatile private var roots = emptyMap<String, String>()
+    @Volatile private var titles = emptyMap<String, String>()
     @Volatile private var closed = false
     val isClosed: Boolean get() = closed
     val registryReady = CompletableFuture<Unit>()
@@ -133,6 +134,7 @@ internal class ProjectBridge(val context: Context, private val client: RuntimeCl
     fun credential() = key.toCharArray()
 
     fun registeredRoot(id: String): String? = roots[id]
+    fun title(id: String): String? = titles[id]?.takeIf { id in roots }
 
     fun hasWorkspace(id: String, path: String): Boolean = roots[id] == path
 
@@ -252,6 +254,10 @@ internal class ProjectBridge(val context: Context, private val client: RuntimeCl
             val firstRegistry = synchronized(registryReady) {
                 check(!closed) { "DSH 项目服务已关闭。" }
                 projects.publishDocumentRegistry(rows, !registryReady.isDone, request.optString("settledRetainedId"))
+                titles = (0 until rows.length()).associate {
+                    val row = rows.getJSONObject(it)
+                    row.getString("id") to row.optString("title")
+                }
                 roots = next
                 registryReady.complete(Unit)
             }
@@ -329,16 +335,40 @@ internal class ProjectBridge(val context: Context, private val client: RuntimeCl
         }
     }
 
+    private fun stopWorker(id: String) {
+        val previous = workers[id] ?: return
+        if (client.getExecutionState(previous.execution) == "running") {
+            client.cancel(previous.execution)
+            client.waitFor(previous.execution, 20_000)
+            check(client.getExecutionState(previous.execution) != "running")
+        }
+        workers.remove(id)
+    }
+
+    @Synchronized fun addFolder(id: String, root: String, uri: android.net.Uri, flags: Int): String {
+        check(!closed && isRegisteredRoot(id, root))
+        val project = projects.ensure(id,root)
+        val primary = LocalFolderWorkspaces.treeFor(context,id,root)
+        val names = if (primary != null) LocalDocumentDirectory(context,primary).list("")
+            else checkNotNull(project.workspace.list())
+        stopWorker(id)
+        check(!closed && isRegisteredRoot(id,root))
+        return LocalFolderWorkspaces.addFolder(context,id,uri,flags,names.asList())
+    }
+
+    @Synchronized fun removeFolder(id: String, root: String, alias: String, expected: LocalFolderWorkspaces.Binding) {
+        check(!closed && isRegisteredRoot(id, root) && LocalFolderWorkspaces.links(context,id)[alias] == expected)
+        stopWorker(id)
+        LocalFolderWorkspaces.forget(context,id,root,alias)
+    }
+
     @Synchronized private fun worker(id: String, root: String): JSONObject {
         check(!closed && hasWorkspace(id, root)) { "此对话的原工作区已移除。" }
         val project = projects.ensure(id, root)
         val timeZone = GuestTimeZone.prepare(context, client, project.envId)
-        val mount = LocalFolderWorkspaces.bindingFor(context, id, project.root)
+        val mount = LocalFolderWorkspaces.mounts(context, id, project.root)
         val previous = workers[id]
-        if (previous != null && previous.mount != mount && client.getExecutionState(previous.execution) == "running") {
-            client.cancel(previous.execution)
-            client.waitFor(previous.execution, 20_000)
-        }
+        if (previous != null && previous.mount != mount) stopWorker(id)
         val worker = if (previous != null && previous.mount == mount && client.getExecutionState(previous.execution) == "running") previous else {
             SharedDshHome.prepareProject(project.workspace.toPath().parent)
             val password = token()
@@ -351,7 +381,7 @@ internal class ProjectBridge(val context: Context, private val client: RuntimeCl
                         "SUCRUNE_NETWORK_POLICY=outbound", "SUCRUNE_NETWORK_ROUTE=system","SUCRUNE_MEMORY_POLICY=linux-jit","SUCRUNE_PROCESS_SCOPE=project"),
                     cwd="/workspace",resident=true,secretEnv=mapOf("SUGAR_PROJECT_TOKEN" to secret),
                     trustedExecutable=launcher,
-                    workspaceDirectory=mount?.let { LocalDocumentDirectory(context, it.tree) },
+                    workspaceDirectory=MountedWorkspaceDirectory.create(context,project,mount),
                     // Intentional shared user home, not a per-project account boundary.
                     // Landlock limits writes separately; outbound networking is also a
                     // separate capability and is not disabled by a read-only file policy.
