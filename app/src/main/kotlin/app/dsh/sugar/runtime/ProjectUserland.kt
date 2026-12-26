@@ -88,9 +88,11 @@ internal object ProjectUserland {
         val runner = sandboxLauncher(app)
         for ((guest, bytes) in bundle.files) {
             client.makeDirectory(env, guest.substringBeforeLast('/'))
-            if (guest == runner.guestPath || guest == ADB || guest == "/usr/bin/sugar-root" || guest == "/usr/bin/mobile_use") {
+            val executable = guest == runner.guestPath || guest == ADB || guest == "/usr/bin/sugar-root" ||
+                guest == "/usr/bin/mobile_use" || guest == "/usr/bin/sugar-playwright"
+            if (executable || bytes.size > 1024 * 1024) {
                 val hash = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
-                client.importFile(env, guest, bytes.inputStream(), bytes.size.toLong(), hash, executable = true)
+                client.importFile(env, guest, bytes.inputStream(), bytes.size.toLong(), hash, executable = executable)
             } else client.writeFile(env, guest, bytes)
         }
         val tmp = metadata.resolve("sugar-project-helpers.tmp")
@@ -116,6 +118,11 @@ internal object ProjectUserland {
         visit("guest/sugar-root.cjs", "/usr/bin/sugar-root")
         visit("guest/mobile_use", "/usr/bin/mobile_use")
         visit("guest/mobile_use.py", "/opt/sugar/mobile-use/mobile_use.py")
+        if (app.applicationContext is ProjectPreviewHost) {
+            visit("preview/playwright-core", "/opt/sugar/node_modules/playwright-core")
+            visit("preview/sugar-playwright.cjs", "/opt/sugar/playwright.cjs")
+            visit("preview/sugar-playwright", "/usr/bin/sugar-playwright")
+        }
         for (name in listOf("project-fs.mjs", "project-worker.cjs", "project-process-worker.cjs", "project-runner.cjs", "plugin-process-wire.cjs",
             "plugin-files-worker.cjs", "plugin-watch-worker.cjs", "plugin-copy.cjs")) {
             visit("guest/$name", "/opt/sugar/$name")

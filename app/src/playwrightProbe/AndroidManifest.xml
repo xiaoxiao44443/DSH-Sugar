@@ -1,0 +1,9 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application android:name="app.dsh.sugar.preview.PreviewApplication" android:label="Sugar Playwright"
+        xmlns:tools="http://schemas.android.com/tools" tools:replace="android:label">
+        <service android:name="app.dsh.sugar.preview.PreviewService"
+            android:process=":preview" android:exported="false" />
+    </application>
+    <instrumentation android:name="app.dsh.sugar.preview.PlaywrightProbe"
+        android:targetPackage="${applicationId}" />
+</manifest>

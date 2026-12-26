@@ -1,0 +1,23 @@
+<!doctype html>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body { margin:0; background:#182b4f; color:#fff; font:20px system-ui; }
+  main { position:absolute; left:80px; top:210px; }
+  h1 { font-size:64px; margin:8px 0 36px; }
+  button { background:#fff; color:#182b4f; border:0; border-radius:30px; font:500 18px system-ui; padding:16px 30px; }
+  svg { position:absolute; inset:0; width:100%; height:100%; }
+  body.evening { background:#09695d; }
+  .evening circle { transform:translateY(145px); fill:#ffb979; }
+</style>
+<svg viewBox="0 0 960 640">
+  <circle cx="715" cy="210" r="92" fill="#ffdf8e"/>
+  <path fill="#56bca9" d="M0 576 Q243 560 495 430 T960 377 V640 H0Z"/>
+  <path fill="#337888" d="M0 640 Q248 518 581 507 T960 404 V640Z"/>
+</svg>
+<main>
+  SUGAR / PLAYWRIGHT
+  <h1>Morning</h1>
+  <button>Switch scene</button>
+</main>
+<canvas width="120" height="40" style="position:absolute;top:76px;left:646px"></canvas>
+<script src="./motion.js"></script>

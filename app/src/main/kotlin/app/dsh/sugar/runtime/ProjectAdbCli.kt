@@ -29,12 +29,18 @@ import kotlin.concurrent.thread
 import javax.crypto.Mac
 import javax.crypto.spec.SecretKeySpec
 
+/** Optional preview provider, available only in builds with the Playwright runtime. */
+internal interface ProjectPreviewHost {
+    fun servePreview(signal: CancellationSignal, online: Boolean, ready: (JSONObject) -> Unit)
+}
+
 /** Data plane for project adb commands. DSH alone vouches for the calling shell's project and skill. */
 internal class ProjectAdbCli(
     private val adb: WirelessAdb,
     private val rootAccess: RootAccess,
     private val mobileScope: Any,
-    private val hasWorkspace: (String, String) -> Boolean
+    private val hasWorkspace: (String, String) -> Boolean,
+    private val preview: ProjectPreviewHost? = null
 ) : Closeable {
     private data class Validator(val port: Int, val token: String)
     private class Call(val socket: Socket) {
@@ -192,7 +198,9 @@ internal class ProjectAdbCli(
             val token = args.getString("token")
             require(TOKEN.matches(token)) { "ADB 凭据无效。" }
             val op = args.getString("op")
-            require(op in OPERATIONS) { "不支持此 adb 命令。" }
+            val browser = if (op == "preview") preview else null
+            require(browser != null || op in OPERATIONS) { "不支持此 adb 命令。" }
+            if (browser != null) clientName = "sugar-playwright"
             val root = op == "root-exec" || op == "root-status"
             if (root) clientName = "sugar-root"
             val rootAdmission = if (op == "root-exec") MobileUseTasks.captureRootAdmission() else null
@@ -203,7 +211,7 @@ internal class ProjectAdbCli(
                 checkNotNull(validator)
             }
             val mobile = op == "mobileUse"
-            val needsDevice = !root && !mobile && op != "devices" && op != "get-state"
+            val needsDevice = browser == null && !root && !mobile && op != "devices" && op != "get-state"
             val device = if (needsDevice) adb.currentTransport() else null
             val command = if (op == "shell" || op == "exec-out" || op == "root-exec") args.getString("command").also {
                 val limit = if (root) 16384 else 8192
@@ -244,7 +252,13 @@ internal class ProjectAdbCli(
             if (size == 0L && !root) watchClient()
             val stdout = output.channel(1)
             val stderr = output.channel(2)
-            if (root) {
+            if (browser != null) {
+                // A preview shares only the authenticated project lease. It needs no phone driver.
+                require(!args.has("online") || args.opt("online") is Boolean) { "Invalid preview mode" }
+                browser.servePreview(call.signal, args.opt("online") == true) { stdout.write(it.toString().toByteArray()) }
+                output.exit(0)
+                return
+            } else if (root) {
                 call.signal.throwIfCanceled()
                 if (op == "root-status") {
                     stdout.write((rootAccess.status().toString() + "\n").toByteArray(Charsets.UTF_8))

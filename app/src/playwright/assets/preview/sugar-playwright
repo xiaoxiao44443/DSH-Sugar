@@ -1,0 +1,29 @@
+#!/usr/bin/node
+'use strict';
+const { resolve } = require('node:path');
+const { connect } = require('/opt/sugar/playwright.cjs');
+
+async function run(args) {
+  const online = args[0] === '--online';
+  const [script, ...files] = online ? args.slice(1) : args;
+  if (!script || script === '--help') {
+    console.log('sugar-playwright [--online] check.cjs [relative-files...]\n' +
+      'Export module.exports = async page => { ... }. Files are available under https://preview.invalid/.\n' +
+      'Offline by default. Use --online only for public HTTPS pages or resources. ' +
+      'Cookies and site data last one run. Save results in the workspace.');
+    if (!script && online) process.exitCode = 1;
+    return;
+  }
+  if (script.startsWith('-') || files.some(name => name.startsWith('--'))) {
+    throw Error('Usage: sugar-playwright [--online] check.cjs [relative-files...]');
+  }
+  const check = require(resolve(script));
+  if (typeof check !== 'function') throw Error('Expected module.exports = async page => { ... }');
+  const session = await connect({ files, online });
+  try {
+    const page = session.browser.contexts()[0]?.pages()[0];
+    if (!page) throw Error('Missing preview WebView');
+    await check(page);
+  } finally { await session.close(); }
+}
+run(process.argv.slice(2)).catch(error => { console.error(error); process.exitCode = 1; });

@@ -140,6 +140,18 @@ try {
     return spec === '/opt/dsh/node_modules/@deepseek-ai/dsh-tools/lib/index.js' ? {url:sdk, shortCircuit:true} : next(spec,ctx);
   }});
   const { apply } = await import(pathToFileURL(join(pluginDir,'index.js')).href);
+  for (const playwrightPreview of [false, true]) {
+    globalThis[Symbol.for('dsh.sugar.projects')] = {playwrightPreview};
+    const sections = new Map();
+    apply({systemPrompt:{getSectionOrder:()=>3000, section:spec=>sections.set(spec.name,spec.text)},
+      tools:{register(){}}, skills:{register(){}}, on(){}, effect(){}});
+    const hint = sections.get('sugar:playwright-preview');
+    assert.equal(Boolean(hint), playwrightPreview);
+    if (playwrightPreview) {
+      assert.match(hint, /sugar-playwright check\.cjs.*page\.screenshot/);
+      assert.match(hint, /offline.*sugar-playwright --online check\.cjs.*cleared after each run/);
+    }
+  }
   const states = new Map(), hooks = new Map(), calls = [];
   let tool, phonePolicy, delayFinish, adbRoute, disposal;
   globalThis[Symbol.for('dsh.sugar.projects')] = {async mobileTask(agent, method, {taskId,screen}) {

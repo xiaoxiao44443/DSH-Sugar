@@ -10,6 +10,11 @@ export function apply(ctx) {
   const router = globalThis[Symbol.for('dsh.sugar.projects')];
   const tasks = new Map();
   const ending = new WeakMap();
+  if (router?.playwrightPreview) ctx.systemPrompt.section({
+    name:'sugar:playwright-preview',
+    order:ctx.systemPrompt.getSectionOrder('TOOL_COMPUTER_USE'),
+    text:'Preview local web projects offline with Bash: sugar-playwright check.cjs index.html app.js. In check.cjs export module.exports = async page => { await page.goto("https://preview.invalid/index.html"); await page.screenshot({path:"preview.png"}) }. Use standard Playwright on this one 960×640 page, list all relative assets, then read_image the PNG. Only for tasks that need public HTTPS pages or resources, use sugar-playwright --online check.cjs [relative-files...]. Cookies and site data are cleared after each run. Keep related steps in one script and save outputs in the workspace.'
+  });
   ctx.systemPrompt.section({
     name:'sugar:phone-operation',
     order:ctx.systemPrompt.getSectionOrder('TOOL_COMPUTER_USE'),

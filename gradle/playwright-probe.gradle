@@ -1,0 +1,38 @@
+// Opt in with :app:assembleDebug -PsugarPlaywrightCore=<absolute folder of playwright-core@1.62.1>.
+// Installed device check: adb shell am instrument -w app.dsh.sugar.playwrightprobe/app.dsh.sugar.preview.PlaywrightProbe
+// For an in-place build, use :app:assembleRelease with the same core and -PsugarPlaywrightCover=true.
+def cover = providers.gradleProperty('sugarPlaywrightCover').orNull == 'true'
+def variant = cover ? 'release' : 'debug'
+dependencies.add(variant + 'Implementation', 'androidx.webkit:webkit:1.14.0')
+def core = file(providers.gradleProperty('sugarPlaywrightCore').get())
+def pkg = new groovy.json.JsonSlurper().parse(new File(core, 'package.json'))
+if (pkg.name != 'playwright-core' || pkg.version != '1.62.1') {
+    throw new GradleException('Use playwright-core 1.62.1 for the device experiment')
+}
+def payload = layout.buildDirectory.dir('generated/playwrightProbe')
+def prepare = tasks.register('preparePlaywrightProbe', Sync) {
+    from(core) {
+        into 'preview/playwright-core'
+        include 'LICENSE', 'NOTICE', 'ThirdPartyNotices.txt', 'package.json', 'index.js', 'index.mjs',
+            'browsers.json', 'lib/*.js', 'lib/*.LICENSE', 'lib/*.wasm'
+    }
+    into payload
+}
+android {
+    if (!cover) {
+        buildTypes.debug {
+            applicationIdSuffix '.playwrightprobe'
+            versionNameSuffix '-playwright'
+        }
+    }
+    sourceSets.getByName(variant) {
+        manifest.srcFile (cover ? 'src/playwright/AndroidManifest.xml' : 'src/playwrightProbe/AndroidManifest.xml')
+        kotlin.srcDir 'src/playwright/kotlin'
+        assets.srcDirs += [payload.get().asFile, file('src/playwright/assets')]
+        if (!cover) {
+            kotlin.srcDir 'src/playwrightProbe/kotlin'
+            assets.srcDir 'src/playwrightProbe/assets'
+        }
+    }
+}
+tasks.named('preBuild').configure { dependsOn prepare }

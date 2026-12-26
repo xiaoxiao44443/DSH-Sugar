@@ -445,6 +445,7 @@ function adbRequest(agent, action, signal) {
   });
 }
 const api = { within, withinStream, workspaceMediaPath, serveSessionFile,
+  playwrightPreview: config.playwrightPreview === true,
   executeTools(agent, ctx, run) {
     if (!agent) return pluginExecution.run(undefined,run);
     return within(agent.session.header.cwd, () => {

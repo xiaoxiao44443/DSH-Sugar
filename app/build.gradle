@@ -227,3 +227,10 @@ tasks.named('preBuild').configure {
 apply from: rootProject.file('gradle/project-filesystem.gradle')
 
 apply from: rootProject.file('gradle/runtime-assets.gradle')
+
+// Preview support is opt-in. Ordinary debug builds and releases stay unchanged.
+if (providers.gradleProperty('sugarPlaywrightCore').isPresent()) {
+    apply from: rootProject.file('gradle/playwright-probe.gradle')
+} else if (providers.gradleProperty('sugarPlaywrightCover').orNull == 'true') {
+    throw new GradleException('sugarPlaywrightCover requires sugarPlaywrightCore')
+}

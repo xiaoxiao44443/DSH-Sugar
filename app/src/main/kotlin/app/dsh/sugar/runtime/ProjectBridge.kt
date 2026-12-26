@@ -125,11 +125,15 @@ internal class ProjectBridge(val context: Context, private val client: RuntimeCl
                 catch (_: RejectedExecutionException) { socket.close() }
             }
         }
-        return JSONObject().put("url", "http://127.0.0.1:${listener.localPort}/workspace")
+        return JSONObject().put("url", "http://127.0.0.1:${listener.localPort}/workspace").apply {
+            if (preview != null) put("playwrightPreview", true)
+        }
     }
 
     private val mobileScope = Any()
-    private val adbCli = ProjectAdbCli(WirelessAdb.get(context), app.dsh.sugar.RootAccess.get(context), mobileScope, ::hasWorkspace)
+    private val preview = context.applicationContext as? ProjectPreviewHost
+    private val adbCli = ProjectAdbCli(WirelessAdb.get(context), app.dsh.sugar.RootAccess.get(context), mobileScope,
+        ::hasWorkspace, preview)
 
     fun credential() = key.toCharArray()
 
