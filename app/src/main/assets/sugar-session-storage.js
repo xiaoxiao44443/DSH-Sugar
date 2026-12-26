@@ -42,6 +42,7 @@
     '未找到匹配的对话。':['No matching conversations.','一致する会話はありません。'],
     '无法读取会话。':['Could not load conversations.','会話を読み込めませんでした。'],
     '部分数据未能读取。':['Some data could not be read.','一部のデータを読み込めませんでした。'],
+    '勾选已保留，请刷新列表后重试。':['Selection kept. Refresh the list to retry.','選択は保持されています。一覧を更新して再試行してください。'],
     '附件明细':['Attachments','添付ファイル'],
     '附件占用':['Attachment storage','添付の容量'],
     '对话记录':['Conversation history','会話履歴'],
@@ -321,19 +322,23 @@
     }
     function cancelSelection() {
       if (!selection) return false;
-      if (!request) { selection = null; paintSelection(); }
+      if (!request) {
+        selection = null;
+        if (partial || listError) paintList(); else paintSelection();
+      }
       return true;
     }
     function paintSelection() {
       const busy = Boolean(request);
+      const stale = partial || listError;
       setActionsOpen(false);
       pane.toggleAttribute('data-selecting',Boolean(selection));
       select.hidden = Boolean(selection) || !eligible.length;
       select.disabled = busy;
       select.replaceChildren(icon('select'),t('多选'));
       all.hidden = toolbar.hidden = !selection;
-      refresh.disabled = busy || Boolean(selection);
-      search.disabled = (Boolean(selection) && busy) || request?.kind === 'unarchive';
+      refresh.disabled = busy || (Boolean(selection) && !stale);
+      search.disabled = (Boolean(selection) && (busy || stale)) || request?.kind === 'unarchive';
       for (const b of pane.querySelectorAll('[data-session-filter]')) b.disabled = search.disabled;
       if (selection) {
         const full = eligible.length > 0 && selection.size === eligible.length;
@@ -342,7 +347,7 @@
         cancel.textContent = t('取消');
         cancel.disabled = busy;
         count.textContent = numberLabel('已选 {n} 条',selection.size);
-        let showActions = filter === 'archived';
+        let showActions = filter === 'archived' || stale;
         for (const action of actionButtons) {
           const mode = action.dataset.batchMode;
           const n = targets(mode).length;
@@ -353,7 +358,7 @@
         }
         const label = showActions ? (i18n.language === 'zh' ? '操作' : t('批量操作')) : t('清理');
         toggleActions.replaceChildren(label,icon('arrow'));
-        toggleActions.disabled = busy || !selection.size;
+        toggleActions.disabled = busy || stale || !selection.size;
         actions.setAttribute('aria-label',t(showActions ? '批量操作' : '清理方式'));
       }
       for (const [toggle,{ids,indicator,total}] of groupButtons) {
@@ -369,7 +374,7 @@
         indicator.textContent = n+' / '+ids.length;
       }
       for (const item of list.querySelectorAll('[data-session-manage]')) {
-        item.disabled = Boolean(selection) && (busy || !item.querySelector('.session-check'));
+        item.disabled = Boolean(selection) && (busy || stale || !item.querySelector('.session-check'));
         if (selection) item.setAttribute('aria-pressed',String(selection.has(item.dataset.sessionManage)));
         else item.removeAttribute('aria-pressed');
       }
@@ -383,9 +388,12 @@
         paintSelection();
       });
       item.dataset.sessionManage = row.id;
-      if (canSelect(row)) {
+      const selectable = canSelect(row);
+      if (selectable || selection?.has(row.id)) {
         const check = node('span','session-check');
         check.append(icon('check')); item.append(check);
+      }
+      if (selectable) {
         let down;
         item.addEventListener('pointerdown',e => {
           clearTimeout(pressTimer); skipClick = null;
@@ -448,7 +456,8 @@
     function paintList() {
       const busy = request?.kind === 'list';
       refresh.setAttribute('aria-busy',String(busy));
-      status.textContent = [listError && '无法读取会话。', busy && !rows.length && '正在统计…', partial && '部分数据未能读取。']
+      status.textContent = [!busy && listError && '无法读取会话。', busy && !rows.length && '正在统计…',
+        !busy && partial && '部分数据未能读取。', !busy && selection && (listError || partial) && '勾选已保留，请刷新列表后重试。']
         .filter(Boolean).map(t).join(' ');
       for (const b of pane.querySelectorAll('[data-session-filter]')) b.setAttribute('aria-pressed',String(filter === b.dataset.sessionFilter));
       const needle = search.value.trim().toLocaleLowerCase();
@@ -608,7 +617,7 @@
     }
     prev.addEventListener('click',() => changeFilePage(Math.max(0,offset-filePageSize)));
     next.addEventListener('click',() => changeFilePage(offset+report.files.length));
-    refresh.addEventListener('click',() => { listNeeded = true; feedback.clear(); listError = false; sync(); paint(); });
+    refresh.addEventListener('click',() => { listNeeded = true; feedback.clear(); sync(); paint(); });
     function filterChanged() {
       // A filter must never leave hidden conversations in the deletion request.
       selection?.clear(); expanded.clear(); counts.clear(); paintList();
@@ -648,11 +657,13 @@
         if (msg.type !== req.responseType) return;
         request = null;
         if (req.kind === 'list') {
-          listError = !Array.isArray(msg.rows);
+          listError = msg.success === false || !Array.isArray(msg.rows);
           partial = !listError && msg.partial === true;
-          if (!listError) rows = msg.rows.slice().sort((a,b) => (b.updatedAt || 0)-(a.updatedAt || 0));
-          if (selection) {
-            // A failed request may still have taken effect before its reply was lost.
+          // An incomplete list cannot tell us which failed writes took effect. Keep the last
+          // known rows and checks read-only until a full refresh can reconcile the IDs.
+          const complete = !listError && !partial;
+          if (complete || (partial && !selection)) rows = msg.rows.slice().sort((a,b) => (b.updatedAt || 0)-(a.updatedAt || 0));
+          if (selection && complete) {
             selection = new Set(rows.filter(row => selection.has(row.id) && canUnarchive(row)).map(row => row.id));
             if (!selection.size) selection = null;
           }

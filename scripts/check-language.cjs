@@ -626,11 +626,31 @@ module.exports = async function checkLanguage({assets, send, evaluate, paint}) {
       assert.deepEqual(await evaluate('unarchived'),['one','again']);
       assert.equal(await evaluate(find('[data-session-manage=one]')+'===null'),true,'hide restored rows while reloading');
       rows[0].archived=false;
+      assert.match(await get(feedback),/Failed to unarchive 1/);
+      const failedRow = '[data-session-manage=again]';
+      for (const reply of [{success:false}, {partial:true,rows:rows.filter(row=>row.id!=='again')}]) {
+        const failedToken = await evaluate(lastRequest+'.token');
+        await sessionReply({type:'sessionStorage',...reply});
+        assert.equal(await get('.session-batch','hidden'),false,'a failed list refresh keeps the retry selection');
+        assert.equal(await get('.session-selection-count'),'1 selected');
+        assert.equal(await evaluate(find(failedRow)+".getAttribute('aria-pressed')"),'true');
+        assert.equal(await evaluate(find(failedRow+' .session-check')+'!==null'),true);
+        assert.equal(await get(failedRow,'disabled'),true,'stale rows cannot be changed');
+        assert.equal(await get(toggle,'disabled'),true,'never act on stale selection data');
+        assert.match(await get('[data-session-status]'),/Refresh the list to retry/);
+        assert.equal(await get(refresh,'disabled'),false,'refresh is available without leaving selection');
+        await click(refresh);
+        assert.equal(await busy(),true);
+        assert.notEqual(await evaluate(lastRequest+'.token'),failedToken);
+        await sessionReply({type:'sessionStorage',token:failedToken,rows:[]});
+        assert.equal(await busy(),true,'ignore a stale list while refreshing');
+        assert.deepEqual(await evaluate('unarchived'),['one','again'],'refresh must not repeat a mutation');
+      }
       await refreshList();
       assert.equal(await evaluate(find('[data-session-manage=one]')+'===null'),true);
       assert.equal(await get('.session-selection-count'),'1 selected');
       assert.equal(await evaluate(find('[data-session-manage=again]')+".getAttribute('aria-pressed')"),'true');
-      assert.match(await get(feedback),/Failed to unarchive 1/);
+      assert.equal(await get(refresh,'disabled'),true,'normal selection does not allow a manual refresh');
       await evaluate('window.failRestore=null');
       await click(toggle); await click(restore);
       assert.deepEqual(await evaluate('unarchived'),['one','again','again']);
@@ -649,6 +669,28 @@ module.exports = async function checkLanguage({assets, send, evaluate, paint}) {
       assert.equal(await get(toggle),'Clean up');
       assert.equal(await get(restore,'hidden'),true);
       await click('.session-batch-cancel');
+      rows[1].archived=true;
+      await click(refresh); await refreshList();
+      await click(archived);
+      await evaluate("window.failRestore='again'");
+      const failAndReload = async () => {
+        await click(select); await click(failedRow); await click(toggle); await click(restore);
+        await sessionReply({type:'sessionStorage',success:false,rows:[]});
+        assert.equal(await get('.session-batch','hidden'),false);
+      };
+      await failAndReload();
+      await click('.session-batch-cancel');
+      assert.equal(await get('.session-batch','hidden'),true);
+      assert.equal(await get('[data-session-status]'),'Could not load conversations.');
+      await click(refresh); await refreshList();
+      assert.equal(await get('.session-batch','hidden'),true,'cancelled selections stay cleared');
+      // The write may have succeeded even if the client never received the response.
+      await failAndReload();
+      rows[1].archived=false;
+      await click(refresh); await refreshList();
+      assert.equal(await get('.session-batch','hidden'),true,'drop a retry once the full list confirms recovery');
+      assert.equal(await evaluate(find(failedRow)+'===null'),true);
+      await evaluate('window.failRestore=null');
       rows[0].archived=true;
       await click(refresh); await refreshList();
       await click(archived); await openDetail('one');
