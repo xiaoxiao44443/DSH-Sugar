@@ -65,12 +65,21 @@ def add_npm(files, executable, archives, offline):
     package = json.loads(files[root + "/package.json"])
     if (package["name"], package["version"]) != ("npm", NPM_VERSION):
         raise ValueError("Unexpected npm release")
+    # npm and npx share this lowest-priority config. Unlike npm_config_cache,
+    # it leaves project/user .npmrc files, explicit environment settings and --cache in charge.
+    if root + "/npmrc" in files:
+        raise ValueError("Review the new upstream npm builtin configuration")
+    files[root + "/npmrc"] = b"cache=${SUGAR_PACKAGE_HOME}/.npm\n"
     for command in ("npm", "npx"):
         target = root + "/" + helpers["checked_name"](package["bin"][command])
         if target not in executable:
             raise ValueError("Missing npm executable: " + target)
         path = "/usr/bin/" + command
-        files[path] = (f"#!/usr/bin/node\nprocess.argv[1] = '{target}'\nrequire(process.argv[1])\n").encode("ascii")
+        files[path] = (
+            "#!/usr/bin/node\n"
+            "process.env.SUGAR_PACKAGE_HOME ||= require('node:os').homedir()\n"
+            f"process.argv[1] = '{target}'\nrequire(process.argv[1])\n"
+        ).encode("ascii")
         executable.add(path)
 
 

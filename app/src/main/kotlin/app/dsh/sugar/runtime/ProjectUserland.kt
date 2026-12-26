@@ -45,8 +45,9 @@ internal object ProjectUserland {
         val root = "/opt/sugar/pnpm/$release-${hash.take(12)}"
         val entry = "require('$root/bin/pnpm.cjs')\n"
         val legacy = "#!/usr/bin/node\n$entry".toByteArray()
-        val wrapper = ("#!/usr/bin/node\n" +
-            "process.env.npm_config_update_notifier ??= process.env.NPM_CONFIG_UPDATE_NOTIFIER ?? 'false';\n" + entry).toByteArray()
+        val wrapper = app.assets.open("guest/pnpm-launcher.cjs").bufferedReader().use {
+            it.readText().replace("@PNPM_ROOT@", root).toByteArray()
+        }
         val files = config.getJSONObject("files")
         for (name in files.keys()) {
             require(name.split('/').all { it.matches(Regex("[a-zA-Z0-9_.-]+")) && it != "." && it != ".." })

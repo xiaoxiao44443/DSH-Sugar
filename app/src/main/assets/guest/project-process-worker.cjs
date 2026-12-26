@@ -13,7 +13,7 @@ function launchProcess(spec, internals) {
   runner ??= require('./project-runner.cjs')(library);
   return runner.spawnSubprocess(spec, internals);
 }
-function create({launch = launchProcess} = {}) {
+function create({launch = launchProcess, sandboxLauncher = process.argv[2]} = {}) {
 const live = new Map();
 // EOF may arrive after the exit/range response on another HTTP connection.
 // Retain only owned pipe names briefly; no process, stream or capability survives.
@@ -37,7 +37,6 @@ const terminalRuntime = { internals: {}, terminals: new Set(), selectContainment
 // The manager supplies the same pinned launcher image to this worker and its children.
 // Probe once, even with concurrent first commands. On an unknown result the launcher
 // keeps its normal diagnostics. The emulated ABI is fixed for the worker's lifetime.
-const sandboxLauncher = process.argv[2];
 let probeResult;
 function probeEnforcement() {
   return new Promise(resolve => {
@@ -67,7 +66,13 @@ async function start(req, res, request) {
   };
   res.once('close', stop);
   try {
-    if (spec.argv[0] === sandboxLauncher && spec.argv.includes('--')) {
+    const end = spec.argv[0] === sandboxLauncher ? spec.argv.indexOf('--') : -1;
+    if (end > 0) {
+      // Only the launcher's grants describe the sandbox. Arguments after -- belong to the command.
+      if (spec.argv.some((arg, i) => i < end - 1 && arg === '--rw' && spec.argv[i + 1] === '/tmp')) {
+        // This project's /tmp is writable even when HOME is not. Keep HOME and user config intact.
+        (spec.env ??= {}).SUGAR_PACKAGE_HOME = '/tmp/sugar-packages';
+      }
       probeResult ??= probeEnforcement();
       if (await probeResult) spec.argv.splice(1, 0, '--sugar-reported-partial');
       if (res.destroyed) return;

@@ -53,6 +53,8 @@ if (-not $SkipGuestPreparation) {
     if ($Offline) { $pnpmArgs += '--offline' }
     & $Python @pnpmArgs
     if ($LASTEXITCODE -ne 0) { throw "Preparing pnpm failed ($LASTEXITCODE)." }
+    & $Python (Join-Path $PSScriptRoot 'check-guest-npm.py') (Join-Path $projectDir 'app/build/generated/sugarAssets')
+    if ($LASTEXITCODE -ne 0) { throw "Guest package manager checks failed ($LASTEXITCODE)." }
     & $Python @prepareArgs
     if ($LASTEXITCODE -ne 0) { throw "Preparing the guest assets failed ($LASTEXITCODE)." }
 }

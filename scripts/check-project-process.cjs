@@ -8,6 +8,7 @@ const fs = require('node:fs');
 const http = require('node:http');
 const os = require('node:os');
 const path = require('node:path');
+const {PassThrough, Readable} = require('node:stream');
 const {text} = require('node:stream/consumers');
 const {generate, resolveRunner} = require('./prepare-process-runner.cjs');
 const guest = path.resolve(__dirname, '../app/src/main/assets/guest');
@@ -23,6 +24,33 @@ function checkImports() {
   assert.throws(() => resolveRunner(entry.replace('./runner', '../runner')), /single DSH runner/);
   assert.throws(() => resolveRunner(entry.replace('spawnSubprocess', 'other')), /Missing.*spawnSubprocess/);
   assert.throws(() => resolveRunner(entry.replace('a as', 'spawnSubprocess, a as')), /duplicate/);
+}
+
+async function checkPackageHome() {
+  const launcher = '/fixture/landlock-run';
+  const env = {HOME:'/home/sugar', npm_config_cache:'/tmp/custom'};
+  let seen;
+  const worker = require(path.join(guest, 'project-process-worker.cjs')).create({
+    sandboxLauncher: launcher,
+    launch(spec) {
+      seen = spec;
+      return {pid:1, done:Promise.resolve({exitCode:0})};
+    }
+  });
+  const command = ['bash', '-c', 'npm install', '--rw', '/tmp'];
+  const readOnly = [launcher, '--ro', '/', '--rw', '/dev/null'];
+  const write = [...readOnly, '--rw', '/tmp', '--rw', '/workspace'];
+  for (const [args, writable] of [[readOnly,false], [write,true], [[],false]]) {
+    const argv = args.length ? [...args, '--', ...command] : command;
+    const spec = {argv, cwd:'/workspace', env, stdio:{stdin:'ignore'}};
+    const req = Readable.from([Buffer.from(JSON.stringify({id:randomUUID(), spec}))]);
+    req.method = 'POST';
+    const res = new PassThrough();
+    res.writeHead = () => {};
+    await worker.handle(req, res, '/process/start');
+    assert.deepEqual(seen.argv, argv);
+    assert.deepEqual(seen.env, writable ? {...env, SUGAR_PACKAGE_HOME:'/tmp/sugar-packages'} : env);
+  }
 }
 
 async function checkBridge(host) {
@@ -68,7 +96,8 @@ async function checkBridge(host) {
 
 async function main() {
   checkImports();
-  console.log('Project runner import checks OK');
+  await checkPackageHome();
+  console.log('Project runner imports and sandbox package home checks OK');
   if (process.argv[2]) {
     await checkBridge(process.argv[2]);
     console.log('Real DSH project process bridge OK (stdout, stderr, exit)');

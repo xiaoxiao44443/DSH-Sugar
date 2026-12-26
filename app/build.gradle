@@ -130,7 +130,8 @@ def checkGuestAssets = tasks.register('verifyGuestAssets') {
                 throw new GradleException("Missing ${path}. Run scripts/prepare-guest.py or scripts/build-android.ps1 first.")
         }
         new java.util.zip.ZipFile(guestAssets.get().file('network-tools/tools.zip').asFile).withCloseable { archive ->
-            if (archive.getEntry('usr/bin/npm') == null || archive.getEntry('usr/bin/npx') == null)
+            if (archive.getEntry('usr/bin/npm') == null || archive.getEntry('usr/bin/npx') == null ||
+                !archive.entries().any { it.name ==~ 'opt/sugar/npm/[0-9.]+/npmrc' })
                 throw new GradleException('Stale guest tool bundle. Run scripts/prepare-network-tools.py first.')
         }
     }
