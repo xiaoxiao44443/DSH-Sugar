@@ -89,6 +89,8 @@ python scripts/prepare-toolbox-fixture.py
 
 脚本会准备固定版本的 DSH 和工具、运行单元测试与 Android lint，并生成 `app/build/outputs/apk/debug/app-debug.apk`。开发机已连接手机时，可用 `adb install -r app/build/outputs/apk/debug/app-debug.apk` 安装。
 
+要试用离屏网页预览，参见 [Playwright 实验版打包](docs/android-notes.md#playwright-实验版打包)。普通构建无需安装 Playwright。
+
 </details>
 
 ## 开发文档

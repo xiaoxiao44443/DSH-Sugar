@@ -2,7 +2,17 @@
 // Installed device check: adb shell am instrument -w app.dsh.sugar.playwrightprobe/app.dsh.sugar.preview.PlaywrightProbe
 // For an in-place build, use :app:assembleRelease with the same core and -PsugarPlaywrightCover=true.
 def cover = providers.gradleProperty('sugarPlaywrightCover').orNull == 'true'
-def variant = cover ? 'release' : 'debug'
+def base = cover ? 'release' : 'debug'
+// The packaging script keeps both intermediate files and APKs separate from the
+// main app. Preserve the original assembleDebug/assembleRelease entry points.
+def isolated = providers.gradleProperty('sugarPlaywrightIsolated').orNull == 'true'
+def variant = isolated ? 'playwright' + base.capitalize() : base
+if (isolated) {
+    android.buildTypes.create(variant) {
+        initWith android.buildTypes.getByName(base)
+        matchingFallbacks = [base]
+    }
+}
 dependencies.add(variant + 'Implementation', 'androidx.webkit:webkit:1.14.0')
 def core = file(providers.gradleProperty('sugarPlaywrightCore').get())
 def pkg = new groovy.json.JsonSlurper().parse(new File(core, 'package.json'))
@@ -20,7 +30,7 @@ def prepare = tasks.register('preparePlaywrightProbe', Sync) {
 }
 android {
     if (!cover) {
-        buildTypes.debug {
+        buildTypes.getByName(variant) {
             applicationIdSuffix '.playwrightprobe'
             versionNameSuffix '-playwright'
         }

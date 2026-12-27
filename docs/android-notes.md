@@ -70,6 +70,33 @@ KMP 模块声明 Android、JVM、iOS 真机及 Apple Silicon 模拟器目标。�
 
 3. 使用 `adb install -r app/build/outputs/apk/debug/app-debug.apk` 安装，再从手机桌面打开 **DSH Sugar**。包名为 `app.dsh.sugar`。
 
+### Playwright 实验版打包
+
+沿用上面的构建环境。在 DSH-Sugar 根目录执行以下命令，生成可与主应用共存的独立测试包。已有 `playwright-core@1.62.1` 时可直接把 `$core` 指向含 `package.json` 的包目录，跳过 npm 安装。
+
+```powershell
+npm install --prefix .\.build\playwright --no-save --no-package-lock --ignore-scripts playwright-core@1.62.1
+$core = '.\.build\playwright\node_modules\playwright-core'
+.\scripts\build-android.ps1 -PlaywrightCore $core
+```
+
+独立包的包名为 `app.dsh.sugar.playwrightprobe`。以下两条命令分别安装独立包、运行自带页面测试。测试默认不访问公网。
+
+```powershell
+adb install -r -t app/build/outputs/apk/playwrightDebug/app-playwrightDebug.apk
+adb shell am instrument -w app.dsh.sugar.playwrightprobe/app.dsh.sugar.preview.PlaywrightProbe
+```
+
+需要与主应用同包名的试用版时，显式指定 Release 和 `-PlaywrightCover`。
+
+```powershell
+.\scripts\build-android.ps1 -Variant release -PlaywrightCore $core -PlaywrightCover
+```
+
+输出为 `app/build/outputs/apk/playwrightRelease/app-playwrightRelease-unsigned.apk`，包名为 `app.dsh.sugar`，不含测试入口和样例页面。覆盖已安装应用前，需使用与原应用一致的签名。脚本不会自动安装或发布。
+
+脚本为实验版单独创建 `playwrightDebug` 或 `playwrightRelease` 构建类型，沿用现有单元测试并对所选构建运行 lint。普通版的 `debug`、`release` 目录及签名流程保持不变。两种实验构建均可复用 `-SkipGuestPreparation` 和 `-Offline`。离线构建需提前准备本地包及 Gradle 依赖。
+
 ## 首次启动与数据
 
 首次启动从 APK 解包并校验用户环境。DSH 0.4.0-alpha.1 的基础 rootfs 展开后约占 707 MB（675 MiB）。附加工具层、APK 和用户数据需要额外空间。下次启动使用已安装环境。系统目录与 `/home/sugar`、`/workspace` 分开，DSH 的设置、会话和内部工作文件保存在 App 私有数据中。
