@@ -20,6 +20,10 @@ BASE_LAYERS = ("linux-rootfs", "linux-bash", "linux-stty", "linux-node-pty")
 NODE_VERSION = "24.22.3"
 NODE_ARCHIVE = f"node-v{NODE_VERSION}-linux-arm64.tar.xz"
 NODE_SHA256 = "6e51a2ada00f0011cc266f65d98922b403d7ad88f809ca2aa615a5fe1ce6e86c"
+PLAYWRIGHT_CORE = {
+    "resolved": "https://registry.npmjs.org/playwright-core/-/playwright-core-1.62.1.tgz",
+    "integrity": "sha512-wPYSwEBJY9GHraISXqyqtx0na0LpO3XEX7jNDhntbex7tzUS7kLnZsOlFruFJB4Hi/rhDMjXGqHewDZ68nYZVw==",
+}
 HERE = Path(__file__).resolve().parents[1]
 DSH_PATCHES = (HERE / "guest/plugin-management.patch", HERE / "guest/profile-resolution.patch")
 DSH_CLIENT_PATCHES = (HERE / "guest/local-connection-client.json",)
@@ -63,6 +67,29 @@ def pinned_archive(lock, cache, offline):
     if digest(archive, "sha512") != expected:
         raise ValueError(f"Cached npm checksum mismatch: {archive}")
     return archive
+
+
+def prepare_playwright(assets, cache, offline):
+    # Only the Node client is needed. Android WebView provides the browser.
+    files = ("package.json", "index.js", "index.mjs", "browsers.json", "LICENSE", "NOTICE",
+             "ThirdPartyNotices.txt", "lib/bootstrap.js", "lib/coreBundle.js", "lib/package.js",
+             "lib/serverRegistry.js", "lib/serverRegistry.js.LICENSE", "lib/utilsBundle.js",
+             "lib/utilsBundle.js.LICENSE", "lib/webp_codec.wasm", "lib/webp_codec.LICENSE")
+    output = assets / "preview" / "playwright-core"
+    archive = pinned_archive(PLAYWRIGHT_CORE, cache, offline)
+    with tarfile.open(archive, "r:gz") as package:
+        for name in files:
+            member = package.getmember("package/" + name)
+            if not member.isfile() or not 0 < member.size <= 8 << 20:
+                raise ValueError("Invalid playwright-core file: " + name)
+            data = package.extractfile(member).read()
+            path = output / name
+            if path.is_file() and path.read_bytes() == data:
+                continue
+            path.parent.mkdir(parents=True, exist_ok=True)
+            with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as tmp:
+                tmp.write(data)
+            os.replace(tmp.name, path)
 
 
 class Rootfs:
@@ -228,6 +255,7 @@ def main():
     args = parser.parse_args()
     repo = args.sucrune.resolve()
     cache = args.tarballs or HERE / ".build/package-tarballs"
+    prepare_playwright(args.out, cache, args.offline)
     layer_root = repo / "android/probeapp/src/androidTest/assets"
     toolbox = repo / ".build/linux-test-assets/linux-toolbox/profile.bin"
     pin_path = HERE / "scripts/dsh-linux-arm64-lock.json"

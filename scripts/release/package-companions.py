@@ -142,6 +142,7 @@ def inspect_dependencies(apk: zipfile.ZipFile, project: Path, sucrune: Path) -> 
     groups = {
         "native-third-party": [n for n in apk.namelist() if n.startswith("lib/") and n not in runtime_libraries],
         "pnpm": [n for n in apk.namelist() if n.startswith("assets/pnpm/files/")],
+        "playwright-core": [n for n in apk.namelist() if n.startswith("assets/preview/playwright-core/")],
         "runtime-notices": [n for n in apk.namelist() if n.startswith("assets/third_party/")],
         "android-notices": [n for n in apk.namelist() if n.startswith("META-INF/") and relevant(n)],
     }
@@ -374,7 +375,8 @@ def package(args: argparse.Namespace) -> None:
                 for name in sorted(apk.namelist()):
                     if name.startswith("assets/third_party/"):
                         add(notices, "runtime/" + name.removeprefix("assets/third_party/"), apk.read(name))
-                    elif name.startswith("assets/") and relevant(name) and not name.endswith("/"):
+                    elif name.startswith("assets/") and not name.endswith("/") and (
+                            relevant(name) or name == "assets/preview/playwright-core/ThirdPartyNotices.txt"):
                         add(notices, "apk/" + name, apk.read(name))
                     elif name.startswith("META-INF/") and relevant(name):
                         add(notices, "android/" + name, apk.read(name))

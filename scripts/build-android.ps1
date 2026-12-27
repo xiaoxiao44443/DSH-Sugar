@@ -13,39 +13,11 @@ param(
     [switch]$Offline,
     [ValidateSet('debug', 'release')]
     [string]$Variant = 'debug',
-    [string]$Zig = $(if ($env:ZIG) { $env:ZIG } else { 'zig' }),
-    [ValidateNotNullOrEmpty()]
-    [string]$PlaywrightCore,
-    [switch]$PlaywrightCover
+    [string]$Zig = $(if ($env:ZIG) { $env:ZIG } else { 'zig' })
 )
 
 $ErrorActionPreference = 'Stop'
 $projectDir = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
-$Variant = $Variant.ToLowerInvariant()
-if ($PlaywrightCover -and (-not $PlaywrightCore -or $Variant -ne 'release')) {
-    throw '-PlaywrightCover requires both -Variant release and -PlaywrightCore <directory>.'
-}
-if ($PlaywrightCore) {
-    if ($Variant -eq 'release' -and -not $PlaywrightCover) {
-        throw 'Use -Variant debug for the standalone probe or add -PlaywrightCover for a release build with the main app ID.'
-    }
-    # Resolve relative to the caller before changing to the project directory.
-    $manifest = Join-Path $PlaywrightCore 'package.json'
-    if (-not (Test-Path -LiteralPath $manifest -PathType Leaf)) {
-        throw '-PlaywrightCore must point to the playwright-core directory containing package.json.'
-    }
-    $package = Get-Content -Raw -LiteralPath $manifest | ConvertFrom-Json -AsHashtable
-    if ($package.name -cne 'playwright-core' -or $package.version -cne '1.62.1') {
-        throw '-PlaywrightCore requires playwright-core@1.62.1.'
-    }
-    # Gradle Sync silently skips missing files, including the Node entry points.
-    foreach ($file in 'index.js', 'lib/bootstrap.js', 'lib/coreBundle.js', 'lib/utilsBundle.js') {
-        if (-not (Test-Path -LiteralPath (Join-Path $PlaywrightCore $file) -PathType Leaf)) {
-            throw "Incomplete playwright-core directory. Missing $file."
-        }
-    }
-    $PlaywrightCore = (Resolve-Path -LiteralPath $PlaywrightCore).Path
-}
 $SucruneRoot = (Resolve-Path -LiteralPath $SucruneRoot).Path
 if (-not $SucruneApk) {
     $SucruneApk = Join-Path $SucruneRoot 'android/probeapp/build/outputs/apk/validation/probeapp-validation.apk'
@@ -106,19 +78,11 @@ try {
     foreach ($key in $settings.Keys) { [Environment]::SetEnvironmentVariable($key, $settings[$key], 'Process') }
     $gradleArgs = @('--no-daemon', "-PsucruneDir=$SucruneRoot", "-PsucruneApk=$SucruneApk", "-PsugarZig=$Zig")
     if ($Offline) { $gradleArgs += '--offline' }
-    $buildType = $Variant
-    if ($PlaywrightCore) {
-        $gradleArgs += @("-PsugarPlaywrightCore=$PlaywrightCore", '-PsugarPlaywrightIsolated=true')
-        if ($PlaywrightCover) { $gradleArgs += '-PsugarPlaywrightCover=true' }
-        $buildType = if ($PlaywrightCover) { 'playwrightRelease' } else { 'playwrightDebug' }
-    }
-    $taskVariant = $buildType.Substring(0, 1).ToUpperInvariant() + $buildType.Substring(1)
+    $taskVariant = $Variant.Substring(0, 1).ToUpperInvariant() + $Variant.Substring(1)
     & $Gradle @gradleArgs ':shared:jvmTest' ':app:testDebugUnitTest' ":app:assemble$taskVariant" ":app:lint$taskVariant"
     if ($LASTEXITCODE -ne 0) { throw "Android build failed ($LASTEXITCODE)." }
-    $suffix = if ($Variant -eq 'release') { '-unsigned' } else { '' }
-    $apk = Join-Path $projectDir "app/build/outputs/apk/$buildType/app-$buildType$suffix.apk"
-    if (-not (Test-Path -LiteralPath $apk -PathType Leaf)) { throw "Missing APK: $apk" }
-    Write-Output $apk
+    $apkName = if ($Variant -eq 'release') { 'app-release-unsigned.apk' } else { 'app-debug.apk' }
+    Write-Output (Join-Path $projectDir "app/build/outputs/apk/$Variant/$apkName")
 } finally {
     Pop-Location
     foreach ($key in $previous.Keys) { [Environment]::SetEnvironmentVariable($key, $previous[$key], 'Process') }

@@ -141,6 +141,10 @@ def generate(project: Path, notices: Path, rootfs: Path, inputs_path: Path) -> t
             ('androidx-annotation', 'AndroidX Annotation', '1.9.1', 'Apache-2.0',
              'https://android.googlesource.com/platform/frameworks/support/+/androidx-annotation-release/annotation/',
              'android/META-INF/androidx/annotation/annotation/'),
+            # The license in the WebKit AAR is byte-identical to AndroidX Annotation's.
+            ('androidx-webkit', 'AndroidX WebKit', '1.14.0', 'Apache-2.0',
+             'https://android.googlesource.com/platform/frameworks/support/+/androidx-webkit-release/webkit/',
+             'android/META-INF/androidx/annotation/annotation/'),
         ]
         for identifier, name, ver, license, url, prefix in android:
             # Extensionless SPDX license identifiers live inside LICENSES/.
@@ -171,6 +175,9 @@ def generate(project: Path, notices: Path, rootfs: Path, inputs_path: Path) -> t
              'https://github.com/npm/cli/tree/v11.19.1', ['network-tools/opt/sugar/npm/11.19.1/LICENSE']),
             ('pnpm', 'pnpm', '10.28.2', 'MIT + bundled third-party notices',
              'https://github.com/pnpm/pnpm/tree/v10.28.2', ['apk/assets/pnpm/files/LICENSE']),
+            ('playwright-core', 'Playwright Core', '1.62.1', 'Apache-2.0 + bundled third-party notices',
+             'https://github.com/microsoft/playwright/tree/v1.62.1/packages/playwright-core',
+             [p for p in names if p.startswith('apk/assets/preview/playwright-core/')]),
             ('python', 'Python', '3.11', 'PSF-2.0 + bundled third-party notices',
              'https://www.python.org/downloads/source/', ['python/lib/python3.11/LICENSE.txt']),
             ('pip', 'pip', '23.0.1', 'MIT', 'https://github.com/pypa/pip/tree/23.0.1',

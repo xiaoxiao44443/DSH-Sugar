@@ -118,11 +118,9 @@ internal object ProjectUserland {
         visit("guest/sugar-root.cjs", "/usr/bin/sugar-root")
         visit("guest/mobile_use", "/usr/bin/mobile_use")
         visit("guest/mobile_use.py", "/opt/sugar/mobile-use/mobile_use.py")
-        if (app.applicationContext is ProjectPreviewHost) {
-            visit("preview/playwright-core", "/opt/sugar/node_modules/playwright-core")
-            visit("preview/sugar-playwright.cjs", "/opt/sugar/playwright.cjs")
-            visit("preview/sugar-playwright", "/usr/bin/sugar-playwright")
-        }
+        visit("preview/playwright-core", "/opt/sugar/node_modules/playwright-core")
+        visit("preview/sugar-playwright.cjs", "/opt/sugar/playwright.cjs")
+        visit("preview/sugar-playwright", "/usr/bin/sugar-playwright")
         for (name in listOf("project-fs.mjs", "project-worker.cjs", "project-process-worker.cjs", "project-runner.cjs", "plugin-process-wire.cjs",
             "plugin-files-worker.cjs", "plugin-watch-worker.cjs", "plugin-copy.cjs")) {
             visit("guest/$name", "/opt/sugar/$name")

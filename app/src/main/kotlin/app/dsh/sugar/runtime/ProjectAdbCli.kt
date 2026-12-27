@@ -29,7 +29,7 @@ import kotlin.concurrent.thread
 import javax.crypto.Mac
 import javax.crypto.spec.SecretKeySpec
 
-/** Optional preview provider, available only in builds with the Playwright runtime. */
+/** Runs a Playwright session on the app's offscreen WebView. */
 internal interface ProjectPreviewHost {
     fun servePreview(signal: CancellationSignal, online: Boolean, ready: (JSONObject) -> Unit)
 }
@@ -40,7 +40,7 @@ internal class ProjectAdbCli(
     private val rootAccess: RootAccess,
     private val mobileScope: Any,
     private val hasWorkspace: (String, String) -> Boolean,
-    private val preview: ProjectPreviewHost? = null
+    private val preview: ProjectPreviewHost
 ) : Closeable {
     private data class Validator(val port: Int, val token: String)
     private class Call(val socket: Socket) {

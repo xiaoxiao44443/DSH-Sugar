@@ -9,6 +9,10 @@
       "sourceUrl": "https://android.googlesource.com/platform/frameworks/support/+/androidx-annotation-release/annotation/"
     },
     {
+      "id": "androidx-webkit",
+      "sourceUrl": "https://android.googlesource.com/platform/frameworks/support/+/androidx-webkit-release/webkit/"
+    },
+    {
       "id": "bouncycastle",
       "sourceUrl": "https://github.com/bcgit/bc-java/tree/r1rv81"
     },
@@ -71,6 +75,10 @@
     {
       "id": "pip",
       "sourceUrl": "https://github.com/pypa/pip/tree/23.0.1"
+    },
+    {
+      "id": "playwright-core",
+      "sourceUrl": "https://github.com/microsoft/playwright/tree/v1.62.1/packages/playwright-core"
     },
     {
       "id": "pnpm",

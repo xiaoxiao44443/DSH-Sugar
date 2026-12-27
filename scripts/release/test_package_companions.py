@@ -115,7 +115,7 @@ class Spake2SourceTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Expected one locked SPAKE2 source"):
                 release.verify_spake2_sources(inputs, downloads)
 
-    def test_package_includes_both_source_archives_and_assembly_instructions(self):
+    def test_notices_include_sources_instructions_and_playwright_licenses(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             inputs, downloads = self.source_set(directory)
@@ -123,8 +123,11 @@ class Spake2SourceTests(unittest.TestCase):
             lock = {"debianSourcesSha256": release.json_digest(index),
                     "apkDependencies": {}, "upstreamInputs": inputs, "readme": "fixture"}
             apk = root / "app.apk"
-            with ZipFile(apk, "w"):
-                pass
+            core = "assets/preview/playwright-core/"
+            with ZipFile(apk, "w") as bundle:
+                bundle.writestr(core + "ThirdPartyNotices.txt", b"upstream notices")
+                bundle.writestr(core + "lib/utilsBundle.js.LICENSE", b"bundle license")
+                bundle.writestr(core + "lib/utilsBundle.js", b"code")
             args = argparse.Namespace(apk=apk, project_root=root, sucrune_root=root,
                                       version="0.2.3", inspect=False,
                                       output_dir=root / "dist", cache_dir=root / "cache")
@@ -140,6 +143,9 @@ class Spake2SourceTests(unittest.TestCase):
                     contextlib.redirect_stdout(io.StringIO()):
                 release.package(args)
             with ZipFile(args.output_dir / "third-party-notices.zip") as archive:
+                self.assertEqual(archive.read("apk/" + core + "ThirdPartyNotices.txt"), b"upstream notices")
+                self.assertEqual(archive.read("apk/" + core + "lib/utilsBundle.js.LICENSE"), b"bundle license")
+                self.assertNotIn("apk/" + core + "lib/utilsBundle.js", archive.namelist())
                 for record in inputs:
                     self.assertEqual(archive.read(record["archivePath"]), downloads[record["sha256"]].read_bytes())
                 instructions = archive.read("android/spake2/BUILDING.txt").decode()

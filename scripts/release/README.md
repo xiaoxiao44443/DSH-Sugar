@@ -69,7 +69,7 @@ python -m unittest discover -s scripts/release -p 'test_*.py'
 
 The lock is an audited baseline, not an automatic dependency detector. It checks
 the files inside the APK's guest/network/Python/time-zone ZIPs, prebuilt native libraries,
-pnpm, embedded notices, the DSH npm lock and Android direct dependencies. ZIP
+pnpm, Playwright Core, embedded notices, the DSH npm lock and Android direct dependencies. ZIP
 timestamps, compression and ordering do not affect payload fingerprints.
 Application UI/Java/Kotlin changes do not require an update. Sugar's declared DSH
 JavaScript patches and its own command wrappers are excluded from upstream file

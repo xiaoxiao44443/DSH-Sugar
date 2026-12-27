@@ -1,6 +1,7 @@
 {
   "apkDependencies": {
     "android-direct-dependencies": [
+      "androidx.webkit:webkit:1.14.0",
       "com.github.MuntashirAkon:libadb-android:3.1.1",
       "org.bouncycastle:bcprov-jdk15to18:1.81",
       "org.conscrypt:conscrypt-android:2.5.3"
@@ -22,13 +23,17 @@
       "sha256": "f54b7dd87aea02da1685216a569c6284849d40cdf4b040f9db14fd4180316de5"
     },
     "assets/network-tools/tools.zip": {
-      "files": 2049,
-      "sha256": "0c296f70d619cc524a42aac45942538bfa060d588ab429523c6ff9e35e84c650"
+      "files": 2050,
+      "sha256": "f45d6d48402215ae84f691a1ef3194bf471ce1e260a8d1f83b57bc2b08a303ab"
     },
     "dsh-lock": "f1190bb66db704795f47cabde3ba06c8d013e1b09e2d8a159785d2b30ed710bb",
     "native-third-party": {
       "files": 2,
       "sha256": "608f536b6c2705b42fa63510479dd1789e132b3d5dc1c6c24831fbc2094ebdee"
+    },
+    "playwright-core": {
+      "files": 16,
+      "sha256": "c82e4b45ba3ef4e03a46182acf5fe003d086348b95cbdae39ea533afcf75d632"
     },
     "pnpm": {
       "files": 10,

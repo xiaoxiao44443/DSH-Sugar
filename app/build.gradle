@@ -125,7 +125,8 @@ def prepareRuntimeLibraries = tasks.register('prepareSucruneLibraries', Sync) {
 def checkGuestAssets = tasks.register('verifyGuestAssets') {
     doLast {
         ['guest/rootfs.zip', 'guest/bundle.json', 'pnpm/manifest.json', 'mobile-python/runtime.sha256', 'mobile-python/runtime.zip',
-         'network-tools/manifest.json', 'network-tools/tools.zip'].each { path ->
+         'network-tools/manifest.json', 'network-tools/tools.zip', 'preview/playwright-core/index.js',
+         'preview/playwright-core/lib/coreBundle.js', 'preview/playwright-core/lib/utilsBundle.js'].each { path ->
             if (!guestAssets.get().file(path).asFile.isFile())
                 throw new GradleException("Missing ${path}. Run scripts/prepare-guest.py or scripts/build-android.ps1 first.")
         }
@@ -192,6 +193,7 @@ android {
         targetSdk 37
         versionCode 15
         versionName '0.4.0'
+        testInstrumentationRunner 'app.dsh.sugar.preview.PlaywrightProbe'
         ndk { abiFilters 'arm64-v8a' }
     }
     compileOptions {
@@ -215,6 +217,7 @@ kotlin {
 }
 dependencies {
     implementation project(':shared')
+    implementation 'androidx.webkit:webkit:1.14.0'
     implementation 'com.github.MuntashirAkon:libadb-android:3.1.1'
     implementation 'org.conscrypt:conscrypt-android:2.5.3'
     implementation 'org.bouncycastle:bcprov-jdk15to18:1.81'
@@ -227,10 +230,3 @@ tasks.named('preBuild').configure {
 apply from: rootProject.file('gradle/project-filesystem.gradle')
 
 apply from: rootProject.file('gradle/runtime-assets.gradle')
-
-// Preview support is opt-in. Ordinary debug builds and releases stay unchanged.
-if (providers.gradleProperty('sugarPlaywrightCore').isPresent()) {
-    apply from: rootProject.file('gradle/playwright-probe.gradle')
-} else if (providers.gradleProperty('sugarPlaywrightCover').orNull == 'true') {
-    throw new GradleException('sugarPlaywrightCover requires sugarPlaywrightCore')
-}
