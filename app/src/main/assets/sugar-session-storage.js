@@ -227,7 +227,7 @@
     toolbar.append(cancel,count,toggleActions,actions);
     pane.querySelector('.settings-layout').append(toolbar);
     let route = null, selected = null, rows = [], partial = false, filter = 'all';
-    let report = null, offset = 0, detailError = false, listError = false, generation = 0;
+    let report = null, offset = 0, detailError = null, listError = false, generation = 0;
     let request = null, listNeeded = true, filesNeeded = false, refreshDetailId = null;
     let cleanupExpanded = false;
     let displayedReport = null, displayedLanguage = null;
@@ -597,7 +597,8 @@
       }
       files.inert = Boolean(request) && request.kind !== 'open';
       if (detailError) files.append(button('storage-action',t('重试'),() => {
-        detailError = false; filesNeeded = true; sync(); paintDetail();
+        if (refreshDetailId === selected) listNeeded = true;
+        detailError = null; filesNeeded = true; sync(); paintDetail();
       }));
       pager.hidden = !report || count <= filePageSize;
       if (!pager.hidden) {
@@ -605,14 +606,14 @@
         prev.disabled = Boolean(request) || !report.offset;
         next.disabled = Boolean(request) || report.offset+report.files.length >= count;
       }
-      fileStatus.textContent = [detailError && '无法读取附件。', !report && (request?.kind === 'files' || request?.kind === 'list') &&
+      fileStatus.textContent = [detailError, !report && (request?.kind === 'files' || request?.kind === 'list') &&
         '读取附件中…', report?.partial && '部分数据未能读取。'].filter(Boolean).map(t).join(' ');
       drawActions(row);
     }
     function paint() { if (route === listRoute) paintList(); else if (route === detailRoute) paintDetail(); }
     function changeFilePage(n) {
       if (request || !report) return;
-      offset = n; filesNeeded = true; detailError = false; sync(); paintDetail();
+      offset = n; filesNeeded = true; detailError = null; sync(); paintDetail();
       files.scrollIntoView({block:'start',behavior:'instant'});
     }
     prev.addEventListener('click',() => changeFilePage(Math.max(0,offset-filePageSize)));
@@ -639,7 +640,7 @@
         if (request?.kind === 'open' && selected !== nextId) request = null;
         route = nextView; selected = nextId; report = null; offset = 0; cleanupExpanded = false;
         files.replaceChildren(); displayedReport = null;
-        detailError = false; filesNeeded = Boolean(selected);
+        detailError = null; filesNeeded = Boolean(selected);
         if (!route || reconnect || (selected && !request)) feedback.clear();
         if (!route) {
           rows = []; partial = false; listError = false; filter = 'all'; search.value = ''; expanded.clear(); counts.clear();
@@ -659,22 +660,28 @@
         if (req.kind === 'list') {
           listError = msg.success === false || !Array.isArray(msg.rows);
           partial = !listError && msg.partial === true;
-          // An incomplete list cannot tell us which failed writes took effect. Keep the last
-          // known rows and checks read-only until a full refresh can reconcile the IDs.
+          // Only a complete inventory can establish that a conversation is gone.
           const complete = !listError && !partial;
-          if (complete || (partial && !selection)) rows = msg.rows.slice().sort((a,b) => (b.updatedAt || 0)-(a.updatedAt || 0));
+          const missingDetail = refreshDetailId && route === detailRoute && selected === refreshDetailId &&
+            (listError || !msg.rows.some(row => row.id === selected));
+          if (complete || (partial && !selection && !missingDetail)) {
+            rows = msg.rows.slice().sort((a,b) => (b.updatedAt || 0)-(a.updatedAt || 0));
+          }
           if (selection && complete) {
             selection = new Set(rows.filter(row => selection.has(row.id) && canUnarchive(row)).map(row => row.id));
             if (!selection.size) selection = null;
           }
-          if (refreshDetailId && !listError) {
-            const id = refreshDetailId; refreshDetailId = null;
-            if (route === detailRoute && selected === id && !rows.some(row => row.id === id)) {
-              goList(id); return;
-            }
+          if (complete) {
+            refreshDetailId = null;
+            if (missingDetail) { goList(selected); return; }
+          } else if (missingDetail) {
+            // Detail queries use the same cached inventory. Keep the last known
+            // overview read-only and retry the list before requesting files.
+            report = null; filesNeeded = false;
+            detailError = listError ? '无法读取会话。' : '部分数据未能读取。';
           }
         } else if (req.kind === 'files' && route === detailRoute && selected === req.id && offset === req.offset) {
-          detailError = msg.success === false || msg.id !== selected || !Array.isArray(msg.files);
+          detailError = msg.success === false || msg.id !== selected || !Array.isArray(msg.files) ? '无法读取附件。' : null;
           if (!detailError) {
             const row = msg.row || rows.find(item => item.id === selected);
             report = {row, files:msg.files,offset:msg.offset ?? req.offset,totalFiles:msg.totalFiles ?? msg.files.length,partial:msg.partial === true};
