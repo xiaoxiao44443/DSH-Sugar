@@ -53,6 +53,38 @@ def check_settings(bundle):
     print(f"Settings control OK: {size} bytes, SHA-256 {actual}, .{action} > button", flush=True)
 
 
+def check_legacy_ui(bundle):
+    # Very old Sugar installations may still need to restore stock UI modules
+    # from the APK. Check the replacement bytes, leaving the old fingerprints intact.
+    patch = (KOTLIN / "runtime/LegacyWorkspaceUi.kt").read_text(encoding="utf-8")
+    modules = re.findall(r'Module\("([\w-]+)", "([\da-f]{64})"', patch)
+    if not modules or len(modules) != patch.count('Module("'):
+        raise ValueError("Review LegacyWorkspaceUi replacement guards in the upgrade check.")
+    for name, digest in modules:
+        source = bundle.read(f"{MODULES}@deepseek-ai/dsh-client-ui-{name}/lib/client.js")
+        actual = hashlib.sha256(source).hexdigest()
+        if actual != digest:
+            raise ValueError(f"Legacy UI restoration would reject {name}/lib/client.js: SHA-256 {actual}.")
+    print(f"Legacy UI replacement modules OK: {len(modules)} checked", flush=True)
+
+
+def check_project_modules(bundle, unpacked):
+    # The router rejects changed modules lazily. Check the actual patched guest
+    # before packaging, including modules that a normal startup never imports.
+    targets = set()
+    for manifest in ("project-hooks.json", "project-creator-hooks.json"):
+        recipes = json.loads((ANDROID / "assets/guest" / manifest).read_bytes())
+        for name, recipe in recipes.items():
+            path = "node_modules/@deepseek-ai/" + name
+            source = bundle.read("opt/dsh/" + path)
+            if hashlib.sha256(source).hexdigest() != recipe["hash"]:
+                raise ValueError(f"Review {manifest} against the packaged {name} before updating its hash.")
+            if unpacked and source != (unpacked / path).read_bytes():
+                raise ValueError(f"Host project module differs from this rootfs: {name}")
+            targets.add(name)
+    print(f"Project adapter modules OK: {len(targets)} checked", flush=True)
+
+
 def check_dependencies(bundle, unpacked):
     policy = (RECOVERY / "recovery.patch.yml").read_text(encoding="utf-8")
     registry = (RECOVERY / "preset-registry.mjs").read_text(encoding="utf-8")
@@ -60,7 +92,8 @@ def check_dependencies(bundle, unpacked):
     if not packages:
         raise ValueError("The recovery policy declares no packaged DSH plugins.")
     paths = {match(r"from '/opt/dsh/node_modules/([^']+)'", registry, "the upstream registry")}
-    paths.update(["@deepseek-ai/dsh/lib/profile-boot.js", "@deepseek-ai/dsh-launch-environment/lib/index.js"])
+    paths.update(["@deepseek-ai/dsh/lib/profile-boot.js", "@deepseek-ai/dsh-launch-environment/lib/index.js",
+                  "@deepseek-ai/dsh-api-workspace-files/lib/typert.remote-client.js"])
     for name in packages:
         manifest = json.loads(bundle.read(MODULES + name + "/package.json"))
         entry = manifest["exports"]["."]
@@ -95,7 +128,12 @@ def main():
     with ZipFile(args.rootfs) as bundle:
         version = json.loads(bundle.read(MODULES + "@deepseek-ai/dsh/package.json"))["version"]
         print(f"DSH {version} in {args.rootfs}", flush=True)
+        lock = json.loads((ROOT / "scripts/dsh-linux-arm64-lock.json").read_bytes())
+        if version != lock["packages"]["node_modules/@deepseek-ai/dsh"]["version"]:
+            raise ValueError("The packaged DSH version differs from the lock. Rebuild the guest image.")
         check_settings(bundle)
+        check_legacy_ui(bundle)
+        check_project_modules(bundle, args.host_dsh)
         album_sources = {name: bundle.read(MODULES + f"@deepseek-ai/dsh-client-ui-{name}/lib/client.js").decode()
                          for name in ("commands", "conversation")}
         subprocess.run(["node", ROOT / "scripts/check-album.cjs"],
@@ -124,7 +162,7 @@ def main():
     subprocess.run(["node", ROOT / "scripts/check-project-process.cjs", *host_args], check=True)
     subprocess.run(["node", ROOT / "scripts/check-session-storage.cjs"], check=True)
     subprocess.run(["node", ROOT / "scripts/check-recovery-workspace.cjs"], check=True)
-    subprocess.run(["node", ROOT / "scripts/check-file-actions.cjs"], check=True)
+    subprocess.run(["node", ROOT / "scripts/check-file-actions.cjs", *host_args], check=True)
     subprocess.run(["node", ROOT / "scripts/check-session-images.cjs", *host_args], check=True)
     if host:
         subprocess.run(["node", ROOT / "scripts/check-session-storage-host.cjs", host], check=True)
@@ -134,7 +172,8 @@ def main():
         subprocess.run(["node", ROOT / "scripts/check-mobile-presets.mjs", host], check=True)
         subprocess.run(["node", ROOT / "scripts/check-recovery-preset.mjs", host], check=True)
         subprocess.run(["node", ROOT / "scripts/check-workspace-picker.mjs", host], check=True)
-        subprocess.run(["node", ROOT / "scripts/check-project-paths.cjs", host / "node_modules/@deepseek-ai"], check=True)
+        for check in ("check-project-paths.cjs", "check-project-search-terminals.cjs", "check-project-markdown-images.cjs"):
+            subprocess.run(["node", ROOT / "scripts" / check, host / "node_modules/@deepseek-ai"], check=True)
 
 
 if __name__ == "__main__":

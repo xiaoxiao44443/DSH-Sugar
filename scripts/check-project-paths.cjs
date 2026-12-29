@@ -63,11 +63,14 @@ async function transport(url,opts) {
   const [arg, options] = body;
   const resolved = typeof arg === 'string' ? posix.resolve(options?.cwd ?? '/workspace',arg) : arg.targetKey;
   const tree = resolved === profileFile ? sharedProfile : trees.get(project);
-  const info = () => tree.has(resolved) ? {type:'file',version:'v1',size:Buffer.byteLength(tree.get(resolved))} : undefined;
+  const info = () => resolved === '/workspace/aaa' ? {type:'directory',version:project} :
+    tree.has(resolved) ? {type:'file',version:'v1',size:Buffer.byteLength(tree.get(resolved))} : undefined;
   switch (new URL(url).pathname) {
     case '/fs/resolve': return Response.json({result:{displayPath:resolved,targetKey:resolved}});
     case '/fs/lstat':
     case '/fs/stat': return Response.json({result:info()});
+    case '/fs/listDir': return Response.json({result:[...tree.keys()].filter(file=>posix.dirname(file)===resolved)
+      .map(file=>({name:posix.basename(file),type:'file',version:project,target:{displayPath:file,targetKey:file}}))});
     case '/fs/writeText': tree.set(resolved,options); return Response.json({result:{version:'v1',kind:'created'}});
     case '/fs/readText': return Response.json({result:tree.get(resolved)});
     case '/fs/readBytes': return new Response(tree.get(resolved));
@@ -149,12 +152,21 @@ async function main(imageHome) {
   assert.equal(router.projectPolicy(knownRoot,write),write);
   assert.throws(()=>router.projectPolicy(knownRoot,{...write,workspaceRoot:'/workspace/sub'}),/two filesystems/);
   assert.throws(()=>router.projectPolicy(knownRoot,{...write,additionalWritableRoots:['/extra']}),/two filesystems/);
-  // Check all namespace adapters, including the merged Creator recipe.
-  for (const module of ['dsh-working-directory','dsh-sandbox-policy','dsh-api-workspace-files','dsh-tool-present','dsh-subagent','dsh-creation-recommendations','dsh-client-modules','dsh-tool-bash','dsh-terminal-bash','dsh-api-terminal-controller']) {
-    const name=module+'/lib/index.js';
-    const patched = load(guest+name,{},()=>({source:fs.readFileSync(path.join(packages,name))}));
-    if (['dsh-tool-bash','dsh-terminal-bash','dsh-api-terminal-controller'].includes(module)) {
-      require('node:child_process').execFileSync(process.execPath,['--check','--input-type=module'],{input:patched.source});
+  // Apply every recipe through the actual loaders, including rarely imported modules.
+  const recipes = {...fromAssets('./project-hooks.json'), ...fromAssets('./project-creator-hooks.json')};
+  const clients = new Map();
+  for (const [name, recipe] of Object.entries(recipes)) {
+    const source = fs.readFileSync(path.join(packages,name));
+    if (name.endsWith('/lib/client.js')) {
+      const id = '@deepseek-ai/' + recipe.name;
+      assert.notEqual(router.clientRevision(id,'000000000000'),'000000000000');
+      const code = router.clientBundle(id,source).toString();
+      new (require('node:vm').Script)(code,{filename:name});
+      clients.set(recipe.name,code);
+    } else {
+      const patched = load(guest+name,{},()=>({source}));
+      assert.notEqual(patched.source,source,name);
+      require('node:child_process').execFileSync(process.execPath,['--check','--input-type=module'],{input:patched.source,windowsHide:true});
     }
   }
   registerHooks({load(url,ctx,next) {
@@ -181,7 +193,7 @@ async function main(imageHome) {
     }},
     systemPrompt:{context(){},getContextOrder(){}},on(){},effect(){},
   }});
-  const {Service} = require(path.join(packages,'cordis'));
+  const {Service,Context} = require(path.join(packages,'cordis'));
   await working[Service.init]();
   let liveSession, storedSession;
   const preview = Object.create(WorkspaceFiles.prototype);
@@ -193,9 +205,11 @@ async function main(imageHome) {
       get:name=>({
         sessions:{get:()=>liveSession},
         sessionPersistence:{stat:async()=>storedSession},
-        sessionProjections:{getProjectionsFromCache:()=>({values:{workingDirectory:'/workspace/aaa'}})},
+        workingDirectory:{host:session=>session.host ?? null},
+        sessionProjections:{getProjectionsFromCache:()=>({asOfSeq:1,meta:{},
+          values:{workingDirectory:'/workspace/aaa',workingDirectoryHost:null}})},
       })[name],
-    }}, config:{value:{maxFileBytes:1024}},
+    }}, config:{value:{maxFileBytes:1024,maxEntries:32}},
   });
   const registeredTools = new Map();
   const attachments = imageTest && new (pkg('dsh-attachment-local').LocalAttachmentStore)(
@@ -225,32 +239,27 @@ async function main(imageHome) {
     get:name=>name === 'sandboxPolicy' ? sandboxPolicy : ctx.get(name)};
   pkg('dsh-tool-fs').apply(sandboxCtx,{read:true,write:true,readLimit:10,readMaxLineLength:100,readMaxBytes:1024,readStreamMinSize:1024});
   // Exercise the actual browser tap/open callbacks with a session that has since changed cwd.
-  function browserSource(module) {
-    const id='@deepseek-ai/'+module;
-    assert.notEqual(router.clientRevision(id,'000000000000'),'000000000000');
-    return router.clientBundle(id,fs.readFileSync(path.join(packages,module,'lib/client.js'))).toString();
-  }
-  const chat=browserSource('dsh-client-ui-chat'), cards=browserSource('dsh-client-ui-deliverables');
-  const tree=browserSource('dsh-client-ui-sidebar-files');
-  const treeFns=tree.match(/function caselessRoot\([\s\S]*?(?=function pane\()/)[0];
-  const treeRequest=new Function(treeFns+'\nreturn treeRequestPath;')();
-  for (const {path:root} of projects) {
-    assert.equal(treeRequest(root,root),'.');
-    assert.equal(treeRequest(root+'/aaa',root),'aaa');
-    assert.equal(treeRequest(root+'/aaa/index.html',root),'aaa/index.html');
-    assert.throws(()=>treeRequest(root+'-sibling',root),/outside/);
-  }
+  const chat=clients.get('dsh-client-ui-chat'), cards=clients.get('dsh-client-ui-deliverables');
+  // The upstream tree now passes absolute locations for both listing and watching.
+  const tree=clients.get('dsh-client-ui-sidebar-files');
+  const treeRoot=new Function(tree.match(/function resolveWorkingDirectory\([^{]*\{[^}]*\}/)[0]+'\nreturn resolveWorkingDirectory;')();
+  const locationOf=new Function(tree.match(/const locationOf=.+?;/)[0]+'\nreturn locationOf;')();
+  assert.deepEqual(locationOf('/workspace/aaa'),{path:'/workspace/aaa'});
+  assert.deepEqual(locationOf('/remote','other'),{path:'/remote',hostId:'other'});
   const openBody=chat.match(/openFile:(async\(path,options\)=>\{[\s\S]*?await Promise.resolve\(\)\}),/)[1];
   const tapBody=cards.match(/onPreview:\(0,react\.useCallback\)\((\(\)=>\{openFile\(file\.path[^;]*;\}),/)[1];
   let opened;
   const addressBody=chat.match(/function fileAddressFor\([\s\S]*?(?=function fileMediaUrl\()/)[0];
   const address=new Function('sessionFileAddress','resolveWorkspacePath',addressBody+'\nreturn fileAddressFor;')((_id,p)=>p,(cwd,p)=>posix.resolve(cwd,p));
-  const open = new Function('ctx','session','sessionId','resolveWorkspacePath','fileAddressFor','return '+openBody)(
+  const open = new Function('ctx','session','sessionId','sessionExecutionHost','fileAddressFor','return '+openBody)(
     {sidebarRight:{openResource:address=>{opened=address;}}},
-    {projections:{faceOf:key=>({getSnapshot:()=>key === 'sugarWorkspaceRoot' ? '/workspace' : '/workspace/moved'})}},'session-one',
-    (cwd,file)=>posix.resolve(cwd,file),address,
+    {workingDirectory:()=>'/workspace/moved',projections:{faceOf:key=>({getSnapshot:()=>key === 'sugarWorkspaceRoot' ? '/workspace' : null})}},'session-one',
+    ()=>undefined,address,
   );
   const tap=new Function('file','openFile','return '+tapBody);
+  const menuRoot=cards.match(/const projectedCwd = .*?(?=const states=usePresentedOpen)/)[0];
+  const menuPath=cards.match(/contextMenuProps:getTriggerProps\(\{kind:.+?value:\{sessionId,path:(.+?),\.\.\.hostId/)[1];
+  const menu=new Function('file','useProjection','useSession','resolveWorkingDirectory','resolveWorkspacePath',menuRoot+'return '+menuPath);
   const signal = AbortSignal.timeout(10000);
   let firstTarget;
   for (const project of projects) {
@@ -261,10 +270,20 @@ async function main(imageHome) {
     const exec = {agent,signal,callId:'deliver'};
     liveSession = session;
     const scope = await preview.scopeOf(agent.id, signal);
-    assert.deepEqual(scope, {workspaceRoot:project.path,sessionId:agent.id});
-    storedSession = {header:session.header};
+    assert.deepEqual(scope, {workspaceRoot:project.path,sessionId:agent.id,roots:[{host:{kind:'local'},rootDir:'/workspace'}]});
+    await assert.rejects(preview.list(scope,locationOf('/workspace-sibling'),signal),/outside the workspace/);
+    await assert.rejects(preview.stat(scope,locationOf('relative'),signal),/absolute path/);
+    await assert.rejects(preview.stat(scope,locationOf('/workspace/index.html','other'),signal),/not authorized/);
+    liveSession = {...session,host:{id:'remote',cwd:'/remote'}};
+    const remote = await preview.scopeOf(agent.id,signal);
+    assert.deepEqual(remote.roots,[{host:{kind:'exec-host',id:'remote'},rootDir:'/remote'}]);
+    assert.equal(remote.workspaceRoot,undefined);
+    await assert.rejects(preview.stat(remote,locationOf('/workspace/index.html'),signal),/not authorized/);
+    storedSession = {header:session.header,eventCount:2};
     liveSession = undefined;
     assert.deepEqual(await preview.scopeOf(agent.id, signal), scope);
+    storedSession.eventCount++;
+    await assert.rejects(preview.scopeOf(agent.id, signal),/could not be verified/);
     storedSession = undefined;
     assert.equal(await preview.scopeOf(agent.id, signal), undefined);
     assert.equal(working.get(session),'/workspace');
@@ -272,6 +291,8 @@ async function main(imageHome) {
     assert.equal(projection.wire.view(projection.init(session.header)),'/workspace');
     const historical = projection.apply(projection.init(session.header),{type:'workspace-root/change',data:{cwd:'/workspace/aaa'}});
     assert.equal(projection.wire.view(historical),'/workspace/aaa');
+    assert.equal(treeRoot(undefined,project.path),undefined,'do not fall back to the coordinator path before projection');
+    assert.equal(treeRoot(projection.wire.view(projection.init(session.header)),project.path),'/workspace');
     assert.equal(router.sessionRoot(project.path+'/aaa'),'/workspace/aaa');
     assert.throws(()=>router.childDirectory(project.path+'/aaa','/workspace'),/parent workspace/);
     const names=['index.html','/workspace/aaa/index.html'];
@@ -335,16 +356,37 @@ async function main(imageHome) {
     },agent.id);
     assert.deepEqual(delivery.files.map(f=>f.path),['index.html','aaa/index.html']);
     for (const [i,file] of delivery.files.entries()) {
-      const reply=await preview.readBytes(scope,file.path,{},signal);
+      const reply=await preview.readBytes(scope,locationOf(expected[i]),{},signal);
       assert.equal(reply.absolutePath,expected[i]);
       assert.equal(reply.data.toString(),project.id+'-'+i);
       for (const saved of [file.path,expected[i]]) {
         tap({path:saved},open)();
         assert.equal(opened,expected[i]);
-        assert.equal((await preview.readBytes(scope,opened,{},signal)).data.toString(),project.id+'-'+i);
+        assert.equal(menu({path:saved},key=>key==='sugarWorkspaceRoot'?'/workspace':key==='workingDirectory'?'/workspace/moved':null,
+          ()=>project.path,(cwd,fallback)=>cwd??fallback,(cwd,p)=>posix.resolve(cwd,p)),opened,'file menu and preview use the same location');
+        assert.equal((await preview.readBytes(scope,locationOf(opened),{},signal)).data.toString(),project.id+'-'+i);
       }
     }
     registration.set(session,historical);
+    const location = locationOf(treeRoot(projection.wire.view(historical),project.path));
+    assert.deepEqual(location,{path:'/workspace/aaa'});
+    const listing = await preview.list(scope,location,signal);
+    assert.equal(listing.path,'aaa');
+    assert.deepEqual(listing.entries.map(e=>e.name),['index.html']);
+    // A change stream must retain its original worker even across async iterator turns.
+    const watchContext = new Context();
+    watchContext.provide('fs',fileSystem);
+    const watcher = new WorkspaceFiles(watchContext,{nativeOpen:false});
+    const changes = watcher.changes(scope,location,signal);
+    try {
+      assert.deepEqual((await changes.next()).value,{kind:'ready'});
+      const observed = await router.within(project.path,()=>fileSystem.resolve(location.path),agent.id);
+      watchContext.emit('fs/observed',observed,{});
+      assert.deepEqual((await changes.next()).value,{kind:'change',change:{absolutePath:location.path,version:project.id}});
+    } finally {
+      await changes.return();
+      await watchContext.fiber.dispose();
+    }
     await router.within(project.path,async()=>{
       assert.equal(working.get(session),'/workspace/aaa');
       const currentFile = await registeredTools.get('read').execute({file_path:'index.html'},exec);
@@ -354,7 +396,7 @@ async function main(imageHome) {
     },agent.id);
   }
   await assert.rejects(router.within(projects[1].path,async()=>{},'session-one'),/original project/);
-  console.log('Project paths passed: pinned adapters, working-directory replay, relative and absolute I/O, same-name directories, persisted deliverables, preview bytes and cross-project isolation.');
+  console.log('Project paths passed: %d adapters, working-directory replay, directory listing and watching, relative and absolute I/O, same-name directories, persisted deliverables, preview bytes and cross-project isolation.',Object.keys(recipes).length);
   if (imageTest) console.log('read_image passed: per-project PNG bytes, relative and absolute paths, native sharp normalization, durable model attachment and cross-project denial.');
 }
 const imageHome = imageTest && fs.mkdtempSync(path.join(require('node:os').tmpdir(),'sugar-read-image-'));

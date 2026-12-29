@@ -3,6 +3,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { pathToFileURL } = require('node:url');
 const vm = require('node:vm');
 const { createHash } = require('node:crypto');
 const file = path.resolve(__dirname, '../app/src/main/assets/guest/dsh-sugar-file-actions/client.js');
@@ -17,6 +18,9 @@ async function main() {
   const info = {absolutePath:'/workspace/项目/原件.bin', bytes:bytes.length, version:'v1'};
   const session = 'original-session';
   const target = {sessionId:session, path:'项目/原件.bin'};
+  const local = {path:info.absolutePath};
+  const remote = {path:info.absolutePath,hostId:'other-host'};
+  let expected = local;
   const controller = new AbortController();
   const listings = [];
   let listAllowed = true;
@@ -33,22 +37,39 @@ async function main() {
   class MutationObserver { observe() {} disconnect() {} }
 
   const api = {
-    async list(id, p) {
+    async list(id, location) {
       assert.equal(id,session);
+      const p = location.path;
+      assert.deepEqual({...location},{path:p});
+      assert.match(p,/^\/workspace(?:\/|$)/);
       listings.push(p);
-      return listAllowed ? {ok:true,value:{path:p === '.' || p === '/workspace' ? '' : p.replace(/^\/workspace\//,''),entries:[],truncated:false}}
+      return listAllowed ? {ok:true,value:{path:p === '/workspace' ? '' : p.replace(/^\/workspace\//,''),entries:[],truncated:false}}
         : {ok:false,error:{code:'workspace-file/not-found'}};
     },
-    async stat(id, p) {
-      assert.equal(id, session); assert.equal(p,target.path);
+    async stat(id, location) {
+      assert.equal(id, session); assert.deepEqual({...location},expected);
       return {ok:true, value:{...info}};
     },
-    async readBytes(id,p,{range:{offset,length}}) {
-      assert.equal(id,session); assert.equal(p,target.path); assert.ok(length <= 512 * 1024);
+    async readBytes(id,location,{range:{offset,length}}) {
+      assert.equal(id,session); assert.deepEqual({...location},expected); assert.ok(length <= 512 * 1024);
       reads.push(offset);
       return {ok:true, value:{...info, offset, data:bytes.subarray(offset,offset+length), eof:offset+length === info.bytes}};
     }
   };
+  // When testing an unpacked image, validate the plugin's positional arguments
+  // against the generated remote API before serving the synthetic file.
+  if (process.argv[2]) {
+    const file = path.resolve(process.argv[2], 'node_modules/@deepseek-ai/dsh-api-workspace-files/lib/typert.remote-client.js');
+    const {default:remote} = await import(pathToFileURL(file));
+    for (const [name, serve] of Object.entries(api)) {
+      const method = remote.methods['workspaceFiles/' + name];
+      const schema = method.input({strict:true}).create();
+      api[name] = (...args) => {
+        schema.parse(Object.fromEntries(method.parameters.map((parameter, i) => [parameter.wire, args[i]])));
+        return serve(...args);
+      };
+    }
+  }
   const rows = [{workspaceId:'original-project',path:'/workspace/手机生图模型',sessionIds:[session]}, {workspaceId:'other-project',sessionIds:[]}];
   const ctx = {
     locale:{register() { return () => {}; }, bind:() => key => key},
@@ -93,6 +114,15 @@ async function main() {
   assert.deepEqual(tree,[['original-project','项目/原件.bin']]);
   const directoryMenu = providers.get('directory');
   assert.ok(directoryMenu, 'Directory menus must have an Android reveal contribution');
+  // An authorized execution host may expose an identical path. Never reveal it in the phone's local tree.
+  expected = remote;
+  const remoteActions = await providers.get('image').resolve({sessionId:session,...remote,name:'copied.bin'},controller.signal);
+  assert.equal(byId(remoteActions,'reveal'),undefined);
+  await byId(remoteActions,'open').run();
+  assert.deepEqual(exports.at(-1),{...exports[0],mode:'open',name:'copied.bin'});
+  assert.equal((await directoryMenu.resolve({sessionId:session,...remote},controller.signal)).length,0);
+  expected = local;
+  assert.ok(byId(await fileMenu.resolve({sessionId:session,...local},controller.signal),'reveal'));
   // Directory reveal does not depend on the file-export bridge or regular-file stat.
   const exportFile = win.__dshSugarExportBlob;
   delete win.__dshSugarExportBlob;
@@ -106,7 +136,7 @@ async function main() {
     actions[0].run();
     assert.deepEqual(tree.at(-1),['original-project','','directory']);
   }
-  assert.deepEqual(listings.slice(1),['.','/workspace','.','.']);
+  assert.deepEqual(listings,['/workspace/localdream-pack/dsh-localdream','/workspace','/workspace','/workspace','/workspace']);
   const absolute = await directoryMenu.resolve({sessionId:session,path:'/workspace/images'},controller.signal);
   absolute[0].run();
   assert.deepEqual(tree.at(-1),['original-project','images','directory']);
@@ -141,6 +171,6 @@ async function main() {
   effects.reverse().forEach(dispose => dispose?.());
   assert.equal(providers.size,0);
   assert.throws(() => absolute[0].run(),/unavailable/);
-  console.log('Android file actions passed: 33 MiB, empty file, directory/root reveal, stock-row replacement, cancellation, version/ownership checks and plugin disposal.');
+  console.log('Android file actions passed: 33 MiB, empty file, host routing, directory/root reveal, stock-row replacement, cancellation, version/ownership checks and plugin disposal.');
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });

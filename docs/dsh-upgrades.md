@@ -6,7 +6,7 @@
 python scripts/check-dsh-upgrade.py
 ```
 
-默认读取 `app/build/generated/sugarAssets/guest/rootfs.zip`，也可将候选 ZIP 路径作为第一个参数。检查会对照 Android 实现中的大小、SHA-256、原始点击处理函数和诊断选择器，再检查 ZIP 中诊断预设使用的包入口。设置模块变化时，先查看新版「打开配置文件」按钮的结构和点击行为，再决定如何更新适配和摘要。
+默认读取 `app/build/generated/sugarAssets/guest/rootfs.zip`，也可将候选 ZIP 路径作为第一个参数。脚本会核对锁文件中的 DSH 版本、项目路由和插件创建所用模块的 SHA-256，以及旧版界面还原所需的文件。随后检查设置按钮、诊断选择器和诊断预设的包入口。设置模块变化时，先查看新版「打开配置文件」按钮的结构和点击行为，再决定如何更新适配和摘要。
 
 升级验收时，另外把同一次构建的 `opt/dsh` 解包到本机，使用 Node 24 或该版 DSH 要求的版本启动真实 Host。
 
@@ -51,6 +51,12 @@ WebUI 更新后，还要在真机横竖屏查看预览说明页和登录页的�
 普通面板参与的拖动只预览内存中的静态副本，松手确认后才切换真实路由。DSH 切换 main entry 会卸载局部组件，不能先切页再在取消时切回，否则搜索、选中项和展开状态可能重置。副本不保留输入值，未缓存或不能安全捕获时保持原页到提交。抽屉、文档 dock 和 Sugar 设置继续使用各自容器策略。
 
 运行 `node scripts/check-mobile-navigation.cjs`、`node scripts/check-page-motion.cjs`、`node scripts/check-edge-nav.cjs --pane-deck` 和 `node scripts/check-edge-nav.cjs --shell-history`。真机分别进入上述三类页面，检查往返、拖过四分之一再反向拖回、取消、滚动后的预览，以及拖动中页面选择和输入内容不变。浏览器回归也覆盖未知第三方 panel ID 和缺少元素级 View Transition 的情况。
+
+## 0.4.0-rc.2 适配记录
+
+[上游版本](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.4.0-rc.2) 沿用 Node.js 24.22.3，Linux ARM64 glibc 依赖锁包含 668 个包。工作区文件接口改用绝对路径和可选的执行主机标识 `hostId`。本地文件仍由会话所属工作区处理，远程文件保留主机标识，避免误打开手机上的同名文件。
+
+使用 `--host-dsh` 验收时，脚本会用新版接口校验文件菜单参数，并检查目录访问、搜索、终端、交付文件及对话内的图片。将 `DSH_LEGACY_HOST` 分别设为 0.3.0-rc.3 和 0.4.0-alpha.1 解包后的 `opt/dsh` 路径，可检查旧版 v2 工作区迁移和现有 v3 工作区的环境 ID 保留情况。
 
 ## 0.4.0-alpha.1 适配记录
 

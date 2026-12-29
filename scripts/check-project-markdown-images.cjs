@@ -25,17 +25,17 @@ function section(code, start, end) {
 }
 
 const chat = patched('dsh-client-ui-chat/lib/client.js');
-const refs = new Function(section(chat, 'function isWindowsStylePath(', 'const EMPTY_LIST') +
+const refs = new Function(section(chat, 'const FILE_ADDRESS_PREFIX=', 'const EMPTY_LIST') +
   section(chat, 'function localPathMediaUrl(', 'const AssistantMarkdown=') +
-  'return {fileMediaUrl, resolveWorkspacePath, localPathMediaUrl}')();
+  'return {fileMediaUrl, resolveWorkspacePath, localPathMediaUrl, sessionFileAddress}')();
 const buildImages = new Function('react', 't', 'document', 'fileDrag', 'sessionId', 'useProjection',
-  'fileMediaUrl', 'resolveWorkspacePath', 'sessionFileAddress',
+  'fileMediaUrl', 'resolveWorkspacePath', 'sessionFileAddress', 'hostId', 'directory',
   section(chat, 'const mediaRoot = useProjection(', 'const codeLabels=') + 'return fileImages');
 const useMemo = fn => fn();
 const browser = {baseURI:'https://example.test/prefix/'};
-function fileImages(id, root) {
+function fileImages(id, root, hostId, directory) {
   return buildImages({useMemo}, s => s, browser, {}, id, () => root,
-    refs.fileMediaUrl, refs.resolveWorkspacePath, (session, uri) => [session, uri]);
+    refs.fileMediaUrl, refs.resolveWorkspacePath, refs.sessionFileAddress, hostId, directory);
 }
 const buildStreaming = new Function('react', 'document', 'localPathMediaUrl', '_deepseek_ai_dsh_client_ui_primitives_client',
   section(chat, 'const { fileImages } = (0, _deepseek_ai_dsh_client_ui_primitives_client.useMarkdownDelegate)();',
@@ -57,8 +57,11 @@ for (const value of ['file:///tmp/x.png', '/home/sugar/.dsh/profile', '//otherho
   assert.equal(images.resolve(value), undefined);
   assert.equal(stream.resolve(value), undefined);
 }
-assert.equal(fileImages('two','/workspace/sub').resourceAddress('image.png')[1], '/workspace/sub/image.png');
+assert.equal(fileImages('two','/workspace/sub').resourceAddress('image.png'), 'dsh-resource://file/session/two//workspace/sub/image.png');
 assert.equal(new URL(fileImages('two','/workspace/sub').resolve('image.png')).searchParams.get('path'), '/workspace/sub/image.png');
+const remoteImages = fileImages('two','/workspace/sub','remote','/remote');
+assert.equal(remoteImages.resolve('image.png'), undefined, 'never request remote files from the local workspace');
+assert.equal(remoteImages.resourceAddress('image.png'), 'dsh-resource://file/session/two//remote/image.png?host=remote');
 
 const store = new AsyncLocalStorage();
 const rootFor = id => ({one:'/workspace/aaa', two:'/home/sugar/bbb'})[id];

@@ -1,7 +1,7 @@
 {
   "dsh-workspace/lib/index.js": {
     "name": "dsh-workspace",
-    "hash": "a7aa19103dfc09981b0e1a1f16587393d3f3b2191822828bcd6d637247809ab1",
+    "hash": "e07856ead6f67269b41f547dfbdeaf3b976f2b3da61067e1d19f5c389124981e",
     "edits": [
       [
         "async createCanonical(canonical, title, firstUse = false) {",
@@ -107,47 +107,35 @@
   },
   "dsh-api-workspace-files/lib/index.js": {
     "name": "dsh-api-workspace-files",
-    "hash": "9b682e2028d2216aaa95c9b157393fa139a6a91b4f25dccd494ab732c1804f71",
+    "hash": "f9d14410950f1106dffc70d1230feae03c04b6d5f787be56fca3b598bc14c0ca",
     "edits": [
       [
-        "if (live !== void 0) return {\n\t\tsessionId,\n\t\tworkspaceRoot: ctx.sandboxPolicy.resolve({ session: live }).workspaceRoot\n\t};",
-        "if (live !== void 0) {\n\t\tctx.sandboxPolicy.resolve({ session: live });\n\t\treturn { sessionId, workspaceRoot: live.header.cwd };\n\t}"
+        "const workspaceRoot = ctx.sandboxPolicy.resolve({ session: live }).workspaceRoot;",
+        "ctx.sandboxPolicy.resolve({ session: live });\n\t\tconst workspaceRoot = live.header.cwd;"
       ],
       [
-        "workspaceRoot: ctx.get(\"sessionProjections\")?.getProjectionsFromCache(stored.header, [\"workingDirectory\"])?.values.workingDirectory ?? stored.header.cwd ?? ctx.sandboxPolicy.workspaceRoot",
-        "workspaceRoot: stored.header.cwd"
+        "const fallbackRoot = stored.header.cwd ?? ctx.sandboxPolicy.workspaceRoot;",
+        "const fallbackRoot = stored.header.cwd;"
       ],
       [
-        "async read(workspaceFileScope, path, range, signal) {",
-        "async read(workspaceFileScope, path, range, signal) {\n\t\t\treturn SUGAR_HOOK.within(workspaceFileScope.workspaceRoot, () => this.sugarRead(workspaceFileScope, path, range, signal), workspaceFileScope.sessionId);\n\t\t}\n\t\tasync sugarRead(workspaceFileScope, path, range, signal) {"
+        "rootBinding(cached.values.workingDirectory ?? fallbackRoot, cached.values.workingDirectoryHost)",
+        "rootBinding(fallbackRoot, cached.values.workingDirectoryHost)"
       ],
       [
-        "async readBytes(workspaceFileScope, path, options, signal) {",
-        "async readBytes(workspaceFileScope, path, options, signal) {\n\t\t\treturn SUGAR_HOOK.within(workspaceFileScope.workspaceRoot, () => this.sugarReadBytes(workspaceFileScope, path, options, signal), workspaceFileScope.sessionId);\n\t\t}\n\t\tasync sugarReadBytes(workspaceFileScope, path, options, signal) {"
+        "rootBinding(snapshot.values.workingDirectory ?? observation.header.cwd ?? ctx.sandboxPolicy.workspaceRoot, snapshot.values.workingDirectoryHost)",
+        "rootBinding(observation.header.cwd, snapshot.values.workingDirectoryHost)"
       ],
       [
-        "async stat(workspaceFileScope, path, signal) {",
-        "async stat(workspaceFileScope, path, signal) {\n\t\t\treturn SUGAR_HOOK.within(workspaceFileScope.workspaceRoot, () => this.sugarStat(workspaceFileScope, path, signal), workspaceFileScope.sessionId);\n\t\t}\n\t\tasync sugarStat(workspaceFileScope, path, signal) {"
+        "sessionId,\n\t\troots: [root]",
+        "sessionId,\n\t\tworkspaceRoot: root.host.kind === \"local\" ? root.rootDir : void 0,\n\t\troots: root.host.kind === \"local\" ? [{ ...root, rootDir: SUGAR_HOOK.sessionRoot(root.rootDir) }] : [root]"
       ],
       [
-        "async list(workspaceFileScope, path, signal) {",
-        "async list(workspaceFileScope, path, signal) {\n\t\t\treturn SUGAR_HOOK.within(workspaceFileScope.workspaceRoot, () => this.sugarList(workspaceFileScope, path, signal), workspaceFileScope.sessionId);\n\t\t}\n\t\tasync sugarList(workspaceFileScope, path, signal) {"
+        "return this.withHostAccess(authorizeLocation(scope, location, pathField), run);",
+        "const host = authorizeLocation(scope, location, pathField);\n\t\t\tif (host.kind !== \"local\") return this.withHostAccess(host, run);\n\t\t\treturn SUGAR_HOOK.within(scope.workspaceRoot, () => this.withHostAccess(host, run), scope.sessionId);"
       ],
       [
-        "return this.feed.follow(workspaceFileScope.workspaceRoot, path, signal);",
-        "return SUGAR_HOOK.withinStream(workspaceFileScope.workspaceRoot, () => this.feed.follow(SUGAR_HOOK.sessionRoot(workspaceFileScope.workspaceRoot), path, signal), workspaceFileScope.sessionId);"
-      ],
-      [
-        "async relativePath(scope, baseFile, path, signal) {",
-        "async relativePath(scope, baseFile, path, signal) {\n\t\t\treturn SUGAR_HOOK.within(scope.workspaceRoot, () => this.sugarRelativePath(scope, baseFile, path, signal), scope.sessionId);\n\t\t}\n\t\tasync sugarRelativePath(scope, baseFile, path, signal) {"
-      ],
-      [
-        "const { workspaceRoot } = workspaceFileScope;\n\t\t\tconst root = await this.ctx.fs.resolve(workspaceRoot, { signal });\n\t\t\tconst entry",
-        "const workspaceRoot = SUGAR_HOOK.sessionRoot(workspaceFileScope.workspaceRoot);\n\t\t\tconst root = await this.ctx.fs.resolve(workspaceRoot, { signal });\n\t\t\tconst entry"
-      ],
-      [
-        "async search(workspaceFileScope, request, signal) {",
-        "async search(workspaceFileScope, request, signal) {\n\t\t\treturn SUGAR_HOOK.within(workspaceFileScope.workspaceRoot, () => this.sugarSearch({ ...workspaceFileScope, workspaceRoot: SUGAR_HOOK.sessionRoot(workspaceFileScope.workspaceRoot) }, request, signal), workspaceFileScope.sessionId);\n\t\t}\n\t\tasync sugarSearch(workspaceFileScope, request, signal) {"
+        "yield* this.feed.follow(workspaceFileScope, location, signal);",
+        "yield* SUGAR_HOOK.withinStream(workspaceFileScope.workspaceRoot, () => this.feed.follow(workspaceFileScope, location, signal), workspaceFileScope.sessionId);"
       ]
     ]
   },
@@ -323,7 +311,7 @@
   },
   "dsh-subagent/lib/index.js": {
     "name": "dsh-subagent",
-    "hash": "a0d4b954b71408e099d59946f9e64b7520b3b9948d3316018a86e2f11eba037f",
+    "hash": "ded844bd48afdaca9de825de865dcd86271451439ec3d52efa63fdbd71297154",
     "edits": [
       [
         "signal.throwIfAborted();\n\t\treturn cwd;",
@@ -333,7 +321,7 @@
   },
   "dsh-client-ui-workspace/lib/client.js": {
     "name": "dsh-client-ui-workspace",
-    "hash": "4b73504dc86cca46eead9047aa3358f8fd9412fee5f9439a7271dfa5f7cb7f57",
+    "hash": "d101ea70769432e33c76cf24d3d6592d712356b53fdfe313ae06e185309661fc",
     "edits": [
       [
         "const foldersEditable=useRemoteAccess(`workspace/updateEnvironment`)&&savedResources!==void 0;",
@@ -365,7 +353,7 @@
   },
   "dsh-api-session-controller/lib/index.js": {
     "name": "dsh-api-session-controller",
-    "hash": "21f09ea0038ae70ae6b148c9c26b112b66a4ed41a4a297f9748289f96874d936",
+    "hash": "9641023b758beb5c2953a5d097bd849facbd3b8fa0519a53a165053fcdfc5ada",
     "edits": [
       [
         "\t\t\"connection\",\n\t\t\"fs\",\n\t\t\"attachments\"",
@@ -387,7 +375,7 @@
   },
   "dsh-client-ui-commands/lib/client.js": {
     "name": "dsh-client-ui-commands",
-    "hash": "374f073544994e7003edbbf5acf945a44f1bf586e646cfd991899488b6b552b8",
+    "hash": "45eeee149276894d5decf6b89248d1571c81de28e790c94049909b04c6347fac",
     "edits": [
       [
         "const SECTION_ROWS={add:[`file`,`goal`,",
@@ -397,7 +385,7 @@
   },
   "dsh-client-ui-conversation/lib/client.js": {
     "name": "dsh-client-ui-conversation",
-    "hash": "a6e9c22ad56105d9e54b4313bc43968857041b7a9a4dda77f426698153e2984d",
+    "hash": "47a2b1c12351252ed6944700f9a634c63b887147063f07fd30f59f654a5d8edf",
     "edits": [
       [
         "const InputBar=(0,react.memo)(function InputBar(",
@@ -415,7 +403,7 @@
   },
   "dsh-client-ui-chat/lib/client.js": {
     "name": "dsh-client-ui-chat",
-    "hash": "e60b18e60ff588cc374791e76ee329b238c4450b43a3af5adf6bf211eac410d5",
+    "hash": "d8d4e6783f61f727912cf0df6cd23642040188adce3935451853ee4c95371cd2",
     "edits": [
       [
         "function fileMediaUrl(base,path){",
@@ -427,19 +415,19 @@
       ],
       [
         "const fileImages=(0,react.useMemo)(()=>({",
-        "const mediaRoot = useProjection(\"sugarWorkspaceRoot\") ?? \"/workspace\";\n\t\t\tconst fileImages = (0, react.useMemo)(() => ({"
+        "const mediaRoot = useProjection(\"sugarWorkspaceRoot\") ?? \"/workspace\";\n\t\t\tconst imageRoot = hostId === void 0 ? mediaRoot : directory;\n\t\t\tconst fileImages = (0, react.useMemo)(() => ({"
       ],
       [
         "resolve:path=>fileMediaUrl(document.baseURI,resolveWorkspacePath(directory,path)),",
-        "resolve: (path) => !path || /^(?:[a-z][a-z\\d+.-]*:|\\\\|\\/\\/)/iu.test(path) ? void 0 : fileMediaUrl(document.baseURI, resolveWorkspacePath(mediaRoot, path), sessionId),"
+        "resolve: (path) => hostId !== void 0 || !path || /^(?:[a-z][a-z\\d+.-]*:|\\\\|\\/\\/)/iu.test(path) ? void 0 : fileMediaUrl(document.baseURI, resolveWorkspacePath(mediaRoot, path), sessionId),"
       ],
       [
-        "resourceAddress:path=>sessionFileAddress(sessionId,resolveWorkspacePath(directory,path)),",
-        "resourceAddress: (path) => sessionFileAddress(sessionId, resolveWorkspacePath(mediaRoot, path)),"
+        "resourceAddress:path=>sessionFileAddress(sessionId,resolveWorkspacePath(directory,path),hostId),",
+        "resourceAddress: (path) => sessionFileAddress(sessionId, resolveWorkspacePath(imageRoot, path), hostId),"
       ],
       [
-        "[directory,t,fileDrag,sessionId]",
-        "[mediaRoot,t,fileDrag,sessionId]"
+        "[directory,hostId,t,fileDrag,sessionId]",
+        "[mediaRoot,imageRoot,hostId,t,fileDrag,sessionId]"
       ],
       [
         "function localPathMediaUrl(base,value){",
@@ -454,28 +442,32 @@
         "const { fileImages } = (0, _deepseek_ai_dsh_client_ui_primitives_client.useMarkdownDelegate)();\n\t\t\tconst pathImages = (0, react.useMemo)(() => {\n\t\t\t\treturn { resolve: (value) => localPathMediaUrl(document.baseURI, value, fileImages) };\n\t\t\t}, [fileImages]);"
       ],
       [
-        "const url=fileAddressFor(sessionId,session.workingDirectory(),path);",
-        "const target = options?.workspaceRelative ? path : resolveWorkspacePath(session.workingDirectory(), path);\n\t\t\t\t\t\t\t\tconst origin = session.projections.faceOf(\"sugarWorkspaceRoot\").getSnapshot() ?? void 0;\n\t\t\t\t\t\t\t\tconst url = fileAddressFor(sessionId, origin, target);"
+        "const url=fileAddressFor(sessionId,host?.cwd??session.workingDirectory(),path,host?.id);",
+        "const origin = options?.workspaceRelative ? session.projections.faceOf(\"sugarWorkspaceRoot\").getSnapshot() ?? \"/workspace\" : session.workingDirectory();\n\t\t\t\t\t\t\t\tconst url = fileAddressFor(sessionId, host?.cwd ?? origin, path, host?.id);"
       ]
     ]
   },
   "dsh-client-ui-deliverables/lib/client.js": {
     "name": "dsh-client-ui-deliverables",
-    "hash": "abafcb6cd7154263373ee657e35b089ea45690c4c9faad1c4d7b4899a73a37cb",
+    "hash": "132e13fce486c8de3c20ac7fa4874d29bb3f65213995a1c65528c1ebcf75cc55",
     "edits": [
       [
         "openFile(file.path)",
         "openFile(file.path, { workspaceRelative: true });"
       ],
       [
+        "const projectedCwd=useProjection(`workingDirectory`);",
+        "const projectedCwd = useProjection(\"sugarWorkspaceRoot\") ?? \"/workspace\";"
+      ],
+      [
         "tab.actions.openResource(fileAddressFor(sessionId,cwd,resolveWorkspacePath(turnCwd,file.path)))",
-        "tab.actions.openResource(sessionFileAddress(sessionId, file.path));"
+        "tab.actions.openResource(fileAddressFor(sessionId,cwd,resolveWorkspacePath(turnCwd,file.path),hostId));"
       ]
     ]
   },
   "dsh-client-modules/lib/index.js": {
     "name": "dsh-client-modules",
-    "hash": "10f58061a647db90a863c604305364de261eb8a52b7cc229c2dc4fc515191311",
+    "hash": "5a9952aa9b1c2a64e9632d42d3000de5e65ef368daa9ff10015ac15aacf95210",
     "edits": [
       [
         "const rev = artifactRevision(baseline);",
@@ -497,31 +489,11 @@
   },
   "dsh-client-ui-sidebar-files/lib/client.js": {
     "name": "dsh-client-ui-sidebar-files",
-    "hash": "f589ad9232262cf56c05a47222c1f29a76de05cdcab049a62d78fc4e8b139855",
+    "hash": "e96cb5050fa4a19de37a5292ecc184abc541d048c4c12754852066e42ba20989",
     "edits": [
       [
-        "function relativePathUnder(root,path){",
-        "function treeRequestPath(path, root) {\n\t\t\tif (path === root) return \".\";\n\t\t\tconst relative = relativePathUnder(root, path);\n\t\t\tif (!relative) throw Error(\"Directory is outside the selected workspace\");\n\t\t\treturn relative;\n\t\t}\n\t\tfunction relativePathUnder(root, path) {"
-      ],
-      [
-        "const load=async(paneId,path,signal)=>{",
-        "const load = async (paneId, path, signal, root) => {"
-      ],
-      [
-        "const result=await list(sessionId,path,signal);",
-        "const result = await list(sessionId, treeRequestPath(path, root), signal);"
-      ],
-      [
-        "(path,lifetime)=>load(paneId,path,lifetime),(path,lifetime)=>watch(sessionId,path,lifetime)",
-        "(path, lifetime) => load(paneId, path, lifetime, root), (path, lifetime) => watch(sessionId, treeRequestPath(path, root), lifetime)"
-      ],
-      [
-        "sessionId,path:entry.path}",
-        "sessionId,\n\t\t\t\t\t\t\tpath: treeRequestPath(entry.path, tree.root)\n\t\t\t\t\t\t}"
-      ],
-      [
-        "path:entry.path,paneId",
-        "path: treeRequestPath(entry.path, tree.root),\n\t\t\t\t\t\t\tpaneId"
+        "function resolveWorkingDirectory(projected,fallback){return typeof projected===`string`?projected:fallback}",
+        "function resolveWorkingDirectory(projected) { return typeof projected === \"string\" ? projected : void 0; }"
       ]
     ]
   },

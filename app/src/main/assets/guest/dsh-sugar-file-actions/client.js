@@ -5,9 +5,16 @@ window.__ModuleLoader__.load({
     const {IconDownloadOutlineRegular, IconRightUpOutlineRegular, IconFolderOpenOutlineRegular} = require('@deepseek-ai/dsh-client-ui-primitives');
     const inject = ['locale', 'contextMenus', 'remote', 'remote.workspaceFiles', 'remoteAccess', 'slots', 'workspaces'];
 
+    // Local menu targets can be project-relative. The per-project Linux root is
+    // /workspace, independent of the folder recorded by the coordinator.
+    function localPath(path) {
+      if (path === '' || path === '.') return '/workspace';
+      return path.startsWith('/') ? path : '/workspace/' + path;
+    }
+
     // Keep the file in its original session. Read bounded DSH windows even when the
     // WebView transport requests much smaller chunks. Reject a file changed during export.
-    function fileSource(files, target, info, signal) {
+    function fileSource(files, target, location, info, signal) {
       const blockSize = 512 * 1024;
       let cached = new Uint8Array(0);
       let base = -1;
@@ -19,7 +26,7 @@ window.__ModuleLoader__.load({
         for (let offset = start; offset < end;) {
           if (base < 0 || offset < base || offset >= base + cached.length) {
             const length = Math.min(blockSize, info.bytes - offset);
-            const response = await files.readBytes(target.sessionId, target.path, {range:{offset, length}}, signal);
+            const response = await files.readBytes(target.sessionId, location, {range:{offset, length}}, signal);
             signal.throwIfAborted();
             const part = response.ok && response.value;
             if (!part || part.offset !== offset || part.version !== info.version || part.bytes !== info.bytes ||
@@ -104,7 +111,8 @@ window.__ModuleLoader__.load({
         const files = ctx.remote.workspaceFiles;
         async function resolve(target, signal) {
           if (typeof window.__dshSugarExportBlob !== 'function' || !target.sessionId || !target.path) return [];
-          const found = await files.stat(target.sessionId, target.path, signal);
+          const location = target.hostId === undefined ? {path:localPath(target.path)} : {path:target.path, hostId:target.hostId};
+          const found = await files.stat(target.sessionId, location, signal);
           signal.throwIfAborted();
           if (!found.ok || !Number.isSafeInteger(found.value.bytes) || found.value.bytes < 0) return [];
           const name = target.name || target.path.split('/').pop();
@@ -113,12 +121,12 @@ window.__ModuleLoader__.load({
             run() {
               return window.__dshSugarExportBlob(mode, async () => {
                 access.signal.throwIfAborted();
-                const current = await files.stat(target.sessionId, target.path, access.signal);
+                const current = await files.stat(target.sessionId, location, access.signal);
                 if (!current.ok || current.value.version !== found.value.version ||
                     current.value.absolutePath !== found.value.absolutePath || current.value.bytes !== found.value.bytes) {
                   throw Error('File changed or unavailable');
                 }
-                return fileSource(files, target, current.value, access.signal);
+                return fileSource(files, target, location, current.value, access.signal);
               }, name, target.mediaType || '').then(() => {
                 if (mode === 'download' && !access.signal.aborted) ctx.contextMenus.notify(t('saved'), true);
               }).catch(error => {
@@ -129,10 +137,8 @@ window.__ModuleLoader__.load({
               });
             }
           }));
-          const project = () => {
-            const rows = ctx.workspaces.list.getSnapshot().items.filter(row => row.sessionIds.includes(target.sessionId));
-            return rows.length === 1 ? rows[0].workspaceId : undefined;
-          };
+          if (location.hostId !== undefined) return actions;
+          const project = () => workspaceOf(target.sessionId)?.workspaceId;
           const prefix = '/workspace/';
           const absolute = found.value.absolutePath;
           const id = project();
@@ -156,13 +162,12 @@ window.__ModuleLoader__.load({
           return rows.length === 1 ? rows[0] : undefined;
         }
         async function resolveDirectory(target, signal) {
+          if (target.hostId !== undefined) return [];
           if (typeof window.__dshSugarRevealFolder !== 'function' || !target.sessionId || typeof target.path !== 'string') return [];
           const owner = workspaceOf(target.sessionId);
           if (!owner) return [];
-          // The Files page header still names the registered Host root; rows
-          // already carry project-relative paths. Never strip an arbitrary prefix.
-          const path = target.path === owner.path || target.path === '' ? '.' : target.path;
-          const found = await files.list(target.sessionId, path, signal);
+          const path = target.path === owner.path ? '/workspace' : localPath(target.path);
+          const found = await files.list(target.sessionId, {path}, signal);
           signal.throwIfAborted();
           if (!found.ok || typeof found.value.path !== 'string' || owner.workspaceId !== workspaceOf(target.sessionId)?.workspaceId) return [];
           return [{id:'reveal', icon:{key:'sugar-file.reveal'}, label:t('reveal'), failureLabel:t('revealFailed'),

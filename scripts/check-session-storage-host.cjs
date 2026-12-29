@@ -72,16 +72,17 @@ test('DSH session inventory, archived details and retained attachments', async t
     await install('session-query-sqlite', {path:':memory:', openAt:'never'});
     await install('session-title', {fallbackMaxWords:5, fallbackMaxBytes:40, maxTitleBytes:80});
   };
-  // Use an actual rc.3 host when available. CI only needs the current host
+  // Use a previous v2 or v3 workspace host when available. CI only needs the current host
   // and an exact v2 registry fixture alongside a real persisted conversation.
   const legacyHost = process.env.DSH_LEGACY_HOST;
   const {install,pkg} = await start(legacyHost || process.argv[2]);
   const cwd = await fs.realpath(home);
-  let legacy;
+  let legacy, environmentId;
   await openRegistry(install, Boolean(legacyHost));
   if (legacyHost) {
     legacy = await ctx.workspaceRegistry.create(cwd, 'Fixture');
-    assert.equal(legacy.path, cwd);
+    environmentId = legacy.defaultEnvironmentId;
+    assert.equal(environmentId == null ? legacy.path : ctx.workspaceRegistry.environments.mainDirectory(environmentId), cwd);
   }
   const id = 'sugar-test';
   const handle = await ctx.agents.create({sessionId:id, meta:{cwd},
@@ -108,7 +109,7 @@ test('DSH session inventory, archived details and retained attachments', async t
   }
   await ctx.fiber.dispose();
   const version = async () => JSON.parse(await fs.readFile(registryFile, 'utf8')).unit.version;
-  assert.equal(await version(), 2);
+  assert.equal(await version(), environmentId == null ? 2 : 3);
   const scheduleFile = path.join(home, 'storages', 'schedule.json');
   const record = {id:'fixture', kind:'after', title:'Reminder', prompt:'Offline',
     afterSeconds:3600, scheduledAt:new Date(Date.now() + 3600000).toISOString()};
@@ -119,7 +120,7 @@ test('DSH session inventory, archived details and retained attachments', async t
     assert.equal(partial, false);
     return rows;
   };
-  let workspace, environmentId;
+  let workspace;
   for (let boot = 0; boot < 2; ++boot) {
     const current = await start(process.argv[2]);
     await openRegistry(current.install);

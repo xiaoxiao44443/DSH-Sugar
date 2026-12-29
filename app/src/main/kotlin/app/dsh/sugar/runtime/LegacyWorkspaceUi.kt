@@ -12,15 +12,15 @@ internal object LegacyWorkspaceUi {
     }
 
     private val modules = listOf(
-        Module("workspace", "72586b2d0f3f15abe8565846eea854ba69efc78662b6bbc2f05e1b385b3340ce", mapOf(
+        Module("workspace", "d101ea70769432e33c76cf24d3d6592d712356b53fdfe313ae06e185309661fc", mapOf(
             288127 to "81da7b96f8145ca708b41f39bfe75291cf82586fe09859488dbc0407d879e26a",
             288726 to "bd6d4073ff029d23451e139709dc5cac11a09ce5b4637bf410a9e8d631edea7e",
             288368 to "06115dac1f04ebb060f67e5dc518e85df46b4f5a5a6f71da6727f11cc82bae13"
         )),
-        Module("directory-picker-browse", "caa8be7cb8edccd9c0a9787fecf3840e2f05d4c78220e6bc718dc3edc3282104", mapOf(
+        Module("directory-picker-browse", "737959e5cc5834ed10a69a44f145aff29c59362409345732442be535acaa34e7", mapOf(
             58234 to "0c24fd0089e346d7265a646665638ab2f80b2e068c96587a148d575d9b42f3a0"
         )),
-        Module("plugin-manager", "6fd58857df78dbf4b34b1af3f3056975ebd3291abc36373e4c2657f3bc59eede", mapOf(
+        Module("plugin-manager", "840eecfb308c5f6884b806c124cf1e3c73b6e8a47c8b8e7a5b738c1f0614093e", mapOf(
             439281 to "113b5d116d5d28eefaca48c3d5648893e77678a2fa19afb8d6746ca6950ef463",
             439406 to "b692babd83bf89a671430431236a500c2cff7820288b6decb527f12db3a25fb5"
         ))

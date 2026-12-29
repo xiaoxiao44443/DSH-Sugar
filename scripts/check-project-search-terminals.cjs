@@ -1,6 +1,6 @@
 'use strict';
 
-// Exercise rc.3 workspace search and the shared user/agent terminal launch path with
+// Exercise workspace search and the shared user/agent terminal launch path with
 // the production rewrite installed and only the native project endpoints replaced.
 const assert = require('node:assert/strict');
 const {AsyncLocalStorage} = require('node:async_hooks');
@@ -38,23 +38,26 @@ async function check(packages) {
     const load = pkg => require(path.join(packages,pkg,'lib/index.js'));
     const {WorkspaceFiles} = load('dsh-api-workspace-files');
     const {TerminalController} = load('dsh-api-terminal-controller');
-    const scope = {workspaceRoot:'/home/sugar/project-a',sessionId:'a'};
+    const scope = {workspaceRoot:'/home/sugar/project-a',sessionId:'a',roots:[{host:{kind:'local'},rootDir:'/workspace'}]};
     const signal = AbortSignal.timeout(5000);
     const checkOwner = () => assert.deepEqual(project.getStore(), {root:scope.workspaceRoot, sessionId:scope.sessionId});
     const files = Object.create(WorkspaceFiles.prototype);
+    let searchRoot;
     const fileSystem = {
-      resolve(root) { checkOwner(); assert.equal(root, '/workspace'); return root; },
+      resolve(root) { checkOwner(); assert.ok(root === '/workspace' || root === searchRoot); return root; },
       stat() { checkOwner(); return {type:'directory'}; }, processPath:target => target,
     };
     const processService = {spawn(spec) {
-      checkOwner();assert.equal(spec.cwd, '/workspace');assert.deepEqual(spec.argv.slice(0,3), ['/usr/bin/rg','--no-config','--files']);
+      checkOwner();assert.equal(spec.cwd, searchRoot);assert.deepEqual(spec.argv.slice(0,3), ['/usr/bin/rg','--no-config','--files']);
       return {stdout:Readable.from([Buffer.from('src/needle.html\0other-file.txt\0')]),collected:{},
         done:Promise.resolve({exitCode:0,signal:null}),waitForExit:async()=>{}};
     }};
     Object.defineProperties(files, {ctx:{value:{fs:fileSystem,get:()=>processService}},
       config:{value:{search:{maxResults:20,maxEntries:100,timeoutMs:4500,stderrMaxBytes:1024,graceMs:15}}}});
-    const result = await files.search(scope,{query:'needle',excludedPaths:[],respectGitignore:true},signal);
-    assert.deepEqual(result.matches,[{path:'src/needle.html',type:'file'}]);
+    for (searchRoot of ['/workspace','/workspace/src']) {
+      const result = await files.search(scope,{path:searchRoot},{query:'needle',excludedPaths:[],respectGitignore:true},signal);
+      assert.deepEqual(result.matches,[{path:'src/needle.html',type:'file'}]);
+    }
 
     const controller = Object.create(TerminalController.prototype);
     const agent = {id:scope.sessionId,session:{header:{cwd:scope.workspaceRoot}}};
