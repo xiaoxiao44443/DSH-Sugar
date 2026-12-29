@@ -191,8 +191,8 @@ android {
         applicationId 'app.dsh.sugar'
         minSdk 29
         targetSdk 37
-        versionCode 16
-        versionName '0.4.1'
+        versionCode 17
+        versionName '0.4.2'
         testInstrumentationRunner 'app.dsh.sugar.preview.PlaywrightProbe'
         ndk { abiFilters 'arm64-v8a' }
     }
@@ -222,6 +222,8 @@ dependencies {
     implementation 'org.conscrypt:conscrypt-android:2.5.3'
     implementation 'org.bouncycastle:bcprov-jdk15to18:1.81'
     testImplementation 'junit:junit:4.13.2'
+    // The Android SDK's JVM stubs do not implement JSONObject.
+    testImplementation 'org.json:json:20250517'
 }
 tasks.named('preBuild').configure {
     dependsOn prepareRuntimeSources, prepareRuntimeLibraries, checkGuestAssets, prepareWebUiAssets, prepareProjectBridgeAssets, prepareProjectProcessAssets

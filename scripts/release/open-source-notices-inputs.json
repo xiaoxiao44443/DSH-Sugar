@@ -52,8 +52,8 @@
   },
   "dshLockSha256": "d25dd66a886f4cdb2167fe8a3dcf56a720b0d850e0d48d7023ec27a1620be275",
   "noticesArchive": {
-    "generatedBy": "scripts/release/package-companions.py --version 0.4.1",
-    "sha256": "b7e3774c9def79ff3a4f491dc0e7ca4bb0f67dc839644c9828e0d7e8f95babc2"
+    "generatedBy": "scripts/release/package-companions.py --version 0.4.2",
+    "sha256": "e8215193c0b3f2fc1acca3beade0a42db5b559ca04cb51ee002539f217f2618d"
   },
   "rootfsSha256": "933ac4d165ac9d368c75ab7d64714c2766b14b7c1ac9e0301671666aca1940b7",
   "schema": 1,
